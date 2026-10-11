@@ -1369,9 +1369,25 @@ fn try_anga_changes_for_sarva_krt(p: &mut Prakriya) {
             // jeGrIyate, deDmIyate
             p.run_at("7.4.31", i, op::antya("I"));
         } else if yi {
-            if anga.has_antya(AA) && n.last().is(S::kyac) {
+            if anga.has_antya(AA) && n.last().is(S::kyac) && p.stage == Stage::DhatuPrep {
                 // putrIyati, ...
-                p.run_at("7.4.33", i, op::antya("I"));
+                let mut optional = false;
+                if anga.has_text_in(&["aSana", "Dana"]) {
+                    // aSanAyati DanAyati ...
+                    optional = p.optional_run_at("7.4.34", i, op::antya("A"));
+                } else if anga.has_text_in(&["udaka"]) {
+                    optional = p.optional_run_at("7.4.34", i, | term | {
+                        // Since this is a nipatana, this has to be made to work with the
+                        // rest of the Paninian engine. So
+                        //  1. Replace "udaka" with "udann" // to allow 8.2.7 to remove one "n"
+                        //  2. Mark it as "idit".  // to prevent 6.4.24 from removing "n"
+                        term.set_text("udann");
+                        term.add_tag(T::idit);
+                    } );
+                }
+                if !optional {
+                    p.run_at("7.4.33", i, op::antya("I"));
+                }
             } else if akrt_sarva() && kniti {
                 // suKAyate, ...
                 let sub = al::to_dirgha(anga.antya()?)?;
