@@ -673,6 +673,10 @@ impl Prakriya {
     // Basic mutators
     // --------------
 
+    /// Extends the history of the prakriya.
+    pub(crate) fn history_extend(&mut self, prior: &[Step]) {
+        self.history.extend(prior.iter().cloned());
+    }
     /// Adds a tag to the prakriya.
     pub(crate) fn add_tag(&mut self, tag: PrakriyaTag) {
         self.tags.insert(tag);

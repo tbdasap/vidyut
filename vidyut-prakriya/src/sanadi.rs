@@ -335,6 +335,9 @@ pub fn try_create_namadhatu(p: &mut Prakriya, dhatu: &Namadhatu) -> Option<()> {
         Pratipadika::Basic(basic) => {
             pratipadika_karya::add_basic(p, basic);
         }
+        Pratipadika::Krdanta(krdanta) => {
+            pratipadika_karya::add_krdanta(p, krdanta);
+        }
         _ => panic!("Unsupported type for namadhatu"),
     }
 

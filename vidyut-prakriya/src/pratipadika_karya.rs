@@ -1,8 +1,8 @@
-use crate::args::{BasicPratipadika, Stri, Upasarga};
+use crate::args::{BasicPratipadika, Krdanta, Stri, Upasarga};
 use crate::core::operators as op;
 use crate::core::Prakriya;
 use crate::core::{Morph, PrakriyaTag as PT, Tag as T, Term};
-use crate::sounds as al;
+use crate::{ashtadhyayi, sounds as al};
 
 /// FOO
 pub fn add_basic(p: &mut Prakriya, basic: &BasicPratipadika) {
@@ -40,6 +40,13 @@ pub fn add_basic(p: &mut Prakriya, basic: &BasicPratipadika) {
         nyap.morph = Morph::Stri(stri);
         p.push(nyap);
     }
+}
+
+pub fn add_krdanta(p0: &mut Prakriya, p1: &Box<Krdanta>) {
+    let result = ashtadhyayi::derive_krdanta(p0.clone(), p1).unwrap();
+    p0.push(Term::make_pratipadika(result.text().as_str()));
+    p0.history_extend(result.history());
+    p0.debug("=== Use derived Krdanta as Pratipadika (prakriya merge) ----")
 }
 
 /// Runs rurles specific to napumsaka-pratipadikas.
