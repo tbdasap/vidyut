@@ -418,7 +418,9 @@ impl Vidyut {
         match js_args.into_rust() {
             Ok(args) => {
                 let v = Vyakarana::new();
-                let prakriyas = v.derive_krdantas(&args);
+                let mut prakriyas = v.derive_krdantas(&args);
+                prakriyas.sort_by_key(|p| p.text());
+                prakriyas.dedup_by_key(|p| p.text());
 
                 let web_prakriyas = to_web_prakriyas(&prakriyas);
                 serde_wasm_bindgen::to_value(&web_prakriyas).expect("wasm")
