@@ -68,6 +68,12 @@ def handle_change(line):
         remainderA[verb_defn] = valueA
 
 def handle_section_header(line):
+    for k in remainderA.keys():
+        print(f"| {k} | {remainderA[k]} | - |")
+    for k in remainderB.keys():
+        print(f"| {k} | - | {remainderB[k]} |")
+    remainderB.clear()
+    remainderA.clear()
     print(f"#### {line}")
     print("|Derivation for | After | Before |")
     print("|---------------|---------|-------|")
@@ -93,7 +99,7 @@ def process_file(fname):
     for line in lines:
         handle_line(line)
         i += 1
-        if i > 10000:
+        if i > 500000:
             break
     for k in remainderA.keys():
         print(f"| {k} | {remainderA[k]} | - |")

@@ -203,8 +203,8 @@ regression_test: all-krt-tin-anta-diff.txt
 	else echo; echo "⚠️  👉🏽  Please create a python venv: 'uv venv -p path_to_python'"; fi
 
 all-krt-tin-anta-diff.txt: current_regression_data prior_regression_data
-	@(echo "Tinantas"; diff --suppress-common-lines -W 1000 -y $(CURRENT_TINANTA_OUTPUT) $(PRIOR_TINANTA_OUTPUT) || true; \
+	@(echo "Tinantas"; diff --suppress-common-lines -W 2000 -y $(CURRENT_TINANTA_OUTPUT) $(PRIOR_TINANTA_OUTPUT) || true; \
     echo "Krdantas"; \
-	diff --suppress-common-lines -W 1000 -y $(CURRENT_KRDANTA_OUTPUT) $(PRIOR_KRDANTA_OUTPUT) || true) > $@
+	diff --suppress-common-lines -W 2000 -y $(CURRENT_KRDANTA_OUTPUT) $(PRIOR_KRDANTA_OUTPUT) || true) > $@
 
 endif   ## END OSFlavor=Darwin
