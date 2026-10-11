@@ -34,7 +34,7 @@ use crate::atmanepada;
 use crate::caching::{calculate_hash, Cache};
 use crate::core::errors::*;
 use crate::core::prakriya_stack::PrakriyaStack;
-use crate::core::{Prakriya, PrakriyaTag as PT, Stage, Tag, Term};
+use crate::core::{Morph, Prakriya, PrakriyaTag as PT, Stage, Tag, Term};
 use crate::dhatu_karya;
 use crate::dvitva;
 use crate::it_agama;
@@ -636,7 +636,22 @@ fn run_prepare_dhatu_rules(p: &mut Prakriya, dhatu_args: Option<&Dhatu>, args: M
             }
             None => {}
         },
-        Some(_) => {}
+        Some(Dhatu::Nama(_)) => {
+            // 6.4.155.1: the pratipadika behaves as if iSWan follows when Ric follows it directly.
+            //
+            // Look at the prakriya, not `nama_sanadi`: the sanadi may have been chosen by a rule in
+            // 3.1 (so `nama_sanadi` is `None`). The first sanadi term follows the pratipadika
+            // directly; any `other_sanadi` come after it. Anchor on that term, not on the first
+            // pratipadika: 1.2.45 also gives prefixes like `pra` the pratipadika-samjna.
+            let i_sanadi = p.find_first_where(|t| matches!(t.morph, Morph::Sanadi(_)));
+            if let Some(i_sanadi) = i_sanadi {
+                if p.has(i_sanadi, |t| t.is_nic()) {
+                    if let Some(i) = p.prev_not_empty(i_sanadi) {
+                        angasya::run_ishtavat_for_namadhatu(p, i);
+                    }
+                }
+            }
+        }
         None => {}
     };
 

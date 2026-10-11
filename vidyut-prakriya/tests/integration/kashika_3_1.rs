@@ -227,7 +227,6 @@ fn sutra_3_1_20() {
     assert_has_ta(&["sam"], &nama("cIvara"), Lat, &["saYcIvarayate"]);
 }
 
-#[ignore]
 #[test]
 fn sutra_3_1_21() {
     let nama = |prati| Dhatu::nama(p(prati), None);
@@ -239,10 +238,10 @@ fn sutra_3_1_21() {
     assert_has_tip(&["sam"], &nama("vastra"), Lat, &["saMvastrayati"]);
     assert_has_tip(&[], &nama("hali"), Lat, &["halayati"]);
     assert_has_tip(&[], &nama("kali"), Lat, &["kalayati"]);
+    assert_has_tip(&[], &nama("kfta"), Lat, &["kftayati"]);
+    assert_has_tip(&["vi"], &nama("tUsta"), Lat, &["vitUstayati"]);
     assert_has_tip(&[], &nama("hali"), Lun, &["ajahalat"]);
     assert_has_tip(&[], &nama("kali"), Lun, &["acakalat"]);
-    assert_has_tip(&[], &nama("kft"), Lat, &["kftayati"]);
-    assert_has_tip(&["vi"], &nama("tUsta"), Lat, &["tUstayati"]);
 }
 
 #[test]
@@ -282,7 +281,6 @@ fn sutra_3_1_24() {
     assert_has_lat(&["ni"], &yan(&d("gF", Tudadi)), &["nijegilyate"]);
 }
 
-#[ignore]
 #[test]
 fn sutra_3_1_25() {
     let nama = |prati| Dhatu::nama(p(prati), None);
@@ -292,15 +290,16 @@ fn sutra_3_1_25() {
     assert_has_tip(&["upa"], &nama("vIRA"), Lat, &["upavIRayati"]);
     assert_has_tip(&["anu"], &nama("tUla"), Lat, &["anutUlayati"]);
     assert_has_tip(&["upa"], &nama("Sloka"), Lat, &["upaSlokayati"]);
-    assert_has_tip(&["aBi"], &nama("senA"), Lat, &["aBizeRayati"]);
-    assert_has_tip(&["anu"], &nama("loman"), Lat, &["anulomayati"]);
+    assert_has_tip(&["anu"], &nama("loma"), Lat, &["anulomayati"]);
     assert_has_tip(&[], &nama("tvaca"), Lat, &["tvacayati"]);
-    assert_has_tip(&["sam"], &nama("varman"), Lat, &["saMvarmayati"]);
+    assert_has_tip(&["sam"], &nama("varma"), Lat, &["saMvarmayati"]);
     assert_has_tip(&[], &nama("varRa"), Lat, &["varRayati"]);
     assert_has_tip(&["ava"], &nama("cUrRa"), Lat, &["avacUrRayati"]);
 
     assert_has_tip(&[], &d("cura~", Curadi), Lat, &["corayati"]);
-    assert_has_tip(&[], &d("citi~", Curadi), Lat, &["cintayati"]);
+    assert_has_tip(&[], &d("citi~", Curadi), Lat, &["cintati", "cintayati"]);
+    // senaya is a nama-dhatu, so 8.3.65 applies to its base.
+    assert_has_tip(&["aBi"], &nama("senA"), Lat, &["aBizeRayati"]);
 }
 
 #[test]

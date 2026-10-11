@@ -462,7 +462,6 @@ fn run_shatva_rules_at_char_index(sp: &mut ShaPrakriya) -> Option<()> {
             ("zwu\\Y", Adadi),
             ("zwuBu~\\", Bhvadi),
             ("zWA\\", Bhvadi),
-            // TODO: senaya (senA + Ric)
             ("ziDa~", Bhvadi),
             ("ziDU~", Bhvadi),
             ("zi\\ca~^", Tudadi),
@@ -515,7 +514,11 @@ fn run_shatva_rules_at_char_index(sp: &mut ShaPrakriya) -> Option<()> {
             // Avoid `else if` here so we can match svanj again (pratyazvaNkta)
             let term = sp.term();
             let prev = sp.p.get(i_prev)?;
-            if inku && has_dhatu_in(term, SU_ADI) {
+            // senaya: the nama-dhatu `senA + Ric`. Its base `sen` and the `Ric` are separate terms.
+            let is_senaya = term.is_pratipadika()
+                && term.has_text("sen")
+                && sp.p.next_not_empty(i_term).map_or(false, |j| sp.p.has(j, |t| t.is_nic()));
+            if inku && (has_dhatu_in(term, SU_ADI) || is_senaya) {
                 let is_stha_adi = !has_dhatu_in(term, SU_TO_STUBH);
                 if no_vyavaya || at_vyavaya || (abhyasa_vyavaya && is_stha_adi) {
                     sp.try_shatva("8.3.65");

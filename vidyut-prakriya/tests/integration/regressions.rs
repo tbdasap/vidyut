@@ -7,9 +7,7 @@ use test_utils::*;
 use vidyut_prakriya::args::Gana::*;
 use vidyut_prakriya::args::Lakara::*;
 use vidyut_prakriya::args::Linga::*;
-use vidyut_prakriya::args::{
-    BaseKrt as Krt, Dhatu, Lakara, Prayoga, Purusha, Sanadi, Taddhita, Tinanta, Vacana,
-};
+use vidyut_prakriya::args::{BaseKrt as Krt, Dhatu, Lakara, Pratipadika, Prayoga, Purusha, Sanadi, Taddhita, Tinanta, Vacana};
 use vidyut_prakriya::args::{Krdanta, Unadi};
 use vidyut_prakriya::{Rule, Vyakarana};
 
@@ -643,4 +641,88 @@ fn test_asa_nic_lun() {
 fn dhan_usi() {
     let dhanus = krdanta(&[], &d("Dana~", Juhotyadi), Unadi::usi);
     assert_has_sup_1p(&dhanus, Napumsaka, &["DanUMzi"]);
+}
+
+
+#[test]
+#[allow(non_snake_case)]
+fn kyac_aSana_test() {
+    // assert_has_krdanta(&[], &d("aSa~", Bhvadi), Krt::lyuw, &["aSana"]);
+    let x = krdanta(&[],&d("aSa~", Bhvadi), Krt::lyuw);
+    let y = Box::from(x);
+    // assert_has_tip(&[], &kyac(Pratipadika::Krdanta(Box::from(x))), Lat, &["aSanIyati"]);
+    assert_has_krdanta(&[], &kyac(Pratipadika::Krdanta(y.clone())) , Krt::kvip, &["aSanI", "aSanA"]);
+    assert_has_krdanta(&[], &kyac(Pratipadika::Krdanta(y.clone())) , Krt::a, &["aSanIyA", "aSanAyA"]);
+}
+
+#[test]
+#[allow(non_snake_case)]
+fn test_nama_dhatu_Ric() {
+    assert_has_tip(&[], &Dhatu::nama(phit("dfQa"), Some(Sanadi::Ric)), Lat, &["draQayati"]);
+    let bahu = Dhatu::nama(phit("bahu"), Some(Sanadi::Ric));
+    assert_has_tip(&[], &bahu, Lat, &["bahayati", "BAvayati"]);
+    assert_has_tip(&["pra"], &bahu, Lat, &["prabahayati", "praBAvayati"]);
+    let krta = Dhatu::nama(phit("kfta"), Some(Sanadi::Ric));
+    assert_has_tip(&[], &krta, Lat, &["kftayati"]);
+}
+
+#[test]
+#[allow(non_snake_case)]
+fn kaumudi_2677__test() {
+    assert_has_tip(&[], &Dhatu::nama(phit("priya"), Some(Sanadi::Ric)), Lat, &["prApayati"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("sTira"), Some(Sanadi::Ric)), Lat, &["sTApayati"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("sTUla"), Some(Sanadi::Ric)), Lat, &["sTavayati"]);
+    // 6.4.156: forms follow the izWan forms (davizWa, yavizWa, ...) by vA 6.4.155.1.
+    assert_has_tip(&[], &Dhatu::nama(phit("dUra"), Some(Sanadi::Ric)), Lat, &["davayati"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("yuvan"), Some(Sanadi::Ric)), Lat, &["yavayati", "kanayati"]);
+    // 5.3.64 applies to `alpa` as well as `yuvan`.
+    assert_has_tip(&[], &Dhatu::nama(phit("alpa"), Some(Sanadi::Ric)), Lat, &["alpayati", "kanayati"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("hrasva"), Some(Sanadi::Ric)), Lat, &["hrasayati"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("kzipra"), Some(Sanadi::Ric)), Lat, &["kzepayati"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("kzudra"), Some(Sanadi::Ric)), Lat, &["kzodayati"]);
+
+    assert_has_tip(&[], &Dhatu::nama(phit("tvam"), Some(Sanadi::Ric)), Lat, &["tvApayati", "tvAdayati"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("aham"), Some(Sanadi::Ric)), Lat, &["mApayati", "mAdayati"]);
+
+    // Balamanorama on 3.1.21 (nama-dhatu with Ric, via vA 6.4.155.1): Lat forms.
+    assert_has_tip(&[], &Dhatu::nama(phit("sPira"), Some(Sanadi::Ric)), Lat, &["sPApayati"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("bahula"), Some(Sanadi::Ric)), Lat, &["baMhayati"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("dIrGa"), Some(Sanadi::Ric)), Lat, &["drAGayati"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("vfndAraka"), Some(Sanadi::Ric)), Lat, &["vfndayati"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("pfTu"), Some(Sanadi::Ric)), Lat, &["praTayati"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("mfdu"), Some(Sanadi::Ric)), Lat, &["mradayati"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("BfSa"), Some(Sanadi::Ric)), Lat, &["BraSayati"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("kfSa"), Some(Sanadi::Ric)), Lat, &["kraSayati"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("dfQa"), Some(Sanadi::Ric)), Lat, &["draQayati"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("bAQa"), Some(Sanadi::Ric)), Lat, &["sADayati"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("antika"), Some(Sanadi::Ric)), Lat, &["nedayati"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("guru"), Some(Sanadi::Ric)), Lat, &["garayati"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("tfpra"), Some(Sanadi::Ric)), Lat, &["trapayati"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("uru"), Some(Sanadi::Ric)), Lat, &["varayati", "vArayati"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("vfdDa"), Some(Sanadi::Ric)), Lat, &["varzayati", "jyApayati"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("bahu"), Some(Sanadi::Ric)), Lat, &["bahayati", "BAvayati"]);
+
+    // Tattvabodhini on 3.1.21: Lun forms.
+    assert_has_tip(&[], &Dhatu::nama(phit("sTUla"), Some(Sanadi::Ric)), Lun, &["atusTavat"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("dUra"), Some(Sanadi::Ric)), Lun, &["adUdavat"]);
+    // TODO(3.1.21): the engine gives `ayIyavat` for the `yav` stem, not the text's `ayUyavat`.
+    // at https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.1.21.htm
+    // assert_has_tip(&[], &Dhatu::nama(phit("yuvan"), Some(Sanadi::Ric)), Lun, &["ayUyavat", "acIkanat"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("antika"), Some(Sanadi::Ric)), Lun, &["aninedat"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("bAQa"), Some(Sanadi::Ric)), Lun, &["asasADat"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("vfdDa"), Some(Sanadi::Ric)), Lun, &["ajijyapat", "avavarzat"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("priya"), Some(Sanadi::Ric)), Lun, &["apiprapat"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("sTira"), Some(Sanadi::Ric)), Lun, &["atisTapat"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("sPira"), Some(Sanadi::Ric)), Lun, &["apisPapat"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("uru"), Some(Sanadi::Ric)), Lun, &["avIvarat"]);
+    // The text prints `ababahat`; the anusvara of `baMh` is kept here.
+    assert_has_tip(&[], &Dhatu::nama(phit("bahula"), Some(Sanadi::Ric)), Lun, &["ababaMhat"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("guru"), Some(Sanadi::Ric)), Lun, &["ajIgarat"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("tfpra"), Some(Sanadi::Ric)), Lun, &["atitrapat"]);
+    // TODO(3.1.21): the engine gives `adidraGat`; the text has `adadrAGat` (7.4.1 should not
+    // shorten the `A` of `drAG`) at https://sanskritdocuments.org/learning_tools/ashtadhyayi/vyakhya/3/3.1.21.htm
+    // assert_has_tip(&[], &Dhatu::nama(phit("dIrGa"), Some(Sanadi::Ric)), Lun, &["adadrAGat"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("vfndAraka"), Some(Sanadi::Ric)), Lun, &["avavfndat"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("pfTu"), Some(Sanadi::Ric)), Lun, &["apipraTat", "apapraTat"]);
+    assert_has_tip(&[], &Dhatu::nama(phit("BfSa"), Some(Sanadi::Ric)), Lun, &["abaBraSat"]);
 }

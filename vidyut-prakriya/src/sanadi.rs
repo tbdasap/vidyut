@@ -256,7 +256,7 @@ fn try_add(p: &mut Prakriya, sanadi: &Option<Sanadi>, is_ardhadhatuka: bool) -> 
         }
     } else if (sup
         && base.has_text_in(&[
-            "satya", "pASa", "rUpa", "vIRA", "tUla", "Sloka", "senA", "loman", "tvaca", "varman",
+            "satya", "pASa", "rUpa", "vIRA", "tUla", "Sloka", "senA", "loma", "tvaca", "varma",
             "varRa", "cUrRa", "arTa", "veda",
         ]))
         || (base.has_gana(Curadi) && !base.has_tag(T::FlagNoNic))

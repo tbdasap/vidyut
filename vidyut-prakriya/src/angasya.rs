@@ -31,7 +31,7 @@ use crate::args::Taddhita as D;
 use crate::args::Upasarga as U;
 use crate::args::Vikarana as V;
 use crate::core::char_view::IndexPrakriya;
-use crate::core::{operators as op, Stage};
+use crate::core::{operators as op, Stage, Tag};
 use crate::core::{Morph, Prakriya, PrakriyaTag as PT, Rule, Rule::Varttika, Tag as T, Term};
 use crate::dhatu_gana as gana;
 use crate::it_agama;
@@ -783,7 +783,12 @@ fn try_ric_agama(p: &mut Prakriya) {
 
         // Check explicitly that ni-pratyaya is the *last* term so that we don't try applying these
         // rules again after adding a tin/krt pratyaya.
-        let is_ni = p.has(i + 1, |t| t.is_ni_pratyaya());
+
+        let is_ni:bool = if p.get(i+1)?.is_empty() {
+            p.has(i + 2, |t| t.is_ni_pratyaya())
+        } else {
+            p.has(i + 1, |t| t.is_ni_pratyaya())
+        };
         let is_dhatu = p.terms().last().map_or(false, |t| t.is_dhatu());
 
         if !is_ni || !is_dhatu {
@@ -1535,7 +1540,7 @@ pub fn try_cani_rules(p: &mut Prakriya) {
         if dhatu.has_upadha(AC) && !dhatu.has_upadha(FF) {
             // Ignore 'f' because it is handled by 7.4.7.
             let sub = al::to_hrasva(dhatu.upadha()?)?;
-            if dhatu.has_tag_in(&[T::FlagAtLopa, T::fdit]) || dhatu.has_text("SAs") {
+            if dhatu.has_tag_in(&[T::FlagAtLopa, T::FlagAkLopa, T::fdit]) || dhatu.has_text("SAs") {
                 p.step("7.4.2");
             } else if !dhatu.has_upadha(sub) {
                 p.run_at("7.4.1", i, op::upadha_char(&sub));
@@ -1573,7 +1578,7 @@ pub fn run_before_dvitva(p: &mut Prakriya, is_lun: bool, skip_at_agama: bool) ->
     let mut added = false;
     for t in p.terms_mut() {
         // `is_pratyaya` is for Snu (sunoti), etc.
-        if t.is_dhatu() || t.is_pratipadika_or_nyapu() || t.is_pratyaya() {
+        if !t.is_anga() && t.is_dhatu() || t.is_pratipadika_or_nyapu() || t.is_pratyaya() {
             t.add_tag(T::Anga);
             added = true;
         }
@@ -1679,6 +1684,81 @@ pub fn run_after_it_agama_karya_and_dvitva_karya(p: &mut Prakriya, i: usize) -> 
     Some(())
 }
 
+/// A nama-dhatu base whose stem is substituted before `Ric`.
+struct StemSubstitution {
+    /// The stem before substitution.
+    from: &'static str,
+    /// The alternatives as (rule, replacement), tried in order. Every alternative but the last is
+    /// optional; the last applies if none of the earlier ones was chosen.
+    options: &'static [(&'static str, &'static str)],
+}
+
+/// Substitutions for `yuzmad` and `asmad` before `Ric`.
+///
+/// Balamanorama on 3.1.21 gives two views of `tvam` and `aham` + `Ric` (7.2.97 pratyayottarapadayoH
+/// ca replaces them with `tva` and `ma`):
+///
+/// - older view: ti-lopa, then vrddhi and puk (tvApayati, mApayati);
+/// - the author's view: pararupa first (tvad, mad), then prakrtibhava (6.4.163) blocks ti-lopa, so
+///   the upadha takes vrddhi (tvAdayati, mAdayati).
+const YUSMAD_ASMAD: &[StemSubstitution] = &[
+    StemSubstitution { from: "tvam", options: &[("7.2.97", "tva"), ("7.2.98", "tvad")] },
+    StemSubstitution { from: "aham", options: &[("7.2.97", "ma"), ("7.2.98", "mad")] },
+];
+
+/// Applies the first matching row of `table` to the term at index `i`, if any.
+fn try_stem_substitution(
+    p: &mut Prakriya,
+    i: usize,
+    table: &[StemSubstitution],
+) -> Option<()> {
+    let row = table.iter().find(|row| p.has(i, |t| t.has_text(row.from)))?;
+    let (last, optional) = row.options.split_last()?;
+
+    for (rule, text) in optional {
+        if p.optional_run_at(*rule, i, op::text(text)) {
+            return Some(());
+        }
+    }
+    p.run_at(last.0, i, op::text(last.1));
+    Some(())
+}
+
+pub fn run_ishtavat_for_namadhatu(p: &mut Prakriya, i: usize) -> Option<()> {
+    let i_next = p.next_not_empty(i)?;
+    // Mirrors `try_bhasya_for_index`: the flag blocks vrddhi/guna of the pratipadika, skips the
+    // late ti-lopa pass, and is honored by the tripadi rules.
+    // 5.3.62 - 5.3.64: vfdDa --> jya, antika --> neda, yuvan --> kan, ... See Balamanorama on 3.1.21.
+    if crate::taddhita::pragiviya::try_prag_ivat_adesha(p, i) {
+        // Ric is treated like izWan (vA 6.4.155.1), which is not Nit, so there is no vrddhi of
+        // the upadha (kanizWa, kanayati).
+        p.set(i, |t| t.add_tag(Tag::FlagPratipadikaTiLopa));
+    }
+    // The substitution must precede ti-lopa (6.4.155) of `aham`.
+    option_block(p, |p| try_stem_substitution(p, i, YUSMAD_ASMAD));
+    asiddhavat::try_ishtha_iman_iyas_rules(p, i, i_next);
+    let bha = p.get_mut(i)?;
+    bha.add_tags(&[Tag::Dhatu, Tag::Anga]);
+    bha.force_save_sthanivat();
+
+    // Deferred ti-lopa (6.4.155) must follow vrddhi but precede ac-sandhi (pawO -> paw, not pawAv).
+    option_block(p, |p| {
+        guna_vrddhi::run(p);
+        try_ric_agama(p);
+        // In case the ti-lopa is deferred, it must be applied after vrddhi and any agama.
+        // The ti-lopa has to be applied after nic_agama as puk etc. come after a->A vriddhi
+        if p.has(i, |t| t.has_tag(Tag::FlagPratipadikaDeferredTiLopa)) {
+            p.run_at("6.4.155", i, |t| {
+                op::ti("")(t);
+                t.add_tag(T::FlagPratipadikaTiLopa);
+                t.remove_tag(Tag::FlagPratipadikaDeferredTiLopa);
+            });
+        }
+        Some(())
+    });
+    Some(())
+}
+
 pub fn run_after_dvitva(p: &mut Prakriya) -> Option<()> {
     if !p.terms().iter().any(|t| t.has_u("kvasu~")) {
         for i in 0..p.len() {
@@ -1697,6 +1777,7 @@ pub fn run_after_dvitva(p: &mut Prakriya) -> Option<()> {
     for i in 0..p.len() {
         asiddhavat::try_et_adesha_and_abhyasa_lopa_for_lit(p, i);
     }
+    asiddhavat::try_et_adesha_for_nash_man(p); // 6.4.120.2
 
     // ADDED for ciccheda, etc.
     try_add_tuk_agama(p);
@@ -1730,7 +1811,6 @@ pub fn run_after_dvitva(p: &mut Prakriya) -> Option<()> {
         try_ato_dirgha(p, index);
         try_dhatu_rt_adesha(p, index);
     }
-    asiddhavat::try_et_adesha_for_nash_man(p); // 6.4.120.2
 
     Some(())
 }

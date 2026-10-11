@@ -18,7 +18,7 @@ mod panchami_prakarana;
 mod pragdishiya;
 mod pragdivyatiya;
 mod pragghitiya;
-mod pragiviya;
+pub(crate) mod pragiviya;
 mod pragvahatiya;
 mod pragvatiya;
 mod prakkritiya;

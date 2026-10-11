@@ -225,6 +225,11 @@ pub enum Tag {
     FlagTrjvat,
 
     FlagPratipadikaTiLopa,
+    FlagPratipadikaDeferredTiLopa,
+
+    /// The term's vowel was produced by a samjYA-based substitution (e.g. `guru -> gar` by
+    /// 6.4.157), so it is not eligible for upadha-vrddhi (samjYApUrvako vidhir anityaH).
+    FlagSamjnaPurvaka,
 
     // Flags on the `Prakriya`.
     FlagNaAdeshadi,
@@ -232,6 +237,12 @@ pub enum Tag {
     FlagNum,
     FlagNoArdhadhatuka,
     FlagAtLopa,
+    /// Indicates that an `ak` vowel was deleted from the term (e.g. by ti-lopa before Ric in a
+    /// nama-dhatu), so the term is "aglopin" and sanvat does not apply by 7.4.93 (anagloparam).
+    ///
+    /// This is distinct from `FlagAtLopa`, which records the deletion of a dhatu's final `a` by
+    /// 6.4.48.
+    FlagAkLopa,
     FlagAntyaAcSandhi,
     /// Optionally blocks Ric-pratyaya.
     FlagNoNic,

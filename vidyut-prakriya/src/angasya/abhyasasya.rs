@@ -151,13 +151,15 @@ fn run_for_sani_or_cani_at_index(p: &mut Prakriya, i: usize) -> Option<()> {
     // quick HACK for jAgr
     let is_laghuni = anga.is_laghu() && !anga.starts_with("jA");
     let has_at_lopa = p.has(i_abhyasta, |t| t.has_tag(T::FlagAtLopa));
+    // An `ak` vowel was deleted (e.g. by ti-lopa before Ric), so the anga is aglopin (7.4.93).
+    let has_ak_lopa = p.has(i_abhyasta, |t| t.has_tag(T::FlagAkLopa));
     let is_ni = p
         .find_next_where(i_abhyasta, |t| t.is_ni_pratyaya())
         .is_some();
     let is_cani = p
         .find_next_where(i_abhyasta + 1, |t| t.is(V::caN))
         .is_some();
-    let is_laghu_cani = is_ni && is_laghuni && is_cani && !has_at_lopa;
+    let is_laghu_cani = is_ni && is_laghuni && is_cani && !has_at_lopa && !has_ak_lopa;
 
     let is_sanvat = is_laghu_cani || p.find_next_where(i, |t| t.is_san()).is_some();
     const SRU_ADI: &[&str] = &["sru\\", "Sru\\", "dru\\", "pru\\N", "plu\\N", "cyu\\N"];

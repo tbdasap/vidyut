@@ -146,7 +146,13 @@ fn try_aa_adesha(p: &mut Prakriya) -> Option<()> {
     let dhatu = p.get(i)?;
 
     // Substitution of A for root vowel
-    if dhatu.has_antya(EC) && !n.has_tag(T::Sit) && !dhatu.has_tag(T::Complete) {
+    // 6.1.45 applies to ec-final roots in the upadesha. A nama-dhatu base (e.g. `sTo` from
+    // `sTUla` by 6.4.156) is a pratipadika, not a root, even though it is tagged `Dhatu`.
+    if dhatu.has_antya(EC)
+        && !n.has_tag(T::Sit)
+        && !dhatu.has_tag(T::Complete)
+        && !dhatu.is_pratipadika()
+    {
         if dhatu.has_text("vye") && n.has_lakara(Lit) {
             p.step("6.1.46");
         } else {

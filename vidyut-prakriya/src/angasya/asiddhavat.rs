@@ -26,7 +26,7 @@ use crate::core::{Morph, Prakriya, PrakriyaTag as PT, Tag as T, Term};
 use crate::dhatu_gana as gana;
 use crate::it_samjna;
 use crate::sounds as al;
-use crate::sounds::{s, Set};
+use crate::sounds::{s, Set, AK};
 
 const LAGHU: Set = Set::from("aiufx");
 const AA: Set = s(&["a"]);
@@ -502,7 +502,10 @@ pub fn run_before_guna(p: &mut Prakriya, i: usize) -> Option<()> {
             if anga.has_u("ancu~") && !p.has(i + 1, |t| t.is(K::kvin)) {
                 blocked = p.optional_run("6.4.30", |_| {});
             }
-            if !blocked && !p.has(i + 1, |t| t.is_ni_pratyaya()) {
+            if !blocked
+                && !p.has(i + 1, |t| t.is_ni_pratyaya())
+                && !(p.has(i + 1, |t| t.is_empty()) && p.has(i + 2, |t| t.is_ni_pratyaya()))
+            {
                 p.run_at("6.4.24", i, op::upadha_lopa);
             }
         } else if anga.has_text("ranj") {
@@ -948,11 +951,13 @@ fn try_kr_rule(p: &mut Prakriya, i: usize) -> Option<()> {
     Some(())
 }
 
-/// Tries "bhasya" rules for the pratpadika ending at `i`.
+/// Runs the rules for *iṣṭhan*, *imanic* and *īyasun* (and the ṇic-based "iṣṭhavat" case) on the
+/// *bha* term at `i`.
 ///
-/// A prakriya could have multiple "bha" terms if, for example, we have a pratipadika followed by a
-/// taddhita-pratyaya followed by a strI-pratyaya.
-fn try_bhasya_for_index(p: &mut Prakriya, i: usize) -> Option<()> {
+/// `i_next` is the index of the non-empty term that follows `i`.
+///
+/// (6.4.155 - 6.4.163)
+pub fn try_ishtha_iman_iyas_rules(p: &mut Prakriya, i: usize, i_next: usize) -> Option<()> {
     const PRIYA_ADI: &[&str] = &[
         "priya",
         "sTira",
@@ -970,6 +975,134 @@ fn try_bhasya_for_index(p: &mut Prakriya, i: usize) -> Option<()> {
     ];
 
     let bha = p.get(i)?;
+    let next = p.get(i_next)?;
+    let do_tilopa = |p: &mut Prakriya , i: usize , i_next: usize | -> Option<()> {
+        if p.has(i_next, |t| t.is(S::Ric)) &&
+            p.has(i, |t| t.has_antya(AK)) {
+            // Balamanorama on 3.1.21: either vrddhi or ti-lopa may come first. If ti-lopa comes
+            // first, an `ak` vowel is deleted, so the anga is aglopin and there is no sanvat
+            // (apapraTat). If vrddhi comes first, the deleted vowel is `ai` or `au`, which is not
+            // `ak`, so sanvat applies (apipraTat). For other final vowels, the vrddhi vowel is
+            // still `ak` (A), so both orders give the same result.
+            // In both orders the stem ends up with ti-lopa (vrddhi `au` is deleted too), so the
+            // surface stem is the same (pawayati). The choice affects only sanvat.
+            let is_iu = p.has(i, |t| t.has_antya(s(&["i", "u"])));
+
+            if is_iu {
+                let url = "bAlamanoramA, vfdDO satyAM pUrvaM 'vA' wilopaH (iha vfdDi → wilopa ),https://ashtadhyayi.com/balamanorama/57?scroll=balamanorama-31021";
+                // ti-lopa first: the deleted vowel is `ak`, so the anga is aglopin (no sanvat).
+                let ti_lopa_first = p.optional_run_at("6.4.155", i, |t| {
+                    op::ti("")(t);
+                    t.add_tags(&[T::FlagAkLopa, T::FlagPratipadikaTiLopa]);
+                });
+                if !ti_lopa_first {
+                    // vrddhi first: ti-lopa is applied after vrddhi (see
+                    // `run_ishtavat_for_namadhatu`). The deleted vowel is `O`, so sanvat applies.
+                    p.run_at(Anyatra(url), i, |t| {
+                        t.add_tag(T::FlagPratipadikaDeferredTiLopa);
+                    });
+                }
+            } else {
+                p.run_at("6.4.155", i, |t| {
+                    op::ti("")(t);
+                    t.add_tags(&[T::FlagAkLopa, T::FlagPratipadikaTiLopa]);
+                });
+            }
+            return Some(());
+        }
+
+        p.run_at("6.4.155", i, |t| {
+            op::ti("")(t);
+            t.add_tags(&[T::FlagPratipadikaTiLopa]);
+        });
+        Some(())
+    };
+    if bha.has_text_in(&["sTUla", "dUra", "yuvan", "hrasva", "kzipra", "kzudra"]) {
+        // sTavizWa, ...
+        p.run_at("6.4.156", i, |t| {
+            // `rfind` to match the 'v' of `yuvan` instead of the 'y'.
+            let i_yan = t.text.rfind(|c| YAN.contains(c)).expect("ok");
+            t.text.replace_range(i_yan.., "");
+            let i_ac = t.text.find(|c| AC.contains(c)).expect("ok");
+            let c = t.get(i_ac).expect("ok");
+            t.set_at(i_ac, al::to_guna(c).expect("ok"));
+            t.add_tag(T::FlagPratipadikaTiLopa);
+        });
+    } else if let Some(sub) = op::yatha(&bha.text, PRIYA_ADI, PRA_ADI) {
+        // priya -> prezWa, ...
+        p.run_at("6.4.157", i, op::text(sub));
+
+        // Balamanorama and Tattvabodhini on 3.1.21: before Ric, `gar` and `trap` do not take
+        // upadha-vrddhi (garayati, trapayati) because 6.4.157 is a samjYa-based substitution. For
+        // `var` (uru), Madhava makes this optional (varayati, vArayati).
+        if p.has(i_next, |t| t.is(S::Ric)) {
+            if sub == "var" {
+                let rule_text = "bAlamanoramA,saMjYApUrvakaviDeranityatvAdupaDAvfdDivikalpa (mADavaH),https://ashtadhyayi.com/balamanorama/57?scroll=balamanorama-31021#:~:text=%E0%A4%B5%E0%A4%B0%E0%A4%AF%E0%A4%A4%E0%A4%BF%20%E0%A4%B5%E0%A4%BE%E0%A4%B0%E0%A4%AF%E0%A4%A4%E0%A5%80%E0%A4%A4%E0%A4%BF%20%E0%A5%A4%20%E0%A4%89%E0%A4%B0%E0%A5%81%E0%A4%B6%E0%A4%AC%E0%A5%8D%E0%A4%A6%E0%A4%B8%E0%A5%8D%E0%A4%AF%20%E0%A4%B5%E0%A4%B0%E0%A5%8D%20%E0%A5%A4%20%E0%A4%B8%E0%A4%82%E0%A4%9C%E0%A5%8D%E0%A4%9E%E0%A4%BE%E0%A4%AA%E0%A5%82%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A4%95%E0%A4%B5%E0%A4%BF%E0%A4%A7%E0%A5%87%E0%A4%B0%E0%A4%A8%E0%A4%BF%E0%A4%A4%E0%A5%8D%E0%A4%AF%E0%A4%A4%E0%A5%8D%E0%A4%B5%E0%A4%BE%E0%A4%A6%E0%A5%81%E0%A4%AA%E0%A4%A7%E0%A4%BE%E0%A4%B5%E0%A5%83%E0%A4%A6%E0%A5%8D%E0%A4%A7%E0%A4%BF%E0%A4%B5%E0%A4%BF%E0%A4%95%E0%A4%B2%E0%A5%8D%E0%A4%AA%20%E0%A4%87%E0%A4%A4%E0%A4%BF%20%E0%A4%AE%E0%A4%BE%E0%A4%A7%E0%A4%B5%E0%A4%83";
+                p.optionally(
+                    Anyatra(rule_text),
+                    |rule, p| {
+                        p.run_at(rule, i, |t| t.add_tag(T::FlagSamjnaPurvaka));
+                    },
+                );
+            } else if sub == "gar" || sub == "trap" {
+                p.set(i, |t| t.add_tag(T::FlagSamjnaPurvaka));
+            }
+        }
+    } else if bha.has_text("bahu") {
+        if p.has(i_next, |t| t.is(S::Ric)) {
+            // Kaumudi on 3.1.21: either ti-lopa as for `pawu` (bahayati), or the BU substitution of
+            // 6.4.158 without yiw (BAvayati: `bahUn BAvayati`).
+            let rule_text = "bAlamanoramA, \"bahorlopo BU ca baho\" - izWasya yiw ceti yiqAgamastu na; aTavA BU AdeSa nizeDa,https://ashtadhyayi.com/balamanorama/57?scroll=balamanorama-31021#:~:text=%E0%A4%AC%E0%A4%B9%E0%A5%82%E0%A4%A8%E0%A4%BF%E0%A4%A4%E0%A4%BF%20%E0%A5%A4%20%E0%A4%AC%E0%A4%B9%E0%A5%81%E0%A4%B6%E0%A4%AC%E0%A5%8D%E0%A4%A6%E0%A4%BE%E0%A4%A3%E0%A5%8D%E0%A4%A3%E0%A4%BF%E0%A4%9A%E0%A4%BF%E0%A4%A3%E0%A4%BE%E0%A4%B5%E0%A4%BF%E0%A4%B7%E0%A5%8D%E0%A4%A0%E0%A4%B5%E0%A5%91%E0%A4%A6%E0%A4%BF%E0%A4%A4%E0%A5%8D%E0%A4%AF%E0%A4%A4%E0%A4%BF%E0%A4%A6%E0%A5%87%E0%A4%B6%E0%A4%BE%E0%A4%A4%E0%A5%8D%E0%A4%AC%E0%A4%B9%E0%A5%8B%E0%A4%B0%E0%A5%8D%E0%A4%B2%E0%A5%8B%E0%A4%AA%E0%A5%8B%20%E0%A4%AD%E0%A5%82%20%E0%A4%9A%20%E0%A4%AC%E0%A4%B9%E0%A5%8B%E0%A5%91%E0%A4%B0%E0%A4%BF%E0%A4%A4%E0%A4%BF%20%E0%A4%AC%E0%A4%B9%E0%A5%8B%E0%A4%B0%E0%A5%8D%E0%A4%AD%E0%A5%82%E0%A4%AD%E0%A4%BE%E0%A4%B5%E0%A4%83%20%E0%A5%A4%E0%A4%87%E0%A4%B7%E0%A5%8D%E0%A4%A0%E0%A4%B8%E0%A5%8D%E0%A4%AF%20%E0%A4%AF%E0%A4%BF%E0%A4%9F%E0%A5%8D%20%E0%A4%9A%E0%A5%87%E0%A5%91%E0%A4%A4%E0%A4%BF%20%E0%A4%AF%E0%A4%BF%E0%A4%A1%E0%A4%BE%E0%A4%97%E0%A4%AE%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%81%20%E0%A4%A8%2C%20%27%E0%A4%A3%E0%A4%BE%E0%A4%B5%E0%A4%BF%E0%A4%B7%E0%A5%8D%E0%A4%A0%E0%A4%B5%27%20%E0%A4%A6%E0%A4%BF%E0%A4%A4%E0%A4%BF%20%E0%A4%B8%E0%A4%AA%E0%A5%8D%E0%A4%A4%E0%A4%AE%E0%A5%8D%E0%A4%AF%E0%A4%BE%20%E0%A4%87%E0%A4%B7%E0%A5%8D%E0%A4%A0%E0%A4%A8%E0%A4%BF%20%E0%A4%AA%E0%A4%B0%E0%A5%87%20%E0%A4%A6%E0%A5%83%E0%A4%B7%E0%A5%8D%E0%A4%9F%E0%A4%B8%E0%A5%8D%E0%A4%AF%E0%A5%88%E0%A4%B5%20%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A5%8D%E0%A4%AF%E0%A4%B8%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%A4%A4%E0%A4%BF%E0%A4%A6%E0%A5%87%E0%A4%B6%E0%A4%BE%E0%A4%A6%E0%A4%BF%E0%A4%A4%E0%A4%BF%20%E0%A4%AD%E0%A4%BE%E0%A4%B5%E0%A4%83%20%E0%A5%A4%20%E0%A4%AC%E0%A4%B9%E0%A4%AF%E0%A4%A4%E0%A5%80%E0%A4%A4%E0%A4%BF%20%E0%A5%A4%20%E0%A4%AF%E0%A4%BF%E0%A4%A1%E0%A4%AD%E0%A4%BE%E0%A4%B5%E0%A5%87%20%E0%A4%A4%E0%A4%A4%E0%A5%8D%E0%A4%B8%E0%A4%82%E0%A4%A8%E0%A4%BF%E0%A4%AF%E0%A5%8B%E0%A4%97%E0%A4%B6%E0%A4%BF%E0%A4%B7%E0%A5%8D%E0%A4%9F%E0%A4%B8%E0%A5%8D%E0%A4%AF%20%E0%A4%AD%E0%A5%82%E0%A4%AD%E0%A4%BE%E0%A4%B5%E0%A4%B8%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%A4%AA%E0%A5%8D%E0%A4%AF%E0%A4%AD%E0%A4%BE%E0%A4%B5%E0%A4%BE%E0%A4%A6%E0%A4%BF%E0%A4%A4%E0%A4%BF%20%E0%A4%AD%E0%A4%BE%E0%A4%B5%E0%A4%83";
+            let is_bhu = p.optional_run_at(
+                Anyatra(rule_text),
+                i,
+                op::text("BU"),
+            );
+            if !is_bhu {
+                do_tilopa(p, i, i_next);
+            }
+        } else {
+            // BUyAn, ...
+            let istha = p.has(i_next, |t| t.is(D::izWan));
+            p.run("6.4.158", |p| {
+                p.set(i, |t| t.set_text("BU"));
+                if !istha {
+                    p.set(i_next, |t| t.set_adi(""));
+                }
+            });
+            if istha {
+                // BUyizWa
+                op::insert_before("6.4.159", p, i_next, A::yiw);
+                p.add_tag_at("6.4.155", i, T::FlagPratipadikaTiLopa);
+            }
+        }
+    } else if bha.has_text("jya") && next.is(D::Iyasun) {
+        // jyAyas
+        p.run_at("6.4.160", i + 1, |t| t.set_adi("A"));
+    } else if bha.num_vowels() == 1 {
+        // srajizWa, srajIyas, ...
+        p.step("6.4.163");
+    } else {
+        // pawu -> pawizWa, pawiman, ...
+        do_tilopa(p, i, i_next);
+        let bha = p.get(i)?;
+        if bha.has_u_in(&["pfTu", "mfdu", "BfSa", "kfSa", "dfQa", "parivfQa"]) {
+            // Ideally --> bha.has_adi(HAL) && bha.is_laghu() && bha.text.contains('f')
+            //             but the vritti is clear that it applies only to the above words
+            // pfTu -> praTizWa, praTiman, ...
+            p.run_at("6.4.161", i, |t| t.find_and_replace_text("f", "ra"));
+        }
+    }
+
+    Some(())
+}
+
+/// Tries "bhasya" rules for the pratpadika ending at `i`.
+///
+/// A prakriya could have multiple "bha" terms if, for example, we have a pratipadika followed by a
+/// taddhita-pratyaya followed by a strI-pratyaya.
+fn try_bhasya_for_index(p: &mut Prakriya, i: usize) -> Option<()> {
+    let bha = p.get(i)?;
     let i_next = p.next_not_empty(i)?;
     let next = p.get(i_next)?;
 
@@ -978,7 +1111,6 @@ fn try_bhasya_for_index(p: &mut Prakriya, i: usize) -> Option<()> {
         return None;
     }
 
-    let mut ishtavat = false;
     if next.is(S::Ric) {
         // HACK to avoid running these rules. The proper fix is to run this function once.
         if bha.has_tag(T::FlagPratipadikaTiLopa) {
@@ -988,7 +1120,6 @@ fn try_bhasya_for_index(p: &mut Prakriya, i: usize) -> Option<()> {
         p.run_at(Varttika("6.4.155.1"), i, |t| {
             t.add_tag(T::FlagPratipadikaTiLopa)
         });
-        ishtavat = true;
     }
 
     let bha = p.get(i)?;
@@ -996,49 +1127,8 @@ fn try_bhasya_for_index(p: &mut Prakriya, i: usize) -> Option<()> {
     let next = p.get(i_next)?;
     let taddhita = next.is_taddhita();
 
-    if next.is_any_taddhita(&[D::izWan, D::imanic, D::Iyasun]) || ishtavat {
-        if bha.has_text_in(&["sTUla", "dUra", "yuvan", "hrasva", "kzipra", "kzudra"]) {
-            // sTavizWa, ...
-            p.run_at("6.4.156", i, |t| {
-                // `rfind` to match the 'v' of `yuvan` instead of the 'y'.
-                let i_yan = t.text.rfind(|c| YAN.contains(c)).expect("ok");
-                t.text.replace_range(i_yan.., "");
-                let i_ac = t.text.find(|c| AC.contains(c)).expect("ok");
-                let c = t.get(i_ac).expect("ok");
-                t.set_at(i_ac, al::to_guna(c).expect("ok"));
-            });
-        } else if let Some(sub) = op::yatha(&bha.text, PRIYA_ADI, PRA_ADI) {
-            // priya -> prezWa, ...
-            p.run_at("6.4.157", i, op::text(sub));
-        } else if bha.has_text("bahu") {
-            // BUyAn, ...
-            let istha = p.has(i + 1, |t| t.is(D::izWan));
-            p.run("6.4.158", |p| {
-                p.set(i, |t| t.set_text("BU"));
-                if !istha {
-                    p.set(i + 1, |t| t.set_adi(""));
-                }
-            });
-            if istha {
-                // BUyizWa
-                op::insert_before("6.4.159", p, i + 1, A::yiw);
-            }
-        } else if bha.has_text("jya") && next.is(D::Iyasun) {
-            // jyAyas
-            p.run_at("6.4.160", i + 1, |t| t.set_adi("A"));
-        } else if bha.num_vowels() == 1 {
-            // srajizWa, srajIyas, ...
-            p.step("6.4.163");
-        } else {
-            // pawu -> pawizWa, pawiman, ...
-            p.run_at("6.4.155", i, op::ti(""));
-
-            let bha = p.get(i)?;
-            if bha.has_adi(HAL) && bha.is_laghu() && bha.text.contains('f') {
-                // pfTu -> praTizWa, praTiman, ...
-                p.run_at("6.4.161", i, |t| t.find_and_replace_text("f", "ra"));
-            }
-        }
+    if next.is_any_taddhita(&[D::izWan, D::imanic, D::Iyasun]) {
+        try_ishtha_iman_iyas_rules(p, i, i_next)?;
     } else if bha.has_text("pAd") {
         p.run_at("6.4.130", i, op::text("pad"));
     } else if bha.is(K::kvasu) || bha.has_u_in(&["kvasu~", "vasu~"]) {

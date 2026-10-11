@@ -450,15 +450,31 @@ impl Prakriya {
     /// - X has the pada-samjna;
     /// - there is a term Y with the pada-samjna such that X comes before Y and all terms between X
     ///   and Y are empty.
+    ///
+    /// Exception: a nama-dhatu base (e.g. `muRq` in `muRqa + Ric`) is followed by an empty sup, but
+    /// `Ric` still follows that sup, so the base does not end a pada. To find `Ric`, we look past
+    /// any agamas that come before it (e.g. `pu~k`). We also count `Ric` when it is present but
+    /// empty, since a later rule such as 6.4.51 may have deleted it; otherwise the base would
+    /// wrongly become a pada after that point (e.g. `p` in `tvA + p + Ric` would undergo 8.2.39).
+    /// Other empty terms are ignored.
+    ///
+    /// This exception applies to `Ric` only: `kyac`, `kyaN` and `kAmyac` attach to a subanta, so
+    /// their base is a pada.
     pub(crate) fn is_pada(&self, i: usize) -> bool {
         if let Some(t) = self.get(i) {
             if t.is_pada() {
                 true
             } else {
-                for t in &self.terms[i + 1..] {
+                for (k, t) in self.terms[i + 1..].iter().enumerate() {
                     if t.is_empty() {
                         if t.is_pada() {
-                            return true;
+                            // Only the empty terms so far. Skip empty terms and agamas, then
+                            // check what follows.
+                            let nic_follows = self.terms[i + 1 + k + 1..]
+                                .iter()
+                                .find(|t| !t.is_agama() && (!t.is_empty() || t.is_nic()))
+                                .map_or(false, |t| t.is_nic());
+                            return !nic_follows;
                         }
                     } else {
                         return false;

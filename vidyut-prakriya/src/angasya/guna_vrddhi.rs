@@ -256,7 +256,7 @@ fn try_nnit_vrddhi(p: &mut Prakriya, i_anga: usize, i_n: usize) -> Option<()> {
         if !al::is_vrddhi(antya) {
             p.run_at("7.2.115", i_anga, |t| t.try_antya_vrddhi());
         }
-    } else if anga.has_upadha('a') {
+    } else if anga.has_upadha('a') && !anga.has_tag(T::FlagSamjnaPurvaka) {
         if anga.has_u_in(&["kamu~\\", "wuvama~"]) {
             // akAmi, avAmi
             p.step(Varttika("7.3.34.1"))
