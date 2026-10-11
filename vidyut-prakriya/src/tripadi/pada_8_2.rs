@@ -399,7 +399,11 @@ fn try_ha_adesha(p: &mut Prakriya) -> Option<()> {
                 } else if dhatu.has_text("Ah") {
                     p.run_at("8.2.35", i, op::antya("T"));
                 } else if dhatu.has_adi('d') {
-                    p.run_at("8.2.32", i, op::antya("G"));
+                    if !dhatu.has_u_in(&["dfha~", "dfhi~"])  { // 7.2.20 nipatana for dfQa
+                        p.run_at("8.2.32", i, op::antya("G"));
+                    } else {
+                        p.step(Rule::Anyatra("nipAtana-vivakzA, dAderDAtorGaH 8.2.32 ❌, https://ashtadhyayi.com/sutraani/7.2.20"));
+                    }
                 }
             }
             // If no change was made, use the default.
@@ -519,7 +523,8 @@ fn per_term_1b(p: &mut Prakriya) -> Option<()> {
             None => p.is_pada(i),
         };
 
-        if x.has_adi(BASH) && x.has_antya(JHAZ) && x.is_ekac() && x.is_dhatu() && if_y {
+        //Exception for draQa (which is nipata by 7.2.20)
+        if x.has_adi(BASH) && x.has_antya(JHAZ) && x.is_ekac() && x.is_dhatu() && !x.has_text("draQ") && if_y {
             let sub = BASH_TO_BHAZ
                 .get_or_init(|| map("baS", "Baz"))
                 .get(x.adi()?)?;

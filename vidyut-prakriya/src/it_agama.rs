@@ -171,16 +171,16 @@ impl<'a> ItPrakriya<'a> {
     }
 
     // Optionally blocks it-Agama.
-    fn optional_try_block(&mut self, rule: impl Into<Rule>) {
+    fn optional_try_block(&mut self, rule: impl Into<Rule>) -> bool {
         let rule = rule.into();
         if !self.done {
-            let ret = self.p.optionally(rule, |rule, p| {
-                p.step(rule);
-            });
+            let ret = !self.p.optionally(rule, |_, _| {});
             if ret {
+                self.p.step(rule);
                 self.done = true;
             }
         }
+        self.done
     }
 }
 
@@ -492,7 +492,7 @@ fn run_valadau_ardhadhatuke_before_attva_for_term(ip: &mut ItPrakriya) -> Option
         let anga = ip.anga();
         if anga.has_text("Svi") || anga.has_tag(T::Idit) {
             ip.try_block("7.2.14");
-        } else if is_ever_vet(anga) {
+        } else if is_ever_vet(anga) && !anga.has_u("Sasu~") { // See 7.2.19
             ip.try_block("7.2.15");
         } else if anga.has_u_in(&["ruza~", "ama~", "YitvarA~\\", "svana~"])
             || (anga.has_u("Guzi~r") && ip.has_upasarga_in(&[U::sam]))
@@ -504,6 +504,15 @@ fn run_valadau_ardhadhatuke_before_attva_for_term(ip: &mut ItPrakriya) -> Option
             } else {
                 ip.optional_try_block(code);
             }
+        } else if anga.has_u_in(&["dfha~", "dfhi~"]) {
+            let blocked = ip.optional_try_block("7.2.20");
+            if blocked && ip.anga().has_u("dfhi~") {
+                ip.p.run_at("7.2.20.1", ip.i_anga, op::text("dfh"));
+            }
+
+
+        } else if anga.has_u_in(&["YiDfzA~", "Sasu~"]) {
+            ip.optional_try_block("7.2.19");
         }
 
         let anga = ip.anga();
@@ -516,7 +525,7 @@ fn run_valadau_ardhadhatuke_before_attva_for_term(ip: &mut ItPrakriya) -> Option
                 // and hence the "!" before the call
                 can_block = !ip.optional_try_add("7.2.17");
             }
-            if can_block {
+            if can_block && !ip.anga().has_u("YiDfzA~") { // See 7.2.19
                 ip.try_block("7.2.16");
             }
         } else if anga.has_u_in(&["wuvama~", "Svasa~"]) {
@@ -530,7 +539,7 @@ fn run_valadau_ardhadhatuke_before_attva_for_term(ip: &mut ItPrakriya) -> Option
                 ip.optional_try_block("7.2.25");
             }
         }
-        // skipped: 7.2.18 - 22.
+        // skipped: 7.2.18,20-22.
     }
 
     let anga = ip.anga();
@@ -593,7 +602,7 @@ fn run_valadau_ardhadhatuke_before_attva_for_term(ip: &mut ItPrakriya) -> Option
             } else if ip.p.has_tag(PT::FlagHasSetSic) {
                 // Do nothing; the control flow will fall through and pick up 7.2.35 further below.
             } else {
-                ip.optional_try_block("7.2.44")
+                ip.optional_try_block("7.2.44");
             }
         } else if (n.last().is_lin_lakara() || n.last().is(V::sic)) && last.is_atmanepada() {
             let vr_rt = anga.has_u_in(&["vfN", "vfY"]) || anga.has_antya('F');

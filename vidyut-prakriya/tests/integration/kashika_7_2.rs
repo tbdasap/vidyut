@@ -522,6 +522,19 @@ fn sutra_7_2_16() {
 }
 
 #[test]
+fn sutra_7_2_19() {
+    let drsh = d("YiDfzA~", Svadi);
+    assert_has_krdanta(&[], &drsh, Krt::kta, &["Dfzwa", "Darzita"]);
+    assert_has_krdanta(&[], &d("Sasu~", Svadi), Krt::kta, &["Sasta", "Sasita"]);
+}
+
+
+#[test]
+fn sutra_7_2_20() {
+    let drh = d("dfha~", Svadi);
+    assert_has_krdanta(&[], &drh, Krt::kta, &["dfQa", "dfhita"]);
+}
+#[test]
 fn sutra_7_2_23() {
     assert_has_krdanta(&[], &d("Guzi~r", Bhvadi), Krt::kta, &["Guzwa", "Guzita"]);
     assert_has_krdanta(
