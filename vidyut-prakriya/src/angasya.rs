@@ -1552,12 +1552,14 @@ pub fn try_cani_rules(p: &mut Prakriya) {
         //       needs to follow some of the rules given below. In this implementation
         //       dvitva creates 3 abhyasta terms and we apply the rules
         //       applicable to the upadha!
-        //       Eg. undhi
+        //       Eg. UrRuY eDa
         let first_abhyasta = p.get(i_first_abhyasta)?;
         if first_abhyasta.has_upadha(AC) {
+            // dhatu: UrRuY
             let sub = al::to_hrasva(first_abhyasta.upadha()?)?;
             p.run_at("7.4.1", i_first_abhyasta, op::upadha_char(&sub));
         } else if first_abhyasta.len() == 1 && first_abhyasta.has_antya(AC) {
+            // dhatu: eDa
             let sub = al::to_hrasva(first_abhyasta.antya()?)?;
             p.run_at("7.4.1", i_first_abhyasta, op::antya_char(&sub));
         }

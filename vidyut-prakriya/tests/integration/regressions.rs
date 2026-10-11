@@ -628,6 +628,15 @@ fn test_asa_nic_lun() {
         Vacana::Eka,
         &["Asisat", "Asisata"]
     );
+    assert_has_tinantas!(
+        &[],
+        &nic(&d("UrRuY", Adadi)),
+        Lun,
+        Purusha::Prathama,
+        Vacana::Eka,
+        true, // skip_at_agama = true for mAN
+        &["urRInavat", "urRInavata"]
+    );
 }
 
 #[test]
