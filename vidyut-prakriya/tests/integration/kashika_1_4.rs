@@ -158,15 +158,16 @@ fn sutra_1_4_14() {
     assert_has_sup_1p("brAhmaRa", Pum, &["brAhmaRAH"]);
 }
 
-#[ignore]
 #[test]
 fn sutra_1_4_15() {
-    // TODO: 8.2.2 to make na-lopa siddha
+    // The final `n` is deleted early (see `try_na_lopa_before_kya`) so that 7.4.25 and 7.4.33
+    // can lengthen the stem.
     let rajiya = Dhatu::nama(p("rAjan"), Some(Sanadi::kyac));
     assert_has_tip(&[], &rajiya, Lat, &["rAjIyati"]);
 
+    // kyaN is Nit, so only atmanepada forms are possible.
     let rajaya = Dhatu::nama(p("rAjan"), Some(Sanadi::kyaN));
-    assert_has_tip(&[], &rajaya, Lat, &["rAjAyate"]);
+    assert_has_ta(&[], &rajaya, Lat, &["rAjAyate"]);
 
     let varmaya = Dhatu::nama(p("carman"), None);
     assert_has_tip(&[], &varmaya, Lat, &["carmAyati"]);

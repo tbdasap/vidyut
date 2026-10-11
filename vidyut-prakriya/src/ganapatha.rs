@@ -1556,7 +1556,9 @@ pub(crate) const LOHITADI: GanapathaEntry = GanapathaEntry::akrti(
     33,
     "3.1.13",
     &[
-        "lohita", "carita", "nIla", "Pena", "madra", "hari", "dAsa", "man",
+        // `carman` and `varman` are not in the traditional list but belong to this akrti-gana
+        // (cf. the examples for 1.4.15: carmAyate, carmAyati).
+        "lohita", "carita", "carman", "varman", "nIla", "Pena", "madra", "hari", "dAsa", "man",
     ],
 );
 

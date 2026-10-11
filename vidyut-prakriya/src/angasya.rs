@@ -1280,6 +1280,27 @@ fn try_cani_before_guna(p: &mut Prakriya, is_lun: bool) {
     });
 }
 
+/// Deletes the final `n` of an `n`-final stem before `kyac`, `kyaN`, or `kyaz`.
+///
+/// By 1.4.15 (naH kye), such a stem is `pada` before these pratyayas, so 8.2.7 deletes its `n`.
+/// But 8.2.7 is part of the tripadi, which comes after the lengthening in 7.4.25 (kyaN, ...) and
+/// 7.4.33 (kyac), and those rules need to see the final `a` (rAja + kyac -> rAjIyati). So, apply
+/// the lopa here, as if it were siddha.
+///
+/// Stems marked `idit` are skipped. These are nipatana stems such as `udann` (see 7.4.34) that
+/// keep a final `n` on purpose.
+fn try_na_lopa_before_kya(p: &mut Prakriya) {
+    for i in 0..p.len() {
+        let is_n_stem = p.has(i, |t| t.is_pratipadika() && t.has_antya('n') && !t.has_tag(T::idit));
+        let kya_follows = p
+            .next_not_empty(i)
+            .map_or(false, |j| p.has(j, |t| t.is_kya()));
+        if is_n_stem && kya_follows {
+            p.run_at("8.2.7", i, op::antya(""));
+        }
+    }
+}
+
 /// Anga changes with sarva/krt pratyaya. (7.4.21 - 7.4.33)
 fn try_anga_changes_for_sarva_krt(p: &mut Prakriya) {
     option_block_iter(p, |p, i| {
@@ -1595,6 +1616,8 @@ pub fn run_before_dvitva(p: &mut Prakriya, is_lun: bool, skip_at_agama: bool) ->
     // Must apply again after guna for aBUv + t -> aBUt.
     ac_sandhi::try_lopo_vyor_vali(p);
 
+    // Must precede 7.4.25 and 7.4.33, which need the final vowel of the stem.
+    try_na_lopa_before_kya(p);
     try_anga_changes_for_sarva_krt(p);
     try_an_pratyaya_rules(p);
 
