@@ -287,6 +287,7 @@ fn try_dvitva(rule: Code, p: &mut Prakriya, i_dhatu: usize) -> Option<()> {
 ///
 /// - `i` should point to a dhatu.
 fn run_at_index(p: &mut Prakriya, i: usize) -> Option<()> {
+    let is_kvasu = p.find_next_where(i, |t| t.has_u("kvasu~")).is_some();
     let dhatu = p.get_mut(i)?;
     debug_assert!(dhatu.is_dhatu());
 
@@ -294,6 +295,17 @@ fn run_at_index(p: &mut Prakriya, i: usize) -> Option<()> {
     if dhatu.has_tag(T::FlagForceDvittva) {
         dhatu.remove_tag(T::FlagForceDvittva);
         try_dvitva("3.2.178", p, i);
+        return Some(());
+    }
+    let dasha_adi = &["dASf~^", "zaha~\\", "mi\\ha~"];
+    if dhatu.has_u_in(dasha_adi) && is_kvasu {
+        if dhatu.has_u("mi\\ha~") {
+            p.run_at("6.1.12", i,  op::text("mIQ"));
+        } else if dhatu.has_u("zaha~\\") {
+            p.run_at("6.1.12", i,  op::text("sAh"));
+        } else {
+            p.step("6.1.12");
+        }
         return Some(());
     }
     let jaksh_adi = &[

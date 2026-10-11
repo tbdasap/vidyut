@@ -153,6 +153,14 @@ fn sutra_6_1_11() {
 }
 
 #[test]
+fn sutra_6_1_12() {
+    assert_has_krdanta(&[], &d("dASf~^", Bhvadi), Krt::kvasu, &["dASvas"]);
+    assert_has_krdanta(&[], &d("zaha~\\", Bhvadi), Krt::kvasu, &["sAhvas"]);
+    assert_has_krdanta(&[], &d("mi\\ha~", Bhvadi), Krt::kvasu, &["mIQvas"]);
+
+}
+
+#[test]
 fn sutra_6_1_15() {
     let vac = d("va\\ca~", Adadi);
     assert_has_krdanta(&[], &vac, Krt::kta, &["ukta"]);
