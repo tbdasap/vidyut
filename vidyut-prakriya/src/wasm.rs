@@ -131,11 +131,18 @@ fn to_web_prakriyas(prakriyas: &[Prakriya]) -> Vec<WebPrakriya> {
 // For now, mula-dhatus only.
 #[derive(Serialize, Deserialize)]
 struct DhatuArgs {
-    aupadeshika: String,
-    gana: Gana,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    aupadeshika: Option<String>,
+    gana: Option<Gana>,
     antargana: Option<Antargana>,
     sanadi: Vec<Sanadi>,
     prefixes: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pratipadika: Option<Box<PratipadikaArgs>>,
+    /// For nama-dhatus only: the *sanadi pratyaya* that follows the pratipadika directly (e.g.
+    /// `kyac`, `kyaN`, `kAmyac`, `Ric`). If `None`, the rules in 3.1 choose it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    nama_sanadi: Option<Sanadi>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -205,12 +212,53 @@ pub type Result<T> = std::result::Result<T, Error>;
 
 impl DhatuArgs {
     fn into_rust(self) -> Result<Dhatu> {
-        let aupadeshika = Slp1String::from(self.aupadeshika)?;
-        let mut dhatu = match self.antargana {
-            Some(antargana) => Dhatu::mula_with_antargana(aupadeshika, self.gana, antargana),
-            None => Dhatu::mula(aupadeshika, self.gana),
-        };
+        let mut dhatu:Dhatu;
+        if let Some(aupadeshika) = self.aupadeshika {
+            let aupadeshika_slp = Slp1String::from(aupadeshika)?;
+            if self.gana == None {
+                error(&format!("[vidyut] Missing gana"));
+                return Err(Error::missing_required_field("gana"));
+            }
+            let gana = self.gana.unwrap();
+            dhatu = match self.antargana {
+                Some(antargana) => Dhatu::mula_with_antargana(aupadeshika_slp, gana, antargana),
+                None => Dhatu::mula(aupadeshika_slp, gana),
+            }
+        } else if let Some(pratipadikaargs) = self.pratipadika {
+            // debug(&format!("[vidyut] Debugging 001"));
+            let pratipadika = match *pratipadikaargs {
+                PratipadikaArgs {
+                    basic: Some(basic),
+                    nyap: None,
+                    krdanta: None,
+                    taddhitanta: None,
+                } => Pratipadika::basic(Slp1String::from(basic)?),
+                PratipadikaArgs {
+                    basic: None,
+                    nyap: Some(nyap),
+                    krdanta: None,
+                    taddhitanta: None,
+                } => Pratipadika::nyap(Slp1String::from(nyap).expect("ok")),
+                PratipadikaArgs {
+                    basic: None,
+                    nyap: None,
+                    krdanta: Some(krt),
+                    taddhitanta: None,
+                } => Pratipadika::Krdanta(Box::new(krt.into_rust()?)),
+                _ => {
+                    error(&format!("[vidyut] Error: invalid pratipadika for nama-dhatu"));
+                    return Err(Error::missing_required_field(
+                        "pratipadika (exactly one of basic, nyap, krdanta)",
+                    ));
+                }
+            };
 
+            dhatu = Dhatu::nama(pratipadika, self.nama_sanadi);
+        } else {
+            error(&format!("[vidyut] Error: pratipadika or aupadeshika required"));
+            return Err(Error::missing_required_field("pratipadika or aupadeshika required"));
+        }
+        // debug(&format!("[vidyut] Debugging: dhatu --> {:?}", dhatu));
         dhatu = dhatu
             .with_prefixes(&self.prefixes)
             .with_sanadi(&self.sanadi);

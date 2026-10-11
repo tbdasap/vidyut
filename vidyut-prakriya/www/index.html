@@ -61,6 +61,8 @@
     <li><a class="py-2 mr-4" href="#" :class="tab('about')" @click.prevent="setTab('about')">About</a></li>
     <li><a class="py-2 mr-4" href="#" :class="tab('dhatu')"
         @click.prevent="setTab('dhatu')" x-text="deva('DAtavaH')"></a></li>
+    <li><a class="py-2 mr-4" href="#" :class="tab('namadhatu')"
+           @click.prevent="setTab('namadhatu')" x-text="deva('nAmaDAtavaH')"></a></li>
     <li><a class="py-2 mr-4" href="#" :class="tab('subanta')"
         @click.prevent="setTab('subanta')" x-text="deva('subantAni')"></a></li>
     <!-- <li><a class="py-2 mr-4" href="#" :class="tab('taddhita')"
@@ -69,7 +71,7 @@
   </ul>
   <hr class="mb-4">
 
-  <!-- Dhatu select tab + tinantas -->
+  <!-- Dhatu select tab -->
   <section x-show="activeTab === 'dhatu'">
     <div x-show="!activeDhatu">
       <p class="my-4">Click on a dhatu to see its forms. Click on a form to see its prakriya.</p>
@@ -88,10 +90,39 @@
       </ol>
     </div>
     <p x-show="dhatus.length === 0">Loading &hellip;</p>
-      <template x-if="activeDhatu">
+  </section>
+
+  <!-- Namadhatu select tab. The list comes from static/data/namadhatu.tsv. -->
+  <section x-show="activeTab === 'namadhatu'">
+    <div x-show="!activeNamadhatu">
+      <p class="my-4">Click on a nAmaDAtu to see its forms. Click on a form to see its prakriya.</p>
+      <input type="text" x-model="namadhatuFilter" class="w-full border p-1 my-2"
+        placeholder="Type query (पुत्र, putra, etc.)"/>
+      <ol>
+        <template x-for="d in filteredNamadhatus()">
+          <li class="my-1">
+            <a href="#" @click.prevent="setActiveNamadhatu(d.code)" class="block hover:bg-slate-50 p-1 text-lg">
+              <span class="bg-slate-100 text-slate-700 rounded p-1" x-text="deva(d.code)"></span>
+              <span class="text-red-700" x-text="deva(d.pratipadika)"></span>
+              <span class="bg-blue-100 text-blue-800 rounded p-1 text-base"
+                x-text="d.namaSanadi ? deva(d.namaSanadi) : deva('(3.1)')"></span>
+              <span class="text-slate-600" x-text="deva(d.artha)"></span>
+            </a>
+          </li>
+        </template>
+      </ol>
+    </div>
+    <p x-show="namadhatuStatus === 'loading'">Loading &hellip;</p>
+    <p x-show="namadhatuStatus === 'missing'">Could not load the nAmaDAtu list (static/data/namadhatu.tsv).</p>
+    <p x-show="namadhatuStatus === 'ready' && namadhatus.length === 0">The nAmaDAtu list is empty.</p>
+  </section>
+
+  <!-- Selected dhatu or namadhatu: prakriya, tinantas, and krdantas -->
+  <section x-show="activeTab === 'dhatu' || activeTab === 'namadhatu'">
+      <template x-if="currentEntry()">
       <div>
-        <button class="bg-slate-600 text-white rounded p-2 hover:bg-slate-800" @click="clearActiveDhatu">
-          &times; <span x-text="deva(activeDhatu.aupadeshika)"></span>
+        <button class="bg-slate-600 text-white rounded p-2 hover:bg-slate-800" @click="clearActiveEntry">
+          &times; <span x-text="deva(currentEntry().title)"></span>
         </button>
         <template x-if="activePada">
           <button class="bg-slate-600 text-white rounded p-2 hover:bg-slate-800" @click="clearActivePada">
@@ -99,8 +130,8 @@
           </button>
         </template>
         <header class="text-center">
-          <span class="font-bold text-2xl" x-text="deva(activeDhatu.aupadeshika)"></span>
-          <span class="font-bold text-1xl opacity-60" x-text="'(' + deva(activeDhatu.artha) + ')'"></span>
+          <span class="font-bold text-2xl" x-text="deva(currentEntry().title)"></span>
+          <span class="font-bold text-1xl opacity-60" x-text="'(' + deva(currentEntry().artha) + ')'"></span>
         </header>
 
         <template x-if="dhatuPrakriya">
@@ -171,7 +202,8 @@
               <option :value="Prayoga.Karmani" x-text="deva('karmaRi')"></option>
             </select>
 
-            <span class="p-2 bg-white rounded border">
+            <!-- The library does not yet apply extra sanadis after a nama-dhatu's own sanadi. -->
+            <span class="p-2 bg-white rounded border" x-show="currentEntry().kind !== 'nama'">
             <label x-text="deva('sanAdi')"></label>
             <select  class="bg-blue-100 rounded text-blue-800"  x-model="sanadi">
               <option value="">(none)</option>
@@ -203,10 +235,10 @@
 
           <template x-for="la in createAllTinantas()">
             <section>
-              <h1 :class="['luN', 'laN', 'lfN'].includes(to_slp1(la.title)) && skipAtAgama ? 'text-2xl font-bold bg-orange-100 my-4' : 'text-2xl font-bold my-4'" x-text="la.title"></h1>
+              <h1 :class="['luN', 'laN'].includes(to_slp1(la.title)) && skipAtAgama ? 'text-2xl font-bold bg-orange-100 my-4' : 'text-2xl font-bold my-4'" x-text="la.title"></h1>
 
               <template x-if="la.Parasmaipada">
-                <table :class="['luN', 'laN', 'lfN'].includes(to_slp1(la.title)) && skipAtAgama ? 'w-full my-4 text-left table-fixed text-xl border-4 border-orange-100': 'w-full my-4 text-left table-fixed text-xl border'" >
+                <table :class="['luN', 'laN'].includes(to_slp1(la.title)) && skipAtAgama ? 'w-full my-4 text-left table-fixed text-xl border-4 border-orange-100': 'w-full my-4 text-left table-fixed text-xl border'" >
                   <template x-for="row in la.Parasmaipada">
                     <tr>
                       <template x-for="cell in row">
@@ -229,7 +261,7 @@
               </template>
 
               <template x-if="la.Atmanepada">
-                <table :class="['luN', 'laN', 'lfN'].includes(to_slp1(la.title)) && skipAtAgama ? 'w-full my-4 text-left table-fixed text-xl border-4 border-orange-100': 'w-full my-4 text-left table-fixed text-xl border'" >
+                <table :class="['luN', 'laN'].includes(to_slp1(la.title)) && skipAtAgama ? 'w-full my-4 text-left table-fixed text-xl border-4 border-orange-100': 'w-full my-4 text-left table-fixed text-xl border'" >
                   <template x-for="row in la.Atmanepada">
                     <tr>
                       <template x-for="cell in row">
@@ -284,7 +316,6 @@
         </div>
       </template>
   </section>
-
   <!-- Subanta select tab -->
   <section x-show="activeTab === 'subanta'">
     <div x-show="!supActivePratipadika">

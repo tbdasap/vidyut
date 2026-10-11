@@ -23,6 +23,14 @@ PRIOR_KRDANTA_OUTPUT:=krdantas_main.txt
 ## Eg. make regression_test OUTPUT_SCHEME=Slp1
 OUTPUT_SCHEME ?= Devanagari
 
+
+
+### Setup Section
+
+## Assumes npm installed already
+dev_setup:
+	cd tests/js && npm install --save-dev vitest jsdom
+
 ### Build section
 # -----
 
@@ -143,6 +151,7 @@ wasm_release:
 # will not be optimized.
 wasm_dev:
 	wasm-pack build --target web --debug -- --features serde
+	wasm-pack build --target nodejs --out-dir tests/js/pkg-node --debug -- --features serde
 
 # Builds a simple web debugger.
 debugger:

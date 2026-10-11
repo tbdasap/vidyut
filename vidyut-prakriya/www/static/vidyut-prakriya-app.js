@@ -78,8 +78,10 @@ function parseDhatus(vidyut, tsvText) {
                 normalDhatu = vidyut.deriveDhatus({ aupadeshika, gana })[0].text
             }
             dhatus.push({
+                kind: "mula",
                 code,
                 aupadeshika,
+                title: aupadeshika,
                 aupadeshikaNoSvaras: removeSlpSvaras(aupadeshika),
                 normalDhatu,
                 gana,
@@ -88,7 +90,82 @@ function parseDhatus(vidyut, tsvText) {
             });
         }
     });
+    // Add kandvadi gana dhatus here
+    let i = 0;
+   [["kaRqUY", "gAtraviGarzaRe"],
+       ["mantu", "aparADe"],
+       ["valgu", "pUjAmADuryayoH"],
+       ["asu", "upatApe"],
+       ["mahIN", "pUjAyAm"],
+       ["lew", "DOrtye pUrvaBAve svapne ca"],
+       ["low", "DOrtye pUrvaBAve svapne ca"],
+       ["lelA", "dIptO"],
+       ["iraY", "IrzyAyAm"],
+       ["iraj", "IrzyAyAm"],
+       ["iraY", "IrzyAyAm"]
+   ].forEach((x) => {
+       i++;
+       let code = `kaRqvAdi-${i}`;
+       dhatus.push({
+           kind: "mula",
+           code,
+           aupadeshika: x[0],
+           title: x[0],
+           aupadeshikaNoSvaras: removeSlpSvaras(x[0]),
+           normalDhatu: "",
+           gana: Gana.Kandvadi,
+           antargana: "",
+           artha: x[1]
+       })
+   })
     return dhatus;
+}
+
+// Parse a namadhatu list (namadhatu.tsv) into separate objects.
+//
+// The TSV has the columns `code`, `pratipadika`, `sanadi`, `artha`. `sanadi` is the sanadi pratyaya
+// that follows the pratipadika directly (kyac, kyaN, kAmyac, Ric), or "-" if the rules in 3.1
+// should choose it.
+function parseNamadhatus(vidyut, tsvText) {
+    let namadhatus = [];
+    tsvText.split(/\r?\n/).forEach((line) => {
+        const [code, pratipadika, sanadi, artha] = line.split(/\t/);
+        // Ignore TSV header, which is just the string "code".
+        if (!code || code === 'code' || !pratipadika) {
+            return;
+        }
+        const namaSanadi = (!sanadi || sanadi === "-") ? null : sanadi;
+        if (namaSanadi !== null && Sanadi[namaSanadi] === undefined) {
+            console.warn(`namadhatu ${code}: unknown sanadi "${namaSanadi}"; skipping.`);
+            return;
+        }
+
+        // Used only to make the list searchable by the derived dhatu (e.g. putrIya).
+        let normalDhatu = "";
+        try {
+            const prakriyas = vidyut.deriveDhatus({
+                pratipadika: { basic: pratipadika },
+                namaSanadi: namaSanadi === null ? null : Sanadi[namaSanadi],
+            });
+            if (prakriyas.length > 0) {
+                normalDhatu = prakriyas[0].text;
+            }
+        } catch (e) {
+            console.warn(`namadhatu ${code}: could not derive a dhatu`, e);
+        }
+
+        namadhatus.push({
+            kind: "nama",
+            code,
+            pratipadika,
+            pratipadikaNoSvaras: removeSlpSvaras(pratipadika),
+            namaSanadi,
+            title: namaSanadi === null ? pratipadika : `${pratipadika} + ${namaSanadi}`,
+            normalDhatu,
+            artha: artha || "",
+        });
+    });
+    return namadhatus;
 }
 
 // ===================================================
@@ -98,6 +175,7 @@ function parseDhatus(vidyut, tsvText) {
 // What to call these params in the URL.
 const Params = {
     Dhatu: "dhatu",
+    Namadhatu: "namadhatu",
     SupActivePratipadika: "supActivePratipadika",
     Tab: "tab",
     DhatuPada: "pada",
@@ -163,6 +241,14 @@ const App = () => ({
     // The prakriya for the selected pada.
     dhatuPrakriya: null,
 
+    // Namadhatus
+    // ----------
+    namadhatus: [],
+    // "loading", "ready", or "missing" (if namadhatu.tsv could not be loaded).
+    namadhatuStatus: "loading",
+    // The selected namadhatu.
+    activeNamadhatu: null,
+
     // Subantas
     // --------
     supActivePratipadika: null,
@@ -180,6 +266,8 @@ const App = () => ({
     sanadi: null,
     // A filter to apply to the dhatu list.
     dhatuFilter: null,
+    // A filter to apply to the namadhatu list.
+    namadhatuFilter: null,
     // A filter to apply to the sup list.
     supFilter: null,
     // Skip AtAgama
@@ -210,13 +298,14 @@ const App = () => ({
         console.log("Initialized vidyut-prakriya WASM bindings.");
 
         this.dhatus = parseDhatus(this.vidyut, dhatupatha);
+        await this.loadNamadhatus();
 
         // TODO: set state earlier. But, our current implemenation needs to
         // wait for the dhatus to load so that we can set activeDhatu.
         this.readUrlState();
 
         // Save important properties to the URL when they change.
-        const watched = ['activeDhatu', 'activeTab', 'sanadi', 'prayoga', 'upasarga', 'activePada', 'skipAtAgama', 'supActivePratipadika'];
+        const watched = ['activeDhatu', 'activeNamadhatu', 'activeTab', 'sanadi', 'prayoga', 'upasarga', 'activePada', 'skipAtAgama', 'supActivePratipadika'];
         watched.forEach(prop => {
             this.$watch(prop, () => this.updateUrlState());
         });
@@ -235,6 +324,7 @@ const App = () => ({
     readUrlState() {
         const params = new URLSearchParams(window.location.search);
         const dhatuCode = params.get(Params.Dhatu);
+        const namadhatuCode = params.get(Params.Namadhatu);
         const tab = params.get(Params.Tab);
         const prayoga = params.get(Params.Prayoga);
         const upasarga = params.get(Params.Upasarga);
@@ -262,6 +352,9 @@ const App = () => ({
         if (dhatuCode) {
             this.setActiveDhatu(dhatuCode);
         }
+        if (namadhatuCode) {
+            this.setActiveNamadhatu(namadhatuCode);
+        }
         if (supActivePratipadika) {
             this.supActivePratipadika = JSON.parse(supActivePratipadika);
             this.supParadigm = this.createSubantaParadigm();
@@ -280,6 +373,7 @@ const App = () => ({
             dhatuCode = this.activeDhatu.code;
         }
         setParam(url, Params.Dhatu, dhatuCode);
+        setParam(url, Params.Namadhatu, this.activeNamadhatu ? this.activeNamadhatu.code : null);
         setParam(url, Params.Tab, this.activeTab);
         setParam(url, Params.Prayoga, this.prayoga);
         setParam(url, Params.Sanadi, this.sanadi);
@@ -307,6 +401,61 @@ const App = () => ({
         this.createAllTinantas();
         // Scroll position might be off if the user has scrolled far down the dhatu list.
         window.scrollTo({ top: 0 });
+    },
+
+    // Load the (optional) list of namadhatus.
+    async loadNamadhatus() {
+        try {
+            const resp = await fetch("/static/data/namadhatu.tsv");
+            const namadhatu_text = await resp.text();
+            if (!resp.ok) {
+                console.warn(`Could not load namadhatu.tsv (HTTP ${resp.status}).`);
+                this.namadhatuStatus = "missing";
+                return;
+            }
+            this.namadhatus = parseNamadhatus(this.vidyut, namadhatu_text);
+            this.namadhatuStatus = "ready";
+        } catch (e) {
+            console.warn("Could not load namadhatu.tsv.", e);
+            this.namadhatuStatus = "missing";
+        }
+    },
+
+    // Set the active namadhatu (and show its forms)
+    setActiveNamadhatu(s) {
+        this.activeNamadhatu = this.namadhatus.find(d => d.code === s) || null;
+        console.log("activeNamadhatu:", this.activeNamadhatu);
+        // Scroll position might be off if the user has scrolled far down the list.
+        window.scrollTo({ top: 0 });
+    },
+
+    // Clear the active namadhatu (and show the full namadhatu list).
+    clearActiveNamadhatu() {
+        // As in `clearActiveDhatu`, clear the entry first.
+        this.activeNamadhatu = null;
+        this.sanadi = null;
+        this.prayoga = null;
+        this.skipAtAgama = false;
+        this.clearActivePada();
+    },
+
+    // Returns the dhatu or namadhatu that is selected on the current tab, if any.
+    currentEntry() {
+        if (this.activeTab === 'dhatu') {
+            return this.activeDhatu;
+        } else if (this.activeTab === 'namadhatu') {
+            return this.activeNamadhatu;
+        }
+        return null;
+    },
+
+    // Clear the active dhatu or namadhatu, depending on the current tab.
+    clearActiveEntry() {
+        if (this.activeTab === 'namadhatu') {
+            this.clearActiveNamadhatu();
+        } else {
+            this.clearActiveDhatu();
+        }
     },
 
     // Set the active pada (and show its prakriya)
@@ -343,6 +492,15 @@ const App = () => ({
         // Reset the prakriya so that we don't display a krt pratyaya for tin, etc.
         // The proper fix is to have separate prakriyas for each tab.
         this.clearActivePada();
+        // The dhatu and namadhatu tabs share these options, which might not make sense for the
+        // other kind of dhatu. So, reset them when moving between those two tabs.
+        const kinds = ['dhatu', 'namadhatu'];
+        if (kinds.includes(this.activeTab) && kinds.includes(s) && this.activeTab !== s) {
+            this.sanadi = null;
+            this.upasarga = null;
+            this.prayoga = null;
+            this.skipAtAgama = false;
+        }
         this.activeTab = s;
     },
 
@@ -375,6 +533,25 @@ const App = () => ({
         }
     },
 
+    /** A filtered list of namadhatus according to a user query. */
+    filteredNamadhatus() {
+        if (this.namadhatuFilter !== null) {
+            const slpQuery = Sanscript.t(this.namadhatuFilter, 'devanagari', 'slp1');
+            const hkQuery = Sanscript.t(this.namadhatuFilter, 'hk', 'slp1');
+            return this.namadhatus.filter(d =>
+                d.code.includes(slpQuery)
+                || d.pratipadikaNoSvaras.includes(slpQuery)
+                || d.artha.includes(slpQuery)
+                || d.normalDhatu.includes(slpQuery)
+                || d.pratipadikaNoSvaras.includes(hkQuery)
+                || d.artha.includes(hkQuery)
+                || d.normalDhatu.includes(hkQuery)
+            );
+        } else {
+            return this.namadhatus;
+        }
+    },
+
     filteredSupPratipadikas() {
         if (this.supFilter !== null) {
             const slpQuery = Sanscript.t(this.supFilter, 'devanagari', 'slp1');
@@ -389,7 +566,7 @@ const App = () => ({
 
     display_dhatu_form(lakara) {
         console.log("lakara =", lakara);
-        return (['luN', 'laN', 'lfN'].includes(this.to_slp1(lakara)) && this.skipAtAgama ? this.deva('mA') : "");
+        return (['luN', 'laN'].includes(this.to_slp1(lakara)) && this.skipAtAgama ? this.deva('mA') : "");
     },
     createPrakriya() {
         if (!this.activePada) {
@@ -402,7 +579,8 @@ const App = () => ({
         if (pada.type === "tinanta") {
             if (this.skipAtAgama) {
                 // Undo the mA before attempting the prakriya
-                target_text = pada.text.replace("mA ", "");
+                target_text = pada.text.replace("mA ", "").replace(" sma ", "").replace("[sma] ","");
+                console.log("target_text =", target_text);
                 // pada.text = target_text;
             }
             allPrakriyas = this.vidyut.deriveTinantas(pada.args);
@@ -587,7 +765,8 @@ const App = () => ({
         let vacanas = Object.values(Vacana).filter(Number.isInteger);
         let skipAtAgama = this.skipAtAgama;
         let paradigm = [];
-        let lakaraAtAgama = [Lakara.Lun, Lakara.Lan, Lakara.Lrn].includes(+lakara);
+        let lakaraAtAgama = [Lakara.Lun, Lakara.Lan].includes(+lakara);
+        let includeSma = [Lakara.Lan].includes(+lakara);
         for (const purusha in purushas) {
             let row = [];
             for (const vacana in vacanas) {
@@ -610,7 +789,7 @@ const App = () => ({
                     }
                     seen.add(p.text);
                     cell.push({
-                        text: lakaraAtAgama && skipAtAgama ? "mA " + p.text : p.text,
+                        text: lakaraAtAgama && skipAtAgama ? "mA " + (includeSma ? " sma " : "[sma] ")  + p.text : p.text,
                         type: "tinanta",
                         args
                     });
@@ -710,6 +889,7 @@ const App = () => ({
             { text: "eka", linga: Linga.Pum, vacana: Vacana.Eka },
             { text: "dvi", linga: Linga.Pum, vacana: Vacana.Dvi },
             { text: "tri", linga: Linga.Pum, vacana: Vacana.Bahu },
+            { text: "zaz", linga: Linga.Pum, vacana: Vacana.Bahu },
             {
                 text: "senAnI (kvip)",
                 linga: Linga.Pum,
@@ -784,6 +964,14 @@ const App = () => ({
                 krdanta: {
                     dhatu: this.dhatus.find( d => d.code === "01.0990"),
                     krt: Krt.kvasu
+                }
+            },
+            {
+                text: "antaryAmin (Rini)",
+                linga: Linga.Pum,
+                krdanta: {
+                    dhatu: Object.assign({},this.dhatus.find( d => d.code === "01.1031"), {prefixes: ["antar"]}),
+                    krt: Krt.Rini
                 }
             },
             { text: "u", linga: Linga.Stri },
@@ -861,6 +1049,14 @@ const App = () => ({
                     unadi: Unadi.kvip,
                 },
                 vacana: Vacana.Bahu
+            },
+            {
+                text: "akzara (uRAdi)",
+                linga: Linga.Napumsaka,
+                krdanta: {
+                    dhatu: this.dhatus.find( d => d.code === "05.0020"),
+                    unadi: Unadi.sara,
+                },
             },
             {
                 text: "Danuz (uRAdi)",
@@ -1014,22 +1210,35 @@ const App = () => ({
     },
 
 
+    /// Creates the dhatu argument for vidyut-prakriya from a dhatu or namadhatu entry.
+    buildDhatuArgs(entry, prefixes, sanadi) {
+        if (entry.kind === "nama") {
+            return {
+                pratipadika: { basic: entry.pratipadika },
+                namaSanadi: entry.namaSanadi === null ? null : Sanadi[entry.namaSanadi],
+                prefixes,
+                sanadi,
+            };
+        }
+        return {
+            aupadeshika: entry.aupadeshika,
+            gana: entry.gana,
+            antargana: entry.antargana,
+            prefixes,
+            sanadi,
+        };
+    },
+
     /// Creates a grid of krdantas to show for a specific dhatu.
     createKrdantas() {
-        if (this.activeDhatu === null) {
+        const entry = this.currentEntry();
+        if (!entry) {
             return [];
         }
 
-        const mula = this.activeDhatu;
         const prefixes = this.upasarga ? splitIfComma(this.upasarga) : [];
         const sanadi = this.sanadi ? splitIfComma(this.sanadi).map(sanadi => Sanadi[sanadi]) : [];
-        const dhatu = {
-            aupadeshika: mula.aupadeshika,
-            gana: mula.gana,
-            antargana: mula.antargana,
-            prefixes,
-            sanadi,
-        }
+        const dhatu = this.buildDhatuArgs(entry, prefixes, sanadi);
 
         let ret = [];
         const krts = Object.values(Krt).filter(Number.isInteger);
@@ -1080,24 +1289,18 @@ const App = () => ({
     },
 
     createAllTinantas() {
-        if (this.activeDhatu === null) {
+        const entry = this.currentEntry();
+        if (!entry) {
             return [];
         }
 
-        const mula = this.activeDhatu;
         const lakaras = Object.values(Lakara).filter(Number.isInteger);
         const tinPadas = Object.values(DhatuPada).filter(Number.isInteger);
         const prayoga = this.prayoga !== null ? this.prayoga : Prayoga.Kartari;
         const prefixes = this.upasarga ? splitIfComma(this.upasarga) : [];
         console.log(`sanadi = ${this.sanadi}`);
         const sanadi = this.sanadi ? splitIfComma(this.sanadi).map(sanadi => Sanadi[sanadi]) : [];
-        const dhatu = {
-            aupadeshika: mula.aupadeshika,
-            gana: mula.gana,
-            antargana: mula.antargana,
-            sanadi,
-            prefixes,
-        }
+        const dhatu = this.buildDhatuArgs(entry, prefixes, sanadi);
 
         let results = [];
         for (const lakara in lakaras) {
