@@ -1196,6 +1196,9 @@ fn try_add_krt(kp: &mut KrtPrakriya) -> Option<bool> {
         K::ac | K::Sa | K::ka | K::Ra => {
             // These are all bhvAdi dhAtus, so also check for `Bhvadi` to avoid other dhatus.
             const PA_GHRA: &[&str] = &["pA\\", "GrA\\", "DmA\\", "De\\w", "df\\Si~r"];
+            // These end in `E` here and become `A` only later (6.1.45), so `has_antya('A')` alone
+            // would miss them in 3.1.136 below.
+            const GLA_MLA: &[&str] = &["glE\\", "mlE\\"];
             const JVAL_ADI: &[&str] = &[
                 "jvala~",
                 "cala~",
@@ -1259,7 +1262,10 @@ fn try_add_krt(kp: &mut KrtPrakriya) -> Option<bool> {
             {
                 // limpa, vinda, DAraya, pAraya, vedaya, udejaya, cetaya, sAtaya, sAhaya
                 kp.try_add("3.1.138", K::Sa);
-            } else if upasarge && dhatu.has_antya('A') {
+            } else if upasarge
+                && (dhatu.has_antya('A')
+                    || (dhatu.has_u_in(GLA_MLA) && dhatu.has_gana(Gana::Bhvadi)))
+            {
                 // prasTa, sugla, sumla
                 kp.try_add("3.1.136", K::ka);
             } else if dhatu.has_u_in(&["jYA\\", "prI\\Y", "kF"]) {

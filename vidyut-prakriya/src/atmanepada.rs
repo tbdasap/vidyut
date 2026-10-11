@@ -147,6 +147,7 @@ pub fn run(p: &mut Prakriya) -> Option<()> {
 
     let la = pp.p.terms().last()?;
     let is_vidhi_lin = la.has_lakara(VidhiLin);
+    let is_lun = la.has_lakara(Lun);
     // Needed for rules 1.3.60 and 1.3.61 below.
     // TODO: remove hack for san.
     let is_sarvadhatuka =
@@ -340,7 +341,18 @@ pub fn run(p: &mut Prakriya) -> Option<()> {
         // those are Vedic-only and not licensed by the grammar. Per the
         // "Pāṇinian sanction is the only criterion" principle we do NOT
         // relax this for leṬ.
-        pp.atma("1.3.12");
+        if pp.p.is_chandasi() && dhatu.has_u("mf\\N") && is_lun {
+            // amarat, amarata
+            //
+            // Exception: the Kashika on 3.1.59 gives parasmaipada for `mf\N` in luN in chAndasa
+            // usage. This deviates from 1.3.12, which would otherwise force Atmanepada.
+            pp.optional_para(Rule::Anyatra("chAndasa-vyatyaya: mf\\N takes parasmaipada in luN (amarat), a deviation from 1.3.12 -- KAzikA 3.1.59"));
+            if !pp.p.has_tag(PT::Parasmaipada) {
+                pp.atma("1.3.12");
+            }
+        } else {
+            pp.atma("1.3.12");
+        }
     } else if dhatu.has_tag_in(&[T::Yit, T::svaritet]) {
         // karoti, kurute
         pp.optional_atma("1.3.72");

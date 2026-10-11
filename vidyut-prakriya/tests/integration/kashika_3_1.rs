@@ -715,7 +715,6 @@ fn sutra_3_1_58() {
     );
 }
 
-#[ignore]
 #[test]
 fn sutra_3_1_59() {
     let t = Tester::with_chaandasa();
@@ -1221,7 +1220,6 @@ fn sutra_3_1_135() {
     assert_has_krdanta(&[], &kzip, Krt::tfc, &["kzeptf"]);
 }
 
-#[ignore]
 #[test]
 fn sutra_3_1_136() {
     assert_has_krdanta(&["pra"], &d("zWA\\", Bhvadi), Krt::ka, &["prasTa"]);
