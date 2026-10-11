@@ -1689,6 +1689,7 @@ pub fn run_after_dvitva(p: &mut Prakriya) -> Option<()> {
         try_ato_dirgha(p, index);
         try_dhatu_rt_adesha(p, index);
     }
+    asiddhavat::try_et_adesha_for_nash_man(p); // 6.4.120.2
 
     Some(())
 }

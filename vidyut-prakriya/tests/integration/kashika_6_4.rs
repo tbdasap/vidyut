@@ -1835,6 +1835,10 @@ fn sutra_6_4_120() {
     // kNiti?
     assert_has_mip(&[], &pac, Lit, &["papaca", "papAca"]);
     assert_has_mip(&[], &d("paWa~", Bhvadi), Lit, &["papaWa", "papAWa"]);
+
+    // Vartika 6.4.120.2 for menaka and aneSam
+    assert_has_krdanta(&[], &d("ma\\na~\\", Divadi), Krt::vun, &["manaka", "menaka"]);
+    assert_has_mip(&[], &d("Ra\\Sa~", Divadi), Lun, &["aneSam", "anaSam"]);
 }
 
 #[test]

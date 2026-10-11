@@ -366,6 +366,23 @@ fn try_run_kniti_sarvadhatuke(p: &mut Prakriya, i: usize) -> Option<()> {
     Some(())
 }
 
+pub fn try_et_adesha_for_nash_man(p: &mut Prakriya) -> Option<()> {
+    let j = p.find_first_with_tag(T::Dhatu)?;
+    let dhatu = p.get(j)?;
+    let next_term = p.get(j + 1)?;
+    if next_term.is_any_krt(&[K::vun]) && dhatu.has_u("ma\\na~\\") {
+        p.optional_run (Varttika("6.4.120.2"), |p| p.set(j, op::upadha("e")));
+        return Some(());
+    }
+
+    if p.terms().last()?.has_lakara(Lun) && dhatu.has_u("Ra\\Sa~")
+        && next_term.is_vikarana() && next_term.has_u("aN") {
+        p.optional_run (Varttika("6.4.120.2"), |p| p.set(j, op::upadha("e")));
+        return Some(());
+    }
+    None
+}
+
 /// Run rules that replace the dhatu's vowel with e and apply abhyasa-lopa.
 /// Example: `la + laB + e` -> `leBe`
 pub fn try_et_adesha_and_abhyasa_lopa_for_lit(p: &mut Prakriya, i: usize) -> Option<()> {
