@@ -57,5 +57,6 @@ mod tripadi;
 mod uttarapade;
 mod vikarana;
 mod vyakarana;
+pub mod vyakarana_lisp_wrap;
 
 pub mod wasm;
