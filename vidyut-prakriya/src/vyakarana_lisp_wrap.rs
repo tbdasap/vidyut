@@ -1025,7 +1025,10 @@ impl<'a> LispEvaluator<'a> {
                         for p in v.derive_stryantas(&base) {
                             let text = p.text();
                             if !forms.contains(&text) {
-                                forms.push(text);
+                                forms.push(text.clone());
+                                // Keep the whole derivation (the base's and the stri-pratyaya's)
+                                // so that it is shown as this stem's base.
+                                self.bases.borrow_mut().push((text, p));
                             }
                         }
                     }
@@ -1326,19 +1329,23 @@ impl<'a> LispEvaluator<'a> {
     /// Converts `p` to a `Derivation`.
     ///
     /// If `p` is built on a stem that was derived from an expression, that derivation is attached
-    /// as `base`. `seen` guards against a base that is its own base.
-    fn derivation(&self, p: &Prakriya, seen: &mut Vec<String>) -> Derivation {
+    /// as `base`. `seen` holds the indexes of the bases already used, so that a base is never its own
+    /// base even when its text equals the text of the derivation built on it (as for `:stri`).
+    fn derivation(&self, p: &Prakriya, seen: &mut Vec<usize>) -> Derivation {
         let text = p.text();
-        seen.push(text.clone());
 
         let base = Self::first_term(p).and_then(|first| {
             let found = self
                 .bases
                 .borrow()
                 .iter()
-                .find(|(t, _)| *t == first && !seen.contains(t))
-                .map(|(_, base)| base.clone());
-            found.map(|b| Box::new(self.derivation(&b, seen)))
+                .enumerate()
+                .find(|(i, (t, _))| *t == first && !seen.contains(i))
+                .map(|(i, (_, base))| (i, base.clone()));
+            found.map(|(i, b)| {
+                seen.push(i);
+                Box::new(self.derivation(&b, seen))
+            })
         });
 
         let steps = p
@@ -2730,6 +2737,31 @@ mod tests {
             derived_forms("(sup (:taddhitanta (:prAtipadika yuvan) izWan) puM praTamA eka)"),
             vec!["kanizWaH", "yavizWaH"]
         );
+    }
+
+    #[test]
+    fn a_stri_base_keeps_the_history_of_the_base_it_was_built_on() {
+        let r = lisp()
+            .evaluate_str("(sup (:stri (:kfdanta (:DAtu (zwu\\Y BvAdi)) kvasu)) strI praTamA eka)")
+            .unwrap();
+        let mut found = false;
+        for block in &r.blocks {
+            for section in &block.sections {
+                if let SectionBody::Derivations(ds) = &section.body {
+                    for d in ds {
+                        let base = d.base.as_ref().expect("stri base is attached");
+                        let codes: Vec<_> = base.steps.iter().map(|s| s.code.as_str()).collect();
+                        // The kvasu rules come before the stri rules.
+                        let kvasu = codes.iter().position(|c| *c == "3.2.107");
+                        let stri = codes.iter().position(|c| *c == "4.1.6" || c.starts_with("4.1."));
+                        assert!(kvasu.is_some(), "{:?}", codes);
+                        assert!(kvasu < stri, "{:?}", codes);
+                        found = true;
+                    }
+                }
+            }
+        }
+        assert!(found);
     }
 
     #[test]
