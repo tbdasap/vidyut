@@ -163,6 +163,34 @@ the same aliases.
 Every option is a parenthesized list that starts with its name: `(name value ...)`. The older
 `name(value ...)` spelling is not accepted.
 
+## Suggestions in the web app
+
+The Advanced tab suggests what can come next as you type, so you do not have to remember the
+aupadeśika form of a dhātu or the spelling of a pratyaya.
+
+- **Dhātus.** After `(:dhatu (`, or after `(:dhatu `, type part of a dhātu (SLP1 or Devanagari,
+  without svaras) and pick it from the list. The list matches the aupadeśika form, the form as a
+  dhātu (`stu` finds `zwu\Y`) and, for three or more letters, the artha. Picking inserts the
+  aupadeśika form with its svaras and the gana, such as `zwu\Y adAdi`, and the `(antargana ...)` that
+  a ghaṭādi or curādi dhātu needs. A word typed where a DHATU goes, such as `(tiN aSa`, offers the
+  same list and inserts a whole `(:dhatu (aSa~ kryAdi))`.
+- **The grammar.** Each position offers only what the grammar accepts there: the heads of a list
+  (after `(:nAmaDAtu `, only the pratipādika heads), krt and taddhita pratyayas, linga, vibhakti,
+  vacana, lakāra and prayoga, sanādis, ganas, upasargas and the `(artha ...)` values of the krt or
+  taddhita that was chosen.
+- **Free text.** The text of `(:prAtipadika TEXT)`, `(:avyaya TEXT)` and `(upapada TEXT)`, and a
+  stem written straight after `:nAmaDAtu`, have no list to pick from.
+
+Use the arrow keys to choose, Enter or Tab to insert, Esc to close, and Ctrl-Space to open the list
+again. Ctrl-Enter (or Cmd-Enter) still evaluates. The values come from the library
+(`vyakarana_lisp_wrap::completions`), so they are exactly the ones that the evaluator accepts.
+
+When the caret is next to a parenthesis, that parenthesis and its partner are highlighted. A
+parenthesis with no partner is highlighted in red.
+
+In a table of forms, each form is a link. Clicking it shows that form's prakriya in place of the
+table, under a button with the form's name and an "x". Click the button to go back to the table.
+
 ## Values and quoting
 
 - **Enum values** (gana, lakara, prayoga, purusha, vacana, sanadi, antargana, krt, taddhita) can be
