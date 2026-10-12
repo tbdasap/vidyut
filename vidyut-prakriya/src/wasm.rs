@@ -141,6 +141,8 @@ pub struct WebTable {
     colLabels: Vec<String>,
     /// `cells[row][col]` is the distinct forms in that cell.
     cells: Vec<Vec<Vec<String>>>,
+    /// `derivations[row][col][k]` is the derivation of `cells[row][col][k]`.
+    derivations: Vec<Vec<Vec<WebDerivation>>>,
 }
 
 /// A derived form with its history and, optionally, the derivation of its base.
@@ -174,6 +176,28 @@ pub struct WebBlock {
     title: Option<String>,
     /// The sections of this block.
     sections: Vec<WebSection>,
+}
+
+/// The values that a Lisp expression accepts in its enum-valued slots. See
+/// `vyakarana_lisp_wrap::completions`.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WebCompletions {
+    krts: Vec<String>,
+    taddhitas: Vec<String>,
+    lakaras: Vec<String>,
+    prayogas: Vec<String>,
+    purushas: Vec<String>,
+    vacanas: Vec<String>,
+    vibhaktis: Vec<String>,
+    lingas: Vec<String>,
+    ganas: Vec<String>,
+    antaganas: Vec<String>,
+    sanadis: Vec<String>,
+    nama_sanadis: Vec<String>,
+    samasa_types: Vec<String>,
+    krt_arthas: Vec<String>,
+    taddhita_arthas: Vec<String>,
 }
 
 /// The result of evaluating a Lisp expression.
@@ -240,6 +264,15 @@ fn to_web_evaluation(e: lisp::Evaluation) -> WebEvaluation {
                             rowLabels: t.row_labels.clone(),
                             colLabels: t.col_labels.clone(),
                             cells: t.cells.clone(),
+                            derivations: t
+                                .derivations
+                                .iter()
+                                .map(|row| {
+                                    row.iter()
+                                        .map(|cell| cell.iter().map(to_web_derivation).collect())
+                                        .collect()
+                                })
+                                .collect(),
                         }),
                         derivations: Vec::new(),
                     },
@@ -558,6 +591,31 @@ impl Vidyut {
             }
             Err(_) => false,
         }
+    }
+
+    /// Returns the values that an expression accepts in its enum-valued slots (krts, taddhitas,
+    /// lakaras, ...), so that an editor can suggest them.
+    #[allow(non_snake_case)]
+    pub fn lispCompletions(&self) -> JsValue {
+        let c = lisp::completions();
+        let web = WebCompletions {
+            krts: c.krts,
+            taddhitas: c.taddhitas,
+            lakaras: c.lakaras,
+            prayogas: c.prayogas,
+            purushas: c.purushas,
+            vacanas: c.vacanas,
+            vibhaktis: c.vibhaktis,
+            lingas: c.lingas,
+            ganas: c.ganas,
+            antaganas: c.antaganas,
+            sanadis: c.sanadis,
+            nama_sanadis: c.nama_sanadis,
+            samasa_types: c.samasa_types,
+            krt_arthas: c.krt_arthas,
+            taddhita_arthas: c.taddhita_arthas,
+        };
+        serde_wasm_bindgen::to_value(&web).expect("wasm")
     }
 
     /// Evaluates a Lisp-style expression (see `vyakarana_lisp_wrap`) and returns a

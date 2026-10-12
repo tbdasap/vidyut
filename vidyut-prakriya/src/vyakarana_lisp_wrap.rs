@@ -333,6 +333,78 @@ pub fn parse_krt(s: &str) -> Result<Krt, String> {
     Err(format!("invalid krt value: `{}`", s))
 }
 
+/// The values that an expression accepts in its enum-valued slots, for editors that suggest them.
+///
+/// Every value is accepted by the evaluator. Labels are in SLP1.
+#[derive(Clone, Debug, Default)]
+pub struct Completions {
+    /// Kṛt-pratyayas (`BaseKrt`, then `Unadi`).
+    pub krts: Vec<String>,
+    /// Taddhita-pratyayas.
+    pub taddhitas: Vec<String>,
+    /// Lakāras, by variant name (`Lat`).
+    pub lakaras: Vec<String>,
+    /// Prayogas, by variant name (`Kartari`).
+    pub prayogas: Vec<String>,
+    /// Puruṣas.
+    pub purushas: Vec<String>,
+    /// Vacanas.
+    pub vacanas: Vec<String>,
+    /// Vibhaktis.
+    pub vibhaktis: Vec<String>,
+    /// Lingas.
+    pub lingas: Vec<String>,
+    /// Ganas.
+    pub ganas: Vec<String>,
+    /// Antaganas.
+    pub antaganas: Vec<String>,
+    /// Sanādi-pratyayas (for `(sanadi ...)`).
+    pub sanadis: Vec<String>,
+    /// The sanādi-pratyayas that a `:nAmaDAtu` takes directly.
+    pub nama_sanadis: Vec<String>,
+    /// Samāsa types.
+    pub samasa_types: Vec<String>,
+    /// Values of `(artha ...)` on a kṛdanta.
+    pub krt_arthas: Vec<String>,
+    /// Values of `(artha ...)` on a taddhitānta.
+    pub taddhita_arthas: Vec<String>,
+}
+
+/// Returns the values that the expression grammar accepts in its enum-valued slots.
+pub fn completions() -> Completions {
+    fn labels<T>(it: impl Iterator<Item = T>, f: impl Fn(&T) -> String) -> Vec<String> {
+        it.map(|x| f(&x)).collect()
+    }
+    let mut krts = labels(BaseKrt::iter(), |x| x.as_str().to_string());
+    krts.extend(labels(Unadi::iter(), |x| x.as_str().to_string()));
+    krts.dedup();
+    let mut seen = std::collections::HashSet::new();
+    krts.retain(|k| seen.insert(k.clone()));
+
+    Completions {
+        krts,
+        taddhitas: labels(Taddhita::iter(), |x| x.as_str().to_string()),
+        // The labels of a lakara (such as `la~w`) carry anubandhas, so use the variant names that
+        // the docs use (`Lat`, `Kartari`).
+        lakaras: labels(Lakara::iter(), |x| format!("{:?}", x)),
+        prayogas: labels(Prayoga::iter(), |x| format!("{:?}", x)),
+        purushas: labels(Purusha::iter(), |x| x.as_str().to_string()),
+        vacanas: labels(Vacana::iter(), |x| x.as_str().to_string()),
+        vibhaktis: labels(Vibhakti::iter(), |x| x.as_str().to_string()),
+        lingas: labels(Linga::iter(), |x| x.as_str().to_string()),
+        ganas: labels(Gana::iter(), |x| x.as_str().to_string()),
+        antaganas: labels(Antargana::iter(), |x| x.as_str().to_string()),
+        sanadis: labels(Sanadi::iter(), |x| x.as_str().to_string()),
+        nama_sanadis: labels(
+            Sanadi::iter().filter(|s| s.is_namadhatu() || *s == Sanadi::Ric),
+            |x| x.as_str().to_string(),
+        ),
+        samasa_types: SAMASA_TYPES.iter().map(|t| format!("{:?}", t)).collect(),
+        krt_arthas: labels(KrtArtha::iter(), |x| format!("{:?}", x)),
+        taddhita_arthas: labels(TaddhitaArtha::iter(), |x| format!("{:?}", x)),
+    }
+}
+
 /// Converts `text` to an `Slp1String`, with an error message that names the offending character.
 fn slp1(text: &str) -> Result<Slp1String, String> {
     Slp1String::from(text).map_err(|e| match text.chars().find(|c| !c.is_ascii()) {
@@ -443,9 +515,10 @@ fn eval_vibhakti_vacana(atoms: &[&str]) -> Result<(Option<Vibhakti>, Option<Vaca
 }
 
 /// Parses a samasa type from its variant name (case-insensitive).
-fn parse_samasa_type(s: &str) -> Result<SamasaType, String> {
+/// All the samasa types, in the order that the docs list them.
+const SAMASA_TYPES: [SamasaType; 8] = {
     use SamasaType::*;
-    const ALL: [SamasaType; 8] = [
+    [
         Avyayibhava,
         Tatpurusha,
         Karmadharaya,
@@ -454,7 +527,11 @@ fn parse_samasa_type(s: &str) -> Result<SamasaType, String> {
         Bahuvrihi,
         Dvandva,
         SamaharaDvandva,
-    ];
+    ]
+};
+
+fn parse_samasa_type(s: &str) -> Result<SamasaType, String> {
+    const ALL: [SamasaType; 8] = SAMASA_TYPES;
     ALL.iter()
         .copied()
         .find(|t| format!("{:?}", t).eq_ignore_ascii_case(s))
@@ -558,6 +635,9 @@ pub struct Table {
     pub col_labels: Vec<String>,
     /// `cells[row][col]` is the distinct forms in that cell, in derivation order.
     pub cells: Vec<Vec<Vec<String>>>,
+    /// `derivations[row][col][k]` is the derivation of `cells[row][col][k]`. A table built with
+    /// `from_entries` has no derivations, so every inner list is empty.
+    pub derivations: Vec<Vec<Vec<Derivation>>>,
 }
 
 impl Table {
@@ -580,11 +660,39 @@ impl Table {
             let j = col_labels.iter().position(|x| *x == c).expect("col exists");
             cells[i][j] = forms;
         }
+        let derivations = vec![vec![Vec::new(); col_labels.len()]; row_labels.len()];
         Self {
             row_labels,
             col_labels,
             cells,
+            derivations,
         }
+    }
+
+    /// Builds a table from `(row, column, derivations)` entries. A cell lists the distinct texts
+    /// of its derivations, and keeps the first derivation of each text.
+    pub fn from_derivations(entries: Vec<(String, String, Vec<Derivation>)>) -> Self {
+        let mut forms = Vec::new();
+        let mut kept = Vec::new();
+        for (r, c, ds) in entries {
+            let mut texts: Vec<String> = Vec::new();
+            let mut firsts: Vec<Derivation> = Vec::new();
+            for d in ds {
+                if !texts.contains(&d.text) {
+                    texts.push(d.text.clone());
+                    firsts.push(d);
+                }
+            }
+            forms.push((r.clone(), c.clone(), texts));
+            kept.push((r, c, firsts));
+        }
+        let mut table = Self::from_entries(forms);
+        for (r, c, firsts) in kept {
+            let i = table.row_labels.iter().position(|x| *x == r).expect("row exists");
+            let j = table.col_labels.iter().position(|x| *x == c).expect("col exists");
+            table.derivations[i][j] = firsts;
+        }
+        table
     }
 
     /// Returns whether no cell has any form.
@@ -1463,14 +1571,7 @@ impl<'a> LispEvaluator<'a> {
                     is_sarvanama |= prakriyas
                         .iter()
                         .any(|p| p.history().iter().any(|s| s.rule().code() == "1.1.27"));
-                    let mut forms: Vec<String> = Vec::new();
-                    for p in &prakriyas {
-                        let text = p.text();
-                        if !forms.contains(&text) {
-                            forms.push(text);
-                        }
-                    }
-                    entries.push((row(args), col(args), forms));
+                    entries.push((row(args), col(args), self.derivations(&prakriyas)));
                 }
                 if drop_last_row_if_sarvanama && is_sarvanama {
                     // Drop the samboDanam row, which is the last row.
@@ -1478,7 +1579,7 @@ impl<'a> LispEvaluator<'a> {
                         entries.retain(|(r, _, _)| *r != last);
                     }
                 }
-                let table = Table::from_entries(entries);
+                let table = Table::from_derivations(entries);
                 if !table.is_empty() {
                     outputs.push(Section {
                         heading,
@@ -2438,6 +2539,32 @@ mod tests {
     }
 
     #[test]
+    fn every_form_in_a_table_has_its_derivation() {
+        for input in [
+            "(sup (:prAtipadika rAma) puM)",
+            "(tiN (:dhatu (BU BvAdi)) (Lat Kartari))",
+        ] {
+            let r = lisp().evaluate_str(input).unwrap();
+            let SectionBody::Table(t) = &r.blocks[0].sections[0].body else {
+                panic!("{input}: expected a table");
+            };
+            let mut seen = 0;
+            for (i, row) in t.cells.iter().enumerate() {
+                for (j, forms) in row.iter().enumerate() {
+                    let ds = &t.derivations[i][j];
+                    assert_eq!(forms.len(), ds.len(), "{input}");
+                    for (f, d) in forms.iter().zip(ds) {
+                        assert_eq!(f, &d.text, "{input}");
+                        assert!(!d.steps.is_empty(), "{input}");
+                        seen += 1;
+                    }
+                }
+            }
+            assert!(seen > 0, "{input}");
+        }
+    }
+
+    #[test]
     fn evaluate_returns_a_table_unless_every_slot_is_given() {
         let shape = |input: &str| {
             let r = lisp().evaluate_str(input).unwrap();
@@ -2794,6 +2921,64 @@ mod tests {
             let e = lisp().evaluate_str(old).unwrap_err();
             assert!(e.contains("not wrapped in a list"), "{}: {}", old, e);
         }
+    }
+
+    #[test]
+    fn every_completion_is_accepted_by_the_evaluator() {
+        let c = completions();
+        assert!(!c.krts.is_empty() && !c.taddhitas.is_empty() && !c.krt_arthas.is_empty());
+        for x in &c.krts {
+            assert!(parse_krt(x).is_ok(), "krt {}", x);
+        }
+        for x in &c.taddhitas {
+            assert!(parse_enum!(Taddhita, x).is_ok(), "taddhita {}", x);
+        }
+        for x in &c.lakaras {
+            assert!(parse_enum!(Lakara, x).is_ok(), "lakara {}", x);
+        }
+        for x in &c.prayogas {
+            assert!(parse_enum!(Prayoga, x).is_ok(), "prayoga {}", x);
+        }
+        for x in &c.purushas {
+            assert!(parse_purusha(x).is_ok(), "purusha {}", x);
+        }
+        for x in &c.vacanas {
+            assert!(parse_vacana(x).is_ok(), "vacana {}", x);
+        }
+        for x in &c.vibhaktis {
+            assert!(parse_vibhakti(x).is_ok(), "vibhakti {}", x);
+        }
+        for x in &c.lingas {
+            assert!(parse_enum!(Linga, x).is_ok(), "linga {}", x);
+        }
+        for x in &c.ganas {
+            assert!(parse_enum!(Gana, x).is_ok(), "gana {}", x);
+        }
+        for x in &c.antaganas {
+            assert!(parse_enum!(Antargana, x).is_ok(), "antargana {}", x);
+        }
+        for x in &c.sanadis {
+            assert!(parse_enum!(Sanadi, x).is_ok(), "sanadi {}", x);
+        }
+        for x in &c.samasa_types {
+            assert!(parse_samasa_type(x).is_ok(), "samasa {}", x);
+        }
+        for x in &c.krt_arthas {
+            assert!(parse_artha::<KrtArtha>("artha", x).is_ok(), "krt artha {}", x);
+        }
+        for x in &c.taddhita_arthas {
+            assert!(
+                parse_artha::<TaddhitaArtha>("artha", x).is_ok(),
+                "taddhita artha {}",
+                x
+            );
+        }
+        // The nama-sanadis are exactly what `:nAmaDAtu` accepts.
+        for x in &c.nama_sanadis {
+            let input = format!("(:nAmaDAtu putra {})", x);
+            assert!(lisp().eval_namadhatu(&parse(&input).unwrap()).is_ok(), "{}", input);
+        }
+        assert_eq!(c.nama_sanadis.len(), 4, "{:?}", c.nama_sanadis);
     }
 
     #[test]

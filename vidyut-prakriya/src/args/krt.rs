@@ -631,6 +631,23 @@ pub enum KrtArtha {
     Karta,
 }
 
+impl KrtArtha {
+    /// Iterates over all values of this enum in order.
+    ///
+    /// Keep this list in sync with the variants above.
+    pub fn iter() -> impl Iterator<Item = KrtArtha> {
+        const ITEMS: &[KrtArtha] = &[
+            KrtArtha::TacchilaTaddharmaTatsadhukara,
+            KrtArtha::Bhava,
+            KrtArtha::Murti,
+            KrtArtha::Desha,
+            KrtArtha::Samjna,
+            KrtArtha::Karta,
+        ];
+        ITEMS.iter().copied()
+    }
+}
+
 /// The information required to derive a *kṛdanta*.
 #[derive(Clone, Debug, Hash, Eq, Ord, PartialEq, PartialOrd)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
