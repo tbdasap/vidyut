@@ -2778,6 +2778,31 @@ mod tests {
     }
 
     #[test]
+    fn a_stri_pratyaya_is_added_once_to_a_stri_base() {
+        let r = lisp()
+            .evaluate_str("(sup (:stri (:kfdanta (:DAtu (pac BvAdi)) Satf)) strI praTamA eka)")
+            .unwrap();
+        let mut found = false;
+        for block in &r.blocks {
+            for section in &block.sections {
+                if let SectionBody::Derivations(ds) = &section.body {
+                    for d in ds {
+                        let base = d.base.as_ref().expect("stri base is attached");
+                        let n = base.steps.iter().filter(|s| s.code == "4.1.6").count();
+                        assert_eq!(n, 1, "{:?}", base.steps.iter().map(|s| &s.code).collect::<Vec<_>>());
+                        found = true;
+                    }
+                }
+            }
+        }
+        assert!(found);
+        assert_eq!(
+            derived_forms("(sup (:stri (:kfdanta (:DAtu (pac BvAdi)) Satf)) strI praTamA eka)"),
+            vec!["patI"]
+        );
+    }
+
+    #[test]
     fn a_base_does_not_take_its_linga_into_a_taddhita() {
         // `ktin` makes a feminine word, but the taddhita `tva` is not feminine.
         assert_eq!(

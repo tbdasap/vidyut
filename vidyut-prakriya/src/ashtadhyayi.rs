@@ -960,7 +960,8 @@ pub fn derive_stryanta(mut prakriya: Prakriya, pratipadika: &Pratipadika) -> Res
 
     p.add_tag(PT::Stri);
 
-    stritva::run(p);
+    // `run_main_rules` adds the strI-pratyaya (see `stritva::run` there), so we do not run
+    // `stritva::run` here as well. Doing so applied e.g. 4.1.6 twice.
     samjna::run(p);
     run_main_rules(p, None, MainArgs::default());
     tripadi::run(p);
