@@ -25,6 +25,7 @@ the sutrapatha by grepping over our code.
 */
 use crate::angasya;
 use crate::ardhadhatuka;
+use crate::args::BaseKrt;
 use crate::args::{
     Artha, BasicPratipadika, Dhatu, Krdanta, Krt, Lakara, LetStem, Pada, Pratipadika, Prayoga,
     Samasa, Sanadi, Subanta, Sup, Taddhitanta, Tinanta, Upasarga,
@@ -273,6 +274,16 @@ fn prepare_krdanta(p: &mut Prakriya, args: &Krdanta) -> Result<()> {
     }
 
     if let Some(la) = args.lakara() {
+        // `kvasu` replaces a parasmaipada lakara (1.4.99) and `kAnac` replaces an atmanepada one
+        // (1.4.100). Set the pada first so that an ubhayapada dhatu such as `zwu\Y` does not
+        // fork on 1.3.72 and 1.3.78 into two prakriyas that give the same result.
+        if !p.has_tag_in(&[PT::Parasmaipada, PT::Atmanepada]) {
+            match args.krt() {
+                Krt::Base(BaseKrt::kvasu) => p.add_tag(PT::Parasmaipada),
+                Krt::Base(BaseKrt::kAnac) => p.add_tag(PT::Atmanepada),
+                _ => {}
+            }
+        }
         add_lakara_and_decide_pada(p, la);
     }
 

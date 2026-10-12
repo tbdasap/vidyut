@@ -2765,6 +2765,19 @@ mod tests {
     }
 
     #[test]
+    fn kvasu_and_kanac_do_not_fork_on_the_dhatus_own_pada() {
+        // `zwu\\Y` can take either pada (1.3.72, 1.3.78), but `kvasu` and `kAnac` fix it.
+        assert_eq!(
+            derived_forms("(sup (:kfdanta (:DAtu (zwu\\Y BvAdi)) kvasu) puM 2 3)"),
+            vec!["tuzwuvuzaH"]
+        );
+        assert_eq!(
+            derived_forms("(krt (:DAtu (zwu\\Y BvAdi)) kAnac)"),
+            vec!["tuzwuvAna"]
+        );
+    }
+
+    #[test]
     fn a_base_does_not_take_its_linga_into_a_taddhita() {
         // `ktin` makes a feminine word, but the taddhita `tva` is not feminine.
         assert_eq!(
