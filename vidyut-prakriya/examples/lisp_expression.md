@@ -124,7 +124,7 @@ Building blocks:
 
 ```text
 DHATU       := (:dhatu (UPADESHA GANA) OPTION*)
-             | (:nAmaDAtu (PRATIPADIKA [NAMA_SANADI]) OPTION*)
+             | (:nAmaDAtu PRATIPADIKA [NAMA_SANADI] OPTION*)
 
 OPTION      := (sanadi SANADI+)        ; e.g. (sanadi Ric san)
              | (prefix PREFIX+)        ; e.g. (prefix pra upa)
@@ -218,11 +218,11 @@ A `:nAmaDAtu` makes a verb from a pratipādika. Give the pratyaya explicitly (`k
 
 | Expression | Forms |
 |---|---|
-| `(tiN (:nAmaDAtu (putra kyac)) (Lat Kartari Prathama eka))` | `putrIyati` |
-| `(tiN (:nAmaDAtu (putra kAmyac)) (Lat Kartari Prathama eka))` | `putrakAmyati` |
-| `(tiN (:nAmaDAtu (lohita)) (Lat Kartari Prathama eka))` | `lohitAyati`, `lohitAyate` (3.1.13) |
-| `(tiN (:nAmaDAtu (muRqa)) (Lat Kartari Prathama eka))` | `muRqayati`, `muRqayate` (3.1.21) |
-| `(tiN (:nAmaDAtu (senA) (prefix aBi)) (Lat Kartari Prathama eka))` | `aBizeRayati`, `aBizeRayate` (3.1.25, 8.3.65) |
+| `(tiN (:nAmaDAtu putra kyac) (Lat Kartari Prathama eka))` | `putrIyati` |
+| `(tiN (:nAmaDAtu putra kAmyac) (Lat Kartari Prathama eka))` | `putrakAmyati` |
+| `(tiN (:nAmaDAtu lohita) (Lat Kartari Prathama eka))` | `lohitAyati`, `lohitAyate` (3.1.13) |
+| `(tiN (:nAmaDAtu muRqa) (Lat Kartari Prathama eka))` | `muRqayati`, `muRqayate` (3.1.21) |
+| `(tiN (:nAmaDAtu senA (prefix aBi)) (Lat Kartari Prathama eka))` | `aBizeRayati`, `aBizeRayate` (3.1.25, 8.3.65) |
 
 `NAMA_SANADI` is only for the pratyaya the nāma-dhātu is made with. To add a sanādi *after* it,
 use `(sanadi ...)`. The library does not yet apply a further sanādi after a nāma-dhātu's own
@@ -236,11 +236,11 @@ from `regressions.rs` (`test_nama_dhatu_Ric`, `kaumudi_2677__test`) and `kaumudi
 
 | Expression | Forms |
 |---|---|
-| `(tiN (:nAmaDAtu (priya Ric)) (Lat Kartari Prathama eka))` | `prApayati`, `prApayate` |
-| `(tiN (:nAmaDAtu (yuvan Ric)) (Lat Kartari Prathama eka))` | `yavayati`, `kanayati` (and `-te`) |
-| `(tiN (:nAmaDAtu (bahu Ric)) (Lat Kartari Prathama eka))` | `bahayati`, `BAvayati` (and `-te`) |
-| `(tiN (:nAmaDAtu (bahu Ric) (prefix pra)) (Lat Kartari Prathama eka))` | `prabahayati`, `praBAvayati` |
-| `(tiN (:nAmaDAtu (pawu Ric)) (Lun Kartari Prathama eka))` | `apapawat`, `apIpawat` (and variants) |
+| `(tiN (:nAmaDAtu priya Ric) (Lat Kartari Prathama eka))` | `prApayati`, `prApayate` |
+| `(tiN (:nAmaDAtu yuvan Ric) (Lat Kartari Prathama eka))` | `yavayati`, `kanayati` (and `-te`) |
+| `(tiN (:nAmaDAtu bahu Ric) (Lat Kartari Prathama eka))` | `bahayati`, `BAvayati` (and `-te`) |
+| `(tiN (:nAmaDAtu bahu Ric (prefix pra)) (Lat Kartari Prathama eka))` | `prabahayati`, `praBAvayati` |
+| `(tiN (:nAmaDAtu pawu Ric) (Lun Kartari Prathama eka))` | `apapawat`, `apIpawat` (and variants) |
 
 ## `krt`: kṛdantas
 
@@ -441,7 +441,7 @@ A kṛdanta or taddhitānta can be the base of another derivation. Use `(:krdant
 |---|---|
 | `(tadDita (:taddhitanta (:prAtipadika upagu) aR) tva)` | `Opagavatva` |
 | `(tadDita (:krdanta (:dhatu (qukf\Y tanAdi)) tfc) tva)` | `kartftva` |
-| `(tiN (:nAmaDAtu ((:krdanta (:dhatu (aSa~ BvAdi)) lyuw) kyac)) (Lat Kartari Prathama eka))` | `aSanIyati`, `aSanAyati` |
+| `(tiN (:nAmaDAtu (:krdanta (:dhatu (aSa~ BvAdi)) lyuw) kyac) (Lat Kartari Prathama eka))` | `aSanIyati`, `aSanAyati` |
 
 If a nested `:taddhitanta` derives several forms, the outer derivation is applied to **each** of
 them and every result is printed:

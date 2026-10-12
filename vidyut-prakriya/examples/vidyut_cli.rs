@@ -15,7 +15,7 @@
 //!         "(tiN (:dhatu (jYA\\ kryAdi) (sanadi san)) (Lat Kartari Prathama eka))"
 //!
 //!     cargo run --example vidyut_cli -- \
-//!         "(tiN (:nAmaDAtu (putra kyac)) (Lat Kartari Prathama eka))"
+//!         "(tiN (:nAmaDAtu putra kyac) (Lat Kartari Prathama eka))"
 //!
 //! In debug mode, prakriyas will also include debug information. To exclude this debug
 //! information, build with `--release` instead.
@@ -262,12 +262,12 @@ const EXAMPLES: &[Example] = &[
     Example {
         head: "tiN",
         description: "A nama-dhatu",
-        expr: "(tiN (:nAmaDAtu (putra kyac)) (Lat Kartari Prathama eka))",
+        expr: "(tiN (:nAmaDAtu putra kyac) (Lat Kartari Prathama eka))",
     },
     Example {
         head: "tiN",
         description: "A nama-dhatu with Ric",
-        expr: "(tiN (:nAmaDAtu (pawu Ric)) (Lat Kartari Prathama eka))",
+        expr: "(tiN (:nAmaDAtu pawu Ric) (Lat Kartari Prathama eka))",
     },
     Example {
         head: "krt",
@@ -619,7 +619,7 @@ mod tests {
     fn devanagari_nama_dhatu_head() {
         let l = lisp();
         // `:नामधातु` is `:nAmaDAtu`.
-        let sexp = normalize(parse("(:नामधातु (putra kyac))").unwrap());
+        let sexp = normalize(parse("(:नामधातु putra kyac)").unwrap());
         assert_eq!(l.eval_any_dhatu(&sexp).unwrap().len(), 1);
     }
 

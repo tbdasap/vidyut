@@ -43,7 +43,7 @@
 //!              | Dvandva | SamaharaDvandva
 //!
 //! DHATU := (:dhatu (UPADESHA GANA) OPTION*)         ; `:DAtu` is an alias of `:dhatu`
-//!        | (:nAmaDAtu (PRATIPADIKA [NAMA_SANADI]) OPTION*)
+//!        | (:nAmaDAtu PRATIPADIKA [NAMA_SANADI] OPTION*)
 //! OPTION := (sanadi SANADI+)         ; e.g. (sanadi Ric san)
 //!         | (prefix PREFIX+)         ; e.g. (prefix pra upa)
 //!         | (upasarga PREFIX+)       ; an alias of prefix
@@ -71,7 +71,7 @@
 //! Chaining: a krdanta or taddhitanta can be the base of another derivation, e.g.
 //! `(tadDita (:taddhitanta (:prAtipadika upagu) aR) tva)`. A `:nAmaDAtu` base may be either a
 //! bare text (`putra`) or a pratipadika expression, e.g.
-//! `(:nAmaDAtu ((:krdanta (:dhatu (aSa~ BvAdi)) lyuw) kyac))`.
+//! `(:nAmaDAtu (:krdanta (:dhatu (aSa~ BvAdi)) lyuw) kyac)`.
 //!
 //! In `sup`, an omitted `VIBHAKTI` and/or `VACANA` expands to all of its values, so
 //! `(sup (:prAtipadika rAma) puM)` prints the whole paradigm (24 forms). They are told apart by
@@ -95,7 +95,7 @@
 //! the dual in every purusha. If both are given, the purusha must come first.
 //!
 //! For `:nAmaDAtu`, `NAMA_SANADI` must be one of `kAmyac`, `kyaN`, `kyac` or `Ric`. If it is omitted,
-//! the derivation picks the pratyaya using the rules in 3.1 (for example, `(:nAmaDAtu (lohita))`
+//! the derivation picks the pratyaya using the rules in 3.1 (for example, `(:nAmaDAtu lohita)`
 //! gets `kyaN` from 3.1.13). Any `(sanadi ...)` option is applied *after* the nama-sanadi.
 //!
 //! Enum values (gana, lakara, prayoga, purusha, vacana, sanadi, antargana) may be written either
@@ -805,21 +805,20 @@ impl<'a> LispEvaluator<'a> {
             .with_prefixes(&options.prefixes))
     }
 
-    /// Evaluates `(:nAmaDAtu (PRATIPADIKA [NAMA_SANADI]) OPTION*)`.
+    /// Evaluates `(:nAmaDAtu PRATIPADIKA [NAMA_SANADI] OPTION*)`.
     ///
     /// Returns one `Dhatu` per variant of the base (a `:taddhitanta` base can have several forms).
     pub fn eval_namadhatu(&self, sexp: &Sexp) -> Result<Vec<Dhatu>, String> {
         let items = sexp.as_list()?;
         expect_head(items, ":nAmaDAtu")?;
 
-        let base = items
+        let text = items
             .get(1)
-            .ok_or_else(|| "`:nAmaDAtu` is missing `(PRATIPADIKA [NAMA_SANADI])`".to_string())?
-            .as_list()?;
-        let (text, nama_sanadi) = match base {
-            [text] => (text, None),
-            [text, sanadi] => {
-                let sanadi = parse_enum!(Sanadi, sanadi.as_atom()?)?;
+            .ok_or_else(|| "`:nAmaDAtu` is missing its PRATIPADIKA".to_string())?;
+        // An optional NAMA_SANADI follows. It is an atom, so it cannot be confused with an option.
+        let (nama_sanadi, options_start) = match items.get(2) {
+            Some(Sexp::Atom(sanadi)) => {
+                let sanadi = parse_enum!(Sanadi, sanadi)?;
                 // `Ric` is allowed too: a pratipadika can take it directly (e.g. `bahu` + `Ric`).
                 if !(sanadi.is_namadhatu() || sanadi == Sanadi::Ric) {
                     return Err(format!(
@@ -828,14 +827,25 @@ impl<'a> LispEvaluator<'a> {
                         sanadi, sanadi
                     ));
                 }
-                (text, Some(sanadi))
+                (Some(sanadi), 3)
             }
-            _ => return Err("expected `(PRATIPADIKA [NAMA_SANADI])` after `:nAmaDAtu`".to_string()),
+            _ => (None, 2),
         };
         // A bare atom is a basic pratipadika. A list is a pratipadika expression (for chaining).
         let pratipadikas = match text {
             Sexp::Atom(text) => vec![parse_basic_pratipadika(text)?],
-            list => self.eval_pratipadika(list)?,
+            list => {
+                let head = list.as_list()?.first().and_then(|x| x.as_atom().ok());
+                if head.is_some_and(|h| !h.starts_with(':')) {
+                    return Err(
+                        "expected `(:nAmaDAtu PRATIPADIKA [NAMA_SANADI] OPTION*)`. The pratipadika \
+                         and its nama-sanadi are not wrapped in a list of their own: write \
+                         `(:nAmaDAtu putra kyac)`, not `(:nAmaDAtu (putra kyac))`."
+                            .to_string(),
+                    );
+                }
+                self.eval_pratipadika(list)?
+            }
         };
         // The library supports only these two kinds of nama-dhatu bases (and panics otherwise).
         if pratipadikas
@@ -849,7 +859,7 @@ impl<'a> LispEvaluator<'a> {
             );
         }
 
-        let options = self.parse_options(&items[2..])?;
+        let options = self.parse_options(&items[options_start..])?;
         if options.antargana.is_some() {
             return Err("`antargana` is not supported on `:nAmaDAtu`".to_string());
         }
@@ -1678,7 +1688,7 @@ mod tests {
 
     #[test]
     fn parses_namadhatu_with_explicit_sanadi() {
-        match dhatu("(:nAmaDAtu (putra kyac))").expect("ok") {
+        match dhatu("(:nAmaDAtu putra kyac)").expect("ok") {
             Dhatu::Nama(n) => assert_eq!(n.nama_sanadi(), &Some(Sanadi::kyac)),
             other => panic!("expected nama dhatu, got {:?}", other),
         }
@@ -1686,7 +1696,7 @@ mod tests {
 
     #[test]
     fn parses_namadhatu_with_implicit_sanadi() {
-        match dhatu("(:nAmaDAtu (lohita))").expect("ok") {
+        match dhatu("(:nAmaDAtu lohita)").expect("ok") {
             Dhatu::Nama(n) => assert_eq!(n.nama_sanadi(), &None),
             other => panic!("expected nama dhatu, got {:?}", other),
         }
@@ -1694,21 +1704,21 @@ mod tests {
 
     #[test]
     fn parses_namadhatu_with_extra_options() {
-        let d = dhatu("(:nAmaDAtu (putra kyac) (sanadi san) (prefix pra))").expect("ok");
+        let d = dhatu("(:nAmaDAtu putra kyac (sanadi san) (prefix pra))").expect("ok");
         assert_eq!(d.sanadi(), &[Sanadi::san]);
         assert_eq!(d.prefixes(), &["pra".to_string()]);
     }
 
     #[test]
     fn rejects_non_nama_sanadi_in_nama_slot() {
-        assert!(dhatu("(:nAmaDAtu (putra san))").is_err());
-        assert!(dhatu("(:nAmaDAtu (putra yaN))").is_err());
-        assert!(dhatu("(:nAmaDAtu (putra yaNluk))").is_err());
+        assert!(dhatu("(:nAmaDAtu putra san)").is_err());
+        assert!(dhatu("(:nAmaDAtu putra yaN)").is_err());
+        assert!(dhatu("(:nAmaDAtu putra yaNluk)").is_err());
     }
 
     #[test]
     fn accepts_ric_as_nama_sanadi() {
-        match dhatu("(:nAmaDAtu (bahu Ric))").expect("ok") {
+        match dhatu("(:nAmaDAtu bahu Ric)").expect("ok") {
             Dhatu::Nama(n) => assert_eq!(n.nama_sanadi(), &Some(Sanadi::Ric)),
             other => panic!("expected nama dhatu, got {:?}", other),
         }
@@ -1716,12 +1726,12 @@ mod tests {
 
     #[test]
     fn rejects_taddhitanta_base_for_namadhatu() {
-        assert!(dhatu("(:nAmaDAtu ((:taddhitanta (:prAtipadika upagu) aR) kyac))").is_err());
+        assert!(dhatu("(:nAmaDAtu (:taddhitanta (:prAtipadika upagu) aR) kyac)").is_err());
     }
 
     #[test]
     fn rejects_antargana_on_namadhatu() {
-        assert!(dhatu("(:nAmaDAtu (putra kyac) (antargana Kutadi))").is_err());
+        assert!(dhatu("(:nAmaDAtu putra kyac (antargana Kutadi))").is_err());
     }
 
     /// Returns just the (purushas, vacanas) from `eval_params`.
@@ -1939,7 +1949,7 @@ mod tests {
 
     #[test]
     fn namadhatu_accepts_pratipadika_expression() {
-        let input = "(:nAmaDAtu ((:krdanta (:dhatu (aSa~ BvAdi)) lyuw) kyac))";
+        let input = "(:nAmaDAtu (:krdanta (:dhatu (aSa~ BvAdi)) lyuw) kyac)";
         match dhatu(input).expect("ok") {
             Dhatu::Nama(n) => {
                 assert!(matches!(n.pratipadika(), Pratipadika::Krdanta(_)));
@@ -2508,7 +2518,7 @@ mod tests {
             want
         );
         assert_eq!(
-            prefixes("(:nAmaDAtu (putra kyac) (prefix pra))"),
+            prefixes("(:nAmaDAtu putra kyac (prefix pra))"),
             vec!["pra".to_string()]
         );
     }
@@ -2567,10 +2577,10 @@ mod tests {
             want
         );
         // `:nAmaDAtu`, with `:namadhatu` and `:nAmaDatu` as aliases.
-        let want = forms("(tiN (:nAmaDAtu (putra kyac)) (Lat Kartari praTama eka))");
+        let want = forms("(tiN (:nAmaDAtu putra kyac) (Lat Kartari praTama eka))");
         assert!(!want.is_empty());
         for alias in [":namadhatu", ":nAmaDatu"] {
-            let input = format!("(tiN ({} (putra kyac)) (Lat Kartari praTama eka))", alias);
+            let input = format!("(tiN ({} putra kyac) (Lat Kartari praTama eka))", alias);
             assert_eq!(forms(&input), want, "{}", alias);
         }
         // `:DAtu`-headed expressions through `tiN`.
@@ -2765,16 +2775,25 @@ mod tests {
     }
 
     #[test]
-    fn kvasu_and_kanac_do_not_fork_on_the_dhatus_own_pada() {
-        // `zwu\\Y` can take either pada (1.3.72, 1.3.78), but `kvasu` and `kAnac` fix it.
-        assert_eq!(
-            derived_forms("(sup (:kfdanta (:DAtu (zwu\\Y BvAdi)) kvasu) puM 2 3)"),
-            vec!["tuzwuvuzaH"]
+    fn a_namadhatu_takes_its_pratipadika_and_sanadi_without_a_wrapping_list() {
+        let want = derived_forms("(tiN (:nAmaDAtu putra kyac) (Lat kartari praTama eka))");
+        assert_eq!(want, vec!["putrIyati"]);
+
+        // A pratipadika expression can be the base, with or without a nama-sanadi.
+        let forms = derived_forms(
+            "(tiN (:nAmaDAtu (:prAtipadika (krt (:DAtu (aSa~ kryAdi)) lyuw)) kyac) \
+             (Lat kartari praTama eka))",
         );
-        assert_eq!(
-            derived_forms("(krt (:DAtu (zwu\\Y BvAdi)) kAnac)"),
-            vec!["tuzwuvAna"]
-        );
+        assert!(forms.contains(&"aSanAyati".to_string()), "{:?}", forms);
+
+        // The earlier `(PRATIPADIKA [NAMA_SANADI])` list is not accepted.
+        for old in [
+            "(tiN (:nAmaDAtu (putra kyac)) (Lat kartari praTama eka))",
+            "(tiN (:nAmaDAtu (putra)) (Lat kartari praTama eka))",
+        ] {
+            let e = lisp().evaluate_str(old).unwrap_err();
+            assert!(e.contains("not wrapped in a list"), "{}: {}", old, e);
+        }
     }
 
     #[test]
@@ -2799,6 +2818,19 @@ mod tests {
         assert_eq!(
             derived_forms("(sup (:stri (:kfdanta (:DAtu (pac BvAdi)) Satf)) strI praTamA eka)"),
             vec!["patI"]
+        );
+    }
+
+    #[test]
+    fn kvasu_and_kanac_do_not_fork_on_the_dhatus_own_pada() {
+        // `zwu\\Y` can take either pada (1.3.72, 1.3.78), but `kvasu` and `kAnac` fix it.
+        assert_eq!(
+            derived_forms("(sup (:kfdanta (:DAtu (zwu\\Y BvAdi)) kvasu) puM 2 3)"),
+            vec!["tuzwuvuzaH"]
+        );
+        assert_eq!(
+            derived_forms("(krt (:DAtu (zwu\\Y BvAdi)) kAnac)"),
+            vec!["tuzwuvAna"]
         );
     }
 
