@@ -153,6 +153,10 @@ wasm_dev:
 	wasm-pack build --target web --debug -- --features serde
 	wasm-pack build --target nodejs --out-dir tests/js/pkg-node --debug -- --features serde
 
+# Renders examples/lisp_expression.md to www/expression_help.html (needs `pip install markdown`).
+expression_help:
+	python3 scripts/make_expression_help.py
+
 # Builds a simple web debugger.
 debugger:
 	./scripts/run-debugger.sh

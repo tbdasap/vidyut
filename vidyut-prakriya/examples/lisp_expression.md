@@ -1,3 +1,6 @@
+<!-- The web app shows this file as www/expression_help.html. After editing it, run
+     python3 scripts/make_expression_help.py (needs `pip install markdown`). -->
+
 # Lisp expressions for `vidyut_cli`
 
 `examples/vidyut_cli.rs` derives Sanskrit words from a short Lisp-style expression
@@ -6,6 +9,27 @@ and prints the full *prakriyā* (step-by-step derivation) for each result.
 ```sh
 cargo run --example vidyut_cli -- "(tiN (:dhatu (BU BvAdi)) (Lat Kartari Prathama eka))"
 ```
+
+All Sanskrit text is in **SLP1** (`kf` = कृ, `A` = ा, `S` = श, `zW` = ष्ठ).
+
+Debug builds also print debug information. Use `--release` to leave it out.
+
+## Contents
+
+1. [Interactive mode](#interactive-mode)
+2. [In the browser](#in-the-browser)
+3. [Scripts: Devanagari and SLP1](#scripts-devanagari-and-slp1)
+4. [Using the library](#using-the-library)
+5. [Expression types](#expression-types)
+6. [Values and quoting](#values-and-quoting)
+7. [`tiN`: verbs](#tin-verbs)
+8. [`krt`: kṛdantas](#krt-kṛdantas)
+9. [`tadDita`: taddhitāntas](#taddita-taddhitāntas)
+10. [`sup`: subantas](#sup-subantas)
+11. [`samasa`: compounds](#samasa-compounds)
+12. [`stri`: feminine stems](#stri-feminine-stems)
+13. [Chaining](#chaining)
+14. [Errors and limits](#errors-and-limits)
 
 ## Interactive mode
 
@@ -21,13 +45,25 @@ cargo run --example vidyut_cli
 - An expression with unbalanced parentheses continues on the next line.
 - Errors are reported and the prompt continues. Piped input works too, without a prompt.
 
+## In the browser
+
+The web app (`www/index.html`) has an **Advanced** tab with a text area. **Evaluate** (or Ctrl-Enter)
+runs the expression, and **Clear** empties the text area and the results. Tables are shown as HTML
+tables, and each full derivation is shown with the same history table as the subanta tab (a base's
+derivation comes first, under a "Base:" caption). Text may be SLP1 or Devanagari, and results use
+the script selected on the page. The expression is kept in the `lisp` URL parameter, so "Copy URL"
+shares it.
+
+From JavaScript, `vidyut.loadDhatupatha(tsvText)` (optional) and `vidyut.evaluateLisp(input)` return
+`{ error, warnings, blocks }`. See `Vidyut.evaluateLisp` in `www/static/vidyut-prakriya.js`.
+
 ## Scripts: Devanagari and SLP1
 
 **Input** can be SLP1, Devanagari, or a mix. Any atom with a Devanagari character is converted to
 SLP1 before it is read, so this works:
 
 ```text
-(sup (:pratipadika राम) puM तृतीया ३)
+(sup (:prAtipadika राम) puM तृतीया ३)
 (tiN (:dhatu (भू भ्वादि)) (Lat Kartari))
 (krt (:dhatu (डुकृञ् तनादि)) ण्वुल्)
 ```
@@ -55,7 +91,7 @@ table labels are converted. Rule codes, debug annotations and messages stay in A
 aligned by display width, which can still look uneven in terminals that render conjuncts as one
 cell.
 
-Debug builds also print debug information. Use `--release` to leave it out.
+## Using the library
 
 The grammar and the evaluation are in the library module `vidyut_prakriya::vyakarana_lisp_wrap`
 (`src/vyakarana_lisp_wrap.rs`), which returns the results as plain data (`Evaluation`) and does no
@@ -69,33 +105,18 @@ use vidyut_prakriya::{Dhatupatha, Vyakarana};
 let v = Vyakarana::new();
 let dhatupatha = Dhatupatha::from_path("data/dhatupatha.tsv")?;
 let lisp = LispEvaluator::new(&v, &dhatupatha);
-let result = lisp.evaluate_str("(sup (:pratipadika rAma) puM tftIyA eka)")?;
+let result = lisp.evaluate_str("(sup (:prAtipadika rAma) puM tftIyA eka)")?;
 ```
-
-All Sanskrit text is in **SLP1** (`kf` = कृ, `A` = ा, `S` = श, `zW` = ष्ठ).
-
-## Contents
-
-1. [Expression types](#expression-types)
-2. [Values and quoting](#values-and-quoting)
-3. [`tiN`: verbs](#tin-verbs)
-4. [`krt`: kṛdantas](#krt-kṛdantas)
-5. [`taddhita`: taddhitāntas](#taddhita-taddhitāntas)
-6. [`sup`: subantas](#sup-subantas)
-7. [`samasa`: compounds](#samasa-compounds)
-8. [`stri`: feminine stems](#stri-feminine-stems)
-9. [Chaining](#chaining)
-10. [Errors and limits](#errors-and-limits)
 
 ## Expression types
 
 ```text
 (tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]))
 (krt DHATU KRT KRT_OPTION*)
-(taddhita PRATIPADIKA TADDHITA TADDHITA_OPTION*)
+(tadDita PRATIPADIKA TADDHITA TADDHITA_OPTION*)
 (sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA])
 (sup PRATIPADIKA)                        ; PRATIPADIKA is an avyaya
-(samasa SAMASA_TYPE SUP SUP+ [stri(true)])
+(samasa SAMASA_TYPE SUP SUP+ [(stri true)])
 (stri PRATIPADIKA)
 ```
 
@@ -103,23 +124,25 @@ Building blocks:
 
 ```text
 DHATU       := (:dhatu (UPADESHA GANA) OPTION*)
-             | (:namadhatu (PRATIPADIKA [NAMA_SANADI]) OPTION*)
+             | (:nAmaDAtu (PRATIPADIKA [NAMA_SANADI]) OPTION*)
 
-OPTION      := sanadi(SANADI+)         ; e.g. sanadi(Ric san)
-             | prefixes(PREFIX+)       ; e.g. prefixes(pra upa)
-             | antargana(ANTARGANA)    ; :dhatu only, e.g. antargana(Kutadi)
+OPTION      := (sanadi SANADI+)        ; e.g. (sanadi Ric san)
+             | (prefix PREFIX+)        ; e.g. (prefix pra upa)
+             | (upasarga PREFIX+)      ; an alias of prefix
+             | (antargana ANTARGANA)   ; :dhatu only, e.g. (antargana Kutadi)
 
-PRATIPADIKA := (:pratipadika TEXT)
+PRATIPADIKA := (:prAtipadika TEXT)
              | (:avyaya TEXT)
+             | (:nyAp TEXT)
              | (:krdanta DHATU KRT KRT_OPTION*)
              | (:taddhitanta PRATIPADIKA TADDHITA TADDHITA_OPTION*)
 
-KRT_OPTION      := artha(KRT_ARTHA)    ; e.g. artha(Karta)
-                 | lakara(LAKARA)      ; Satf and SAnac only
-                 | prayoga(PRAYOGA)    ; Satf and SAnac only
-                 | upapada(TEXT)       ; a basic pratipadika used as puM prathama ekavacana
-                 | upapada(SUP)        ; a full (:sup ...) component
-TADDHITA_OPTION := artha(TADDHITA_ARTHA)   ; e.g. artha(TasyaApatyam)
+KRT_OPTION      := (artha KRT_ARTHA)    ; e.g. (artha Karta)
+                 | (lakara LAKARA)      ; Satf and SAnac only
+                 | (prayoga PRAYOGA)    ; Satf and SAnac only
+                 | (upapada TEXT)       ; a basic pratipadika used as puM prathama ekavacana
+                 | (upapada SUP)        ; a full (:sup ...) component
+TADDHITA_OPTION := (artha TADDHITA_ARTHA)   ; e.g. (artha TasyaApatyam)
 
 SUP         := (:sup PRATIPADIKA LINGA VIBHAKTI VACANA)   ; every slot is required
              | (:sup PRATIPADIKA)                         ; PRATIPADIKA is an avyaya
@@ -130,7 +153,15 @@ SAMASA_TYPE := Avyayibhava | Tatpurusha | Karmadharaya | Dvigu | Ekadeshin | Bah
              | Dvandva | SamaharaDvandva
 ```
 
-Options can be written `name(value ...)` or `(name value ...)`.
+Head aliases: `:DAtu` is the same as `:dhatu`, `:kfdanta` as `:krdanta`, `kft` as `krt`, and
+`:tadDitAnta` as `:taddhitanta`, `taddhita` as `tadDita`, and `:namadhatu` (or `:nAmaDatu`) as
+`:nAmaDAtu`. The pratipadika head is
+`:prAtipadika`; the older `:pratipadika` is not accepted. For example, `(kft (:DAtu (BU BvAdi)) tavya)` is
+`(krt (:dhatu (BU BvAdi)) tavya)`. In Devanagari, `(कृत् (:धातु (भू भ्वादि)) तव्य)` works through
+the same aliases.
+
+Every option is a parenthesized list that starts with its name: `(name value ...)`. The older
+`name(value ...)` spelling is not accepted.
 
 ## Values and quoting
 
@@ -167,34 +198,34 @@ The examples below come from, or are checked against, the integration tests name
 | `(tiN (:dhatu (BU BvAdi)) (Lat Kartari Prathama))` | `Bavati`, `BavataH`, `Bavanti` |
 | `(tiN (:dhatu (BU BvAdi)) (Lat Kartari dvi))` | `BavataH`, `BavaTaH`, `BavAvaH` |
 | `(tiN (:dhatu (BU BvAdi)) (Lat Karmani Prathama eka))` | `BUyate` |
-| `(tiN (:dhatu (BU BvAdi) prefixes(pra)) (Lat Kartari Prathama eka))` | `praBavati` |
+| `(tiN (:dhatu (BU BvAdi) (prefix pra)) (Lat Kartari Prathama eka))` | `praBavati` |
 | `(tiN (:dhatu (qukf\Y tanAdi)) (Lit Kartari Prathama eka))` | `cakAra`, `cakre` |
 
 ### Sanādi pratyayas
 
 | Expression | Forms |
 |---|---|
-| `(tiN (:dhatu (qukf\Y tanAdi) sanadi(Ric)) (Lat Kartari Prathama eka))` | `kArayati`, `kArayate` |
-| `(tiN (:dhatu (jYA\ kryAdi) sanadi(san)) (Lat Kartari Prathama eka))` | `jijYAsate` |
+| `(tiN (:dhatu (qukf\Y tanAdi) (sanadi Ric)) (Lat Kartari Prathama eka))` | `kArayati`, `kArayate` |
+| `(tiN (:dhatu (jYA\ kryAdi) (sanadi san)) (Lat Kartari Prathama eka))` | `jijYAsate` |
 
-More than one sanādi can be given in order, e.g. `sanadi(Ric san)`.
+More than one sanādi can be given in order, e.g. `(sanadi Ric san)`.
 
 ### Nāma-dhātus
 
-A `:namadhatu` makes a verb from a pratipādika. Give the pratyaya explicitly (`kyac`, `kyaN`,
+A `:nAmaDAtu` makes a verb from a pratipādika. Give the pratyaya explicitly (`kyac`, `kyaN`,
 `kAmyac` or `Ric`), or leave it out and the rules in 3.1 choose it.
 (Tests: `kashika_3_1.rs`, `kashika_1_3.rs`, `kaumudi_57.rs`.)
 
 | Expression | Forms |
 |---|---|
-| `(tiN (:namadhatu (putra kyac)) (Lat Kartari Prathama eka))` | `putrIyati` |
-| `(tiN (:namadhatu (putra kAmyac)) (Lat Kartari Prathama eka))` | `putrakAmyati` |
-| `(tiN (:namadhatu (lohita)) (Lat Kartari Prathama eka))` | `lohitAyati`, `lohitAyate` (3.1.13) |
-| `(tiN (:namadhatu (muRqa)) (Lat Kartari Prathama eka))` | `muRqayati`, `muRqayate` (3.1.21) |
-| `(tiN (:namadhatu (senA) prefixes(aBi)) (Lat Kartari Prathama eka))` | `aBizeRayati`, `aBizeRayate` (3.1.25, 8.3.65) |
+| `(tiN (:nAmaDAtu (putra kyac)) (Lat Kartari Prathama eka))` | `putrIyati` |
+| `(tiN (:nAmaDAtu (putra kAmyac)) (Lat Kartari Prathama eka))` | `putrakAmyati` |
+| `(tiN (:nAmaDAtu (lohita)) (Lat Kartari Prathama eka))` | `lohitAyati`, `lohitAyate` (3.1.13) |
+| `(tiN (:nAmaDAtu (muRqa)) (Lat Kartari Prathama eka))` | `muRqayati`, `muRqayate` (3.1.21) |
+| `(tiN (:nAmaDAtu (senA) (prefix aBi)) (Lat Kartari Prathama eka))` | `aBizeRayati`, `aBizeRayate` (3.1.25, 8.3.65) |
 
 `NAMA_SANADI` is only for the pratyaya the nāma-dhātu is made with. To add a sanādi *after* it,
-use `sanadi(...)`. The library does not yet apply a further sanādi after a nāma-dhātu's own
+use `(sanadi ...)`. The library does not yet apply a further sanādi after a nāma-dhātu's own
 pratyaya, so such options currently have no effect on the forms.
 
 ### `Ric` on a pratipādika (ṇāv iṣṭhavat)
@@ -205,16 +236,16 @@ from `regressions.rs` (`test_nama_dhatu_Ric`, `kaumudi_2677__test`) and `kaumudi
 
 | Expression | Forms |
 |---|---|
-| `(tiN (:namadhatu (priya Ric)) (Lat Kartari Prathama eka))` | `prApayati`, `prApayate` |
-| `(tiN (:namadhatu (yuvan Ric)) (Lat Kartari Prathama eka))` | `yavayati`, `kanayati` (and `-te`) |
-| `(tiN (:namadhatu (bahu Ric)) (Lat Kartari Prathama eka))` | `bahayati`, `BAvayati` (and `-te`) |
-| `(tiN (:namadhatu (bahu Ric) prefixes(pra)) (Lat Kartari Prathama eka))` | `prabahayati`, `praBAvayati` |
-| `(tiN (:namadhatu (pawu Ric)) (Lun Kartari Prathama eka))` | `apapawat`, `apIpawat` (and variants) |
+| `(tiN (:nAmaDAtu (priya Ric)) (Lat Kartari Prathama eka))` | `prApayati`, `prApayate` |
+| `(tiN (:nAmaDAtu (yuvan Ric)) (Lat Kartari Prathama eka))` | `yavayati`, `kanayati` (and `-te`) |
+| `(tiN (:nAmaDAtu (bahu Ric)) (Lat Kartari Prathama eka))` | `bahayati`, `BAvayati` (and `-te`) |
+| `(tiN (:nAmaDAtu (bahu Ric) (prefix pra)) (Lat Kartari Prathama eka))` | `prabahayati`, `praBAvayati` |
+| `(tiN (:nAmaDAtu (pawu Ric)) (Lun Kartari Prathama eka))` | `apapawat`, `apIpawat` (and variants) |
 
 ## `krt`: kṛdantas
 
 ```text
-(krt DHATU KRT [artha(..)] [lakara(..)] [prayoga(..)] [upapada(TEXT)])
+(krt DHATU KRT [(artha ..)] [(lakara ..)] [(prayoga ..)] [(upapada TEXT)])
 ```
 
 `KRT` is the SLP1 label of a kṛt pratyaya. Base kṛts are tried first, then uṇādi pratyayas.
@@ -226,9 +257,9 @@ from `regressions.rs` (`test_nama_dhatu_Ric`, `kaumudi_2677__test`) and `kaumudi
 | `(krt (:dhatu (BU BvAdi)) kta)` | `BUta` |
 | `(krt (:dhatu (BU BvAdi)) lyuw)` | `Bavana` |
 | `(krt (:dhatu (qukf\Y tanAdi)) tfc)` | `kartf` |
-| `(krt (:dhatu (BU BvAdi)) Satf lakara(Lat) prayoga(Kartari))` | `Bavat` |
-| `(krt (:dhatu (qukf\Y tanAdi)) aR upapada(kumBa))` | `kumBakAra` |
-| `(krt (:dhatu (qukf\Y tanAdi)) wa upapada(kumBa))` | `kumBakara` |
+| `(krt (:dhatu (BU BvAdi)) Satf (lakara Lat) (prayoga Kartari))` | `Bavat` |
+| `(krt (:dhatu (qukf\Y tanAdi)) aR (upapada kumBa))` | `kumBakAra` |
+| `(krt (:dhatu (qukf\Y tanAdi)) wa (upapada kumBa))` | `kumBakara` |
 
 `lakara` and `prayoga` apply only to `Satf` and `SAnac`; they default to `Lat` and `Kartari`.
 
@@ -256,27 +287,27 @@ To choose the linga, vibhakti and vacana, give a full `(:sup ...)` component ins
 
 | Expression | Forms |
 |---|---|
-| `(krt (:dhatu (qukf\Y tanAdi)) aR upapada((:sup (:pratipadika kumBa) puM dvitIyA eka)))` | `kumBakAra` |
+| `(krt (:dhatu (qukf\Y tanAdi)) aR (upapada (:sup (:prAtipadika kumBa) puM dvitIyA eka)))` | `kumBakAra` |
 
-## `taddhita`: taddhitāntas
+## `tadDita`: taddhitāntas
 
 ```text
-(taddhita PRATIPADIKA TADDHITA [artha(..)])
+(tadDita PRATIPADIKA TADDHITA [(artha ..)])
 ```
 
 (Tests: `kashika_1_1.rs`, `kashika_3_4.rs`, `kashika_5_3.rs`, `kashika_6_4.rs`.)
 
 | Expression | Forms |
 |---|---|
-| `(taddhita (:pratipadika upagu) aR)` | `Opagava` |
-| `(taddhita (:pratipadika upagu) aR artha(TasyaApatyam))` | `Opagava` |
-| `(taddhita (:pratipadika dUra) izWan)` | `davizWa` |
-| `(taddhita (:pratipadika dUra) Iyasun)` | `davIyas` |
-| `(taddhita (:pratipadika yuvan) izWan)` | `yavizWa`, `kanizWa` (5.3.64) |
-| `(taddhita (:pratipadika vfkza) tva)` | `vfkzatva` |
-| `(taddhita (:pratipadika vfkza) tal)` | `vfkzatA` |
+| `(tadDita (:prAtipadika upagu) aR)` | `Opagava` |
+| `(tadDita (:prAtipadika upagu) aR (artha TasyaApatyam))` | `Opagava` |
+| `(tadDita (:prAtipadika dUra) izWan)` | `davizWa` |
+| `(tadDita (:prAtipadika dUra) Iyasun)` | `davIyas` |
+| `(tadDita (:prAtipadika yuvan) izWan)` | `yavizWa`, `kanizWa` (5.3.64) |
+| `(tadDita (:prAtipadika vfkza) tva)` | `vfkzatva` |
+| `(tadDita (:prAtipadika vfkza) tal)` | `vfkzatA` |
 
-`artha(...)` restricts the derivation to rules that apply in that sense. Without it, every
+`(artha ...)` restricts the derivation to rules that apply in that sense. Without it, every
 sense is allowed.
 
 ## `sup`: subantas
@@ -295,15 +326,15 @@ all vibhaktis, use its name (`dvi`).
 
 | Expression | Forms |
 |---|---|
-| `(sup (:pratipadika bahu) puM praTamA bahu)` | `bahavaH` |
-| `(sup (:pratipadika pawu) puM samboDanam eka)` | `pawo` |
-| `(sup (:pratipadika vfkza) puM tftIyA dvi)` | `vfkzAByAm` |
-| `(sup (:pratipadika paTin) puM praTamA eka)` | `panTAH` |
-| `(sup (:pratipadika rAma) puM praTamA)` | `rAmaH`, `rAmO`, `rAmAH` (the three vacanas) |
-| `(sup (:pratipadika rAma) puM 3 eka)` | same as `tftIyA eka`: `rAmeRa` |
-| `(sup (:pratipadika rAma) puM 3 1)` | the same: numbers are `VIBHAKTI` then `VACANA` (`1` eka, `2` dvi, `3` bahu) |
-| `(sup (:pratipadika rAma) puM dvi)` | the dual in all 8 vibhaktis |
-| `(sup (:pratipadika rAma) puM)` | the full paradigm, as an 8 by 3 table |
+| `(sup (:prAtipadika bahu) puM praTamA bahu)` | `bahavaH` |
+| `(sup (:prAtipadika pawu) puM samboDanam eka)` | `pawo` |
+| `(sup (:prAtipadika vfkza) puM tftIyA dvi)` | `vfkzAByAm` |
+| `(sup (:prAtipadika paTin) puM praTamA eka)` | `panTAH` |
+| `(sup (:prAtipadika rAma) puM praTamA)` | `rAmaH`, `rAmO`, `rAmAH` (the three vacanas) |
+| `(sup (:prAtipadika rAma) puM 3 eka)` | same as `tftIyA eka`: `rAmeRa` |
+| `(sup (:prAtipadika rAma) puM 3 1)` | the same: numbers are `VIBHAKTI` then `VACANA` (`1` eka, `2` dvi, `3` bahu) |
+| `(sup (:prAtipadika rAma) puM dvi)` | the dual in all 8 vibhaktis |
+| `(sup (:prAtipadika rAma) puM)` | the full paradigm, as an 8 by 3 table |
 
 ### Output shape
 
@@ -311,7 +342,7 @@ all vibhaktis, use its name (`dvi`).
 vacana are given. Otherwise they print a table of just the forms, with vacanas as columns:
 
 ```text
-(sup (:pratipadika rAma) puM 3)                 (sup (:pratipadika rAma) puM)
+(sup (:prAtipadika rAma) puM 3)                 (sup (:prAtipadika rAma) puM)
           eka     dvi       bahu                              eka     dvi    bahu
 3 tftIyA  rAmeRa  rAmAByAm  rAmEH               1 praTamA     rAmaH   ...    ...
                                                 ...
@@ -356,10 +387,25 @@ krdanta whose pratyaya makes avyayas (such as `ktvA`) is detected automatically.
 | `(sup (:avyaya ca))` | `ca` |
 | `(sup (:krdanta (:dhatu (BU BvAdi)) ktvA))` | `BUtvA` |
 
+### nyāp stems
+
+A plain `(:prAtipadika TEXT)` stem is not marked as ending in a nyāp-pratyaya (ṅī, āp, ūṅ), so
+rules that need that, such as the su-lopa of 6.1.68, do not apply. Use `(:nyAp TEXT)` for a stem
+that ends in one. This is the `nyap(...)` helper in the Kaumudi tests (`kaumudi_09.rs`).
+
+| Expression | Forms |
+|---|---|
+| `(sup (:nyAp ramA) strI tftIyA eka)` | `ramayA` |
+| `(sup (:nyAp nadI) strI praTamA eka)` | `nadI` |
+| `(sup (:prAtipadika nadI) strI praTamA eka)` | `nadIH` (compare `lakzmIH`) |
+| `(sup (:nyAp strI) strI praTamA eka)` | `strI` |
+
+A stem derived with `(:stri ...)` is already marked this way.
+
 ## `samasa`: compounds
 
 ```text
-(samasa SAMASA_TYPE SUP SUP+ [stri(true)])
+(samasa SAMASA_TYPE SUP SUP+ [(stri true)])
 ```
 
 Each pada is a full `(:sup ...)` component. For an avyaya first member (as in an avyayībhāva),
@@ -368,9 +414,9 @@ use `(:sup (:avyaya TEXT))`. The type is a Rust variant name, matched case-insen
 
 | Expression | Forms |
 |---|---|
-| `(samasa Tatpurusha (:sup (:pratipadika rAjan) puM zazWI eka) (:sup (:pratipadika puruza) puM praTamA eka))` | `rAjapuruza` |
-| `(samasa Avyayibhava (:sup (:avyaya upa)) (:sup (:pratipadika agni) puM praTamA eka))` | `upAgni` |
-| `(samasa Bahuvrihi (:sup (:pratipadika UQa) puM praTamA eka) (:sup (:pratipadika raTa) puM praTamA eka))` | `UQaraTa` |
+| `(samasa Tatpurusha (:sup (:prAtipadika rAjan) puM zazWI eka) (:sup (:prAtipadika puruza) puM praTamA eka))` | `rAjapuruza` |
+| `(samasa Avyayibhava (:sup (:avyaya upa)) (:sup (:prAtipadika agni) puM praTamA eka))` | `upAgni` |
+| `(samasa Bahuvrihi (:sup (:prAtipadika UQa) puM praTamA eka) (:sup (:prAtipadika raTa) puM praTamA eka))` | `UQaraTa` |
 
 ## `stri`: feminine stems
 
@@ -382,8 +428,8 @@ Derives the feminine stem (the strī-pratyaya step). (Tests: `kashika_4_1.rs`.)
 
 | Expression | Forms |
 |---|---|
-| `(stri (:pratipadika nara))` | `narA` |
-| `(stri (:pratipadika bahu))` | `bahvI`, `bahu` |
+| `(stri (:prAtipadika nara))` | `narA` |
+| `(stri (:prAtipadika bahu))` | `bahvI`, `bahu` |
 
 ## Chaining
 
@@ -393,17 +439,17 @@ A kṛdanta or taddhitānta can be the base of another derivation. Use `(:krdant
 
 | Expression | Forms |
 |---|---|
-| `(taddhita (:taddhitanta (:pratipadika upagu) aR) tva)` | `Opagavatva` |
-| `(taddhita (:krdanta (:dhatu (qukf\Y tanAdi)) tfc) tva)` | `kartftva` |
-| `(tiN (:namadhatu ((:krdanta (:dhatu (aSa~ BvAdi)) lyuw) kyac)) (Lat Kartari Prathama eka))` | `aSanIyati`, `aSanAyati` |
+| `(tadDita (:taddhitanta (:prAtipadika upagu) aR) tva)` | `Opagavatva` |
+| `(tadDita (:krdanta (:dhatu (qukf\Y tanAdi)) tfc) tva)` | `kartftva` |
+| `(tiN (:nAmaDAtu ((:krdanta (:dhatu (aSa~ BvAdi)) lyuw) kyac)) (Lat Kartari Prathama eka))` | `aSanIyati`, `aSanAyati` |
 
 If a nested `:taddhitanta` derives several forms, the outer derivation is applied to **each** of
 them and every result is printed:
 
 | Expression | Forms |
 |---|---|
-| `(taddhita (:taddhitanta (:pratipadika yuvan) izWan) tva)` | `yavizWatva`, `kanizWatva` |
-| `(sup (:taddhitanta (:pratipadika yuvan) izWan) puM praTamA eka)` | `yavizWaH`, `kanizWaH` |
+| `(tadDita (:taddhitanta (:prAtipadika yuvan) izWan) tva)` | `yavizWatva`, `kanizWatva` |
+| `(sup (:taddhitanta (:prAtipadika yuvan) izWan) puM praTamA eka)` | `yavizWaH`, `kanizWaH` |
 
 `(:stri PRATIPADIKA)` is the feminine stem derived by `stri`, usable where a pratipādika is
 expected (`PRATIPADIKA := ... | (:stri PRATIPADIKA)`). The library has no stryanta pratipādika, so
@@ -412,15 +458,15 @@ nyāp-pratyaya. Each distinct feminine form becomes one base:
 
 | Expression | Forms |
 |---|---|
-| `(sup (:stri (:pratipadika nara)) strI tftIyA eka)` | `narayA` |
-| `(sup (:stri (:pratipadika deva)) strI saptamI eka)` | `devAyAm` |
+| `(sup (:stri (:prAtipadika nara)) strI tftIyA eka)` | `narayA` |
+| `(sup (:stri (:prAtipadika deva)) strI saptamI eka)` | `devAyAm` |
 | `(sup (:stri (:krdanta (:dhatu (BU BvAdi)) tavya)) strI zazWI eka)` | `BavitavyAyAH` |
-| `(samasa Karmadharaya (:sup (:pratipadika mahat) strI praTamA eka) (:sup (:stri (:pratipadika nara)) strI praTamA eka))` | `mahAnarA` |
+| `(samasa Karmadharaya (:sup (:prAtipadika mahat) strI praTamA eka) (:sup (:stri (:prAtipadika nara)) strI praTamA eka))` | `mahAnarA` |
 
 Only `sup` and `samasa` were checked with this base. Use `strI` as the linga.
 
 A subanta can be a base for a kṛdanta's upapada, and for the padas of a samasa, through the
-`(:sup ...)` component (see above). It cannot be the base of a `krt` or `taddhita`, since a subanta
+`(:sup ...)` component (see above). It cannot be the base of a `krt` or `tadDita`, since a subanta
 is a finished pada.
 
 Chains that work through `sup`:
@@ -428,19 +474,19 @@ Chains that work through `sup`:
 | Expression | Forms |
 |---|---|
 | `(sup (:krdanta (:dhatu (qukf\Y tanAdi)) tfc) puM praTamA eka)` | `kartA` |
-| `(sup (:taddhitanta (:pratipadika upagu) aR) puM praTamA eka)` | `OpagavaH` |
+| `(sup (:taddhitanta (:prAtipadika upagu) aR) puM praTamA eka)` | `OpagavaH` |
 
 ### Using a derived text as a plain stem
 
-`(:pratipadika EXPRESSION)` derives any `tiN`, `krt`, `taddhita`, `sup`, `samasa` or `stri`
+`(:prAtipadika EXPRESSION)` derives any `tiN`, `krt`, `tadDita`, `sup`, `samasa` or `stri`
 expression and uses each distinct resulting text as a basic stem. This differs from `:krdanta`
 and `:taddhitanta`, which keep the derivation history, so later rules still see a krdanta:
 
 | Expression | Forms |
 |---|---|
-| `(taddhita (:krdanta (:dhatu (dfha~ BvAdi)) kta) izWan)` | `dfhitezWa`, `dfQezWa` |
-| `(taddhita (:pratipadika (krt (:dhatu (dfha~ BvAdi)) kta)) izWan)` | `dfhitizWa`, `draQizWa` |
-| `(sup (:pratipadika (krt (:dhatu (BU BvAdi)) tavya)) puM 1 eka)` | `BavitavyaH` |
+| `(tadDita (:krdanta (:dhatu (dfha~ BvAdi)) kta) izWan)` | `dfhitezWa`, `dfQezWa` |
+| `(tadDita (:prAtipadika (krt (:dhatu (dfha~ BvAdi)) kta)) izWan)` | `dfhitizWa`, `draQizWa` |
+| `(sup (:prAtipadika (krt (:dhatu (BU BvAdi)) tavya)) puM 1 eka)` | `BavitavyaH` |
 
 An expression with several results becomes several stems, and each is derived in turn. Prefer
 `:krdanta` and `:taddhitanta` when the base's own derivation matters.
@@ -469,11 +515,11 @@ The history is only expanded in the printed output, so the stem is matched by it
 - An unknown enum value, option or head is an error and exits with status 1, e.g.
   `error: invalid krt value: nosuch`.
 - If a derivation produces nothing, the tool prints `warning: no forms were derived.` and exits 0.
-- A `:namadhatu` base must be a plain pratipadika or a `:krdanta`. A `:taddhitanta` base is not
+- A `:nAmaDAtu` base must be a plain pratipadika or a `:krdanta`. A `:taddhitanta` base is not
   supported by the library, and the tool reports an error instead of passing it on.
 - There is no `require` option. Results are never filtered.
-- `krt` and `taddhita` take no `sanadi` or `prefixes`. Put them on the `(:dhatu ...)` inside.
+- `krt` and `tadDita` take no `sanadi`, `prefix` or `upasarga` option. Put them on the `(:dhatu ...)` inside.
 - `sup` needs a linga unless the base is an avyaya. In `samasa` and nested `(:sup ...)`, the
   vibhakti and vacana are required too.
-- A `samasa` needs at least two padas. `stri(true)` marks the samasa as feminine.
-- `(:dhatu ...)` always needs a gana. `antargana(...)` is only for `:dhatu`.
+- A `samasa` needs at least two padas. `(stri true)` marks the samasa as feminine.
+- `(:dhatu ...)` always needs a gana. `(antargana ...)` is only for `:dhatu`.
