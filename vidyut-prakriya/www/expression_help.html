@@ -161,7 +161,7 @@ let result = lisp.evaluate_str(&quot;(sup (:prAtipadika rAma) puM tftIyA eka)&qu
 </code></pre>
 <p>Building blocks:</p>
 <pre><code class="language-text">DHATU       := (:dhatu (UPADESHA GANA) OPTION*)
-             | (:nAmaDAtu (PRATIPADIKA [NAMA_SANADI]) OPTION*)
+             | (:nAmaDAtu PRATIPADIKA [NAMA_SANADI] OPTION*)
 
 OPTION      := (sanadi SANADI+)        ; e.g. (sanadi Ric san)
              | (prefix PREFIX+)        ; e.g. (prefix pra upa)
@@ -290,23 +290,23 @@ the same aliases.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>(tiN (:nAmaDAtu (putra kyac)) (Lat Kartari Prathama eka))</code></td>
+<td><code>(tiN (:nAmaDAtu putra kyac) (Lat Kartari Prathama eka))</code></td>
 <td><code>putrIyati</code></td>
 </tr>
 <tr>
-<td><code>(tiN (:nAmaDAtu (putra kAmyac)) (Lat Kartari Prathama eka))</code></td>
+<td><code>(tiN (:nAmaDAtu putra kAmyac) (Lat Kartari Prathama eka))</code></td>
 <td><code>putrakAmyati</code></td>
 </tr>
 <tr>
-<td><code>(tiN (:nAmaDAtu (lohita)) (Lat Kartari Prathama eka))</code></td>
+<td><code>(tiN (:nAmaDAtu lohita) (Lat Kartari Prathama eka))</code></td>
 <td><code>lohitAyati</code>, <code>lohitAyate</code> (3.1.13)</td>
 </tr>
 <tr>
-<td><code>(tiN (:nAmaDAtu (muRqa)) (Lat Kartari Prathama eka))</code></td>
+<td><code>(tiN (:nAmaDAtu muRqa) (Lat Kartari Prathama eka))</code></td>
 <td><code>muRqayati</code>, <code>muRqayate</code> (3.1.21)</td>
 </tr>
 <tr>
-<td><code>(tiN (:nAmaDAtu (senA) (prefix aBi)) (Lat Kartari Prathama eka))</code></td>
+<td><code>(tiN (:nAmaDAtu senA (prefix aBi)) (Lat Kartari Prathama eka))</code></td>
 <td><code>aBizeRayati</code>, <code>aBizeRayate</code> (3.1.25, 8.3.65)</td>
 </tr>
 </tbody>
@@ -327,23 +327,23 @@ from <code>regressions.rs</code> (<code>test_nama_dhatu_Ric</code>, <code>kaumud
 </thead>
 <tbody>
 <tr>
-<td><code>(tiN (:nAmaDAtu (priya Ric)) (Lat Kartari Prathama eka))</code></td>
+<td><code>(tiN (:nAmaDAtu priya Ric) (Lat Kartari Prathama eka))</code></td>
 <td><code>prApayati</code>, <code>prApayate</code></td>
 </tr>
 <tr>
-<td><code>(tiN (:nAmaDAtu (yuvan Ric)) (Lat Kartari Prathama eka))</code></td>
+<td><code>(tiN (:nAmaDAtu yuvan Ric) (Lat Kartari Prathama eka))</code></td>
 <td><code>yavayati</code>, <code>kanayati</code> (and <code>-te</code>)</td>
 </tr>
 <tr>
-<td><code>(tiN (:nAmaDAtu (bahu Ric)) (Lat Kartari Prathama eka))</code></td>
+<td><code>(tiN (:nAmaDAtu bahu Ric) (Lat Kartari Prathama eka))</code></td>
 <td><code>bahayati</code>, <code>BAvayati</code> (and <code>-te</code>)</td>
 </tr>
 <tr>
-<td><code>(tiN (:nAmaDAtu (bahu Ric) (prefix pra)) (Lat Kartari Prathama eka))</code></td>
+<td><code>(tiN (:nAmaDAtu bahu Ric (prefix pra)) (Lat Kartari Prathama eka))</code></td>
 <td><code>prabahayati</code>, <code>praBAvayati</code></td>
 </tr>
 <tr>
-<td><code>(tiN (:nAmaDAtu (pawu Ric)) (Lun Kartari Prathama eka))</code></td>
+<td><code>(tiN (:nAmaDAtu pawu Ric) (Lun Kartari Prathama eka))</code></td>
 <td><code>apapawat</code>, <code>apIpawat</code> (and variants)</td>
 </tr>
 </tbody>
@@ -701,7 +701,7 @@ use <code>(:sup (:avyaya TEXT))</code>. The type is a Rust variant name, matched
 <td><code>kartftva</code></td>
 </tr>
 <tr>
-<td><code>(tiN (:nAmaDAtu ((:krdanta (:dhatu (aSa~ BvAdi)) lyuw) kyac)) (Lat Kartari Prathama eka))</code></td>
+<td><code>(tiN (:nAmaDAtu (:krdanta (:dhatu (aSa~ BvAdi)) lyuw) kyac) (Lat Kartari Prathama eka))</code></td>
 <td><code>aSanIyati</code>, <code>aSanAyati</code></td>
 </tr>
 </tbody>
@@ -760,6 +760,24 @@ nyāp-pratyaya. Each distinct feminine form becomes one base:</p>
 <p>A subanta can be a base for a kṛdanta's upapada, and for the padas of a samasa, through the
 <code>(:sup ...)</code> component (see above). It cannot be the base of a <code>krt</code> or <code>tadDita</code>, since a subanta
 is a finished pada.</p>
+<h3 id="how-a-base-is-derived">How a base is derived<a class="headerlink" href="#how-a-base-is-derived" title="Permanent link">¶</a></h3>
+<p>A <code>(:krdanta ...)</code> or <code>(:taddhitanta ...)</code> base is derived on its own before the expression that
+uses it starts:</p>
+<ol>
+<li>The base's rules run to completion in a separate derivation that contains only the base's own
+   terms. Nothing around it can affect it. For example, in a <code>samasa</code> a member is not affected by the
+   members next to it.</li>
+<li>The base's terms are not given sandhi, the rules of 8.1, or the rules of the tripāḍī (8.2 - 8.4),
+   since those belong to a finished pada. The base also does not decide the linga of the outer
+   derivation.</li>
+<li>The outer derivation then starts from the base's terms, with all their tags and their
+   history, and adds its own pratyaya. The <code>tadDita</code>, <code>sup</code> or <code>samasa</code> expression is the
+   command, and it runs sandhi and the tripāḍī once at the end.</li>
+</ol>
+<p>So <code>(tadDita (:krdanta (:dhatu (dfha~ BvAdi)) kta) izWan)</code> first derives <code>dfh + i + ta</code>, then adds
+<code>izWan</code>, and <code>dfh</code> becomes <code>dfQ</code> only when the tripāḍī runs at the end. Rules that were already
+applied inside the base (such as guṇa) are not applied again to the same terms. Rules that the new
+pratyaya triggers, such as the ṭi-lopa for <code>izWan</code>, still apply to the base's terms.</p>
 <p>Chains that work through <code>sup</code>:</p>
 <table>
 <thead>
