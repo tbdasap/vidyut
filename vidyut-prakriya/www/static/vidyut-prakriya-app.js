@@ -184,6 +184,7 @@ const Params = {
     ActivePada: "activePada",
     Upasarga: "upasarga",
     SkipAtAgama: "skipAtAgama",
+    Lisp: "lisp",
 }
 
 function setParam(url, key, value) {
@@ -256,6 +257,15 @@ const App = () => ({
     supPrakriya: null,
 
 
+    // Advanced (Lisp expressions)
+    // ---------------------------
+    // The expression in the text area.
+    lispInput: '',
+    // The result of the last evaluation (see `Vidyut.evaluateLisp`), or null.
+    lispResult: null,
+    // The error message of the last evaluation, or null.
+    lispError: null,
+
     // UI options
     // ----------
     // The desired prayoga.
@@ -295,6 +305,8 @@ const App = () => ({
 
         // Vidyut needs its own copy of the dhatupatha.
         this.vidyut = new Vidyut();
+        // Lisp expressions use this to resolve dhatus whose svaras were left out.
+        this.vidyut.loadDhatupatha(dhatupatha);
         console.log("Initialized vidyut-prakriya WASM bindings.");
 
         this.dhatus = parseDhatus(this.vidyut, dhatupatha);
@@ -332,6 +344,7 @@ const App = () => ({
         const activePada = params.get(Params.ActivePada);
         const skipAtAgama = params.get(Params.SkipAtAgama);
         const supActivePratipadika = params.get(Params.SupActivePratipadika)
+        const lisp = params.get(Params.Lisp);
 
         console.log(`realUrlState, prayoga=${prayoga}, upasarga=${upasarga}, sanadi=${sanadi},  dhatuCode=${dhatuCode}`);
         if (tab) {
@@ -362,6 +375,10 @@ const App = () => ({
         if (activePada) {
             this.setActivePada(JSON.parse(activePada));
         }
+        if (lisp) {
+            this.lispInput = lisp;
+            this.evaluateLisp();
+        }
     },
 
     // Encode the current application state in the URL so that it can be
@@ -379,6 +396,7 @@ const App = () => ({
         setParam(url, Params.Sanadi, this.sanadi);
         setParam(url, Params.Upasarga, this.upasarga);
         setParam(url, Params.SkipAtAgama, this.skipAtAgama);
+        setParam(url, Params.Lisp, this.activeTab === 'advanced' ? this.lispInput.trim() : null);
         if (this.supActivePratipadika) {
             setParam(url, Params.SupActivePratipadika, JSON.stringify(this.supActivePratipadika));
         } else {
@@ -392,6 +410,82 @@ const App = () => ({
 
         console.log(`updateUrlState to: atagama = ${this.skipAtAgama} , href=`, url.href);
         history.replaceState(null, document.title, url.toString());
+    },
+
+    // Lisp expressions
+    // ----------------
+
+    // Converts Devanagari in `input` to SLP1. Other text is unchanged, so SLP1 and Devanagari can
+    // be mixed.
+    //
+    // Sanscript leaves the Vedic accent marks alone, so convert the two that SLP1 has ourselves:
+    // anudatta (U+0952) is `\` and svarita (U+0951) is `^`. ASCII passes through Sanscript as-is.
+    lispToSlp1(input) {
+        const digits = input.replace(/[\u0966-\u096F]/g, d => String(d.charCodeAt(0) - 0x0966));
+        const accents = digits.replace(/\u0952/g, '\\').replace(/\u0951/g, '^');
+        return accents.replace(/[\u0900-\u097F]+/g, run => Sanscript.t(run, 'devanagari', 'slp1'));
+    },
+
+    // Returns a message for the first character in the SLP1 text `slp1` that is not ASCII, or null.
+    // Such a character would otherwise reach Rust and fail there.
+    lispNonAscii(slp1) {
+        for (const ch of slp1) {
+            if (ch.codePointAt(0) > 127) {
+                const hex = ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0');
+                return `Unsupported character "${ch}" (U+${hex}). Use SLP1 or Devanagari. ` +
+                    'Some marks, such as most Vedic tone marks, have no SLP1 equivalent.';
+            }
+        }
+        return null;
+    },
+
+    // Evaluates the expression in the text area and shows the result below it.
+    evaluateLisp() {
+        this.lispError = null;
+        this.lispResult = null;
+        const input = this.lispToSlp1(this.lispInput.trim());
+        const nonAscii = this.lispNonAscii(input);
+        if (nonAscii) {
+            this.lispError = nonAscii;
+        } else if (input) {
+            try {
+                const result = this.vidyut.evaluateLisp(input);
+                if (result.error) {
+                    this.lispError = result.error;
+                } else {
+                    this.lispResult = result;
+                }
+            } catch (e) {
+                this.lispError = `Internal error while deriving this expression: ${e}`;
+            }
+        }
+        this.updateUrlState();
+    },
+
+    // Clears the text area and the result.
+    clearLisp() {
+        this.lispInput = '';
+        this.lispResult = null;
+        this.lispError = null;
+        this.updateUrlState();
+    },
+
+    // Returns a table cell's forms in the current script, joined with " / ".
+    lispCell(forms) {
+        if (!forms || forms.length === 0) {
+            return '-';
+        }
+        return forms.map(f => this.deva(f)).join(' / ');
+    },
+
+    // Returns `d` and the derivations of its bases, innermost first. Each has a `caption`.
+    lispChain(d) {
+        const chain = [];
+        for (let cur = d.base; cur; cur = cur.base) {
+            chain.unshift(cur);
+        }
+        return chain.map(x => ({ caption: 'Base: ' + this.deva(x.text), text: x.text, history: x.history }))
+            .concat([{ caption: this.deva(d.text), text: d.text, history: d.history }]);
     },
 
     // Set the active dhatu (and show its forms)

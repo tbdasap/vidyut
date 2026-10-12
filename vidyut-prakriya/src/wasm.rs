@@ -22,7 +22,10 @@ use crate::core::{Prakriya, Step, StepTerm};
 use serde::{Deserialize, Serialize};
 extern crate console_error_panic_hook;
 
+use crate::vyakarana_lisp_wrap as lisp;
+use crate::Dhatupatha;
 use crate::Vyakarana;
+use std::cell::RefCell;
 use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen]
@@ -126,6 +129,135 @@ fn to_web_prakriyas(prakriyas: &[Prakriya]) -> Vec<WebPrakriya> {
             history: to_web_history(p.history()),
         })
         .collect()
+}
+
+/// A table of forms.
+#[allow(non_snake_case)]
+#[derive(Serialize)]
+pub struct WebTable {
+    /// The label of each row.
+    rowLabels: Vec<String>,
+    /// The label of each column.
+    colLabels: Vec<String>,
+    /// `cells[row][col]` is the distinct forms in that cell.
+    cells: Vec<Vec<Vec<String>>>,
+}
+
+/// A derived form with its history and, optionally, the derivation of its base.
+#[derive(Serialize)]
+pub struct WebDerivation {
+    /// The final text.
+    text: String,
+    /// The steps that produced `text`, in the same format as `WebPrakriya::history`.
+    history: Vec<WebStep>,
+    /// The derivation of the stem that this derivation is built on, if any.
+    base: Option<Box<WebDerivation>>,
+}
+
+/// One section of a block: either a table or a list of derivations.
+#[derive(Serialize)]
+pub struct WebSection {
+    /// A heading (such as the pada), if the block has more than one section.
+    heading: Option<String>,
+    /// Either `"table"` or `"derivations"`.
+    kind: &'static str,
+    /// Set if `kind` is `"table"`.
+    table: Option<WebTable>,
+    /// Set if `kind` is `"derivations"`.
+    derivations: Vec<WebDerivation>,
+}
+
+/// The output for one base.
+#[derive(Serialize)]
+pub struct WebBlock {
+    /// A title, if there is more than one block.
+    title: Option<String>,
+    /// The sections of this block.
+    sections: Vec<WebSection>,
+}
+
+/// The result of evaluating a Lisp expression.
+#[derive(Serialize)]
+pub struct WebEvaluation {
+    /// An error message, if the expression could not be evaluated.
+    error: Option<String>,
+    /// Warnings, such as "no forms were derived".
+    warnings: Vec<String>,
+    /// The output.
+    blocks: Vec<WebBlock>,
+}
+
+impl WebEvaluation {
+    fn from_error(error: String) -> Self {
+        Self {
+            error: Some(error),
+            warnings: Vec::new(),
+            blocks: Vec::new(),
+        }
+    }
+}
+
+fn to_web_derivation(d: &lisp::Derivation) -> WebDerivation {
+    WebDerivation {
+        text: d.text.clone(),
+        history: d
+            .steps
+            .iter()
+            .map(|step| WebStep {
+                rule: WebRule {
+                    source: step.source.clone(),
+                    code: step.code.clone(),
+                },
+                result: step
+                    .terms
+                    .iter()
+                    .zip(&step.changed)
+                    .map(|(text, changed)| WebStepTerm {
+                        text: text.clone(),
+                        wasChanged: *changed,
+                    })
+                    .collect(),
+            })
+            .collect(),
+        base: d.base.as_ref().map(|b| Box::new(to_web_derivation(b))),
+    }
+}
+
+fn to_web_evaluation(e: lisp::Evaluation) -> WebEvaluation {
+    let blocks = e
+        .blocks
+        .iter()
+        .map(|block| WebBlock {
+            title: block.title.clone(),
+            sections: block
+                .sections
+                .iter()
+                .map(|section| match &section.body {
+                    lisp::SectionBody::Table(t) => WebSection {
+                        heading: section.heading.clone(),
+                        kind: "table",
+                        table: Some(WebTable {
+                            rowLabels: t.row_labels.clone(),
+                            colLabels: t.col_labels.clone(),
+                            cells: t.cells.clone(),
+                        }),
+                        derivations: Vec::new(),
+                    },
+                    lisp::SectionBody::Derivations(ds) => WebSection {
+                        heading: section.heading.clone(),
+                        kind: "derivations",
+                        table: None,
+                        derivations: ds.iter().map(to_web_derivation).collect(),
+                    },
+                })
+                .collect(),
+        })
+        .collect();
+    WebEvaluation {
+        error: None,
+        warnings: e.warnings,
+        blocks,
+    }
 }
 
 // For now, mula-dhatus only.
@@ -395,7 +527,10 @@ impl TaddhitantaArgs {
 /// Within reason, we have tried to mimic a native JavaScript API. At some point, we wish to
 /// support optional arguments, perhaps by using `Reflect`.
 #[wasm_bindgen]
-pub struct Vidyut {}
+pub struct Vidyut {
+    /// The dhatupatha used to resolve dhatus in Lisp expressions. See `loadDhatupatha`.
+    dhatupatha: RefCell<Option<Dhatupatha>>,
+}
 
 #[wasm_bindgen]
 impl Vidyut {
@@ -407,7 +542,44 @@ impl Vidyut {
         // Unreachable executed", which is not useful.
         console_error_panic_hook::set_once();
 
-        Self {}
+        Self {
+            dhatupatha: RefCell::new(None),
+        }
+    }
+
+    /// Loads the dhatupatha (the text of `dhatupatha.tsv`) that `evaluateLisp` uses to resolve a
+    /// dhatu whose svara markers were left out. Returns false if the text is not valid.
+    #[allow(non_snake_case)]
+    pub fn loadDhatupatha(&self, tsv: &str) -> bool {
+        match Dhatupatha::from_text(tsv) {
+            Ok(d) => {
+                *self.dhatupatha.borrow_mut() = Some(d);
+                true
+            }
+            Err(_) => false,
+        }
+    }
+
+    /// Evaluates a Lisp-style expression (see `vyakarana_lisp_wrap`) and returns a
+    /// `WebEvaluation`. Errors are returned in the `error` field.
+    #[allow(non_snake_case)]
+    pub fn evaluateLisp(&self, input: &str) -> JsValue {
+        let v = Vyakarana::new();
+        let borrowed = self.dhatupatha.borrow();
+        let empty;
+        let dhatupatha = match borrowed.as_ref() {
+            Some(d) => d,
+            None => {
+                empty = Dhatupatha::from_text("code\tdhatu\tartha").expect("valid header");
+                &empty
+            }
+        };
+        let evaluator = lisp::LispEvaluator::new(&v, dhatupatha);
+        let result = match evaluator.evaluate_str(input) {
+            Ok(e) => to_web_evaluation(e),
+            Err(e) => WebEvaluation::from_error(e),
+        };
+        serde_wasm_bindgen::to_value(&result).expect("wasm")
     }
 
     /// Wrapper for `Vyakarana::derive_krdantas`.

@@ -135,3 +135,69 @@ describe("nama-dhatus in Node", () => {
     expect(results.map((x) => x.text)).toEqual(["putrakAmya"]);
   });
 });
+
+describe("Lisp expressions", () => {
+  const vidyut = new Vidyut();
+
+  // The first section of the first block.
+  function section(result) {
+    return result.blocks[0].sections[0];
+  }
+
+  it("returns a table when the vibhakti is omitted", () => {
+    const r = vidyut.evaluateLisp("(sup (:prAtipadika rAma) puM)");
+    expect(r.error).toBeFalsy();
+    const s = section(r);
+    expect(s.kind).toBe("table");
+    expect(s.table.rowLabels).toHaveLength(8);
+    expect(s.table.colLabels).toEqual(["eka", "dvi", "bahu"]);
+    expect(s.table.cells[2][0]).toEqual(["rAmeRa"]);
+  });
+
+  it("drops the samboDanam row for a sarvanama", () => {
+    const r = vidyut.evaluateLisp("(sup (:prAtipadika tad) puM)");
+    expect(section(r).table.rowLabels).toHaveLength(7);
+  });
+
+  it("returns a derivation with its history when every slot is given", () => {
+    const r = vidyut.evaluateLisp("(sup (:prAtipadika rAma) puM tftIyA eka)");
+    const s = section(r);
+    expect(s.kind).toBe("derivations");
+    const d = s.derivations[0];
+    expect(d.text).toBe("rAmeRa");
+    const step = d.history.find((x) => x.rule.code === "6.1.87");
+    expect(step.rule.source).toBe("ashtadhyayi");
+    expect(step.result.some((t) => t.wasChanged)).toBe(true);
+    expect(d.base).toBeFalsy();
+  });
+
+  it("attaches the derivation of a base", () => {
+    const r = vidyut.evaluateLisp(
+      "(tadDita (:prAtipadika (krt (:dhatu (dfha~ BvAdi)) kta)) izWan)"
+    );
+    const d = section(r).derivations.find((x) => x.text === "dfhitizWa");
+    expect(d.base.text).toBe("dfhita");
+    expect(d.base.history.some((x) => x.rule.code === "3.2.102")).toBe(true);
+  });
+
+  it("splits a tinanta by pada", () => {
+    const r = vidyut.evaluateLisp("(tiN (:dhatu (ci\\Y svAdi)) (Lat Kartari))");
+    const sections = r.blocks[0].sections;
+    expect(sections.map((s) => s.heading)).toEqual(["parasmEpadam", "Atmanepadam"]);
+    expect(sections[0].table.cells[0][0]).toEqual(["cinoti"]);
+    expect(sections[1].table.cells[0][0]).toEqual(["cinute"]);
+  });
+
+  it("reports errors in the result instead of throwing", () => {
+    const r = vidyut.evaluateLisp("(bogus)");
+    expect(r.error).toContain("unsupported expression type");
+    expect(r.blocks).toHaveLength(0);
+  });
+
+  it("uses a loaded dhatupatha to resolve missing svaras", () => {
+    const patha = "code\tdhatu\tartha\n09.0043\tjYA\\\tavaboDane\n";
+    expect(vidyut.loadDhatupatha(patha)).toBe(true);
+    const r = vidyut.evaluateLisp("(tiN (:dhatu (jYA kryAdi)) (Lat Kartari praTama eka))");
+    expect(r.error).toBeFalsy();
+  });
+});
