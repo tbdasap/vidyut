@@ -12,10 +12,10 @@
 //! With arguments, evaluates a single expression and exits. Usage:
 //!
 //!     cargo run --example vidyut_cli -- \
-//!         "(tiN (:dhatu (jYA\\ kryAdi) sanadi(san)) (Lat Kartari Prathama eka))"
+//!         "(tiN (:dhatu (jYA\\ kryAdi) (sanadi san)) (Lat Kartari Prathama eka))"
 //!
 //!     cargo run --example vidyut_cli -- \
-//!         "(tiN (:namadhatu (putra kyac)) (Lat Kartari Prathama eka))"
+//!         "(tiN (:nAmaDAtu (putra kyac)) (Lat Kartari Prathama eka))"
 //!
 //! In debug mode, prakriyas will also include debug information. To exclude this debug
 //! information, build with `--release` instead.
@@ -23,16 +23,16 @@
 //!     cargo run --example vidyut_cli -- "(krt (:dhatu (BU BvAdi)) tavya)"
 //!
 //!     cargo run --example vidyut_cli -- \
-//!         "(taddhita (:pratipadika upagu) aR artha(TasyaApatyam))"
+//!         "(tadDita (:prAtipadika upagu) aR (artha TasyaApatyam))"
 //!
 //!     cargo run --example vidyut_cli -- \
-//!         "(sup (:pratipadika rAma) puM tftIyA eka)"
+//!         "(sup (:prAtipadika rAma) puM tftIyA eka)"
 //!
 //!     cargo run --example vidyut_cli -- \
-//!         "(samasa Tatpurusha (:sup (:pratipadika rAjan) puM zazWI eka) \
-//!                             (:sup (:pratipadika puruza) puM praTamA eka))"
+//!         "(samasa Tatpurusha (:sup (:prAtipadika rAjan) puM zazWI eka) \
+//!                             (:sup (:prAtipadika puruza) puM praTamA eka))"
 //!
-//!     cargo run --example vidyut_cli -- "(stri (:pratipadika nara))"
+//!     cargo run --example vidyut_cli -- "(stri (:prAtipadika nara))"
 //!//! The grammar is documented in `src/vyakarana_lisp_wrap.rs` and `examples/lisp_expression.md`.
 use std::cell::{Cell, RefCell};
 use std::process;
@@ -252,22 +252,22 @@ const EXAMPLES: &[Example] = &[
     Example {
         head: "tiN",
         description: "A dhatu with a sanadi (mind the `\\` in the upadesha)",
-        expr: "(tiN (:dhatu (jYA\\ kryAdi) sanadi(san)) (Lat Kartari Prathama eka))",
+        expr: "(tiN (:dhatu (jYA\\ kryAdi) (sanadi san)) (Lat Kartari Prathama eka))",
     },
     Example {
         head: "tiN",
         description: "A dhatu with prefixes",
-        expr: "(tiN (:dhatu (BU BvAdi) prefixes(pra)) (Lat Kartari Prathama eka))",
+        expr: "(tiN (:dhatu (BU BvAdi) (prefix pra)) (Lat Kartari Prathama eka))",
     },
     Example {
         head: "tiN",
         description: "A nama-dhatu",
-        expr: "(tiN (:namadhatu (putra kyac)) (Lat Kartari Prathama eka))",
+        expr: "(tiN (:nAmaDAtu (putra kyac)) (Lat Kartari Prathama eka))",
     },
     Example {
         head: "tiN",
         description: "A nama-dhatu with Ric",
-        expr: "(tiN (:namadhatu (pawu Ric)) (Lat Kartari Prathama eka))",
+        expr: "(tiN (:nAmaDAtu (pawu Ric)) (Lat Kartari Prathama eka))",
     },
     Example {
         head: "krt",
@@ -277,27 +277,27 @@ const EXAMPLES: &[Example] = &[
     Example {
         head: "krt",
         description: "A krdanta with an artha",
-        expr: "(krt (:dhatu (qukf\\Y tanAdi)) Rvul artha(Karta))",
+        expr: "(krt (:dhatu (qukf\\Y tanAdi)) Rvul (artha Karta))",
     },
     Example {
-        head: "taddhita",
+        head: "tadDita",
         description: "A taddhitanta",
-        expr: "(taddhita (:pratipadika upagu) aR artha(TasyaApatyam))",
+        expr: "(tadDita (:prAtipadika upagu) aR (artha TasyaApatyam))",
     },
     Example {
-        head: "taddhita",
+        head: "tadDita",
         description: "A taddhitanta on a taddhitanta",
-        expr: "(taddhita (:taddhitanta (:pratipadika upagu) aR) tva)",
+        expr: "(tadDita (:taddhitanta (:prAtipadika upagu) aR) tva)",
     },
     Example {
         head: "sup",
         description: "A single subanta",
-        expr: "(sup (:pratipadika rAma) puM tftIyA eka)",
+        expr: "(sup (:prAtipadika rAma) puM tftIyA eka)",
     },
     Example {
         head: "sup",
         description: "A full paradigm (24 forms)",
-        expr: "(sup (:pratipadika rAma) puM)",
+        expr: "(sup (:prAtipadika rAma) puM)",
     },
     Example {
         head: "sup",
@@ -306,19 +306,24 @@ const EXAMPLES: &[Example] = &[
     },
     Example {
         head: "sup",
+        description: "A stem that ends in a nyAp-pratyaya",
+        expr: "(sup (:nyAp nadI) strI praTamA eka)",
+    },
+    Example {
+        head: "sup",
         description: "A subanta on a strI-pratyaya stem",
-        expr: "(sup (:stri (:pratipadika nara)) strI tftIyA eka)",
+        expr: "(sup (:stri (:prAtipadika nara)) strI tftIyA eka)",
     },
     Example {
         head: "samasa",
         description: "A tatpurusha",
-        expr: "(samasa Tatpurusha (:sup (:pratipadika rAjan) puM zazWI eka) \
-               (:sup (:pratipadika puruza) puM praTamA eka))",
+        expr: "(samasa Tatpurusha (:sup (:prAtipadika rAjan) puM zazWI eka) \
+               (:sup (:prAtipadika puruza) puM praTamA eka))",
     },
     Example {
         head: "stri",
         description: "A strI-pratyaya",
-        expr: "(stri (:pratipadika nara))",
+        expr: "(stri (:prAtipadika nara))",
     },
 ];
 
@@ -326,16 +331,13 @@ const EXAMPLES: &[Example] = &[
 const GRAMMARS: &[(&str, &str)] = &[
     ("tiN", "(tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]))"),
     ("krt", "(krt DHATU KRT KRT_OPTION*)"),
-    (
-        "taddhita",
-        "(taddhita PRATIPADIKA TADDHITA TADDHITA_OPTION*)",
-    ),
+    ("tadDita", "(tadDita PRATIPADIKA TADDHITA TADDHITA_OPTION*)"),
     ("sup", "(sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA])"),
-    ("samasa", "(samasa SAMASA_TYPE SUP SUP+ [stri(true)])"),
+    ("samasa", "(samasa SAMASA_TYPE SUP SUP+ [(stri true)])"),
     ("stri", "(stri PRATIPADIKA)"),
 ];
 
-const HEADS: &[&str] = &["tiN", "krt", "taddhita", "sup", "samasa", "stri"];
+const HEADS: &[&str] = &["tiN", "krt", "tadDita", "sup", "samasa", "stri"];
 
 fn print_examples(heads: &[&str]) {
     for head in heads {
@@ -367,7 +369,14 @@ fn print_help(topic: Option<&str>) {
             println!("Run `help HEAD` for one head only. See examples/lisp_expression.md for the");
             println!("full grammar.");
         }
-        Some(t) => match HEADS.iter().find(|h| h.eq_ignore_ascii_case(t)) {
+        Some(t) => match HEADS.iter().find(|h| {
+            // `taddhita` is an alias of `tadDita`.
+            h.eq_ignore_ascii_case(if t.eq_ignore_ascii_case("taddhita") {
+                "tadDita"
+            } else {
+                t
+            })
+        }) {
             Some(head) => print_examples(&[head]),
             None => println!("unknown head `{}`; choose one of: {}", t, HEADS.join(", ")),
         },
@@ -565,11 +574,11 @@ mod tests {
     #[test]
     fn devanagari_atoms_are_normalized_to_slp1() {
         let l = lisp();
-        let sexp = normalize(parse("(sup (:pratipadika राम) puM तृतीया ३)").unwrap());
+        let sexp = normalize(parse("(sup (:prAtipadika राम) puM तृतीया ३)").unwrap());
         let args = l.eval_sup(&sexp, false).unwrap();
         let slp1 = l
             .eval_sup(
-                &parse("(sup (:pratipadika rAma) puM tftIyA 3)").unwrap(),
+                &parse("(sup (:prAtipadika rAma) puM tftIyA 3)").unwrap(),
                 false,
             )
             .unwrap();
@@ -586,6 +595,32 @@ mod tests {
         let sexp = normalize(parse("(:dhatu (भू भ्वादि))").unwrap());
         let d = l.eval_any_dhatu(&sexp).unwrap().remove(0);
         assert_eq!(d.aupadeshika(), Some("BU"));
+    }
+
+    #[test]
+    fn devanagari_upasarga_option() {
+        let l = lisp();
+        let sexp = normalize(parse("(:dhatu (भू भ्वादि) (उपसर्ग प्र))").unwrap());
+        let d = l.eval_any_dhatu(&sexp).unwrap().remove(0);
+        assert_eq!(d.prefixes(), &["pra".to_string()]);
+    }
+
+    #[test]
+    fn devanagari_head_aliases() {
+        let l = lisp();
+        // `:धातु` is `:DAtu`, which is an alias of `:dhatu`.
+        let sexp = normalize(parse("(:धातु (भू भ्वादि))").unwrap());
+        assert_eq!(l.eval_any_dhatu(&sexp).unwrap().len(), 1);
+        let sexp = normalize(parse("(कृत् (:धातु (भू भ्वादि)) तव्य)").unwrap());
+        assert!(!l.eval_krdanta(&sexp).unwrap().is_empty());
+    }
+
+    #[test]
+    fn devanagari_nama_dhatu_head() {
+        let l = lisp();
+        // `:नामधातु` is `:nAmaDAtu`.
+        let sexp = normalize(parse("(:नामधातु (putra kyac))").unwrap());
+        assert_eq!(l.eval_any_dhatu(&sexp).unwrap().len(), 1);
     }
 
     #[test]
@@ -625,7 +660,7 @@ mod tests {
         let l = lisp();
         let r = eval(
             &l,
-            "(taddhita (:pratipadika (krt (:dhatu (dfha~ BvAdi)) kta)) izWan)",
+            "(tadDita (:prAtipadika (krt (:dhatu (dfha~ BvAdi)) kta)) izWan)",
         );
         let SectionBody::Derivations(ds) = &r.blocks[0].sections[0].body else {
             panic!("expected derivations");
@@ -652,8 +687,8 @@ mod tests {
 
     #[test]
     fn detects_incomplete_input() {
-        assert!(is_incomplete("(sup (:pratipadika rAma)"));
-        assert!(!is_incomplete("(sup (:pratipadika rAma) puM)"));
+        assert!(is_incomplete("(sup (:prAtipadika rAma)"));
+        assert!(!is_incomplete("(sup (:prAtipadika rAma) puM)"));
         assert!(!is_incomplete("a)"));
         assert!(!is_incomplete(""));
     }

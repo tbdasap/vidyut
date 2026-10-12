@@ -27,10 +27,10 @@
 //! ```text
 //! (tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]))
 //! (krt DHATU KRT KRT_OPTION*)
-//! (taddhita PRATIPADIKA TADDHITA TADDHITA_OPTION*)
+//! (tadDita PRATIPADIKA TADDHITA TADDHITA_OPTION*)
 //! (sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA])
 //! (sup PRATIPADIKA)                          ; PRATIPADIKA is an avyaya
-//! (samasa SAMASA_TYPE SUP SUP+ [stri(true)])
+//! (samasa SAMASA_TYPE SUP SUP+ [(stri true)])
 //! (stri PRATIPADIKA)
 //!
 //! SUP := (:sup PRATIPADIKA LINGA VIBHAKTI VACANA)   ; all slots required
@@ -42,24 +42,26 @@
 //! SAMASA_TYPE := Avyayibhava | Tatpurusha | Karmadharaya | Dvigu | Ekadeshin | Bahuvrihi
 //!              | Dvandva | SamaharaDvandva
 //!
-//! DHATU := (:dhatu (UPADESHA GANA) OPTION*)
-//!        | (:namadhatu (PRATIPADIKA [NAMA_SANADI]) OPTION*)
-//! OPTION := sanadi(SANADI+)          ; e.g. sanadi(Ric san)
-//!         | prefixes(PREFIX+)        ; e.g. prefixes(pra upa)
-//!         | antargana(ANTARGANA)     ; :dhatu only, e.g. antargana(Kutadi)
+//! DHATU := (:dhatu (UPADESHA GANA) OPTION*)         ; `:DAtu` is an alias of `:dhatu`
+//!        | (:nAmaDAtu (PRATIPADIKA [NAMA_SANADI]) OPTION*)
+//! OPTION := (sanadi SANADI+)         ; e.g. (sanadi Ric san)
+//!         | (prefix PREFIX+)         ; e.g. (prefix pra upa)
+//!         | (upasarga PREFIX+)       ; an alias of prefix
+//!         | (antargana ANTARGANA)     ; :dhatu only, e.g. (antargana Kutadi)
 //!
-//! PRATIPADIKA := (:pratipadika TEXT)
-//!              | (:pratipadika EXPRESSION)                            ; its derived text, as a basic stem
+//! PRATIPADIKA := (:prAtipadika TEXT)
+//!              | (:prAtipadika EXPRESSION)                            ; its derived text, as a basic stem
 //!              | (:avyaya TEXT)
+//!              | (:nyAp TEXT)                                         ; a stem that ends in a nyAp-pratyaya
 //!              | (:krdanta DHATU KRT KRT_OPTION*)                    ; a krdanta as a base
 //!              | (:taddhitanta PRATIPADIKA TADDHITA TADDHITA_OPTION*) ; a taddhitanta as a base
 //!              | (:stri PRATIPADIKA)                                  ; the feminine stem
-//! KRT_OPTION := artha(KRT_ARTHA)     ; e.g. artha(Karta)
-//!             | lakara(LAKARA)       ; Satf and SAnac only
-//!             | prayoga(PRAYOGA)     ; Satf and SAnac only
-//!             | upapada(TEXT)        ; a basic pratipadika, used as puM prathama ekavacana
-//!             | upapada(SUP)         ; a full (:sup ...) component
-//! TADDHITA_OPTION := artha(TADDHITA_ARTHA)  ; e.g. artha(TasyaApatyam)
+//! KRT_OPTION := (artha KRT_ARTHA)     ; e.g. (artha Karta)
+//!             | (lakara LAKARA)       ; Satf and SAnac only
+//!             | (prayoga PRAYOGA)     ; Satf and SAnac only
+//!             | (upapada TEXT)        ; a basic pratipadika, used as puM prathama ekavacana
+//!             | (upapada SUP)         ; a full (:sup ...) component
+//! TADDHITA_OPTION := (artha TADDHITA_ARTHA)  ; e.g. (artha TasyaApatyam)
 //! ```
 //!
 //! `KRT` is an SLP1 label or variant name of a kRt pratyaya. `BaseKrt` is tried before `Unadi`.
@@ -67,12 +69,12 @@
 //! names (`Karta`, `TasyaApatyam`), matched exactly.
 //!
 //! Chaining: a krdanta or taddhitanta can be the base of another derivation, e.g.
-//! `(taddhita (:taddhitanta (:pratipadika upagu) aR) tva)`. A `:namadhatu` base may be either a
+//! `(tadDita (:taddhitanta (:prAtipadika upagu) aR) tva)`. A `:nAmaDAtu` base may be either a
 //! bare text (`putra`) or a pratipadika expression, e.g.
-//! `(:namadhatu ((:krdanta (:dhatu (aSa~ BvAdi)) lyuw) kyac))`.
+//! `(:nAmaDAtu ((:krdanta (:dhatu (aSa~ BvAdi)) lyuw) kyac))`.
 //!
 //! In `sup`, an omitted `VIBHAKTI` and/or `VACANA` expands to all of its values, so
-//! `(sup (:pratipadika rAma) puM)` prints the whole paradigm (24 forms). They are told apart by
+//! `(sup (:prAtipadika rAma) puM)` prints the whole paradigm (24 forms). They are told apart by
 //! value, and the vibhakti must come first. An avyaya (`(:avyaya TEXT)`, or a krdanta such as
 //! `ktvA`) takes no linga, vibhakti or vacana.
 //!
@@ -81,16 +83,20 @@
 //! A nested `:taddhitanta` can derive several forms. The outer derivation is applied to each
 //! distinct form, and every result is printed (nothing is filtered).
 //!
-//! Options may also be written in the fully parenthesized form, e.g. `(sanadi san)`.
+//! Head aliases: `:DAtu` for `:dhatu`, `:kfdanta` for `:krdanta`, `kft` for `krt`,
+//! `:tadDitAnta` for `:taddhitanta`, `taddhita` for `tadDita`, and `:namadhatu` for `:nAmaDAtu`.
+//!
+//! Every option is a parenthesized list that starts with its name, e.g. `(sanadi san)`. A
+//! dhatu's prefixes are `(prefix pra upa)`, and `(upasarga pra upa)` is an alias.
 //!
 //! `PURUSHA` and `VACANA` are both optional. Any slot that is omitted expands to all of its values
 //! (praTama, maDyama, uttama; eka, dvi, bahu), so `(Lat Kartari Prathama)` derives three forms and
 //! `(Lat Kartari)` derives nine. The two are told apart by value, so `(Lat Kartari dvi)` derives
 //! the dual in every purusha. If both are given, the purusha must come first.
 //!
-//! For `:namadhatu`, `NAMA_SANADI` must be one of `kAmyac`, `kyaN`, `kyac` or `Ric`. If it is omitted,
-//! the derivation picks the pratyaya using the rules in 3.1 (for example, `(:namadhatu (lohita))`
-//! gets `kyaN` from 3.1.13). Any `sanadi(...)` option is applied *after* the nama-sanadi.
+//! For `:nAmaDAtu`, `NAMA_SANADI` must be one of `kAmyac`, `kyaN`, `kyac` or `Ric`. If it is omitted,
+//! the derivation picks the pratyaya using the rules in 3.1 (for example, `(:nAmaDAtu (lohita))`
+//! gets `kyaN` from 3.1.13). Any `(sanadi ...)` option is applied *after* the nama-sanadi.
 //!
 //! Enum values (gana, lakara, prayoga, purusha, vacana, sanadi, antargana) may be written either
 //! as their SLP1 label (`kryAdi`, `la~w`, `praTama`, `eka`) or as their Rust variant name
@@ -99,6 +105,7 @@
 //! `UPADESHA` must be the dhatu's aupadeshika form exactly as it appears in `dhatupatha.tsv`,
 //! including svaras (e.g. `jYA\`, not `jYA`). Mind your shell's quoting rules for `\`.
 use crate::args::*;
+use crate::core::Rule;
 use crate::{Dhatupatha, Prakriya, Vyakarana};
 use std::cell::RefCell;
 
@@ -215,7 +222,7 @@ macro_rules! parse_enum {
     }};
 }
 
-/// Options shared by `:dhatu` and `:namadhatu`.
+/// Options shared by `:dhatu` and `:nAmaDAtu`.
 #[derive(Default)]
 struct DhatuOptions {
     sanadi: Vec<Sanadi>,
@@ -225,19 +232,16 @@ struct DhatuOptions {
 
 /// Normalizes trailing options into `(name, values)` pairs, keeping each value as an expression.
 ///
-/// Both `name(v1 v2)` and `(name v1 v2)` are accepted.
+/// Each option is written as `(name v1 v2 ...)`.
 fn collect_raw_options(items: &[Sexp]) -> Result<Vec<(&str, Vec<&Sexp>)>, String> {
     let mut options: Vec<(&str, Vec<&Sexp>)> = Vec::new();
-    let mut i = 0;
-    while i < items.len() {
-        match &items[i] {
+    for item in items {
+        match item {
             Sexp::Atom(name) => {
-                let values = items
-                    .get(i + 1)
-                    .ok_or_else(|| format!("option `{}` is missing its values", name))?
-                    .as_list()?;
-                options.push((name, values.iter().collect()));
-                i += 2;
+                return Err(format!(
+                    "expected an option such as `({} VALUE)`, found `{}`",
+                    name, name
+                ))
             }
             Sexp::List(list) => {
                 let name = list
@@ -245,7 +249,6 @@ fn collect_raw_options(items: &[Sexp]) -> Result<Vec<(&str, Vec<&Sexp>)>, String
                     .ok_or_else(|| "empty option list".to_string())?
                     .as_atom()?;
                 options.push((name, list[1..].iter().collect()));
-                i += 1;
             }
         }
     }
@@ -280,9 +283,29 @@ fn single_expr<'a>(name: &str, values: &[&'a Sexp]) -> Result<&'a Sexp, String> 
 }
 
 /// Checks that `items` starts with the atom `head`.
+/// Maps an alias of an expression head to its canonical spelling, and leaves other heads as-is.
+///
+/// - `:DAtu` is `:dhatu`
+/// - `:kfdanta` is `:krdanta`
+/// - `kft` is `krt`
+/// - `:tadDitAnta` is `:taddhitanta`
+/// - `taddhita` is `tadDita`
+/// - `:namadhatu` and `:nAmaDatu` are `:nAmaDAtu`
+fn canonical_head(head: &str) -> &str {
+    match head {
+        ":DAtu" => ":dhatu",
+        ":kfdanta" => ":krdanta",
+        "kft" => "krt",
+        ":tadDitAnta" => ":taddhitanta",
+        "taddhita" => "tadDita",
+        ":namadhatu" | ":nAmaDatu" => ":nAmaDAtu",
+        other => other,
+    }
+}
+
 fn expect_head(items: &[Sexp], head: &str) -> Result<(), String> {
     match items.first().map(|x| x.as_atom()) {
-        Some(Ok(h)) if h == head => Ok(()),
+        Some(Ok(h)) if canonical_head(h) == head => Ok(()),
         _ => Err(format!("expected `({} ...)`", head)),
     }
 }
@@ -310,10 +333,21 @@ pub fn parse_krt(s: &str) -> Result<Krt, String> {
     Err(format!("invalid krt value: `{}`", s))
 }
 
+/// Converts `text` to an `Slp1String`, with an error message that names the offending character.
+fn slp1(text: &str) -> Result<Slp1String, String> {
+    Slp1String::from(text).map_err(|e| match text.chars().find(|c| !c.is_ascii()) {
+        Some(c) => format!(
+            "invalid SLP1 text `{}`: `{}` (U+{:04X}) is not an ASCII SLP1 character. Devanagari \
+             must be converted to SLP1 first (the CLI and the web app do this), and some marks, \
+             such as most Vedic tone marks, have no SLP1 equivalent.",
+            text, c, c as u32
+        ),
+        None => format!("invalid SLP1 text `{}`: {:?}", text, e),
+    })
+}
+
 fn parse_basic_pratipadika(text: &str) -> Result<Pratipadika, String> {
-    Ok(Pratipadika::basic(
-        Slp1String::from(text).map_err(|e| format!("{:?}", e))?,
-    ))
+    Ok(Pratipadika::basic(slp1(text)?))
 }
 
 /// Parses a vibhakti by name, or by number (`1` is praTamA ... `7` is saptamI).
@@ -559,13 +593,33 @@ impl Table {
     }
 }
 
+/// Returns the name of the text that `rule` comes from.
+fn rule_source(rule: &Rule) -> &'static str {
+    match rule {
+        Rule::Ashtadhyayi(_) => "ashtadhyayi",
+        Rule::Varttika(_) => "varttika",
+        Rule::Dhatupatha(_) => "dhatupatha",
+        Rule::Kashika(_) => "kashika",
+        Rule::Linganushasana(_) => "linganushasanam",
+        Rule::Kaumudi(_) => "kaumudi",
+        Rule::Unadipatha(_) => "unadi",
+        Rule::Phit(_) => "phit",
+        Rule::Anyatra(_) => "anyatra",
+    }
+}
+
 /// One step of a derivation.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Step {
     /// The rule code, such as `6.1.77`. Blank for a debug annotation.
     pub code: String,
+    /// The text this rule comes from: `ashtadhyayi`, `varttika`, `kaumudi`, `dhatupatha`,
+    /// `kashika`, `linganushasanam`, `unadi`, `phit` or `anyatra`.
+    pub source: String,
     /// The non-empty terms of the result.
     pub terms: Vec<String>,
+    /// For each term in `terms`, whether it was changed from the previous step.
+    pub changed: Vec<bool>,
     /// Whether this step is a debug annotation rather than a rule application.
     pub is_debug: bool,
 }
@@ -578,7 +632,7 @@ pub struct Derivation {
     /// The history of this derivation.
     pub steps: Vec<Step>,
     /// If this derivation is built on a stem that was derived from an expression (see
-    /// `(:pratipadika EXPRESSION)`), the derivation of that stem.
+    /// `(:prAtipadika EXPRESSION)`), the derivation of that stem.
     pub base: Option<Box<Derivation>>,
 }
 
@@ -703,12 +757,18 @@ impl<'a> LispEvaluator<'a> {
                         sanadi.push(parse_enum!(Sanadi, v)?);
                     }
                 }
-                "prefixes" => prefixes.extend(values.iter().map(|x| x.to_string())),
+                "prefix" | "upasarga" => prefixes.extend(values.iter().map(|x| x.to_string())),
                 "antargana" => match values.as_slice() {
                     [v] => antargana = Some(parse_enum!(Antargana, v)?),
                     _ => return Err("`antargana` takes exactly one value".to_string()),
                 },
-                other => return Err(format!("unknown dhatu option: `{}`", other)),
+                other => {
+                    return Err(format!(
+                        "unknown dhatu option: `{}` (expected sanadi, prefix, upasarga or \
+                         antargana)",
+                        other
+                    ))
+                }
             }
         }
 
@@ -733,7 +793,7 @@ impl<'a> LispEvaluator<'a> {
         }
         let gana = parse_enum!(Gana, base[1].as_atom()?)?;
         let upadesha = self.resolve_upadesha(base[0].as_atom()?, gana)?;
-        let upadesha = Slp1String::from(upadesha).map_err(|e| format!("{:?}", e))?;
+        let upadesha = slp1(&upadesha)?;
 
         let options = self.parse_options(&items[2..])?;
         let dhatu = match options.antargana {
@@ -745,16 +805,16 @@ impl<'a> LispEvaluator<'a> {
             .with_prefixes(&options.prefixes))
     }
 
-    /// Evaluates `(:namadhatu (PRATIPADIKA [NAMA_SANADI]) OPTION*)`.
+    /// Evaluates `(:nAmaDAtu (PRATIPADIKA [NAMA_SANADI]) OPTION*)`.
     ///
     /// Returns one `Dhatu` per variant of the base (a `:taddhitanta` base can have several forms).
     pub fn eval_namadhatu(&self, sexp: &Sexp) -> Result<Vec<Dhatu>, String> {
         let items = sexp.as_list()?;
-        expect_head(items, ":namadhatu")?;
+        expect_head(items, ":nAmaDAtu")?;
 
         let base = items
             .get(1)
-            .ok_or_else(|| "`:namadhatu` is missing `(PRATIPADIKA [NAMA_SANADI])`".to_string())?
+            .ok_or_else(|| "`:nAmaDAtu` is missing `(PRATIPADIKA [NAMA_SANADI])`".to_string())?
             .as_list()?;
         let (text, nama_sanadi) = match base {
             [text] => (text, None),
@@ -764,15 +824,13 @@ impl<'a> LispEvaluator<'a> {
                 if !(sanadi.is_namadhatu() || sanadi == Sanadi::Ric) {
                     return Err(format!(
                         "`{}` cannot be a nama-sanadi (expected kAmyac, kyaN, kyac or Ric). \
-                         To add it after the nama-dhatu, use `sanadi({})` instead.",
+                         To add it after the nama-dhatu, use `(sanadi {})` instead.",
                         sanadi, sanadi
                     ));
                 }
                 (text, Some(sanadi))
             }
-            _ => {
-                return Err("expected `(PRATIPADIKA [NAMA_SANADI])` after `:namadhatu`".to_string())
-            }
+            _ => return Err("expected `(PRATIPADIKA [NAMA_SANADI])` after `:nAmaDAtu`".to_string()),
         };
         // A bare atom is a basic pratipadika. A list is a pratipadika expression (for chaining).
         let pratipadikas = match text {
@@ -785,7 +843,7 @@ impl<'a> LispEvaluator<'a> {
             .any(|p| !matches!(p, Pratipadika::Basic(_) | Pratipadika::Krdanta(_)))
         {
             return Err(
-                "a `:namadhatu` base must be a plain pratipadika or a `:krdanta`; \
+                "a `:nAmaDAtu` base must be a plain pratipadika or a `:krdanta`; \
                  a `:taddhitanta` base is not supported"
                     .to_string(),
             );
@@ -793,7 +851,7 @@ impl<'a> LispEvaluator<'a> {
 
         let options = self.parse_options(&items[2..])?;
         if options.antargana.is_some() {
-            return Err("`antargana` is not supported on `:namadhatu`".to_string());
+            return Err("`antargana` is not supported on `:nAmaDAtu`".to_string());
         }
         Ok(pratipadikas
             .into_iter()
@@ -812,11 +870,11 @@ impl<'a> LispEvaluator<'a> {
             .first()
             .ok_or_else(|| "empty dhatu expression".to_string())?
             .as_atom()?;
-        match head {
+        match canonical_head(head) {
             ":dhatu" => Ok(vec![self.eval_dhatu(sexp)?]),
-            ":namadhatu" => self.eval_namadhatu(sexp),
+            ":nAmaDAtu" => self.eval_namadhatu(sexp),
             other => Err(format!(
-                "unknown dhatu type: `{}` (expected `:dhatu` or `:namadhatu`)",
+                "unknown dhatu type: `{}` (expected `:dhatu` or `:nAmaDAtu`)",
                 other
             )),
         }
@@ -842,7 +900,7 @@ impl<'a> LispEvaluator<'a> {
             .collect()
     }
 
-    /// Derives `sexp` (a `tiN`, `krt`, `taddhita`, `sup`, `samasa` or `stri` expression) and returns
+    /// Derives `sexp` (a `tiN`, `krt`, `tadDita`, `sup`, `samasa` or `stri` expression) and returns
     /// the distinct resulting texts, in derivation order.
     fn derived_texts(&self, sexp: &Sexp) -> Result<Vec<String>, String> {
         let head = sexp
@@ -851,7 +909,7 @@ impl<'a> LispEvaluator<'a> {
             .ok_or_else(|| "empty expression".to_string())?
             .as_atom()?;
         let v = self.v;
-        let prakriyas: Vec<Prakriya> = match head {
+        let prakriyas: Vec<Prakriya> = match canonical_head(head) {
             "tiN" | "tin" => self
                 .eval_tinanta(sexp, None)?
                 .iter()
@@ -862,7 +920,7 @@ impl<'a> LispEvaluator<'a> {
                 .iter()
                 .flat_map(|a| v.derive_krdantas(a))
                 .collect(),
-            "taddhita" => self
+            "tadDita" => self
                 .eval_taddhitanta(sexp)?
                 .iter()
                 .flat_map(|a| v.derive_taddhitantas(a))
@@ -884,7 +942,7 @@ impl<'a> LispEvaluator<'a> {
                 .collect(),
             other => {
                 return Err(format!(
-                    "`(:pratipadika EXPRESSION)` needs a `tiN`, `krt`, `taddhita`, `sup`, `samasa` \
+                    "`(:prAtipadika EXPRESSION)` needs a `tiN`, `krt`, `tadDita`, `sup`, `samasa` \
                      or `stri` expression, not `{}`",
                     other
                 ))
@@ -908,8 +966,8 @@ impl<'a> LispEvaluator<'a> {
     /// Evaluates a pratipadika expression.
     ///
     /// ```text
-    /// PRATIPADIKA := (:pratipadika TEXT)
-    ///              | (:pratipadika EXPRESSION)    ; the derived text(s) of the expression
+    /// PRATIPADIKA := (:prAtipadika TEXT)
+    ///              | (:prAtipadika EXPRESSION)    ; the derived text(s) of the expression
     ///              | (:avyaya TEXT)
     ///              | (:krdanta DHATU KRT OPTION*)
     ///              | (:taddhitanta PRATIPADIKA TADDHITA OPTION*)
@@ -924,8 +982,8 @@ impl<'a> LispEvaluator<'a> {
             .first()
             .ok_or_else(|| "empty pratipadika expression".to_string())?
             .as_atom()?;
-        match head {
-            ":pratipadika" => match items {
+        match canonical_head(head) {
+            ":prAtipadika" => match items {
                 [_, Sexp::Atom(text)] => Ok(vec![parse_basic_pratipadika(text)?]),
                 // An expression: derive it and use each distinct result as the text.
                 [_, expr @ Sexp::List(_)] => self
@@ -934,14 +992,17 @@ impl<'a> LispEvaluator<'a> {
                     .map(|text| parse_basic_pratipadika(text))
                     .collect(),
                 _ => {
-                    Err("expected `(:pratipadika TEXT)` or `(:pratipadika EXPRESSION)`".to_string())
+                    Err("expected `(:prAtipadika TEXT)` or `(:prAtipadika EXPRESSION)`".to_string())
                 }
             },
             ":avyaya" => match items {
-                [_, text] => Ok(vec![Pratipadika::avyaya(
-                    Slp1String::from(text.as_atom()?).map_err(|e| format!("{:?}", e))?,
-                )]),
+                [_, text] => Ok(vec![Pratipadika::avyaya(slp1(text.as_atom()?)?)]),
                 _ => Err("expected `(:avyaya TEXT)`".to_string()),
+            },
+            ":nyAp" => match items {
+                // A stem that already ends in a nyAp-pratyaya (such as `ramA` or `nadI`).
+                [_, text] => Ok(vec![Pratipadika::nyap(slp1(text.as_atom()?)?)]),
+                _ => Err("expected `(:nyAp TEXT)`".to_string()),
             },
             ":krdanta" => Ok(self
                 .eval_krdanta(sexp)?
@@ -970,18 +1031,14 @@ impl<'a> LispEvaluator<'a> {
                     }
                     forms
                         .iter()
-                        .map(|f| {
-                            Ok(Pratipadika::nyap(
-                                Slp1String::from(f).map_err(|e| format!("{:?}", e))?,
-                            ))
-                        })
+                        .map(|f| Ok(Pratipadika::nyap(slp1(f)?)))
                         .collect()
                 }
                 _ => Err("expected `(:stri PRATIPADIKA)`".to_string()),
             },
             other => Err(format!(
-                "unknown pratipadika type: `{}` (expected `:pratipadika`, `:avyaya`, `:krdanta`, \
-                 `:taddhitanta` or `:stri`)",
+                "unknown pratipadika type: `{}` (expected `:prAtipadika`, `:avyaya`, `:nyAp`, \
+                 `:krdanta`, `:taddhitanta` or `:stri`)",
                 other
             )),
         }
@@ -992,7 +1049,7 @@ impl<'a> LispEvaluator<'a> {
     /// Returns one `Krdanta` per variant of the dhatu.
     pub fn eval_krdanta(&self, sexp: &Sexp) -> Result<Vec<Krdanta>, String> {
         let items = sexp.as_list()?;
-        match items.first().map(|x| x.as_atom()) {
+        match items.first().map(|x| x.as_atom().map(canonical_head)) {
             Some(Ok("krt")) | Some(Ok(":krdanta")) => {}
             _ => return Err("expected `(krt DHATU KRT OPTION*)`".to_string()),
         }
@@ -1038,17 +1095,17 @@ impl<'a> LispEvaluator<'a> {
         Ok(ret)
     }
 
-    /// Evaluates `(taddhita PRATIPADIKA TADDHITA OPTION*)` or `(:taddhitanta ...)`.
+    /// Evaluates `(tadDita PRATIPADIKA TADDHITA OPTION*)` or `(:taddhitanta ...)`.
     ///
     /// Returns one `Taddhitanta` per variant of the base.
     pub fn eval_taddhitanta(&self, sexp: &Sexp) -> Result<Vec<Taddhitanta>, String> {
         let items = sexp.as_list()?;
-        match items.first().map(|x| x.as_atom()) {
-            Some(Ok("taddhita")) | Some(Ok(":taddhitanta")) => {}
-            _ => return Err("expected `(taddhita PRATIPADIKA TADDHITA OPTION*)`".to_string()),
+        match items.first().map(|x| x.as_atom().map(canonical_head)) {
+            Some(Ok("tadDita")) | Some(Ok(":taddhitanta")) => {}
+            _ => return Err("expected `(tadDita PRATIPADIKA TADDHITA OPTION*)`".to_string()),
         }
         if items.len() < 3 {
-            return Err("expected `(taddhita PRATIPADIKA TADDHITA OPTION*)`".to_string());
+            return Err("expected `(tadDita PRATIPADIKA TADDHITA OPTION*)`".to_string());
         }
 
         let pratipadikas = self.eval_pratipadika(&items[1])?;
@@ -1126,7 +1183,7 @@ impl<'a> LispEvaluator<'a> {
         Ok(ret)
     }
 
-    /// Evaluates the value of `upapada(...)`: either plain text or a `(:sup ...)` component.
+    /// Evaluates the value of `(upapada ...)`: either plain text or a `(:sup ...)` component.
     ///
     /// Plain text is a basic pratipadika used as a masculine, prathama, singular subanta.
     pub fn eval_upapada(&self, sexp: &Sexp) -> Result<Subanta, String> {
@@ -1150,7 +1207,7 @@ impl<'a> LispEvaluator<'a> {
         }
     }
 
-    /// Evaluates `(samasa TYPE (:sup ...) (:sup ...)+ [stri(true)])`.
+    /// Evaluates `(samasa TYPE (:sup ...) (:sup ...)+ [(stri true)])`.
     ///
     /// Returns one `Samasa` per combination of the forms of its padas.
     pub fn eval_samasa(&self, sexp: &Sexp) -> Result<Vec<Samasa>, String> {
@@ -1190,7 +1247,7 @@ impl<'a> LispEvaluator<'a> {
                 ("stri", ["true"]) => stri = true,
                 ("stri", ["false"]) => stri = false,
                 ("stri", _) => {
-                    return Err("`stri` must be `stri(true)` or `stri(false)`".to_string())
+                    return Err("`stri` must be `(stri true)` or `(stri false)`".to_string())
                 }
                 (other, _) => return Err(format!("unknown samasa option: `{}`", other)),
             }
@@ -1289,14 +1346,16 @@ impl<'a> LispEvaluator<'a> {
             .iter()
             .map(|step| {
                 let code = step.rule().code().to_string();
+                let terms: Vec<_> = step
+                    .result()
+                    .iter()
+                    .filter(|t| !t.text().is_empty())
+                    .collect();
                 Step {
                     is_debug: code.trim().is_empty(),
-                    terms: step
-                        .result()
-                        .iter()
-                        .map(|t| t.text().to_string())
-                        .filter(|t| !t.is_empty())
-                        .collect(),
+                    source: rule_source(&step.rule()).to_string(),
+                    terms: terms.iter().map(|t| t.text().to_string()).collect(),
+                    changed: terms.iter().map(|t| t.was_changed()).collect(),
                     code,
                 }
             })
@@ -1462,7 +1521,7 @@ impl<'a> LispEvaluator<'a> {
     ///
     /// - `tiN` and `sup` return tables unless every slot is given (see `Table`). A `tiN` is
     ///   derived per pada, so parasmaipada and Atmanepada forms are in separate sections.
-    /// - `krt`, `taddhita`, `samasa` and `stri` return full derivations.
+    /// - `krt`, `tadDita`, `samasa` and `stri` return full derivations.
     pub fn evaluate(&self, sexp: &Sexp) -> Result<Evaluation, String> {
         self.bases.borrow_mut().clear();
         let v = self.v;
@@ -1472,7 +1531,7 @@ impl<'a> LispEvaluator<'a> {
             .ok_or_else(|| "empty expression".to_string())?
             .as_atom()?;
 
-        let result = match head {
+        let result = match canonical_head(head) {
             "tiN" | "tin" => {
                 // Derive each pada separately, so that parasmaipada and Atmanepada forms are not
                 // mixed in one cell. A pada that the dhatu cannot take derives nothing.
@@ -1502,7 +1561,7 @@ impl<'a> LispEvaluator<'a> {
                     .flat_map(|args| v.derive_krdantas(args))
                     .collect(),
             ),
-            "taddhita" => self.flat(
+            "tadDita" => self.flat(
                 self.eval_taddhitanta(sexp)?
                     .iter()
                     .flat_map(|args| v.derive_taddhitantas(args))
@@ -1546,7 +1605,7 @@ impl<'a> LispEvaluator<'a> {
             ),
             other => {
                 return Err(format!(
-                    "unsupported expression type: `{}` (try `tiN`, `krt`, `taddhita`, `sup`, \
+                    "unsupported expression type: `{}` (try `tiN`, `krt`, `tadDita`, `sup`, \
                      `samasa` or `stri`)",
                     other
                 ))
@@ -1604,20 +1663,15 @@ mod tests {
 
     #[test]
     fn parses_mula_dhatu_with_options() {
-        for input in [
-            "(:dhatu (jYA\\ kryAdi) sanadi(san))",
-            "(:dhatu (jYA\\ kryAdi) (sanadi san))",
-        ] {
-            let d = dhatu(input).expect("ok");
-            assert_eq!(d.aupadeshika(), Some("jYA\\"));
-            assert_eq!(d.gana(), Some(Gana::Kryadi));
-            assert_eq!(d.sanadi(), &[Sanadi::san]);
-        }
+        let d = dhatu("(:dhatu (jYA\\ kryAdi) (sanadi san))").expect("ok");
+        assert_eq!(d.aupadeshika(), Some("jYA\\"));
+        assert_eq!(d.gana(), Some(Gana::Kryadi));
+        assert_eq!(d.sanadi(), &[Sanadi::san]);
     }
 
     #[test]
     fn parses_namadhatu_with_explicit_sanadi() {
-        match dhatu("(:namadhatu (putra kyac))").expect("ok") {
+        match dhatu("(:nAmaDAtu (putra kyac))").expect("ok") {
             Dhatu::Nama(n) => assert_eq!(n.nama_sanadi(), &Some(Sanadi::kyac)),
             other => panic!("expected nama dhatu, got {:?}", other),
         }
@@ -1625,7 +1679,7 @@ mod tests {
 
     #[test]
     fn parses_namadhatu_with_implicit_sanadi() {
-        match dhatu("(:namadhatu (lohita))").expect("ok") {
+        match dhatu("(:nAmaDAtu (lohita))").expect("ok") {
             Dhatu::Nama(n) => assert_eq!(n.nama_sanadi(), &None),
             other => panic!("expected nama dhatu, got {:?}", other),
         }
@@ -1633,21 +1687,21 @@ mod tests {
 
     #[test]
     fn parses_namadhatu_with_extra_options() {
-        let d = dhatu("(:namadhatu (putra kyac) sanadi(san) prefixes(pra))").expect("ok");
+        let d = dhatu("(:nAmaDAtu (putra kyac) (sanadi san) (prefix pra))").expect("ok");
         assert_eq!(d.sanadi(), &[Sanadi::san]);
         assert_eq!(d.prefixes(), &["pra".to_string()]);
     }
 
     #[test]
     fn rejects_non_nama_sanadi_in_nama_slot() {
-        assert!(dhatu("(:namadhatu (putra san))").is_err());
-        assert!(dhatu("(:namadhatu (putra yaN))").is_err());
-        assert!(dhatu("(:namadhatu (putra yaNluk))").is_err());
+        assert!(dhatu("(:nAmaDAtu (putra san))").is_err());
+        assert!(dhatu("(:nAmaDAtu (putra yaN))").is_err());
+        assert!(dhatu("(:nAmaDAtu (putra yaNluk))").is_err());
     }
 
     #[test]
     fn accepts_ric_as_nama_sanadi() {
-        match dhatu("(:namadhatu (bahu Ric))").expect("ok") {
+        match dhatu("(:nAmaDAtu (bahu Ric))").expect("ok") {
             Dhatu::Nama(n) => assert_eq!(n.nama_sanadi(), &Some(Sanadi::Ric)),
             other => panic!("expected nama dhatu, got {:?}", other),
         }
@@ -1655,12 +1709,12 @@ mod tests {
 
     #[test]
     fn rejects_taddhitanta_base_for_namadhatu() {
-        assert!(dhatu("(:namadhatu ((:taddhitanta (:pratipadika upagu) aR) kyac))").is_err());
+        assert!(dhatu("(:nAmaDAtu ((:taddhitanta (:prAtipadika upagu) aR) kyac))").is_err());
     }
 
     #[test]
     fn rejects_antargana_on_namadhatu() {
-        assert!(dhatu("(:namadhatu (putra kyac) antargana(Kutadi))").is_err());
+        assert!(dhatu("(:nAmaDAtu (putra kyac) (antargana Kutadi))").is_err());
     }
 
     /// Returns just the (purushas, vacanas) from `eval_params`.
@@ -1754,14 +1808,15 @@ mod tests {
 
     #[test]
     fn parses_krdanta_options() {
-        let k = krdanta("(krt (:dhatu (BU BvAdi)) Satf lakara(Lat) prayoga(Kartari))").expect("ok");
+        let k =
+            krdanta("(krt (:dhatu (BU BvAdi)) Satf (lakara Lat) (prayoga Kartari))").expect("ok");
         assert_eq!(k.lakara(), Some(Lakara::Lat));
         assert_eq!(k.prayoga(), Some(Prayoga::Kartari));
     }
 
     #[test]
     fn parses_krdanta_upapada() {
-        let k = krdanta("(krt (:dhatu (qukf\\Y tanAdi)) wa upapada(kumBa))").expect("ok");
+        let k = krdanta("(krt (:dhatu (qukf\\Y tanAdi)) wa (upapada kumBa))").expect("ok");
         assert!(k.upapada().is_some());
     }
 
@@ -1811,14 +1866,14 @@ mod tests {
         assert!(krdanta("(krt (:dhatu (BU BvAdi)) nosuch)").is_err());
         assert!(krdanta("(krt (:dhatu (BU BvAdi)))").is_err());
         assert!(krdanta("(krt (:dhatu (BU BvAdi)) tavya bogus(x))").is_err());
-        assert!(krdanta("(kft (:dhatu (BU BvAdi)) tavya)").is_err());
+        assert!(krdanta("(kfd (:dhatu (BU BvAdi)) tavya)").is_err());
         // `artha` takes exactly one value.
-        assert!(krdanta("(krt (:dhatu (BU BvAdi)) tavya artha(Karta Karma))").is_err());
+        assert!(krdanta("(krt (:dhatu (BU BvAdi)) tavya (artha Karta Karma))").is_err());
     }
 
     #[test]
     fn parses_simple_taddhitanta() {
-        let t = taddhitanta("(taddhita (:pratipadika upagu) aR artha(TasyaApatyam))").expect("ok");
+        let t = taddhitanta("(tadDita (:prAtipadika upagu) aR (artha TasyaApatyam))").expect("ok");
         assert_eq!(t.taddhita(), Taddhita::aR);
         assert_eq!(t.artha(), Some(TaddhitaArtha::TasyaApatyam));
         assert!(matches!(t.pratipadika(), Pratipadika::Basic(_)));
@@ -1827,7 +1882,7 @@ mod tests {
     #[test]
     fn rejects_require_option() {
         // `require` is not part of the grammar.
-        assert!(taddhitanta("(taddhita (:pratipadika dUra) izWan require(davizWa))").is_err());
+        assert!(taddhitanta("(tadDita (:prAtipadika dUra) izWan require(davizWa))").is_err());
         assert!(krdanta("(krt (:dhatu (BU BvAdi)) Satf require(Bavat))").is_err());
     }
 
@@ -1845,7 +1900,7 @@ mod tests {
     fn nested_taddhitanta_derives_without_require() {
         let ts = lisp()
             .eval_taddhitanta(
-                &parse("(taddhita (:taddhitanta (:pratipadika upagu) aR) tva)").expect("ok"),
+                &parse("(tadDita (:taddhitanta (:prAtipadika upagu) aR) tva)").expect("ok"),
             )
             .expect("ok");
         assert!(forms(&ts).contains(&"Opagavatva".to_string()));
@@ -1857,7 +1912,7 @@ mod tests {
         // applied to both.
         let ts = lisp()
             .eval_taddhitanta(
-                &parse("(taddhita (:taddhitanta (:pratipadika yuvan) izWan) tva)").expect("ok"),
+                &parse("(tadDita (:taddhitanta (:prAtipadika yuvan) izWan) tva)").expect("ok"),
             )
             .expect("ok");
         assert_eq!(ts.len(), 2);
@@ -1868,16 +1923,16 @@ mod tests {
 
     #[test]
     fn parses_chained_bases() {
-        let t = taddhitanta("(taddhita (:taddhitanta (:pratipadika upagu) aR) tva)").expect("ok");
+        let t = taddhitanta("(tadDita (:taddhitanta (:prAtipadika upagu) aR) tva)").expect("ok");
         assert!(matches!(t.pratipadika(), Pratipadika::Taddhitanta(_)));
 
-        let t = taddhitanta("(taddhita (:krdanta (:dhatu (kf\\Y tanAdi)) tfc) tva)").expect("ok");
+        let t = taddhitanta("(tadDita (:krdanta (:dhatu (kf\\Y tanAdi)) tfc) tva)").expect("ok");
         assert!(matches!(t.pratipadika(), Pratipadika::Krdanta(_)));
     }
 
     #[test]
     fn namadhatu_accepts_pratipadika_expression() {
-        let input = "(:namadhatu ((:krdanta (:dhatu (aSa~ BvAdi)) lyuw) kyac))";
+        let input = "(:nAmaDAtu ((:krdanta (:dhatu (aSa~ BvAdi)) lyuw) kyac))";
         match dhatu(input).expect("ok") {
             Dhatu::Nama(n) => {
                 assert!(matches!(n.pratipadika(), Pratipadika::Krdanta(_)));
@@ -1889,11 +1944,11 @@ mod tests {
 
     #[test]
     fn rejects_bad_taddhitanta() {
-        assert!(taddhitanta("(taddhita (:pratipadika upagu) nosuch)").is_err());
-        assert!(taddhitanta("(taddhita (:pratipadika upagu) aR artha(Nope))").is_err());
-        assert!(taddhitanta("(taddhita (:pratipadika upagu) aR lakara(Lat))").is_err());
-        assert!(taddhitanta("(taddhita upagu aR)").is_err());
-        assert!(taddhitanta("(taddhita (:bogus upagu) aR)").is_err());
+        assert!(taddhitanta("(tadDita (:prAtipadika upagu) nosuch)").is_err());
+        assert!(taddhitanta("(tadDita (:prAtipadika upagu) aR (artha Nope))").is_err());
+        assert!(taddhitanta("(tadDita (:prAtipadika upagu) aR (lakara Lat))").is_err());
+        assert!(taddhitanta("(tadDita upagu aR)").is_err());
+        assert!(taddhitanta("(tadDita (:bogus upagu) aR)").is_err());
     }
 
     fn subantas(input: &str) -> Result<Vec<Subanta>, String> {
@@ -1912,7 +1967,7 @@ mod tests {
 
     #[test]
     fn sup_single_form() {
-        let s = subantas("(sup (:pratipadika bahu) puM praTamA bahu)").expect("ok");
+        let s = subantas("(sup (:prAtipadika bahu) puM praTamA bahu)").expect("ok");
         assert_eq!(s.len(), 1);
         assert_eq!(s[0].linga(), Linga::Pum);
         assert_eq!(s[0].vibhakti(), Vibhakti::Prathama);
@@ -1922,7 +1977,7 @@ mod tests {
 
     #[test]
     fn sup_omitted_vibhakti_prints_the_paradigm() {
-        let s = subantas("(sup (:pratipadika rAma) puM)").expect("ok");
+        let s = subantas("(sup (:prAtipadika rAma) puM)").expect("ok");
         assert_eq!(s.len(), 24);
         // Vibhakti-major, in order.
         assert_eq!(s[0].vibhakti(), Vibhakti::Prathama);
@@ -1934,27 +1989,27 @@ mod tests {
 
     #[test]
     fn sup_lone_vacana_is_classified_by_value() {
-        let s = subantas("(sup (:pratipadika rAma) puM dvi)").expect("ok");
+        let s = subantas("(sup (:prAtipadika rAma) puM dvi)").expect("ok");
         assert_eq!(s.len(), 8);
         assert!(s.iter().all(|x| x.vacana() == Vacana::Dvi));
     }
 
     #[test]
     fn sup_accepts_variant_names() {
-        let s = subantas("(sup (:pratipadika rAma) Pum Trtiya Eka)").expect("ok");
+        let s = subantas("(sup (:prAtipadika rAma) Pum Trtiya Eka)").expect("ok");
         assert_eq!(s.len(), 1);
         assert_eq!(s[0].vibhakti(), Vibhakti::Trtiya);
     }
 
     #[test]
     fn sup_rejects_bad_input() {
-        assert!(subantas("(sup (:pratipadika rAma))").is_err()); // no linga
-        assert!(subantas("(sup (:pratipadika rAma) xyz)").is_err());
-        assert!(subantas("(sup (:pratipadika rAma) puM eka praTamA)").is_err()); // wrong order
-        assert!(subantas("(sup (:pratipadika rAma) puM praTamA dvitIyA)").is_err());
-        assert!(subantas("(sup (:pratipadika rAma) puM eka dvi)").is_err());
-        assert!(subantas("(sup (:pratipadika rAma) puM praTamA eka bahu)").is_err());
-        assert!(subantas("(subanta (:pratipadika rAma) puM)").is_err());
+        assert!(subantas("(sup (:prAtipadika rAma))").is_err()); // no linga
+        assert!(subantas("(sup (:prAtipadika rAma) xyz)").is_err());
+        assert!(subantas("(sup (:prAtipadika rAma) puM eka praTamA)").is_err()); // wrong order
+        assert!(subantas("(sup (:prAtipadika rAma) puM praTamA dvitIyA)").is_err());
+        assert!(subantas("(sup (:prAtipadika rAma) puM eka dvi)").is_err());
+        assert!(subantas("(sup (:prAtipadika rAma) puM praTamA eka bahu)").is_err());
+        assert!(subantas("(subanta (:prAtipadika rAma) puM)").is_err());
     }
 
     #[test]
@@ -1964,13 +2019,13 @@ mod tests {
         assert_eq!(sup_forms(&s), vec!["kartA".to_string()]);
 
         let s =
-            subantas("(sup (:taddhitanta (:pratipadika upagu) aR) puM praTamA eka)").expect("ok");
+            subantas("(sup (:taddhitanta (:prAtipadika upagu) aR) puM praTamA eka)").expect("ok");
         assert_eq!(sup_forms(&s), vec!["OpagavaH".to_string()]);
     }
 
     #[test]
     fn sup_expands_each_form_of_a_nested_base() {
-        let s = subantas("(sup (:taddhitanta (:pratipadika yuvan) izWan) puM praTamA eka)")
+        let s = subantas("(sup (:taddhitanta (:prAtipadika yuvan) izWan) puM praTamA eka)")
             .expect("ok");
         assert_eq!(s.len(), 2);
         let forms = sup_forms(&s);
@@ -1996,7 +2051,7 @@ mod tests {
     #[test]
     fn upapada_accepts_a_sup_component() {
         let k = krdanta(
-            "(krt (:dhatu (qukf\\Y tanAdi)) aR upapada((:sup (:pratipadika kumBa) puM dvitIyA eka)))",
+            "(krt (:dhatu (qukf\\Y tanAdi)) aR (upapada (:sup (:prAtipadika kumBa) puM dvitIyA eka)))",
         )
         .expect("ok");
         let upapada = k.upapada().expect("present");
@@ -2004,7 +2059,7 @@ mod tests {
 
         // A bare `(:sup ...)` component must have every slot.
         assert!(krdanta(
-            "(krt (:dhatu (qukf\\Y tanAdi)) aR upapada((:sup (:pratipadika kumBa) puM)))"
+            "(krt (:dhatu (qukf\\Y tanAdi)) aR (upapada (:sup (:prAtipadika kumBa) puM)))"
         )
         .is_err());
     }
@@ -2016,8 +2071,8 @@ mod tests {
     #[test]
     fn samasa_parses_type_and_padas() {
         let s = samasas(
-            "(samasa Tatpurusha (:sup (:pratipadika rAjan) puM zazWI eka) \
-             (:sup (:pratipadika puruza) puM praTamA eka))",
+            "(samasa Tatpurusha (:sup (:prAtipadika rAjan) puM zazWI eka) \
+             (:sup (:prAtipadika puruza) puM praTamA eka))",
         )
         .expect("ok");
         assert_eq!(s.len(), 1);
@@ -2029,8 +2084,8 @@ mod tests {
     #[test]
     fn samasa_derives() {
         let s = samasas(
-            "(samasa Bahuvrihi (:sup (:pratipadika UQa) puM praTamA eka) \
-             (:sup (:pratipadika raTa) puM praTamA eka))",
+            "(samasa Bahuvrihi (:sup (:prAtipadika UQa) puM praTamA eka) \
+             (:sup (:prAtipadika raTa) puM praTamA eka))",
         )
         .expect("ok");
         let v = lisp().vyakarana();
@@ -2046,7 +2101,7 @@ mod tests {
     fn samasa_with_avyaya_pada_and_stri_option() {
         let s = samasas(
             "(samasa avyayibhava (:sup (:avyaya upa)) \
-             (:sup (:pratipadika agni) puM praTamA eka) stri(true))",
+             (:sup (:prAtipadika agni) puM praTamA eka) (stri true))",
         )
         .expect("ok");
         assert!(s[0].padas()[0].is_avyaya());
@@ -2055,14 +2110,14 @@ mod tests {
 
     #[test]
     fn samasa_rejects_bad_input() {
-        let rama = "(:sup (:pratipadika rAma) puM praTamA eka)";
+        let rama = "(:sup (:prAtipadika rAma) puM praTamA eka)";
         assert!(samasas(&format!("(samasa Nope {rama} {rama})")).is_err());
         assert!(samasas(&format!("(samasa Dvandva {rama})")).is_err());
         assert!(samasas(&format!("(samasa Dvandva {rama} {rama} bogus(x))")).is_err());
-        assert!(samasas(&format!("(samasa Dvandva {rama} {rama} stri(maybe))")).is_err());
+        assert!(samasas(&format!("(samasa Dvandva {rama} {rama} (stri maybe))")).is_err());
         // A pada needs every slot.
         assert!(samasas(&format!(
-            "(samasa Dvandva {rama} (:sup (:pratipadika kfzRa) puM))"
+            "(samasa Dvandva {rama} (:sup (:prAtipadika kfzRa) puM))"
         ))
         .is_err());
     }
@@ -2070,7 +2125,7 @@ mod tests {
     #[test]
     fn stri_derives() {
         let ps = lisp()
-            .eval_stri(&parse("(stri (:pratipadika nara))").expect("ok"))
+            .eval_stri(&parse("(stri (:prAtipadika nara))").expect("ok"))
             .expect("ok");
         assert_eq!(ps.len(), 1);
         let v = lisp().vyakarana();
@@ -2098,7 +2153,7 @@ mod tests {
         let v = lisp().vyakarana();
         let args = lisp()
             .eval_sup(
-                &parse("(sup (:stri (:pratipadika nara)) strI tftIyA eka)").unwrap(),
+                &parse("(sup (:stri (:prAtipadika nara)) strI tftIyA eka)").unwrap(),
                 false,
             )
             .unwrap();
@@ -2117,21 +2172,21 @@ mod tests {
             "praTamA", "dvitIyA", "tftIyA", "caturTI", "paYcamI", "zazWI", "saptamI",
         ];
         for (i, name) in names.iter().enumerate() {
-            let n = parse(&format!("(sup (:pratipadika rAma) puM {} eka)", i + 1)).unwrap();
-            let m = parse(&format!("(sup (:pratipadika rAma) puM {} eka)", name)).unwrap();
+            let n = parse(&format!("(sup (:prAtipadika rAma) puM {} eka)", i + 1)).unwrap();
+            let m = parse(&format!("(sup (:prAtipadika rAma) puM {} eka)", name)).unwrap();
             let n = lisp().eval_sup(&n, false).unwrap();
             let m = lisp().eval_sup(&m, false).unwrap();
             assert_eq!(n[0].vibhakti(), m[0].vibhakti());
         }
         assert!(lisp()
             .eval_sup(
-                &parse("(sup (:pratipadika rAma) puM 8 eka)").unwrap(),
+                &parse("(sup (:prAtipadika rAma) puM 8 eka)").unwrap(),
                 false
             )
             .is_err());
         // A number may be followed by a vacana, or stand alone.
         let s = lisp()
-            .eval_sup(&parse("(sup (:pratipadika rAma) puM 3)").unwrap(), false)
+            .eval_sup(&parse("(sup (:prAtipadika rAma) puM 3)").unwrap(), false)
             .unwrap();
         assert_eq!(s.len(), 3);
     }
@@ -2139,8 +2194,8 @@ mod tests {
     #[test]
     fn sup_accepts_numeric_vacana() {
         for (n, name, count) in [("1", "eka", 1), ("2", "dvi", 2), ("3", "bahu", 3)] {
-            let a = parse(&format!("(sup (:pratipadika rAma) puM 3 {})", n)).unwrap();
-            let b = parse(&format!("(sup (:pratipadika rAma) puM tftIyA {})", name)).unwrap();
+            let a = parse(&format!("(sup (:prAtipadika rAma) puM 3 {})", n)).unwrap();
+            let b = parse(&format!("(sup (:prAtipadika rAma) puM tftIyA {})", name)).unwrap();
             let a = lisp().eval_sup(&a, false).unwrap();
             let b = lisp().eval_sup(&b, false).unwrap();
             assert_eq!(a.len(), 1, "{}", count);
@@ -2149,13 +2204,13 @@ mod tests {
         }
         // A lone number is a vibhakti; a numeric vacana needs a vibhakti before it.
         let s = lisp()
-            .eval_sup(&parse("(sup (:pratipadika rAma) puM 2)").unwrap(), false)
+            .eval_sup(&parse("(sup (:prAtipadika rAma) puM 2)").unwrap(), false)
             .unwrap();
         assert_eq!(s.len(), 3);
         // Mixed names and numbers.
         let s = lisp()
             .eval_sup(
-                &parse("(sup (:pratipadika rAma) puM saptamI 3)").unwrap(),
+                &parse("(sup (:prAtipadika rAma) puM saptamI 3)").unwrap(),
                 false,
             )
             .unwrap();
@@ -2165,7 +2220,7 @@ mod tests {
         );
         let s = lisp()
             .eval_sup(
-                &parse("(sup (:pratipadika rAma) puM 7 dvi)").unwrap(),
+                &parse("(sup (:prAtipadika rAma) puM 7 dvi)").unwrap(),
                 false,
             )
             .unwrap();
@@ -2175,7 +2230,7 @@ mod tests {
         );
         // Invalid.
         for bad in ["3 4", "8 1", "eka 3", "3 3 3", "0"] {
-            let e = parse(&format!("(sup (:pratipadika rAma) puM {})", bad)).unwrap();
+            let e = parse(&format!("(sup (:prAtipadika rAma) puM {})", bad)).unwrap();
             assert!(lisp().eval_sup(&e, false).is_err(), "{}", bad);
         }
     }
@@ -2198,10 +2253,10 @@ mod tests {
             );
             (g.row_labels.len(), g.col_labels.len())
         };
-        assert_eq!(shape(&sup("(sup (:pratipadika rAma) puM)")), (8, 3));
-        assert_eq!(shape(&sup("(sup (:pratipadika rAma) puM 3)")), (1, 3));
-        assert_eq!(shape(&sup("(sup (:pratipadika rAma) puM dvi)")), (8, 1));
-        assert_eq!(sup("(sup (:pratipadika rAma) puM 3 eka)").len(), 1);
+        assert_eq!(shape(&sup("(sup (:prAtipadika rAma) puM)")), (8, 3));
+        assert_eq!(shape(&sup("(sup (:prAtipadika rAma) puM 3)")), (1, 3));
+        assert_eq!(shape(&sup("(sup (:prAtipadika rAma) puM dvi)")), (8, 1));
+        assert_eq!(sup("(sup (:prAtipadika rAma) puM 3 eka)").len(), 1);
     }
 
     #[test]
@@ -2210,7 +2265,7 @@ mod tests {
         let is_sarvanama = |text: &str| {
             let args = lisp()
                 .eval_sup(
-                    &parse(&format!("(sup (:pratipadika {}) puM praTamA eka)", text)).unwrap(),
+                    &parse(&format!("(sup (:prAtipadika {}) puM praTamA eka)", text)).unwrap(),
                     false,
                 )
                 .unwrap();
@@ -2310,16 +2365,16 @@ mod tests {
             ret.dedup();
             ret
         };
-        let forms = texts("(taddhita (:pratipadika (krt (:dhatu (dfha~ BvAdi)) kta)) izWan)");
+        let forms = texts("(tadDita (:prAtipadika (krt (:dhatu (dfha~ BvAdi)) kta)) izWan)");
         // The texts of the krdanta (`dfhita`, `dfQa`) are used as plain stems.
         assert_eq!(forms, vec!["dfhitizWa".to_string(), "draQizWa".to_string()]);
         // Errors: an unknown head, and a list that is not an expression.
         assert!(lisp()
-            .eval_pratipadika(&parse("(:pratipadika (foo bar))").unwrap())
+            .eval_pratipadika(&parse("(:prAtipadika (foo bar))").unwrap())
             .is_err());
         // Plain text still works.
         assert!(lisp()
-            .eval_pratipadika(&parse("(:pratipadika rAma)").unwrap())
+            .eval_pratipadika(&parse("(:prAtipadika rAma)").unwrap())
             .is_ok());
     }
 
@@ -2376,11 +2431,11 @@ mod tests {
                 SectionBody::Derivations(d) => (d.len(), 0),
             }
         };
-        assert_eq!(shape("(sup (:pratipadika rAma) puM)"), (8, 3));
-        assert_eq!(shape("(sup (:pratipadika tad) puM)"), (7, 3));
-        assert_eq!(shape("(sup (:pratipadika rAma) puM 3)"), (1, 3));
-        assert_eq!(shape("(sup (:pratipadika rAma) puM dvi)"), (8, 1));
-        assert_eq!(shape("(sup (:pratipadika rAma) puM 3 eka)"), (1, 0));
+        assert_eq!(shape("(sup (:prAtipadika rAma) puM)"), (8, 3));
+        assert_eq!(shape("(sup (:prAtipadika tad) puM)"), (7, 3));
+        assert_eq!(shape("(sup (:prAtipadika rAma) puM 3)"), (1, 3));
+        assert_eq!(shape("(sup (:prAtipadika rAma) puM dvi)"), (8, 1));
+        assert_eq!(shape("(sup (:prAtipadika rAma) puM 3 eka)"), (1, 0));
         assert_eq!(shape("(tiN (:dhatu (BU BvAdi)) (Lat Kartari))"), (3, 3));
         assert_eq!(
             shape("(tiN (:dhatu (BU BvAdi)) (Lat Kartari praTama))"),
@@ -2409,7 +2464,7 @@ mod tests {
     #[test]
     fn evaluate_attaches_the_derivation_of_a_base() {
         let r = lisp()
-            .evaluate_str("(taddhita (:pratipadika (krt (:dhatu (dfha~ BvAdi)) kta)) izWan)")
+            .evaluate_str("(tadDita (:prAtipadika (krt (:dhatu (dfha~ BvAdi)) kta)) izWan)")
             .unwrap();
         let SectionBody::Derivations(ds) = &r.blocks[0].sections[0].body else {
             panic!("expected derivations");
@@ -2418,13 +2473,200 @@ mod tests {
         let base = d.base.as_ref().expect("has a base");
         assert_eq!(base.text, "dfhita");
         assert!(base.steps.iter().any(|s| s.code == "3.2.102"));
+        // Steps carry the source of the rule and which terms changed.
+        let step = base.steps.iter().find(|s| s.code == "3.2.102").unwrap();
+        assert_eq!(step.source, "ashtadhyayi");
+        assert_eq!(step.terms.len(), step.changed.len());
+        assert!(step.changed.iter().any(|c| *c));
         assert!(d.steps.iter().any(|s| s.code == "5.3.55"));
         // A plain stem has no base.
-        let r = lisp().evaluate_str("(stri (:pratipadika nara))").unwrap();
+        let r = lisp().evaluate_str("(stri (:prAtipadika nara))").unwrap();
         let SectionBody::Derivations(ds) = &r.blocks[0].sections[0].body else {
             panic!("expected derivations");
         };
         assert!(ds.iter().all(|d| d.base.is_none()));
+    }
+
+    #[test]
+    fn prefix_and_upasarga_are_aliases_and_accumulate() {
+        let prefixes = |input: &str| {
+            let d = dhatu(input).unwrap();
+            d.prefixes().to_vec()
+        };
+        let want = vec!["pra".to_string(), "upa".to_string()];
+        assert_eq!(prefixes("(:dhatu (BU BvAdi) (prefix pra upa))"), want);
+        assert_eq!(prefixes("(:dhatu (BU BvAdi) (upasarga pra upa))"), want);
+        assert_eq!(
+            prefixes("(:dhatu (BU BvAdi) (prefix pra) (upasarga upa))"),
+            want
+        );
+        assert_eq!(
+            prefixes("(:nAmaDAtu (putra kyac) (prefix pra))"),
+            vec!["pra".to_string()]
+        );
+    }
+
+    #[test]
+    fn old_option_spellings_are_rejected() {
+        // `name(...)` is no longer an option syntax.
+        for input in [
+            "(:dhatu (BU BvAdi) sanadi(san))",
+            "(:dhatu (BU BvAdi) prefixes(pra))",
+            "(:dhatu (BU BvAdi) (prefixes pra))",
+        ] {
+            assert!(dhatu(input).is_err(), "{}", input);
+        }
+        let e = dhatu("(:dhatu (BU BvAdi) sanadi(san))").unwrap_err();
+        assert!(e.contains("(sanadi VALUE)"), "{}", e);
+        assert!(krdanta("(krt (:dhatu (qukf\\Y tanAdi)) Rvul artha(Karta))").is_err());
+        assert!(krdanta("(krt (:dhatu (qukf\\Y tanAdi)) Rvul (artha Karta))").is_ok());
+    }
+
+    #[test]
+    fn head_aliases_match_the_canonical_heads() {
+        let forms = |input: &str| -> Vec<String> {
+            let r = lisp().evaluate_str(input).unwrap();
+            let mut ret = Vec::new();
+            for block in &r.blocks {
+                for section in &block.sections {
+                    if let SectionBody::Derivations(ds) = &section.body {
+                        ret.extend(ds.iter().map(|d| d.text.clone()));
+                    }
+                }
+            }
+            ret
+        };
+        // `krt`/`kft`, `:dhatu`/`:DAtu`
+        let want = forms("(krt (:dhatu (BU BvAdi)) tavya)");
+        assert!(!want.is_empty());
+        assert_eq!(forms("(kft (:DAtu (BU BvAdi)) tavya)"), want);
+        // `:krdanta`/`:kfdanta`, `taddhita` with `:taddhitanta`/`:tadDitAnta`
+        let want = forms("(tadDita (:krdanta (:dhatu (dfha~ BvAdi)) kta) izWan)");
+        assert!(!want.is_empty());
+        assert_eq!(
+            forms("(tadDita (:kfdanta (:DAtu (dfha~ BvAdi)) kta) izWan)"),
+            want
+        );
+        let want = forms("(tadDita (:taddhitanta (:prAtipadika upagu) aR) tva)");
+        assert!(!want.is_empty());
+        assert_eq!(
+            forms("(tadDita (:tadDitAnta (:prAtipadika upagu) aR) tva)"),
+            want
+        );
+        // An alias also works as the head of a nested expression and of a `(:prAtipadika ...)`.
+        let want = forms("(tadDita (:prAtipadika (krt (:dhatu (dfha~ BvAdi)) kta)) izWan)");
+        assert_eq!(
+            forms("(tadDita (:prAtipadika (kft (:DAtu (dfha~ BvAdi)) kta)) izWan)"),
+            want
+        );
+        // `:nAmaDAtu`, with `:namadhatu` and `:nAmaDatu` as aliases.
+        let want = forms("(tiN (:nAmaDAtu (putra kyac)) (Lat Kartari praTama eka))");
+        assert!(!want.is_empty());
+        for alias in [":namadhatu", ":nAmaDatu"] {
+            let input = format!("(tiN ({} (putra kyac)) (Lat Kartari praTama eka))", alias);
+            assert_eq!(forms(&input), want, "{}", alias);
+        }
+        // `:DAtu`-headed expressions through `tiN`.
+        let r = lisp().evaluate_str("(tiN (:DAtu (BU BvAdi)) (Lat Kartari praTama eka))");
+        assert!(r.is_ok());
+    }
+
+    #[test]
+    fn tadita_head_and_pratipadika_spelling() {
+        let forms = |input: &str| -> Vec<String> {
+            let r = lisp().evaluate_str(input).unwrap();
+            let mut ret = Vec::new();
+            for block in &r.blocks {
+                for section in &block.sections {
+                    if let SectionBody::Derivations(ds) = &section.body {
+                        ret.extend(ds.iter().map(|d| d.text.clone()));
+                    }
+                }
+            }
+            ret
+        };
+        let want = forms("(tadDita (:prAtipadika upagu) aR (artha TasyaApatyam))");
+        assert!(!want.is_empty());
+        // `taddhita` is an alias of `tadDita`.
+        assert_eq!(
+            forms("(taddhita (:prAtipadika upagu) aR (artha TasyaApatyam))"),
+            want
+        );
+        // `:pratipadika` is no longer accepted.
+        let e = lisp()
+            .evaluate_str("(tadDita (:pratipadika upagu) aR)")
+            .unwrap_err();
+        assert!(e.contains(":prAtipadika"), "{}", e);
+        assert!(lisp()
+            .evaluate_str("(sup (:pratipadika rAma) puM)")
+            .is_err());
+    }
+
+    #[test]
+    fn non_ascii_text_has_a_readable_error() {
+        // U+0952 (anudatta) must be converted to `\` before it gets here.
+        let e = lisp()
+            .evaluate_str("(tiN (:dhatu (mA\u{952}N juhotyAdi)) (Lat Kartari praTama eka))")
+            .unwrap_err();
+        assert!(e.contains("U+0952"), "{}", e);
+        assert!(e.contains("not an ASCII SLP1 character"), "{}", e);
+        assert!(!e.contains("ParseError"), "{}", e);
+
+        let e = lisp()
+            .evaluate_str("(sup (:prAtipadika r\u{101}ma) puM)")
+            .unwrap_err();
+        assert!(e.contains("U+0101"), "{}", e);
+    }
+
+    #[test]
+    fn nyap_stems_get_the_nyap_rules() {
+        let forms = |input: &str| -> Vec<String> {
+            let r = lisp().evaluate_str(input).unwrap();
+            let mut ret = Vec::new();
+            for block in &r.blocks {
+                for section in &block.sections {
+                    if let SectionBody::Derivations(ds) = &section.body {
+                        ret.extend(ds.iter().map(|d| d.text.clone()));
+                    }
+                }
+            }
+            ret
+        };
+        // Like `nyap("ramA")` and `nyap("strI")` in kaumudi_09.rs.
+        assert_eq!(forms("(sup (:nyAp ramA) strI tftIyA eka)"), vec!["ramayA"]);
+        assert_eq!(forms("(sup (:nyAp ramA) strI 1 dvi)"), vec!["rame"]);
+        assert_eq!(forms("(sup (:nyAp nadI) strI praTamA eka)"), vec!["nadI"]);
+        assert_eq!(forms("(sup (:nyAp strI) strI praTamA eka)"), vec!["strI"]);
+        // A plain stem is not a nyAp stem, so su is kept (compare `lakzmIH` in kaumudi_09.rs).
+        assert_eq!(
+            forms("(sup (:prAtipadika nadI) strI praTamA eka)"),
+            vec!["nadIH"]
+        );
+        // It is a pratipadika, so it can be used as a base.
+        let r = lisp()
+            .evaluate_str("(sup (:nyAp nadI) strI praTamA)")
+            .unwrap();
+        assert!(r.warnings.is_empty());
+        assert!(lisp()
+            .evaluate_str("(sup (:nyAp) strI praTamA eka)")
+            .is_err());
+    }
+
+    #[test]
+    fn history_of_a_nested_taddhitanta_includes_its_own_rules() {
+        let r = lisp()
+            .evaluate_str("(sup (:tadDitAnta (:prAtipadika dfQa) iyasUn) puM 7 1)")
+            .unwrap();
+        let SectionBody::Derivations(ds) = &r.blocks[0].sections[0].body else {
+            panic!("expected derivations");
+        };
+        let d = ds.iter().find(|d| d.text == "draQIyasi").expect("derived");
+        let codes: Vec<_> = d.steps.iter().map(|s| s.code.as_str()).collect();
+        // The taddhita's rules come first, then the sup's.
+        let taddhita = codes.iter().position(|c| *c == "5.3.57").expect("taddhita");
+        let sup = codes.iter().position(|c| *c == "4.1.2").expect("sup");
+        assert!(taddhita < sup, "{:?}", codes);
+        assert!(codes.contains(&"6.4.161"), "{:?}", codes);
     }
 
     #[test]
