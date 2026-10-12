@@ -128,7 +128,7 @@
         </button>
         <template x-if="activePada">
           <button class="bg-slate-600 text-white rounded p-2 hover:bg-slate-800" @click="clearActivePada">
-            &times; <span x-text="deva(activePada.text)"></span>
+            &times; <span x-text="deva(activePada?.text ?? '')"></span>
           </button>
         </template>
         <header class="text-center">
@@ -139,7 +139,7 @@
         <template x-if="dhatuPrakriya">
           <div>
             <table class="border table-auto w-full">
-              <caption class="font-bold text-2xl text-left mb-2" x-text="deva(dhatuPrakriya.text)"></caption>
+              <caption class="font-bold text-2xl text-left mb-2" x-text="deva(dhatuPrakriya?.text ?? '')"></caption>
               <thead class="font-bold text-left border-b">
                 <tr class="bg-slate-100">
                   <th class="py-2 px-4">Result</th>
@@ -160,7 +160,7 @@
                   </tr>
                 </template>
                 <tr class="border">
-                  <td x-text="deva(dhatuPrakriya.text)" class="py-2 px-4 text-xl font-bold"></td>
+                  <td x-text="deva(dhatuPrakriya?.text ?? '')" class="py-2 px-4 text-xl font-bold"></td>
                   <td></td>
                   <td></td>
                 </tr>
@@ -340,11 +340,11 @@
 
     <div x-show="supActivePratipadika">
       <button class="bg-slate-600 text-white rounded p-2 hover:bg-slate-800" @click="clearSupPratipadika">
-        &times; <span x-text="deva(supActivePratipadika.text)"></span>
+        &times; <span x-text="deva(supActivePratipadika?.text ?? '')"></span>
       </button>
       <template x-if="activePada">
         <button class="bg-slate-600 text-white rounded p-2 hover:bg-slate-800" @click="clearActivePada">
-          &times; <span x-text="deva(activePada.text)"></span>
+          &times; <span x-text="deva(activePada?.text ?? '')"></span>
         </button>
       </template>
     </div>
@@ -382,7 +382,7 @@
     <template x-if="supPrakriya">
       <div>
         <table class="border table-auto w-full">
-          <caption class="font-bold text-2xl text-left mb-2" x-text="deva(supPrakriya.text)"></caption>
+          <caption class="font-bold text-2xl text-left mb-2" x-text="deva(supPrakriya?.text ?? '')"></caption>
           <thead class="font-bold text-left border-b">
             <tr class="bg-slate-100">
               <th class="py-2 px-4">Result</th>
@@ -403,7 +403,7 @@
               </tr>
             </template>
             <tr class="border">
-              <td x-text="deva(supPrakriya.text)" class="py-2 px-4 text-xl font-bold"></td>
+              <td x-text="deva(supPrakriya?.text ?? '')" class="py-2 px-4 text-xl font-bold"></td>
               <td></td>
               <td></td>
             </tr>
@@ -422,11 +422,54 @@
          href="expression_help.html"
          target="_blank">expression reference</a>.
     </p>
-    <textarea x-model="lispInput" rows="6" spellcheck="false"
-      class="w-full border p-2 font-mono text-lg"
-      placeholder="(sup (:prAtipadika rAma) puM tftIyA eka)&#10;(tiN (:dhatu (BU BvAdi)) (Lat Kartari))"
-      @keydown.ctrl.enter.prevent="evaluateLisp()"
-      @keydown.meta.enter.prevent="evaluateLisp()"></textarea>
+    <div class="relative">
+      <!-- Highlight layer: the same text in the same place, drawn behind the text area, so that a
+           matching pair of parentheses can be marked. -->
+      <div x-ref="lispMirror" aria-hidden="true"
+        class="absolute inset-0 border border-transparent bg-white p-2 font-mono text-lg overflow-auto whitespace-pre-wrap break-words text-transparent pointer-events-none"><template x-for="seg in lispSegments()" :key="seg.key"><span
+          :class="seg.mark === 'match' ? 'bg-sky-200 outline outline-1 outline-sky-500' : (seg.mark === 'unmatched' ? 'bg-red-200 outline outline-1 outline-red-500' : '')"
+          x-text="seg.text"></span></template></div>
+      <textarea x-ref="lispEditor" x-model="lispInput" rows="6" spellcheck="false" autocomplete="off"
+        class="relative w-full border p-2 font-mono text-lg bg-transparent"
+        placeholder="(sup (:prAtipadika rAma) puM tftIyA eka)&#10;(tiN (:dhatu (BU BvAdi)) (Lat Kartari))"
+        role="combobox" aria-autocomplete="list" :aria-expanded="lispSuggest.open"
+        aria-controls="lisp-suggestions"
+        @input="lispUpdateSuggest($event.target)"
+        @click="lispUpdateSuggest($event.target)"
+        @keyup.left="lispUpdateSuggest($event.target)"
+        @keyup.right="lispUpdateSuggest($event.target)"
+        @keyup.up="lispCaret = $event.target.selectionStart"
+        @keyup.down="lispCaret = $event.target.selectionStart"
+        @keyup.home="lispCaret = $event.target.selectionStart"
+        @keyup.end="lispCaret = $event.target.selectionStart"
+        @focus="lispCaret = $event.target.selectionStart"
+        @scroll="lispSyncScroll($event.target)"
+        @blur="lispCloseSuggest()"
+        @keydown="lispSuggestKey($event)"
+        @keydown.ctrl.enter.prevent="evaluateLisp()"
+        @keydown.meta.enter.prevent="evaluateLisp()"></textarea>
+
+      <!-- Suggestions: dhatus from the dhatupatha and the values that the grammar accepts here. -->
+      <div x-show="lispSuggest.open" x-cloak id="lisp-suggestions" role="listbox"
+        class="absolute z-20 bg-white border shadow-lg rounded max-h-72 overflow-y-auto text-base"
+        :style="{ left: lispSuggest.left + 'px', top: lispSuggest.top + 'px', minWidth: '16rem' }"
+        @mousedown.prevent>
+        <p x-show="lispSuggest.hint" class="px-3 py-2 text-slate-500" x-text="lispSuggest.hint"></p>
+        <template x-for="(item, i) in lispSuggest.items" :key="i">
+          <div role="option" :aria-selected="i === lispSuggest.active"
+            class="px-3 py-1 cursor-pointer flex items-baseline gap-3"
+            :class="i === lispSuggest.active ? 'bg-sky-100' : 'hover:bg-slate-50'"
+            @click="lispAccept($refs.lispEditor, i)"
+            @mouseenter="lispSuggest.active = i">
+            <span class="font-mono font-bold" x-text="lispShow(item.label, item)"></span>
+            <span class="text-slate-500 text-sm" x-show="item.detail" x-text="lispShow(item.detail, item)"></span>
+          </div>
+        </template>
+        <p class="px-3 py-1 text-xs text-slate-400 border-t">
+          &uarr;&darr; choose &middot; Enter or Tab insert &middot; Esc close &middot; Ctrl-Space open
+        </p>
+      </div>
+    </div>
     <div class="my-2">
       <button class="bg-slate-600 text-white rounded px-4 py-2 hover:bg-slate-800 mr-2"
         @click="evaluateLisp()">Evaluate</button>
@@ -444,13 +487,52 @@
             x-text="warning"></p>
         </template>
 
+        <!-- The prakriya of one form of a table, with a button that goes back to the table. -->
+        <template x-if="lispActiveForm">
+          <div class="my-4">
+            <button class="bg-slate-600 text-white rounded p-2 hover:bg-slate-800" @click="lispCloseForm()">
+              &times; <span x-text="deva(lispActiveForm?.text ?? '')"></span>
+            </button>
+            <template x-for="part in lispChain(lispActiveForm)">
+              <table class="border table-auto w-full my-6">
+                <caption class="font-bold text-2xl text-left mb-2" x-text="part.caption"></caption>
+                <thead class="font-bold text-left border-b">
+                  <tr class="bg-slate-100">
+                    <th class="py-2 px-4">Result</th>
+                    <th colspan="2" class="py-2 px-4" x-text="deva('sUtram')"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template x-for="step in part.history">
+                    <tr class="hover:bg-sky-50" :class="stepClasses(step)">
+                      <td class="py-2 px-4 text-xl border-r" x-html="renderStepResult(step)"></td>
+                      <td class="py-2 px-4 text-lg" x-html="renderStepRule(step.rule)"></td>
+                      <td class="text-sm text-right">
+                        <a class="text-blue-500 hover:text-blue-900 underline py-2 pr-4 block"
+                            x-text="renderStepRuleLinkText(step.rule)"
+                            target="_blank"
+                            :href="renderStepRuleLink(step)"></a>
+                      </td>
+                    </tr>
+                  </template>
+                  <tr class="border">
+                    <td x-text="deva(part.text)" class="py-2 px-4 text-xl font-bold"></td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+            </template>
+          </div>
+        </template>
+
         <template x-for="block in lispResult.blocks">
-          <div class="my-6">
-            <h2 class="text-2xl font-bold my-2" x-show="block.title" x-text="deva(block.title)"></h2>
+          <div class="my-6" x-show="!lispActiveForm">
+            <h2 class="text-2xl font-bold my-2" x-show="block.title" x-text="block.title ? deva(block.title) : ''"></h2>
             <template x-for="section in block.sections">
               <div class="my-4">
                 <h3 class="text-xl font-bold my-2" x-show="section.heading"
-                  x-text="deva(section.heading)"></h3>
+                  x-text="section.heading ? deva(section.heading) : ''"></h3>
 
                 <!-- A table of forms -->
                 <template x-if="section.kind === 'table'">
@@ -467,8 +549,17 @@
                       <template x-for="(row, i) in section.table.rowLabels">
                         <tr class="hover:bg-sky-50 border-b">
                           <td class="py-2 px-4 bg-slate-50 text-slate-700" x-text="deva(row)"></td>
-                          <template x-for="cell in section.table.cells[i]">
-                            <td class="py-2 px-4" x-text="lispCell(cell)"></td>
+                          <template x-for="(cell, j) in section.table.cells[i]">
+                            <td class="py-2 px-4">
+                              <span x-show="!cell || cell.length === 0">-</span>
+                              <template x-for="(form, k) in cell" :key="k">
+                                <span><span x-show="k > 0"> / </span><a href="#"
+                                  class="text-blue-600 hover:text-blue-900 underline"
+                                  title="Show the prakriya"
+                                  @click.prevent="lispOpenForm(section.table.derivations?.[i]?.[j]?.[k])"
+                                  x-text="deva(form)"></a></span>
+                              </template>
+                            </td>
                           </template>
                         </tr>
                       </template>

@@ -220,6 +220,18 @@ export class Vidyut {
     }
 
     /**
+     * Returns the values that `evaluateLisp` accepts in its enum-valued slots, for an editor that
+     * suggests them. All labels are SLP1 (the lakaras and prayogas are variant names).
+     *
+     * Returns `{ krts, taddhitas, lakaras, prayogas, purushas, vacanas, vibhaktis, lingas, ganas,
+     * antaganas, sanadis, namaSanadis, samasaTypes, krtArthas, taddhitaArthas }`, each a list of
+     * strings.
+     */
+    lispCompletions() {
+        return this.wasm.lispCompletions();
+    }
+
+    /**
      * Evaluates a Lisp-style expression such as
      * `(sup (:pratipadika rAma) puM tftIyA eka)`. All text is SLP1. For the grammar, see
      * examples/lisp_expression.md.

@@ -1,0 +1,311 @@
+import { describe, expect, it } from "vitest";
+import {
+  contextAt,
+  slotAt,
+  suggest,
+  applySuggestion,
+  searchDhatus,
+  ganaAndAntargana,
+  matchingParen,
+  parenSegments,
+} from "../../www/static/lisp-complete.js";
+
+const dhatus = [
+  { code: "01.0001", aupadeshika: "BU", aupadeshikaNoSvaras: "BU", normalDhatu: "BU", artha: "sattAyAm" },
+  { code: "02.0035", aupadeshika: "zwu\\Y", aupadeshikaNoSvaras: "zwuY", normalDhatu: "stu", artha: "stutO" },
+  { code: "01.0867", aupadeshika: "Gawa~\\", aupadeshikaNoSvaras: "Gawa~", normalDhatu: "Gaw", artha: "ceSwAyAm" },
+  { code: "09.0053", aupadeshika: "aSa~", aupadeshikaNoSvaras: "aSa~", normalDhatu: "aS", artha: "Bojane" },
+];
+const completions = {
+  krts: ["kta", "ktavatu", "ktvA", "lyuw", "Satf"],
+  taddhitas: ["aR", "izWan", "tva"],
+  lakaras: ["Lat", "Lit"],
+  prayogas: ["Kartari", "Karmani", "Bhave"],
+  purushas: ["praTama", "maDyama", "uttama"],
+  vacanas: ["eka", "dvi", "bahu"],
+  vibhaktis: ["praTamA", "dvitIyA"],
+  lingas: ["puM", "strI", "napuMsaka"],
+  ganas: ["BvAdi", "adAdi"],
+  antaganas: ["GawAdi", "kuwAdi"],
+  sanadis: ["kAmyac", "kyaN", "kyac", "Ric", "yaN", "san"],
+  namaSanadis: ["kAmyac", "kyaN", "kyac", "Ric"],
+  samasaTypes: ["Tatpurusha", "Dvigu"],
+  krtArthas: ["Karta", "Bhava"],
+  taddhitaArthas: ["TasyaApatyam", "Gotra"],
+};
+const data = { dhatus, completions };
+
+// Suggestions at the end of `text`.
+const at = (text) => suggest(text, text.length, data);
+const labels = (r) => r.items.map((i) => i.label);
+
+describe("contextAt", () => {
+  it("tracks open lists and the word under the cursor", () => {
+    const c = contextAt("(tiN (:dhatu (zw", 16);
+    expect(c.stack.length).toBe(3);
+    expect(c.stack[0].items.map((x) => x.text)).toEqual(["tiN"]);
+    expect(c.stack[1].items.map((x) => x.text)).toEqual([":dhatu"]);
+    expect(c.token.text).toBe("zw");
+  });
+
+  it("records closed lists as list items", () => {
+    const c = contextAt("(krt (:dhatu (BU BvAdi)) ", 25);
+    expect(c.stack.length).toBe(1);
+    expect(c.stack[0].items.map((x) => x.list ? "list" : x.text)).toEqual(["krt", "list"]);
+    expect(c.token.text).toBe("");
+  });
+
+  it("extends the token over the rest of the word", () => {
+    const c = contextAt("(sup abc def)", 7);
+    expect(c.token.text).toBe("ab");
+    expect(c.token.start).toBe(5);
+    expect(c.token.end).toBe(8);
+  });
+
+  it("copes with extra closing parentheses", () => {
+    expect(contextAt("))) (sup ", 8).stack.length).toBe(1);
+  });
+});
+
+describe("dhatu pickers", () => {
+  it("matches a dhatu without its svaras after (:dhatu (", () => {
+    const r = at("(krt (:dhatu (zwu");
+    expect(r.slot.kind).toBe("dhatu-entry");
+    expect(labels(r)).toEqual(["zwu\\Y"]);
+    expect(r.items[0].insert).toBe("zwu\\Y BvAdi".replace("BvAdi", "adAdi"));
+  });
+
+  it("matches on the dhatu form and on the artha", () => {
+    expect(labels(at("(:dhatu (stu"))).toEqual(["zwu\\Y"]);
+    expect(labels(at("(:dhatu (Bojan"))).toEqual(["aSa~"]);
+  });
+
+  it("matches Devanagari through toSlp1", () => {
+    const r = suggest("(:dhatu (स्तु", 13, {
+      ...data,
+      toSlp1: (s) => s.replace("स्तु", "stu"),
+    });
+    expect(labels(r)).toEqual(["zwu\\Y"]);
+  });
+
+  it("shows only a hint before anything is typed", () => {
+    const r = at("(:dhatu (");
+    expect(r.items).toEqual([]);
+    expect(r.hint).not.toBe("");
+  });
+
+  it("offers a dhatu typed straight after (:dhatu, as a whole pair", () => {
+    const r = at("(krt (:dhatu aSa");
+    expect(r.slot).toEqual({ kind: "dhatu-entry", atHead: false });
+    expect(r.items[0].insert).toBe("aSa~ kryAdi");
+  });
+
+  it("inserts a whole (:dhatu ...) for a word typed where a DHATU goes", () => {
+    const r = at("(tiN aSa");
+    expect(r.slot.kind).toBe("dhatu-expr");
+    expect(r.items[0].insert).toBe("(:dhatu (aSa~ kryAdi))");
+  });
+
+  it("adds the antargana for a ghatadi dhatu", () => {
+    expect(ganaAndAntargana(dhatus[2])).toEqual({ gana: "BvAdi", antargana: "GawAdi" });
+    const r = at("(tiN Gaw");
+    expect(r.items[0].insert).toBe("(:dhatu (Gawa~\\ BvAdi) (antargana GawAdi))");
+  });
+
+  it("closes the entry and applies the antargana after the parenthesis", () => {
+    let text = "(:dhatu (Gaw";
+    let r = at(text);
+    let out = applySuggestion(text, r, r.items[0]);
+    expect(out.text).toBe("(:dhatu (Gawa~\\ BvAdi) (antargana GawAdi)");
+    // With the parenthesis already there, the option goes after it.
+    text = "(:dhatu (Gaw) ";
+    r = suggest(text, 12, data);
+    out = applySuggestion(text, r, r.items[0]);
+    expect(out.text).toBe("(:dhatu (Gawa~\\ BvAdi) (antargana GawAdi) ");
+    expect(out.cursor).toBe("(:dhatu (Gawa~\\ BvAdi) (antargana GawAdi)".length);
+  });
+
+  it("ranks exact, then prefix, then substring", () => {
+    const list = [
+      { code: "1", aupadeshikaNoSvaras: "aBU", normalDhatu: "", artha: "" },
+      { code: "2", aupadeshikaNoSvaras: "BUz", normalDhatu: "", artha: "" },
+      { code: "3", aupadeshikaNoSvaras: "BU", normalDhatu: "", artha: "" },
+    ];
+    expect(searchDhatus(list, "BU").map((d) => d.code)).toEqual(["3", "2", "1"]);
+  });
+});
+
+describe("grammar slots", () => {
+  it("offers only pratipadika heads after (:nAmaDAtu", () => {
+    const r = at("(tiN (:nAmaDAtu ");
+    expect(r.slot.kind).toBe("prati-expr");
+    expect(labels(r)).toEqual([":prAtipadika", ":avyaya", ":nyAp", ":krdanta", ":taddhitanta", ":stri"]);
+    expect(r.items.every((i) => !i.label.includes("dhatu"))).toBe(true);
+  });
+
+  it("leaves a stem typed after :nAmaDAtu open-ended", () => {
+    const r = at("(tiN (:nAmaDAtu putr");
+    expect(r.items).toEqual([]);
+  });
+
+  it("leaves (:prAtipadika TEXT) open-ended", () => {
+    expect(at("(sup (:prAtipadika ra").items).toEqual([]);
+  });
+
+  it("offers the nama-sanadis after the stem", () => {
+    const r = at("(tiN (:nAmaDAtu putra ");
+    expect(labels(r).slice(0, 4)).toEqual(["kAmyac", "kyaN", "kyac", "Ric"]);
+  });
+
+  it("offers krts, taddhitas and arthas", () => {
+    expect(labels(at("(krt (:dhatu (BU BvAdi)) kt"))).toEqual(["kta", "ktavatu", "ktvA"]);
+    expect(labels(at("(tadDita (:prAtipadika upagu) "))).toEqual(["aR", "izWan", "tva"]);
+    expect(labels(at("(krt (:dhatu (BU BvAdi)) kta (artha "))).toEqual(["Karta", "Bhava"]);
+    expect(labels(at("(tadDita (:prAtipadika upagu) aR (artha Ta"))).toEqual(["TasyaApatyam"]);
+  });
+
+  it("walks through the slots of (sup ...)", () => {
+    expect(labels(at("(sup (:prAtipadika rAma) "))).toEqual(["puM", "strI", "napuMsaka"]);
+    expect(labels(at("(sup (:prAtipadika rAma) puM "))).toEqual(["praTamA", "dvitIyA"]);
+    expect(labels(at("(sup (:prAtipadika rAma) puM 3 "))).toEqual(["eka", "dvi", "bahu"]);
+    expect(labels(at("(sup (:prAtipadika rAma) puM praTamA "))).toEqual(["eka", "dvi", "bahu"]);
+  });
+
+  it("walks through the slots of (tiN DHATU (LAKARA PRAYOGA ...))", () => {
+    expect(labels(at("(tiN (:dhatu (BU BvAdi)) ("))).toEqual(["Lat", "Lit"]);
+    expect(labels(at("(tiN (:dhatu (BU BvAdi)) (Lat "))).toEqual(["Kartari", "Karmani", "Bhave"]);
+    expect(labels(at("(tiN (:dhatu (BU BvAdi)) (Lat Kartari "))).toEqual(["praTama", "maDyama", "uttama"]);
+    expect(labels(at("(tiN (:dhatu (BU BvAdi)) (Lat Kartari praTama "))).toEqual(["eka", "dvi", "bahu"]);
+  });
+
+  it("offers the commands at the top and inside an open parenthesis", () => {
+    expect(labels(at("(")).includes("tiN")).toBe(true);
+    expect(labels(at("(s"))).toEqual(["sup", "samasa", "stri"]);
+  });
+
+  it("offers option heads in the option positions", () => {
+    expect(labels(at("(:dhatu (BU BvAdi) ("))).toEqual(["sanadi", "prefix", "upasarga", "antargana"]);
+    expect(labels(at("(:dhatu (BU BvAdi) (sanadi "))).toEqual(
+      ["kAmyac", "kyaN", "kyac", "Ric", "yaN", "san"]);
+    expect(labels(at("(:dhatu (BU BvAdi) (antargana "))).toEqual(["GawAdi", "kuwAdi"]);
+    expect(labels(at("(:dhatu (BU BvAdi) (prefix p"))).toEqual(["pra", "parA", "prati", "pari", "apa", "api", "upa"]);
+  });
+
+  it("matches SLP1 letters by case, and variant names without regard to case", () => {
+    expect(labels(at("(tadDita (:prAtipadika upagu) aR (artha t")).includes("TasyaApatyam")).toBe(true);
+    expect(labels(at("(krt (:dhatu (BU BvAdi)) kta (artha b"))).toEqual(["Bhava"]);
+    expect(labels(at("(tiN (:dhatu (BU BvAdi)) (la"))).toEqual(["Lat"]);
+    expect(labels(at("(:dhatu (b"))).toEqual([]);
+  });
+
+  it("accepts the head aliases", () => {
+    expect(labels(at("(kft (:DAtu (BU BvAdi)) kt"))).toEqual(["kta", "ktavatu", "ktvA"]);
+    expect(labels(at("(taddhita (:prAtipadika upagu) "))).toEqual(["aR", "izWan", "tva"]);
+  });
+
+  it("offers nothing outside parentheses or in free text", () => {
+    expect(at("").items).toEqual([]);
+    expect(at("(sup (:avyaya ca").items).toEqual([]);
+    expect(slotAt(contextAt("hello", 5)).kind).toBe("none");
+  });
+});
+
+describe("applySuggestion", () => {
+  it("replaces the word and adds a space", () => {
+    const text = "(krt (:dhatu (BU BvAdi)) kt";
+    const r = at(text);
+    const out = applySuggestion(text, r, r.items[0]);
+    expect(out.text).toBe("(krt (:dhatu (BU BvAdi)) kta ");
+    expect(out.cursor).toBe(out.text.length);
+  });
+
+  it("replaces the whole word under the cursor", () => {
+    const text = "(sup (:prAtipadika rAma) pu praTamA)";
+    const r = suggest(text, 27, data);
+    const out = applySuggestion(text, r, r.items[0]);
+    expect(out.text).toBe("(sup (:prAtipadika rAma) puM praTamA)");
+  });
+
+  it("puts a space after a whole (:dhatu ...) so that the next word is separate", () => {
+    const text = "(krt aSa";
+    const r = at(text);
+    const out = applySuggestion(text, r, r.items[0]);
+    expect(out.text).toBe("(krt (:dhatu (aSa~ kryAdi)) ");
+  });
+
+  it("does not add a space before a closing parenthesis", () => {
+    const text = "(krt (:dhatu (BU BvAdi)) kt)";
+    const r = suggest(text, 26, data);
+    const out = applySuggestion(text, r, r.items[0]);
+    expect(out.text).toBe("(krt (:dhatu (BU BvAdi)) kta)");
+  });
+
+  it("inserts a head without a second parenthesis at a head position", () => {
+    const text = "(tiN (";
+    const r = at(text);
+    const out = applySuggestion(text, r, r.items.find((i) => i.label === ":dhatu"));
+    expect(out.text).toBe("(tiN (:dhatu ");
+  });
+
+  it("inserts a head with its parenthesis at an argument position", () => {
+    const text = "(tiN ";
+    const r = at(text);
+    const out = applySuggestion(text, r, r.items.find((i) => i.label === ":nAmaDAtu"));
+    expect(out.text).toBe("(tiN (:nAmaDAtu ");
+  });
+});
+
+describe("matchingParen", () => {
+  const t = "(a (b c) d)";
+  it("matches an open parenthesis just after the caret", () => {
+    expect(matchingParen(t, 0)).toEqual({ at: 0, match: 10 });
+    expect(matchingParen(t, 3)).toEqual({ at: 3, match: 7 });
+  });
+  it("matches a closing parenthesis just before the caret", () => {
+    expect(matchingParen(t, 11)).toEqual({ at: 10, match: 0 });
+    expect(matchingParen(t, 8)).toEqual({ at: 7, match: 3 });
+  });
+  it("prefers the parenthesis before the caret", () => {
+    expect(matchingParen("(a)(b)", 3)).toEqual({ at: 2, match: 0 });
+  });
+  it("is null away from parentheses", () => {
+    expect(matchingParen(t, 2)).toBeNull();
+    expect(matchingParen("", 0)).toBeNull();
+  });
+  it("reports a parenthesis with no partner", () => {
+    expect(matchingParen("(a (b)", 0)).toEqual({ at: 0, match: -1 });
+    expect(matchingParen("a b)", 4)).toEqual({ at: 3, match: -1 });
+  });
+});
+
+describe("parenSegments", () => {
+  it("marks both parentheses of a pair", () => {
+    expect(parenSegments("(a)", 0)).toEqual([
+      { text: "(", mark: "match" },
+      { text: "a", mark: "" },
+      { text: ")", mark: "match" },
+      { text: "\n", mark: "" },
+    ]);
+  });
+  it("marks a lone parenthesis as unmatched", () => {
+    const segs = parenSegments("(a", 1);
+    expect(segs[0]).toEqual({ text: "(", mark: "unmatched" });
+  });
+  it("keeps the whole text", () => {
+    const segs = parenSegments("(x (y) z)", 4);
+    expect(segs.map((s) => s.text).join("")).toBe("(x (y) z)\n");
+  });
+});
+
+describe("suggestion kinds", () => {
+  const data = { dhatus, completions };
+  it("marks keywords, values and dhatus", () => {
+    expect(suggest("(", 1, data).items.every((i) => i.kind === "head")).toBe(true);
+    const text = "(krt (:dhatu (BU BvAdi)) kt";
+    const krts = suggest(text, text.length, data);
+    expect(krts.items.map((i) => [i.kind, i.label])).toContainEqual(["word", "kta"]);
+    const d = suggest("(tiN aSa", 8, data);
+    expect(d.items[0].kind).toBe("dhatu");
+    expect(d.items[0].label).toBe("aSa~");
+  });
+});

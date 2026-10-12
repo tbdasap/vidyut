@@ -18,6 +18,7 @@
  *   hacky way if that fixes the problem.
  */
 
+import { suggest, applySuggestion, caretPosition, parenSegments } from "/static/lisp-complete.js";
 import { initWasm, Krt, Unadi, Gana, Vidyut, Lakara, Prayoga, Purusha, Vacana, DhatuPada, Sanadi, Linga, Vibhakti, Antargana } from "/static/vidyut-prakriya.js";
 
 // ===================================================
@@ -265,6 +266,17 @@ const App = () => ({
     lispResult: null,
     // The error message of the last evaluation, or null.
     lispError: null,
+    // The suggestions pop-up of the expression editor. `items` are the choices, `active` is the
+    // highlighted one, and `left` and `top` place the pop-up under the caret.
+    lispSuggest: { open: false, items: [], active: 0, hint: '', left: 0, top: 0, result: null },
+    // The form of a table whose prakriya is shown instead of the table (a derivation, see
+    // `Vidyut.evaluateLisp`), or null.
+    lispActiveForm: null,
+    // The caret of the expression editor. Used to highlight the parenthesis that matches the one
+    // next to the caret.
+    lispCaret: 0,
+    // Values for the enum-valued slots (see `Vidyut.lispCompletions`).
+    lispCompletions: null,
 
     // UI options
     // ----------
@@ -307,6 +319,7 @@ const App = () => ({
         this.vidyut = new Vidyut();
         // Lisp expressions use this to resolve dhatus whose svaras were left out.
         this.vidyut.loadDhatupatha(dhatupatha);
+        this.lispCompletions = this.vidyut.lispCompletions();
         console.log("Initialized vidyut-prakriya WASM bindings.");
 
         this.dhatus = parseDhatus(this.vidyut, dhatupatha);
@@ -439,10 +452,122 @@ const App = () => ({
         return null;
     },
 
+    // The suggestions at the caret of the expression editor.
+    lispSuggestAt(textarea) {
+        return suggest(textarea.value, textarea.selectionStart, {
+            dhatus: this.dhatus,
+            completions: this.lispCompletions || {},
+            toSlp1: (s) => this.lispToSlp1(s),
+        });
+    },
+
+    // Returns the label or detail of a suggestion for display: in Devanagari if that script is
+    // chosen, otherwise in SLP1. Keywords such as `:dhatu` and `tiN` are always as typed. What a
+    // suggestion inserts is SLP1 in every case.
+    lispShow(text, item) {
+        if (!text || this.script !== 'devanagari' || item.kind === 'head') {
+            return text;
+        }
+        return this.deva(text);
+    },
+
+    // The text of the expression editor in pieces, so that a matching pair of parentheses can be
+    // highlighted behind the text area.
+    lispSegments() {
+        return parenSegments(this.lispInput, this.lispCaret).map((seg, i) => ({ ...seg, key: i }));
+    },
+
+    // Copies the scroll position of the text area to the highlight layer behind it.
+    lispSyncScroll(textarea) {
+        const layer = this.$refs.lispMirror;
+        if (layer && textarea) {
+            layer.scrollTop = textarea.scrollTop;
+            layer.scrollLeft = textarea.scrollLeft;
+        }
+    },
+
+    // Opens, updates or closes the suggestions pop-up. Call it when the text or the caret changes.
+    lispUpdateSuggest(textarea) {
+        if (textarea) {
+            this.lispCaret = textarea.selectionStart;
+        }
+        if (!textarea || textarea.selectionStart !== textarea.selectionEnd) {
+            this.lispCloseSuggest();
+            return;
+        }
+        const result = this.lispSuggestAt(textarea);
+        if (!result.items.length && !result.hint) {
+            this.lispCloseSuggest();
+            return;
+        }
+        const pos = caretPosition(textarea, result.range.start);
+        this.lispSuggest = {
+            open: true,
+            items: result.items,
+            active: 0,
+            hint: result.hint,
+            left: Math.max(0, pos.left),
+            top: pos.top + pos.height,
+            result,
+        };
+    },
+
+    lispCloseSuggest() {
+        if (this.lispSuggest.open) {
+            this.lispSuggest = { ...this.lispSuggest, open: false, items: [], hint: '' };
+        }
+    },
+
+    // Handles a key in the expression editor. Returns nothing; it prevents the default action of
+    // the keys that it uses.
+    lispSuggestKey(event) {
+        const textarea = event.target;
+        const s = this.lispSuggest;
+        if (event.key === ' ' && event.ctrlKey && !event.metaKey) {
+            event.preventDefault();
+            this.lispUpdateSuggest(textarea);
+            return;
+        }
+        if (!s.open || event.ctrlKey || event.metaKey || event.altKey) {
+            return;
+        }
+        if (event.key === 'ArrowDown' && s.items.length) {
+            event.preventDefault();
+            s.active = (s.active + 1) % s.items.length;
+        } else if (event.key === 'ArrowUp' && s.items.length) {
+            event.preventDefault();
+            s.active = (s.active - 1 + s.items.length) % s.items.length;
+        } else if ((event.key === 'Enter' || event.key === 'Tab') && s.items.length) {
+            event.preventDefault();
+            this.lispAccept(textarea, s.active);
+        } else if (event.key === 'Escape') {
+            event.preventDefault();
+            this.lispCloseSuggest();
+        }
+    },
+
+    // Inserts the `index`-th suggestion. The text area keeps the focus.
+    lispAccept(textarea, index) {
+        const item = this.lispSuggest.items[index];
+        const result = this.lispSuggest.result;
+        if (!item || !result) {
+            return;
+        }
+        const out = applySuggestion(textarea.value, result, item);
+        this.lispInput = out.text;
+        textarea.value = out.text;
+        textarea.setSelectionRange(out.cursor, out.cursor);
+        textarea.focus();
+        this.lispCloseSuggest();
+        // Offer the next slot right away.
+        this.lispUpdateSuggest(textarea);
+    },
+
     // Evaluates the expression in the text area and shows the result below it.
     evaluateLisp() {
         this.lispError = null;
         this.lispResult = null;
+        this.lispActiveForm = null;
         const input = this.lispToSlp1(this.lispInput.trim());
         const nonAscii = this.lispNonAscii(input);
         if (nonAscii) {
@@ -465,17 +590,25 @@ const App = () => ({
     // Clears the text area and the result.
     clearLisp() {
         this.lispInput = '';
+        this.lispActiveForm = null;
+        this.lispCaret = 0;
         this.lispResult = null;
         this.lispError = null;
         this.updateUrlState();
     },
 
-    // Returns a table cell's forms in the current script, joined with " / ".
-    lispCell(forms) {
-        if (!forms || forms.length === 0) {
-            return '-';
+    // Shows the prakriya of a form of a table in place of the table.
+    lispOpenForm(derivation) {
+        if (!derivation) {
+            return;
         }
-        return forms.map(f => this.deva(f)).join(' / ');
+        this.lispActiveForm = derivation;
+        window.scrollTo({ top: 0 });
+    },
+
+    // Goes back from a form's prakriya to the table.
+    lispCloseForm() {
+        this.lispActiveForm = null;
     },
 
     // Returns `d` and the derivations of its bases, innermost first. Each has a `caption`.
