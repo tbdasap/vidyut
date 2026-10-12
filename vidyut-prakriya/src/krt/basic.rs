@@ -1640,10 +1640,10 @@ fn try_add_strilinga_pratyayas(kp: &mut KrtPrakriya) -> Option<bool> {
     let i_upasarga = kp.p.find_prev_where(i_start, |t| t.is_upasarga());
     let upasarge = i_upasarga.is_some();
 
-    if dhatu.has_u_in(&["zwA\\", "gE\\", "pA\\", "qupa\\ca~^z"]) {
+    if dhatu.has_u_in(&["zWA\\", "gE\\", "pA\\", "qupa\\ca~^z"]) {
         // prasTiti, udgIti, ...
         // BAve
-        kp.optional_try_add_with("3.3.95", ktin, |p| p.add_tag(PT::Stri));
+        kp.try_add_with("3.3.95", ktin, |p| p.add_tag(PT::Stri));
     } else if dhatu.has_u_in(&["vraja~", "ya\\ja~^"]) {
         // vrajyA, ijyA
         // BAve
@@ -1715,9 +1715,6 @@ fn try_add_strilinga_pratyayas(kp: &mut KrtPrakriya) -> Option<bool> {
     } else if kp.has_upasarga(U::sam) && dhatu.has_u("pa\\da~\\") {
         // sampat, sampatti, vipat, vipatti
         kp.try_add_with(Varttika("3.3.94.5"), kvip, |p| p.add_tag(PT::Stri));
-    } else if dhatu.has_u_in(&["zWA\\", "gE\\", "pA\\", "qupa\\ca~^z"]) {
-        // prasTiti, ...
-        kp.try_add_with(Varttika("3.3.96"), ktin, |p| p.add_tag(PT::Stri));
     } else if let Some(sub) = map_uti_yuti(kp.dhatu_start()) {
         let i_dhatu_start = kp.i_dhatu;
         let matches = (i_dhatu_start == i_dhatu_end)

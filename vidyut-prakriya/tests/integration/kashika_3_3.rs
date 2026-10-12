@@ -673,7 +673,7 @@ fn sutra_3_3_94_v5() {
 }
 
 #[test]
-fn sutra_3_3_96() {
+fn sutra_3_3_95() {
     assert_has_krdanta(&["pra"], &d("zWA\\", Bhvadi), K::ktin, &["prasTiti"]);
     assert_has_krdanta(&["ud"], &d("gE\\", Bhvadi), K::ktin, &["udgIti"]);
     assert_has_krdanta(&["sam"], &d("gE\\", Bhvadi), K::ktin, &["saNgIti"]);
