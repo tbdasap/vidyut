@@ -326,7 +326,8 @@ fn prepare_pratipadika(p: &mut Prakriya, pratipadika: &Pratipadika) -> Result<()
 fn prepare_pratipadika_inner(p: &mut Prakriya, pratipadika: &Pratipadika) -> Result<()> {
     match pratipadika {
         Pratipadika::Krdanta(k) if k.require().is_some() => {
-            let mut stack = PrakriyaStack::new(false, false, false, false, vec![]);
+            // Log the steps if this prakriya does, so that the base's derivation can be shown.
+            let mut stack = PrakriyaStack::new(p.log_steps(), false, false, false, vec![]);
             stack.find_all(|p| derive_krdanta(p, k));
 
             let mut added = false;
@@ -334,6 +335,10 @@ fn prepare_pratipadika_inner(p: &mut Prakriya, pratipadika: &Pratipadika) -> Res
                 for temp_p in stack.prakriyas() {
                     if *s == temp_p.text() {
                         p.extend(temp_p.terms());
+                        // Keep the base's derivation so that it appears in the history, as it
+                        // does for a krdanta that is not pinned.
+                        p.history_extend(temp_p.history());
+                        p.debug("=== Use pinned Krdanta as Pratipadika (prakriya merge) ----");
                         added = true;
                         break;
                     }
@@ -344,7 +349,8 @@ fn prepare_pratipadika_inner(p: &mut Prakriya, pratipadika: &Pratipadika) -> Res
             }
         }
         Pratipadika::Taddhitanta(t) if t.require().is_some() => {
-            let mut stack = PrakriyaStack::new(false, false, false, false, vec![]);
+            // Log the steps if this prakriya does, so that the base's derivation can be shown.
+            let mut stack = PrakriyaStack::new(p.log_steps(), false, false, false, vec![]);
             stack.find_all(|p| derive_taddhitanta(p, t));
 
             let mut added = false;
@@ -352,6 +358,10 @@ fn prepare_pratipadika_inner(p: &mut Prakriya, pratipadika: &Pratipadika) -> Res
                 for temp_p in stack.prakriyas() {
                     if *s == temp_p.text() {
                         p.extend(temp_p.terms());
+                        // Keep the base's derivation so that it appears in the history, as it
+                        // does for a taddhitanta that is not pinned.
+                        p.history_extend(temp_p.history());
+                        p.debug("=== Use pinned Taddhitanta as Pratipadika (prakriya merge) ----");
                         added = true;
                         break;
                     }

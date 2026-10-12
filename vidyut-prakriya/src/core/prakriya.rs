@@ -903,6 +903,11 @@ impl Prakriya {
     // Optional rules
     // --------------
 
+    /// Returns whether this prakriya records the steps of its derivation.
+    pub(crate) fn log_steps(&self) -> bool {
+        self.config.log_steps
+    }
+
     /// Returns whether the prakriya allows chAndasa rules.
     pub(crate) fn is_chandasi(&self) -> bool {
         self.config.is_chandasi
