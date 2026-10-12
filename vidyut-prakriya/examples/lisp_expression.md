@@ -1,13 +1,76 @@
-# Lisp expressions for `evaluate_lisp_expression`
+# Lisp expressions for `vidyut_cli`
 
-`examples/evaluate_lisp_expression.rs` derives Sanskrit words from a short Lisp-style expression
+`examples/vidyut_cli.rs` derives Sanskrit words from a short Lisp-style expression
 and prints the full *prakriyā* (step-by-step derivation) for each result.
 
 ```sh
-cargo run --example evaluate_lisp_expression -- "(tiN (:dhatu (BU BvAdi)) (Lat Kartari Prathama eka))"
+cargo run --example vidyut_cli -- "(tiN (:dhatu (BU BvAdi)) (Lat Kartari Prathama eka))"
 ```
 
+## Interactive mode
+
+With no arguments, the tool starts a prompt with line editing and history (saved in
+`~/.vidyut_lisp_history`):
+
+```sh
+cargo run --example vidyut_cli
+```
+
+- `help` prints example expressions, and `help krt` (or any other head) prints only that head.
+- `quit`, `exit` and Ctrl-D leave. Ctrl-C discards the current line.
+- An expression with unbalanced parentheses continues on the next line.
+- Errors are reported and the prompt continues. Piped input works too, without a prompt.
+
+## Scripts: Devanagari and SLP1
+
+**Input** can be SLP1, Devanagari, or a mix. Any atom with a Devanagari character is converted to
+SLP1 before it is read, so this works:
+
+```text
+(sup (:pratipadika राम) puM तृतीया ३)
+(tiN (:dhatu (भू भ्वादि)) (Lat Kartari))
+(krt (:dhatu (डुकृञ् तनादि)) ण्वुल्)
+```
+
+Devanagari digits `१`-`७` work as the numeric vibhakti and vacana aliases. Option names and Rust
+variant names (`sanadi`, `artha`, `Lat`, `TasyaApatyam`) stay ASCII.
+
+A dhatu's upadesha may leave out its svara and anunasika markers (`\`, `^`, `~`). If the text is
+not in the dhatupatha for that gana, it is compared with the markers removed, and a single match is
+used: `(:dhatu (ज्ञा क्र्यादि))` finds `jYA\`. If several dhatus match, the tool lists them and asks
+for the full upadesha. If none match, the text is used as written. Other it-markers (`Y`, `w`,
+`q`, ...) are not ignored, so write `डुकृञ्` (`qukfY`) in full.
+
+**Output** is SLP1 by default. In the interactive prompt:
+
+```text
+vidyut> output devanagari
+vidyut> output slp1
+vidyut> output
+output: slp1
+```
+
+For a single expression, set `VIDYUT_OUTPUT=devanagari` in the environment. Only forms, terms and
+table labels are converted. Rule codes, debug annotations and messages stay in ASCII. Tables are
+aligned by display width, which can still look uneven in terminals that render conjuncts as one
+cell.
+
 Debug builds also print debug information. Use `--release` to leave it out.
+
+The grammar and the evaluation are in the library module `vidyut_prakriya::vyakarana_lisp_wrap`
+(`src/vyakarana_lisp_wrap.rs`), which returns the results as plain data (`Evaluation`) and does no
+printing. `examples/vidyut_cli.rs` is the command line front end: it reads input, transliterates,
+and prints. To use expressions from your own program:
+
+```rust
+use vidyut_prakriya::vyakarana_lisp_wrap::*;
+use vidyut_prakriya::{Dhatupatha, Vyakarana};
+
+let v = Vyakarana::new();
+let dhatupatha = Dhatupatha::from_path("data/dhatupatha.tsv")?;
+let lisp = LispEvaluator::new(&v, &dhatupatha);
+let result = lisp.evaluate_str("(sup (:pratipadika rAma) puM tftIyA eka)")?;
+```
 
 All Sanskrit text is in **SLP1** (`kf` = कृ, `A` = ा, `S` = श, `zW` = ष्ठ).
 
@@ -62,6 +125,7 @@ SUP         := (:sup PRATIPADIKA LINGA VIBHAKTI VACANA)   ; every slot is requir
              | (:sup PRATIPADIKA)                         ; PRATIPADIKA is an avyaya
 LINGA       := puM | strI | napuMsaka
 VIBHAKTI    := praTamA | dvitIyA | tftIyA | caturTI | paYcamI | zazWI | saptamI | samboDanam
+             | 1 | 2 | 3 | 4 | 5 | 6 | 7  ; numeric aliases for praTamA ... saptamI
 SAMASA_TYPE := Avyayibhava | Tatpurusha | Karmadharaya | Dvigu | Ekadeshin | Bahuvrihi
              | Dvandva | SamaharaDvandva
 ```
@@ -82,6 +146,9 @@ Options can be written `name(value ...)` or `(name value ...)`.
 - **`PURUSHA` and `VACANA` are optional.** An omitted slot expands to all of its values, and
   they are told apart by value: `(Lat Kartari Prathama)` gives 3 forms, `(Lat Kartari dvi)` gives
   the dual in every purusha, and `(Lat Kartari)` gives 9.
+  Numbers work too: `1`-`3` for praTama, maDyama, uttama in the first slot and `1`-`3` for eka,
+  dvi, bahu in the second, so `(Lat Kartari 2 3)` is `maDyama bahu`. A lone number is a purusha;
+  to ask for one vacana, use its name (`dvi`).
 - **Result count.** If an expression derives 50 or more results, the tool prints a warning on
   stderr before the output.
 - **Several results.** The output lists every derivation the rules allow. Optional rules and
@@ -165,6 +232,25 @@ from `regressions.rs` (`test_nama_dhatu_Ric`, `kaumudi_2677__test`) and `kaumudi
 
 `lakara` and `prayoga` apply only to `Satf` and `SAnac`; they default to `Lat` and `Kartari`.
 
+### Uṇādi pratyayas
+
+An uṇādi pratyaya is written in the same slot as any other `KRT`. There is no separate head. Base
+kṛts are tried first, so a label that is both a base kṛt and an uṇādi pratyaya always means the
+base kṛt.
+
+| Expression | Forms |
+|---|---|
+| `(krt (:dhatu (qukf\Y tanAdi)) uR)` | `kAru` |
+| `(krt (:dhatu (jIva~ BvAdi)) radAnuk)` | `jIradAnu` |
+| `(krt (:dhatu (ava~ BvAdi)) wizac)` | `aviza` |
+| `(krt (:dhatu (maha~ BvAdi)) wizac)` | `mahiza` |
+
+(Tests: `kashika_1_1.rs`, `kashika_1_3.rs`.)
+
+A valid label that does not apply to the dhatu derives nothing and prints `warning: no forms were
+derived.` For example, `uR` with `kf\Y` (rather than `qukf\Y`) gives no forms, because the dhatu is
+not the one the sutra names. A misspelled label is an error (`invalid krt value`).
+
 An `upapada` is given as plain text, which is used as a masculine, prathamā, singular subanta.
 To choose the linga, vibhakti and vacana, give a full `(:sup ...)` component instead:
 
@@ -201,7 +287,10 @@ sense is allowed.
 
 `LINGA` is required. `VIBHAKTI` and `VACANA` are optional, and an omitted slot expands to all of
 its values, so you can ask for one form, one vibhakti, one vacana, or the whole paradigm. They
-are told apart by value, and the vibhakti comes first if both are given.
+are told apart by value, and the vibhakti comes first if both are given. Numbers work in both
+slots: `1`-`7` for the vibhakti and `1`, `2`, `3` for eka, dvi, bahu. A number is read by position
+(first slot vibhakti, second slot vacana), so a lone number is a vibhakti. To ask for one vacana in
+all vibhaktis, use its name (`dvi`).
 (Tests: `kashika_1_1.rs`, `kashika_2_3.rs`, `kashika_7_3.rs`.)
 
 | Expression | Forms |
@@ -211,11 +300,51 @@ are told apart by value, and the vibhakti comes first if both are given.
 | `(sup (:pratipadika vfkza) puM tftIyA dvi)` | `vfkzAByAm` |
 | `(sup (:pratipadika paTin) puM praTamA eka)` | `panTAH` |
 | `(sup (:pratipadika rAma) puM praTamA)` | `rAmaH`, `rAmO`, `rAmAH` (the three vacanas) |
+| `(sup (:pratipadika rAma) puM 3 eka)` | same as `tftIyA eka`: `rAmeRa` |
+| `(sup (:pratipadika rAma) puM 3 1)` | the same: numbers are `VIBHAKTI` then `VACANA` (`1` eka, `2` dvi, `3` bahu) |
 | `(sup (:pratipadika rAma) puM dvi)` | the dual in all 8 vibhaktis |
-| `(sup (:pratipadika rAma) puM)` | the full paradigm, 24 forms in vibhakti order |
+| `(sup (:pratipadika rAma) puM)` | the full paradigm, as an 8 by 3 table |
 
-When there is more than one result, each is printed under a header such as
-`===== praTamA eka =====`.
+### Output shape
+
+`sup` and `tiN` print the full prakriyā history only when both the vibhakti (or purusha) and the
+vacana are given. Otherwise they print a table of just the forms, with vacanas as columns:
+
+```text
+(sup (:pratipadika rAma) puM 3)                 (sup (:pratipadika rAma) puM)
+          eka     dvi       bahu                              eka     dvi    bahu
+3 tftIyA  rAmeRa  rAmAByAm  rAmEH               1 praTamA     rAmaH   ...    ...
+                                                ...
+                                                8 samboDanam  rAma    ...    ...
+```
+
+- No vibhakti: 8 rows, one per vibhakti. A sarvanāma (`tad`, `yuzmad`, `asmad`, `sarva`, ...) has
+  no samboDanam, so its table has 7 rows. (It is detected by rule 1.1.27 in the derivation.)
+- A vibhakti but no vacana: one row.
+- A vacana but no vibhakti: one column, with all rows.
+- Several forms in one cell (variants) are joined with ` / `, and an empty cell is `-`.
+- A nested base that derives several forms (such as a `:taddhitanta`) prints one table per form,
+  under a `===== FORM =====` title.
+- The same holds for `tiN`, with the three purushas (praTama, maDyama, uttama) as the rows.
+- `tiN` derives each pada separately. A dhatu that takes both padas gets two tables, parasmaipada
+  first, under `===== parasmEpadam =====` and `===== Atmanepadam =====`. A dhatu with one pada
+  (including every karmani and bhAve derivation, which is Atmanepada) gets one table and no
+  heading. With a single purusha and vacana, each pada's prakriya is printed under its heading.
+
+```text
+(tiN (:dhatu (ci\Y svAdi)) (Lat Kartari))
+===== parasmEpadam =====
+         eka     dvi               bahu
+praTama  cinoti  cinutaH           cinvanti
+maDyama  cinozi  cinuTaH           cinuTa
+uttama   cinomi  cinvaH / cinuvaH  cinmaH / cinumaH
+
+===== Atmanepadam =====
+         eka     dvi                 bahu
+praTama  cinute  cinvAte             cinvate
+maDyama  cinuze  cinvATe             cinuDve
+uttama   cinve   cinvahe / cinuvahe  cinmahe / cinumahe
+```
 
 ### Avyayas
 
@@ -276,6 +405,20 @@ them and every result is printed:
 | `(taddhita (:taddhitanta (:pratipadika yuvan) izWan) tva)` | `yavizWatva`, `kanizWatva` |
 | `(sup (:taddhitanta (:pratipadika yuvan) izWan) puM praTamA eka)` | `yavizWaH`, `kanizWaH` |
 
+`(:stri PRATIPADIKA)` is the feminine stem derived by `stri`, usable where a pratipādika is
+expected (`PRATIPADIKA := ... | (:stri PRATIPADIKA)`). The library has no stryanta pratipādika, so
+the example derives the feminine form and passes its text as a stem that already ends in a
+nyāp-pratyaya. Each distinct feminine form becomes one base:
+
+| Expression | Forms |
+|---|---|
+| `(sup (:stri (:pratipadika nara)) strI tftIyA eka)` | `narayA` |
+| `(sup (:stri (:pratipadika deva)) strI saptamI eka)` | `devAyAm` |
+| `(sup (:stri (:krdanta (:dhatu (BU BvAdi)) tavya)) strI zazWI eka)` | `BavitavyAyAH` |
+| `(samasa Karmadharaya (:sup (:pratipadika mahat) strI praTamA eka) (:sup (:stri (:pratipadika nara)) strI praTamA eka))` | `mahAnarA` |
+
+Only `sup` and `samasa` were checked with this base. Use `strI` as the linga.
+
 A subanta can be a base for a kṛdanta's upapada, and for the padas of a samasa, through the
 `(:sup ...)` component (see above). It cannot be the base of a `krt` or `taddhita`, since a subanta
 is a finished pada.
@@ -286,6 +429,40 @@ Chains that work through `sup`:
 |---|---|
 | `(sup (:krdanta (:dhatu (qukf\Y tanAdi)) tfc) puM praTamA eka)` | `kartA` |
 | `(sup (:taddhitanta (:pratipadika upagu) aR) puM praTamA eka)` | `OpagavaH` |
+
+### Using a derived text as a plain stem
+
+`(:pratipadika EXPRESSION)` derives any `tiN`, `krt`, `taddhita`, `sup`, `samasa` or `stri`
+expression and uses each distinct resulting text as a basic stem. This differs from `:krdanta`
+and `:taddhitanta`, which keep the derivation history, so later rules still see a krdanta:
+
+| Expression | Forms |
+|---|---|
+| `(taddhita (:krdanta (:dhatu (dfha~ BvAdi)) kta) izWan)` | `dfhitezWa`, `dfQezWa` |
+| `(taddhita (:pratipadika (krt (:dhatu (dfha~ BvAdi)) kta)) izWan)` | `dfhitizWa`, `draQizWa` |
+| `(sup (:pratipadika (krt (:dhatu (BU BvAdi)) tavya)) puM 1 eka)` | `BavitavyaH` |
+
+An expression with several results becomes several stems, and each is derived in turn. Prefer
+`:krdanta` and `:taddhitanta` when the base's own derivation matters.
+
+When a prakriyā is printed with its history, the derivation of the stem comes first, then a marker
+line, then the derivation built on it:
+
+```text
+dfhitizWa
+---------------------------
+3.2.102    | dfh + kta
+...
+1.2.46     | dfh + i + ta
+1.2.45     | dfhita
+           | ==== base derived: dfhita ====
+1.2.45     | dfhita
+5.3.55     | dfhita + izWan
+...
+```
+
+The history is only expanded in the printed output, so the stem is matched by its text. Tables
+(which show only forms) are unaffected.
 
 ## Errors and limits
 
