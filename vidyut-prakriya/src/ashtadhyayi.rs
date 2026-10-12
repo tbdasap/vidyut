@@ -68,6 +68,12 @@ struct MainArgs {
     is_ardhadhatuka: bool,
     needs_dhatu_pada: bool,
     skip_at_agama: bool,
+    /// If set, the derivation builds a base (kṛdanta, taddhitānta) that another derivation will
+    /// use, so it stops before the rules that apply only to a finished pada.
+    is_base: bool,
+    /// If set, the derivation leaves sandhi to whichever derivation uses the result, so that
+    /// rules triggered by a later pratyaya still see the terms as they were before sandhi.
+    defer_sandhi: bool,
 }
 
 impl Default for MainArgs {
@@ -77,6 +83,8 @@ impl Default for MainArgs {
             is_ardhadhatuka: false,
             needs_dhatu_pada: true,
             skip_at_agama: false,
+            is_base: false,
+            defer_sandhi: false,
         }
     }
 }
@@ -98,6 +106,8 @@ impl MainArgs {
             is_ardhadhatuka,
             needs_dhatu_pada: true,
             skip_at_agama: false,
+            is_base: false,
+            defer_sandhi: false,
         }
     }
 }
@@ -328,58 +338,92 @@ fn prepare_pratipadika_inner(p: &mut Prakriya, pratipadika: &Pratipadika) -> Res
         Pratipadika::Krdanta(k) if k.require().is_some() => {
             // Log the steps if this prakriya does, so that the base's derivation can be shown.
             let mut stack = PrakriyaStack::new(p.log_steps(), false, false, false, vec![]);
-            stack.find_all(|p| derive_krdanta(p, k));
-
-            let mut added = false;
-            if let Some(s) = k.require() {
-                for temp_p in stack.prakriyas() {
-                    if *s == temp_p.text() {
-                        p.extend(temp_p.terms());
-                        // Keep the base's derivation so that it appears in the history, as it
-                        // does for a krdanta that is not pinned.
-                        p.history_extend(temp_p.history());
-                        p.debug("=== Use pinned Krdanta as Pratipadika (prakriya merge) ----");
-                        added = true;
-                        break;
-                    }
-                }
-            }
-            if !added {
-                return Err(Error::Abort(p.rule_choices().to_vec()));
-            }
+            stack.find_all(|p| derive_krdanta_base(p, k, false));
+            use_pinned_base(p, stack, k.require().map(|s| s.as_str()), "Krdanta")?;
         }
         Pratipadika::Taddhitanta(t) if t.require().is_some() => {
-            // Log the steps if this prakriya does, so that the base's derivation can be shown.
             let mut stack = PrakriyaStack::new(p.log_steps(), false, false, false, vec![]);
-            stack.find_all(|p| derive_taddhitanta(p, t));
-
-            let mut added = false;
-            if let Some(s) = t.require() {
-                for temp_p in stack.prakriyas() {
-                    if *s == temp_p.text() {
-                        p.extend(temp_p.terms());
-                        // Keep the base's derivation so that it appears in the history, as it
-                        // does for a taddhitanta that is not pinned.
-                        p.history_extend(temp_p.history());
-                        p.debug("=== Use pinned Taddhitanta as Pratipadika (prakriya merge) ----");
-                        added = true;
-                        break;
-                    }
-                }
-            }
-            if !added {
-                return Err(Error::Abort(p.rule_choices().to_vec()));
-            }
+            stack.find_all(|p| derive_taddhitanta_base(p, t, false));
+            use_pinned_base(p, stack, t.require().as_ref().map(|s| s.as_str()), "Taddhitanta")?;
         }
         Pratipadika::Basic(basic) => pratipadika_karya::add_basic(p, basic),
-        Pratipadika::Krdanta(krdanta) => prepare_krdanta(p, krdanta)?,
-        Pratipadika::Taddhitanta(taddhitanta) => prepare_taddhitanta(p, taddhitanta)?,
+        Pratipadika::Krdanta(krdanta) => derive_base_in_isolation(p, |sub| {
+            prepare_krdanta(sub, krdanta)?;
+            run_base_rules(sub, krdanta_main_args(sub, true, true));
+            Ok(())
+        })?,
+        Pratipadika::Taddhitanta(taddhitanta) => derive_base_in_isolation(p, |sub| {
+            prepare_taddhitanta(sub, taddhitanta)?;
+            run_base_rules(
+                sub,
+                MainArgs {
+                    is_base: true,
+                    defer_sandhi: true,
+                    ..MainArgs::default()
+                },
+            );
+            Ok(())
+        })?,
         Pratipadika::Samasa(samasa) => prepare_samasa(p, samasa)?,
     }
 
     samjna::try_decide_pratipadika(p);
 
     Ok(())
+}
+
+/// Derives a base (a krdanta or taddhitanta) in a sub-prakriya of `p` and appends the result.
+///
+/// The sub-prakriya starts with no terms, so no rule that runs while the base is built can see
+/// the terms that surround it in `p` (for example, an earlier member of a samasa). The base's
+/// rules run to completion but tripadi does not, since tripadi applies only once a pada is
+/// complete. When the base is done, its terms (with all their tags), its history, and its
+/// decisions about optional rules are appended to `p`.
+fn derive_base_in_isolation(
+    p: &mut Prakriya,
+    build: impl FnOnce(&mut Prakriya) -> Result<()>,
+) -> Result<()> {
+    let mut sub = p.fork_for_base();
+    match build(&mut sub) {
+        Ok(()) => {
+            p.absorb(sub, true);
+            Ok(())
+        }
+        Err(e) => {
+            // Keep the decisions the base made so that `PrakriyaStack` can explore the other
+            // choices.
+            p.rule_choices = sub.rule_choices;
+            Err(e)
+        }
+    }
+}
+
+/// Appends the pinned candidate from `stack` whose final text equals `required`.
+///
+/// Each candidate in `stack` is a base that has not yet had tripadi applied, so we apply it to a
+/// copy of each one and compare the text. We keep the unfinished candidate.
+fn use_pinned_base(
+    p: &mut Prakriya,
+    stack: PrakriyaStack,
+    required: Option<&str>,
+    kind: &str,
+) -> Result<()> {
+    if let Some(required) = required {
+        for candidate in stack.prakriyas() {
+            let mut finished = candidate.clone();
+            tripadi::run(&mut finished);
+            if finished.text() == required {
+                // The candidate's own decisions stay inside the candidate: the pin already
+                // fixes the base's text.
+                p.absorb(candidate, false);
+                p.debug(format!(
+                    "=== Use pinned {kind} as Pratipadika (prakriya merge) ----"
+                ));
+                return Ok(());
+            }
+        }
+    }
+    Err(Error::Abort(p.rule_choices().to_vec()))
 }
 
 /// Adds the basic terms necessary to create a krdanta.
@@ -474,6 +518,11 @@ fn run_main_rules(p: &mut Prakriya, dhatu_args: Option<&Dhatu>, args: MainArgs) 
     let is_ardhadhatuka = args.is_ardhadhatuka;
     let skip_at_agama = args.skip_at_agama;
 
+    // A dhatu that belongs to a finished base (a krdanta or taddhitanta built in its own
+    // sub-prakriya) has already had its own rules applied.
+    let has_open_dhatu =
+        |p: &Prakriya| p.find_first_where(|t| t.is_dhatu() && !t.has_tag(Tag::Siddha)).is_some();
+
     let is_tinanta = p.terms().last().map_or(false, |t| t.is_tin());
     let is_lit_or_ashirlin = matches!(lakara, Some(Lakara::Lit) | Some(Lakara::AshirLin));
     let is_lun = lakara == Some(Lakara::Lun);
@@ -489,7 +538,7 @@ fn run_main_rules(p: &mut Prakriya, dhatu_args: Option<&Dhatu>, args: MainArgs) 
         }
     }
 
-    if p.find_first_with_tag(Tag::Dhatu).is_some() {
+    if has_open_dhatu(p) {
         p.debug("==== Vikaranas ====");
         ardhadhatuka::run_before_vikarana(p, dhatu_args, is_ardhadhatuka, is_lun, lakara);
         vikarana::run(p);
@@ -509,7 +558,7 @@ fn run_main_rules(p: &mut Prakriya, dhatu_args: Option<&Dhatu>, args: MainArgs) 
 
     // Needed transitively for dhatu-samprasarana.
     angasya::try_pratyaya_adesha(p);
-    if p.find_first_with_tag(Tag::Dhatu) != None {
+    if has_open_dhatu(p) {
         // p.debug("==== Dhatu tasks ====");
         // Must run before it-Agama.
         angasya::try_cinvat_for_bhave_and_karmani_prayoga(p);
@@ -526,7 +575,7 @@ fn run_main_rules(p: &mut Prakriya, dhatu_args: Option<&Dhatu>, args: MainArgs) 
     // Depends on it_agama for certain rules.
     atidesha::run_before_attva(p);
 
-    if p.find_first_with_tag(Tag::Dhatu) != None {
+    if has_open_dhatu(p) {
         let is_sani_or_cani = is_sani_or_cani(p, dhatu_args, is_lun);
         // Samprasarana of the dhatu is conditioned on several other operations, which we must execute
         // first:
@@ -545,7 +594,7 @@ fn run_main_rules(p: &mut Prakriya, dhatu_args: Option<&Dhatu>, args: MainArgs) 
     it_agama::run_after_attva(p);
 
     let used_dvirvacane_aci = p.find_last_where(Term::is_abhyasta).is_some();
-    if p.find_first_with_tag(Tag::Dhatu) != None {
+    if has_open_dhatu(p) {
         // Must follow tin-siddhi and it-Agama, which could change the first sound of the pratyaya.
         ardhadhatuka::try_add_am_agama(p);
 
@@ -571,7 +620,7 @@ fn run_main_rules(p: &mut Prakriya, dhatu_args: Option<&Dhatu>, args: MainArgs) 
     samasa::try_sup_luk(p);
     misc::run_pad_adi(p);
 
-    if p.stage != Stage::Vakya {
+    if p.stage != Stage::Vakya && !args.is_base {
         // Add strI-pratyayas. This should be done after adding the sup-pratyaya so that we satisfy the
         // following constraints:
         //
@@ -584,13 +633,20 @@ fn run_main_rules(p: &mut Prakriya, dhatu_args: Option<&Dhatu>, args: MainArgs) 
 
     angasya::maybe_do_jha_adesha(p);
 
-    ac_sandhi::try_sup_sandhi_before_angasya(p);
+    // A base leaves sandhi to the derivation that completes the pada. Otherwise, a vowel sandhi
+    // such as `ha + at` -> `hat` would apply before a following pratyaya (here `NIp`, which
+    // gives `ha + ant + I` by 7.1.80) could change the base.
+    if !args.defer_sandhi {
+        p.allowing_settled_changes(|p| {
+            ac_sandhi::try_sup_sandhi_before_angasya(p);
+        });
+    }
     angasya::run_before_dvitva(p, is_lun, skip_at_agama);
     // 7.3.44 again, in case the `ka` of the stem only took its final shape in the anga rules
     // above (yuvoranAkau, 7.1.1). Idempotent.
     stritva::try_ittva_before_aap(p);
 
-    if p.find_first_with_tag(Tag::Dhatu) != None {
+    if has_open_dhatu(p) {
         p.debug("==== Dvitva (default) ====");
         dvitva::run(p);
         if !used_dvirvacane_aci {
@@ -601,15 +657,21 @@ fn run_main_rules(p: &mut Prakriya, dhatu_args: Option<&Dhatu>, args: MainArgs) 
     angasya::run_after_dvitva(p);
     uttarapade::run_after_guna_and_bhasya(p);
 
-    ac_sandhi::try_sup_sandhi_after_angasya(p);
-    ac_sandhi::run_common(p);
+    if !args.defer_sandhi {
+        p.allowing_settled_changes(|p| {
+            ac_sandhi::try_sup_sandhi_after_angasya(p);
+            ac_sandhi::run_common(p);
+        });
+    }
 
     if p.use_svaras() {
         p.debug("==== Svaras ====");
         svara::run(p);
     }
 
-    pada_8_1::run(p);
+    if !args.is_base {
+        pada_8_1::run(p);
+    }
     // Run tripadi rules separately.
 }
 
@@ -711,6 +773,8 @@ pub fn derive_dhatu(mut prakriya: Prakriya, dhatu: &Dhatu) -> Result<Prakriya> {
             is_ardhadhatuka: false,
             needs_dhatu_pada: true,
             skip_at_agama: false,
+            is_base: false,
+            defer_sandhi: false,
         },
     );
     tripadi::run(p);
@@ -761,6 +825,8 @@ pub fn derive_tinanta(mut prakriya: Prakriya, args: &Tinanta) -> Result<Prakriya
             is_ardhadhatuka,
             needs_dhatu_pada: true,
             skip_at_agama: args.skip_at_agama(),
+            is_base: false,
+            defer_sandhi: false,
         },
     );
     tripadi::run(p);
@@ -803,22 +869,65 @@ pub fn derive_basic_pratipadika(
     Ok(prakriya)
 }
 
+fn krdanta_main_args(p: &Prakriya, is_base: bool, defer_sandhi: bool) -> MainArgs {
+    let is_ardhadhatuka = p.terms().last().map_or(false, |t| t.is_ardhadhatuka());
+    MainArgs {
+        lakara: None,
+        is_ardhadhatuka,
+        needs_dhatu_pada: true,
+        skip_at_agama: false,
+        is_base,
+        defer_sandhi,
+    }
+}
+
+/// Runs the rules that complete a base (a krdanta or taddhitanta) but not the rules of tripadi.
+fn run_base_rules(p: &mut Prakriya, args: MainArgs) {
+    run_main_rules(p, None, args);
+}
+
+/// Derives a krdanta without running tripadi, so that it can be used as a base.
+///
+/// If `defer_sandhi` is set, the result also has no sandhi. We use that for a base that another
+/// derivation will complete. We do not use it for a pinned base, which must have its final text
+/// so that we can compare it.
+fn derive_krdanta_base(
+    mut prakriya: Prakriya,
+    args: &Krdanta,
+    defer_sandhi: bool,
+) -> Result<Prakriya> {
+    let p = &mut prakriya;
+    prepare_krdanta(p, args)?;
+    run_base_rules(p, krdanta_main_args(p, true, defer_sandhi));
+    Ok(prakriya)
+}
+
+/// Derives a taddhitanta without running tripadi, so that it can be used as a base.
+///
+/// See `derive_krdanta_base` for `defer_sandhi`.
+fn derive_taddhitanta_base(
+    mut prakriya: Prakriya,
+    args: &Taddhitanta,
+    defer_sandhi: bool,
+) -> Result<Prakriya> {
+    let p = &mut prakriya;
+    prepare_taddhitanta(p, args)?;
+    run_base_rules(
+        p,
+        MainArgs {
+            is_base: true,
+            defer_sandhi,
+            ..MainArgs::default()
+        },
+    );
+    Ok(prakriya)
+}
+
 /// Derives a single krdanta from the given conditions.
 pub fn derive_krdanta(mut prakriya: Prakriya, args: &Krdanta) -> Result<Prakriya> {
     let p = &mut prakriya;
     prepare_krdanta(p, args)?;
-
-    let is_ardhadhatuka = p.terms().last().map_or(false, |t| t.is_ardhadhatuka());
-    run_main_rules(
-        p,
-        None,
-        MainArgs {
-            lakara: None,
-            is_ardhadhatuka,
-            needs_dhatu_pada: true,
-            skip_at_agama: false,
-        },
-    );
+    run_main_rules(p, None, krdanta_main_args(p, false, false));
     tripadi::run(p);
 
     Ok(prakriya)

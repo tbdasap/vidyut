@@ -251,6 +251,13 @@ pub struct Prakriya {
     artha: Option<Artha>,
     pub(crate) config: Config,
     pub(crate) rule_choices: Vec<RuleChoice>,
+    /// Whether any term in this prakriya belongs to a finished base (see `absorb`).
+    has_siddha: bool,
+    /// Set when `run` or `run_at` declined to apply a rule because it would have changed a
+    /// settled pair. `optionally` reads and clears this flag.
+    was_vetoed: bool,
+    /// Whether rules may currently change settled pairs. See `allowing_settled_changes`.
+    settled_exempt: bool,
 }
 
 /// Public API
@@ -332,6 +339,9 @@ impl Prakriya {
             artha: None,
             config: Config::new(),
             rule_choices: Vec::new(),
+            has_siddha: false,
+            was_vetoed: false,
+            settled_exempt: false,
         }
     }
 
@@ -716,6 +726,108 @@ impl Prakriya {
         self.terms.insert(i + 1, t.into());
     }
 
+    /// Creates an empty prakriya that can derive a base (kṛdanta, taddhitānta, ...) in isolation.
+    ///
+    /// The fork shares this prakriya's config, prakriya tags, artha, and decisions about optional
+    /// rules, but it starts with no terms and no history. Pass the result to `absorb` when the
+    /// base is complete.
+    pub(crate) fn fork_for_base(&self) -> Prakriya {
+        Prakriya {
+            terms: Vec::new(),
+            stage: self.stage,
+            tags: self.tags,
+            history: Vec::new(),
+            artha: self.artha,
+            config: self.config.clone(),
+            rule_choices: self.rule_choices.clone(),
+            has_siddha: false,
+            was_vetoed: false,
+            settled_exempt: false,
+        }
+    }
+
+    /// Appends the terms and history of a finished base to this prakriya.
+    ///
+    /// The absorbed terms are marked `Siddha`, and they keep all of their other tags. If
+    /// `adopt_choices` is set, this prakriya also takes over the base's artha and its decisions
+    /// about optional rules. That is correct only if the base was created with `fork_for_base`,
+    /// so its decisions extend this prakriya's own.
+    pub(crate) fn absorb(&mut self, base: Prakriya, adopt_choices: bool) {
+        if adopt_choices {
+            self.rule_choices = base.rule_choices;
+            self.artha = base.artha;
+        }
+        self.history.extend(base.history);
+        for mut t in base.terms {
+            t.seal();
+            self.terms.push(t);
+            self.has_siddha = true;
+        }
+    }
+
+    /// Returns whether `rule` is allowed to change the text of two adjacent terms that both
+    /// belong to a finished base.
+    ///
+    /// A finished base has already had every rule applied to the pairs inside it, so applying
+    /// such a rule again does not model a rule that the new pratyaya triggers. It would instead
+    /// re-run an earlier part of the derivation on the output of a later part. For example, 7.3.86
+    /// must not give `kur + v + at` guna just because `su~` was added after it.
+    ///
+    /// The exceptions are the rules that treat the whole base as one anga for a following
+    /// pratyaya (the bhasya rules, taddhita vrddhi, and so on) and the rules of the tripadi.
+    fn may_change_settled_pair(rule: Rule) -> bool {
+        let code = match rule {
+            Rule::Ashtadhyayi(c) | Rule::Varttika(c) => c,
+            // Other texts annotate a sutra and are not applied in sequence.
+            _ => return true,
+        };
+        let mut parts = code.split('.').map(|x| x.parse::<u32>().unwrap_or(0));
+        let (a, p, s) = (
+            parts.next().unwrap_or(0),
+            parts.next().unwrap_or(0),
+            parts.next().unwrap_or(0),
+        );
+        match (a, p) {
+            // tripadi
+            (8, _) => true,
+            // aNgasya rules that add or replace the sound of an aNga for a following sup
+            // (7.1.70 gives `ac` its num before `su~`)
+            (7, 1) => true,
+            // bhasya
+            (6, 4) => s >= 129,
+            // taddhita vrddhi
+            (7, 2) => s == 117 || s == 118,
+            // taddhita anga rules
+            (7, 3) => s <= 31,
+            _ => false,
+        }
+    }
+
+    /// Runs `func` while rules may change pairs of terms that belong to a finished base.
+    ///
+    /// Use this for sandhi, which a base leaves to the derivation that completes the pada.
+    pub(crate) fn allowing_settled_changes(&mut self, func: impl FnOnce(&mut Prakriya)) {
+        let prev = self.settled_exempt;
+        self.settled_exempt = true;
+        func(self);
+        self.settled_exempt = prev;
+    }
+
+    /// Returns whether the term at `i` and the next non-empty term both belong to a finished
+    /// base and neither has changed since the base was finished.
+    ///
+    /// A term that a rule has changed since then is no longer settled. For example, 6.4.131 turns
+    /// `vas` into `us` before `Sas`, and then 6.4.77 must be free to act on the `lU` before it.
+    fn is_settled_pair(&self, i: usize) -> bool {
+        if !self.terms[i].is_settled() {
+            return false;
+        }
+        self.terms[i + 1..]
+            .iter()
+            .find(|t| !t.is_empty())
+            .map_or(false, |t| t.is_settled())
+    }
+
     /// Adds the given term to the end of the term list.
     pub(crate) fn push(&mut self, t: Term) {
         self.terms.push(t);
@@ -747,7 +859,21 @@ impl Prakriya {
     /// Returns: `true`. We return a boolean value for consistency with functions like
     /// `run_optional`.
     pub(crate) fn run(&mut self, rule: impl Into<Rule>, func: impl Fn(&mut Prakriya)) -> bool {
-        func(self);
+        let rule = rule.into();
+        if self.has_siddha && !self.settled_exempt && !Self::may_change_settled_pair(rule) {
+            let before = self.terms.clone();
+            func(self);
+            let n = before.len();
+            let touches_settled = self.terms.len() == n
+                && (0..n).any(|i| before[i].text != self.terms[i].text && self.is_settled_pair(i));
+            if touches_settled {
+                self.terms = before;
+                self.was_vetoed = true;
+                return false;
+            }
+        } else {
+            func(self);
+        }
         self.step(rule);
         true
     }
@@ -759,9 +885,23 @@ impl Prakriya {
         index: usize,
         func: impl Fn(&mut Term),
     ) -> bool {
+        let rule = rule.into();
+        if self.has_siddha
+            && !self.settled_exempt
+            && !Self::may_change_settled_pair(rule)
+            && index < self.terms.len()
+            && self.is_settled_pair(index)
+        {
+            let mut changed = self.terms[index].clone();
+            func(&mut changed);
+            if changed.text != self.terms[index].text {
+                self.was_vetoed = true;
+                return false;
+            }
+        }
         if let Some(term) = self.get_mut(index) {
             func(term);
-            self.step(rule.into());
+            self.step(rule);
             true
         } else {
             false
@@ -787,11 +927,13 @@ impl Prakriya {
         let decision = self.decide(rule);
         match decision {
             Some(Decision::Accept) | None => {
+                self.was_vetoed = false;
                 func(rule, self);
-                /*
-                if !self.rule_choices.iter().any(|rc| rc.rule == rule) {
+                if self.was_vetoed {
+                    // The rule did not apply, so there is no choice to record.
+                    self.was_vetoed = false;
+                    return false;
                 }
-                */
                 self.log_accepted(rule);
                 true
             }

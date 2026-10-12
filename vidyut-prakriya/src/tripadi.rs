@@ -47,7 +47,11 @@ pub fn run_before_dvitva(p: &mut Prakriya) {
 ///
 /// This function is responsible for around 25% of runtime.
 pub fn run(p: &mut Prakriya) {
-    pada_8_2::run(p);
-    pada_8_3::run(p);
-    pada_8_4::run(p);
+    // Some of these rules apply rules from earlier in the text (e.g. 6.3.111 after 8.3.13), and
+    // tripadi must see every term of a finished base.
+    p.allowing_settled_changes(|p| {
+        pada_8_2::run(p);
+        pada_8_3::run(p);
+        pada_8_4::run(p);
+    });
 }

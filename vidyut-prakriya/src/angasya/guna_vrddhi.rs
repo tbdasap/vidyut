@@ -146,7 +146,10 @@ fn try_taddhita_vrddhi(p: &mut Prakriya, i_anga: usize, i_n: usize) -> Option<()
     ];
 
     let anga = p.get(i_anga)?;
-    let n = p.get_if(i_n, |t| t.is_taddhita())?;
+    // A taddhita that belongs to a finished base has already caused its own vrddhi. Without this
+    // check, vrddhi would apply again to the first vowel of the whole prakriya, which for a
+    // samasa is in an earlier member.
+    let n = p.get_if(i_n, |t| t.is_taddhita() && !t.is_settled())?;
 
     let rule = if n.has_tag_in(&[T::Yit, T::Rit]) {
         "7.2.117"

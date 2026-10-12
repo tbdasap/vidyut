@@ -31,6 +31,11 @@ pub enum Tag {
     Samasa,
     Upasarjana,
 
+    /// Marks a term that belongs to a finished base (a kṛdanta, taddhitānta, etc. that was built
+    /// in its own sub-prakriya). Rules that build a dhātu's own derivation (vikaraṇa, dvitva,
+    /// it-āgama, ...) do not run again for such a term.
+    Siddha,
+
     Pratipadika,
     Vibhakti,
     Sarvanama,

@@ -85,6 +85,9 @@ pub struct Term {
     gana: Option<Gana>,
     /// If this term is a dhatu, the dhatu's antargana.
     antargana: Option<Antargana>,
+    /// A hash of `text` from the moment this term became part of a finished base (see `seal`), or
+    /// `0` if the term does not belong to one.
+    sealed_hash: u64,
 }
 
 /// Models the svaras on a particular `Term`.
@@ -122,6 +125,28 @@ impl Term {
     // Constructors
     // ------------
 
+    /// Marks this term as part of a finished base, such as a kṛdanta or taddhitānta that was
+    /// derived on its own. We record the term's current text so that `is_settled` can tell
+    /// whether a later rule changes it.
+    pub(crate) fn seal(&mut self) {
+        self.add_tag(Tag::Siddha);
+        self.sealed_hash = Self::hash_text(&self.text);
+    }
+
+    /// Returns whether this term is part of a finished base and still has the text it had when
+    /// the base was finished.
+    pub(crate) fn is_settled(&self) -> bool {
+        self.has_tag(Tag::Siddha) && self.sealed_hash == Self::hash_text(&self.text)
+    }
+
+    fn hash_text(text: &str) -> u64 {
+        use std::collections::hash_map::DefaultHasher;
+        use std::hash::{Hash, Hasher};
+        let mut h = DefaultHasher::new();
+        text.hash(&mut h);
+        h.finish()
+    }
+
     /// Creates a new upadesha.
     pub fn make_upadesha(s: &str) -> Self {
         Term {
@@ -134,6 +159,7 @@ impl Term {
             svara: None,
             morph: Morph::None,
             lakara: None,
+            sealed_hash: 0,
         }
     }
 
@@ -149,6 +175,7 @@ impl Term {
             svara: None,
             morph: Morph::None,
             lakara: None,
+            sealed_hash: 0,
         }
     }
 

@@ -469,6 +469,26 @@ A subanta can be a base for a kṛdanta's upapada, and for the padas of a samasa
 `(:sup ...)` component (see above). It cannot be the base of a `krt` or `tadDita`, since a subanta
 is a finished pada.
 
+### How a base is derived
+
+A `(:krdanta ...)` or `(:taddhitanta ...)` base is derived on its own before the expression that
+uses it starts:
+
+1. The base's rules run to completion in a separate derivation that contains only the base's own
+   terms. Nothing around it can affect it. For example, in a `samasa` a member is not affected by the
+   members next to it.
+2. The base's terms are not given sandhi, the rules of 8.1, or the rules of the tripāḍī (8.2 - 8.4),
+   since those belong to a finished pada. The base also does not decide the linga of the outer
+   derivation.
+3. The outer derivation then starts from the base's terms, with all their tags and their
+   history, and adds its own pratyaya. The `tadDita`, `sup` or `samasa` expression is the
+   command, and it runs sandhi and the tripāḍī once at the end.
+
+So `(tadDita (:krdanta (:dhatu (dfha~ BvAdi)) kta) izWan)` first derives `dfh + i + ta`, then adds
+`izWan`, and `dfh` becomes `dfQ` only when the tripāḍī runs at the end. Rules that were already
+applied inside the base (such as guṇa) are not applied again to the same terms. Rules that the new
+pratyaya triggers, such as the ṭi-lopa for `izWan`, still apply to the base's terms.
+
 Chains that work through `sup`:
 
 | Expression | Forms |

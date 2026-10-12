@@ -2669,6 +2669,96 @@ mod tests {
         assert!(codes.contains(&"6.4.161"), "{:?}", codes);
     }
 
+    /// Returns the texts of all derivations in `input`, in order.
+    fn derived_forms(input: &str) -> Vec<String> {
+        let r = lisp().evaluate_str(input).unwrap();
+        let mut ret = Vec::new();
+        for block in &r.blocks {
+            for section in &block.sections {
+                if let SectionBody::Derivations(ds) = &section.body {
+                    ret.extend(ds.iter().map(|d| d.text.clone()));
+                }
+            }
+        }
+        ret
+    }
+
+    #[test]
+    fn a_krdanta_base_is_derived_before_the_taddhita_that_uses_it() {
+        let r = lisp()
+            .evaluate_str("(tadDita (:krdanta (:dhatu (dfha~ BvAdi)) kta) izWan)")
+            .unwrap();
+        let SectionBody::Derivations(ds) = &r.blocks[0].sections[0].body else {
+            panic!("expected derivations");
+        };
+        let d = ds.iter().find(|d| d.text == "dfhitezWa").expect("derived");
+        let codes: Vec<_> = d.steps.iter().map(|s| s.code.as_str()).collect();
+        let kta = codes.iter().position(|c| *c == "3.2.102").expect("kta");
+        let izwan = codes.iter().position(|c| *c == "5.3.55").expect("izWan");
+        assert!(kta < izwan, "{:?}", codes);
+        // The base is complete before izWan is added: its it-agama is already in place, and
+        // tripadi has not run (so dfh has not become dfQ).
+        assert_eq!(d.steps[izwan].terms, vec!["dfh", "i", "ta", "izWan"]);
+    }
+
+    #[test]
+    fn samasa_members_are_derived_in_isolation() {
+        // The `a` of the taddhita `aR` in `Opagava` must not trigger vrddhi in `kartf`.
+        assert_eq!(
+            derived_forms(
+                "(samasa Dvandva (:sup (:krdanta (:dhatu (qukf\\Y tanAdi)) tfc) puM praTamA eka) \
+                 (:sup (:taddhitanta (:prAtipadika upagu) aR) puM praTamA eka))"
+            ),
+            vec!["kartrOpagava"]
+        );
+        assert_eq!(
+            derived_forms(
+                "(samasa Karmadharaya (:sup (:taddhitanta (:prAtipadika pawu) izWan) puM praTamA eka) \
+                 (:sup (:krdanta (:dhatu (dfha~ BvAdi)) kta) puM praTamA eka))"
+            ),
+            vec!["pawizWadfhita", "pawizWadfQa"]
+        );
+    }
+
+    #[test]
+    fn a_derived_base_keeps_its_forms_under_sup() {
+        assert_eq!(
+            derived_forms("(sup (:krdanta (:dhatu (qukf\\Y tanAdi)) Satf) puM praTamA eka)"),
+            vec!["kurvan"]
+        );
+        assert_eq!(
+            derived_forms("(sup (:taddhitanta (:prAtipadika yuvan) izWan) puM praTamA eka)"),
+            vec!["kanizWaH", "yavizWaH"]
+        );
+    }
+
+    #[test]
+    fn a_base_does_not_take_its_linga_into_a_taddhita() {
+        // `ktin` makes a feminine word, but the taddhita `tva` is not feminine.
+        assert_eq!(
+            derived_forms("(tadDita (:krdanta (:dhatu (BU BvAdi)) ktin) tva)"),
+            vec!["BUtitva"]
+        );
+    }
+
+    #[test]
+    fn a_base_leaves_sandhi_to_the_pratyaya_that_follows() {
+        // `ha + at` must not become `h + at` before NIp can add its num (7.1.80).
+        let mut forms =
+            derived_forms("(sup (:krdanta (:dhatu (han adAdi)) Satf) strI praTamA eka)");
+        forms.sort();
+        assert_eq!(forms, vec!["hantI", "hatI"]);
+    }
+
+    #[test]
+    fn a_base_is_not_changed_again_by_rules_that_already_applied() {
+        // 7.3.86 and 6.1.67 apply once, inside the base, not again once `su~` is added.
+        assert_eq!(
+            derived_forms("(sup (:krdanta (:dhatu (ci svAdi)) Satf) puM praTamA eka)"),
+            vec!["cinvan"]
+        );
+    }
+
     #[test]
     fn evaluate_warns_when_nothing_is_derived() {
         let r = lisp()
