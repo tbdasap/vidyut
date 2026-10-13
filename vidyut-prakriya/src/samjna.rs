@@ -84,21 +84,9 @@ pub fn try_avyaya_rules(p: &mut Prakriya, i: usize) -> Option<()> {
 
     if t.is_nipata() || is_svaradi(t) {
         p.add_tag_at("1.1.37", i, T::Avyaya);
-    } else if t.is_taddhita()
-        // TODO: others. Is there a full list?
-        && t.is_any_taddhita(&[
-            D::tasi,     // tataH
-            D::tral,     // tatra
-            D::dA,       // tadA
-            D::vati,     // tAvat
-            D::tasil,    // aBitaH
-            D::kftvasuc, // saptakftvaH
-            D::suc,      // dviH, triH
-            D::DA,       // ekaDA
-            D::Sas,      // ekaSaH
-        ])
-    {
-        // tataH, yataH; tatra, yatra; ...
+    } else if t.is_taddhita() && matches!(t.morph, Morph::Taddhita(x) if x.is_avyaya()) {
+        // tataH, yataH; tatra, yatra; tadA; vAvat; ekaDA; ekaSaH; SuklI; ...
+        // (TODO: others. Is there a full list? See `Taddhita::is_avyaya`.)
         p.add_tag_at("1.1.38", i, T::Avyaya);
     } else if t.is_krt() && t.has_antya(M_EC) {
         // svAduMkAram, ...

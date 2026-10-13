@@ -602,6 +602,20 @@ impl Taddhita {
             tasil | tral | ha | at | dA | rhil | dAnIm | TAl | Tamu
         )
     }
+
+    /// Returns whether a word that ends in this *taddhita pratyaya* is an *avyaya*.
+    ///
+    /// By 1.1.38 (*taddhitaś cāsarvavibhaktiḥ*), a taddhita-anta that does not take all of the
+    /// vibhaktis is an avyaya (*tataḥ*, *tatra*, *śuklī*).
+    ///
+    /// This list is not complete. See the TODO in `samjna::try_avyaya_rules`.
+    pub fn is_avyaya(self) -> bool {
+        use Taddhita::*;
+        matches!(
+            self,
+            tasi | tral | dA | vati | tasil | kftvasuc | suc | DA | Sas | cvi | sAti | trA
+        )
+    }
 }
 
 /// Models the meaning of a *taddhita pratyaya*.
