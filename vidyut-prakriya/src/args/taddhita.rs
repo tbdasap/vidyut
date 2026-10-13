@@ -594,7 +594,7 @@ impl Taddhita {
 
     /// Returns whether this pratyaya is classified as a *vibhakti*.
     ///
-    /// For details, see Ashtadhyayi 5.3.1: https://ashtadhyayi.com/sutraani/5/3/1 .
+    /// For details, see Ashtadhyayi 5.3.1: <https://ashtadhyayi.com/sutraani/5/3/1>.
     pub fn is_vibhakti(&self) -> bool {
         use Taddhita::*;
         matches!(

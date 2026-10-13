@@ -61,7 +61,7 @@ pub enum Rule {
     Kaumudi(&'static str),
     /// An escape link to other references,
     ///
-    ///  Format: '<description _no_commas>, <link>'
+    /// Format: `<description _no_commas>, <link>`
     Anyatra(&'static str),
 }
 
