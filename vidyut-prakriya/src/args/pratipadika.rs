@@ -87,6 +87,7 @@ impl Pratipadika {
         match self {
             Self::Basic(b) => b.is_avyaya(),
             Self::Krdanta(k) => k.krt().is_avyaya(),
+            Self::Taddhitanta(t) => t.taddhita().is_avyaya(),
             _ => false,
         }
     }

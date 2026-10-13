@@ -2167,6 +2167,31 @@ mod tests {
     }
 
     #[test]
+    fn sup_avyaya_taddhitanta_takes_no_linga() {
+        // cvi-anta words are avyaya (1.1.38).
+        let s = subantas("(sup (:tadDitAnta (:prAtipadika Sukla) cvi~))").expect("ok");
+        assert!(s[0].is_avyaya());
+        assert_eq!(sup_forms(&s), vec!["SuklI".to_string()]);
+        assert!(subantas("(sup (:tadDitAnta (:prAtipadika Sukla) cvi~) puM praTamA eka)").is_err());
+
+        // Other taddhitantas still need a linga.
+        assert!(subantas("(sup (:tadDitAnta (:prAtipadika upagu) aR))").is_err());
+        assert!(subantas("(sup (:tadDitAnta (:prAtipadika upagu) aR) puM praTamA eka)").is_ok());
+    }
+
+    #[test]
+    fn samasa_with_a_cvi_anta_first_member() {
+        let s = samasas(
+            "(samasa Tatpurusha (:sup (:tadDitAnta (:prAtipadika Sukla) cvi~)) \
+             (:sup (:krdanta (:dhatu (qukf\\Y tanAdi)) ktvA)))",
+        )
+        .expect("ok");
+        let v = Vyakarana::new();
+        let forms: Vec<_> = s.iter().flat_map(|x| v.derive_samasas(x)).map(|p| p.text()).collect();
+        assert_eq!(forms, vec!["SuklIkftya".to_string()]);
+    }
+
+    #[test]
     fn upapada_accepts_a_sup_component() {
         let k = krdanta(
             "(krt (:dhatu (qukf\\Y tanAdi)) aR (upapada (:sup (:prAtipadika kumBa) puM dvitIyA eka)))",

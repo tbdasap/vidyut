@@ -408,12 +408,14 @@ uttama   cinve   cinvahe / cinuvahe  cinmahe / cinumahe
 ### Avyayas
 
 An avyaya takes no linga, vibhakti or vacana. Mark a plain word with `(:avyaya TEXT)`. A
-krdanta whose pratyaya makes avyayas (such as `ktvA`) is detected automatically.
+krdanta whose pratyaya makes avyayas (such as `ktvA`) is detected automatically, and so is a
+taddhitanta whose pratyaya makes avyayas by 1.1.38 (such as `cvi~`, `tasil`, `Sas`).
 
 | Expression | Forms |
 |---|---|
 | `(sup (:avyaya ca))` | `ca` |
 | `(sup (:krdanta (:dhatu (BU BvAdi)) ktvA))` | `BUtvA` |
+| `(sup (:tadDitAnta (:prAtipadika Sukla) cvi~))` | `SuklI` |
 
 ### nyāp stems
 
@@ -443,6 +445,7 @@ use `(:sup (:avyaya TEXT))`. The type is a Rust variant name, matched case-insen
 | Expression | Forms |
 |---|---|
 | `(samasa Tatpurusha (:sup (:prAtipadika rAjan) puM zazWI eka) (:sup (:prAtipadika puruza) puM praTamA eka))` | `rAjapuruza` |
+| `(samasa Tatpurusha (:sup (:tadDitAnta (:prAtipadika Sukla) cvi~)) (:sup (:krdanta (:dhatu (qukf\Y tanAdi)) ktvA)))` | `SuklIkftya` |
 | `(samasa Avyayibhava (:sup (:avyaya upa)) (:sup (:prAtipadika agni) puM praTamA eka))` | `upAgni` |
 | `(samasa Bahuvrihi (:sup (:prAtipadika UQa) puM praTamA eka) (:sup (:prAtipadika raTa) puM praTamA eka))` | `UQaraTa` |
 

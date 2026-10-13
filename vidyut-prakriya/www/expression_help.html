@@ -604,7 +604,8 @@ uttama   cinve   cinvahe / cinuvahe  cinmahe / cinumahe
 </code></pre>
 <h3 id="avyayas">Avyayas<a class="headerlink" href="#avyayas" title="Permanent link">¶</a></h3>
 <p>An avyaya takes no linga, vibhakti or vacana. Mark a plain word with <code>(:avyaya TEXT)</code>. A
-krdanta whose pratyaya makes avyayas (such as <code>ktvA</code>) is detected automatically.</p>
+krdanta whose pratyaya makes avyayas (such as <code>ktvA</code>) is detected automatically, and so is a
+taddhitanta whose pratyaya makes avyayas by 1.1.38 (such as <code>cvi~</code>, <code>tasil</code>, <code>Sas</code>).</p>
 <table>
 <thead>
 <tr>
@@ -620,6 +621,10 @@ krdanta whose pratyaya makes avyayas (such as <code>ktvA</code>) is detected aut
 <tr>
 <td><code>(sup (:krdanta (:dhatu (BU BvAdi)) ktvA))</code></td>
 <td><code>BUtvA</code></td>
+</tr>
+<tr>
+<td><code>(sup (:tadDitAnta (:prAtipadika Sukla) cvi~))</code></td>
+<td><code>SuklI</code></td>
 </tr>
 </tbody>
 </table>
@@ -671,6 +676,10 @@ use <code>(:sup (:avyaya TEXT))</code>. The type is a Rust variant name, matched
 <tr>
 <td><code>(samasa Tatpurusha (:sup (:prAtipadika rAjan) puM zazWI eka) (:sup (:prAtipadika puruza) puM praTamA eka))</code></td>
 <td><code>rAjapuruza</code></td>
+</tr>
+<tr>
+<td><code>(samasa Tatpurusha (:sup (:tadDitAnta (:prAtipadika Sukla) cvi~)) (:sup (:krdanta (:dhatu (qukf\Y tanAdi)) ktvA)))</code></td>
+<td><code>SuklIkftya</code></td>
 </tr>
 <tr>
 <td><code>(samasa Avyayibhava (:sup (:avyaya upa)) (:sup (:prAtipadika agni) puM praTamA eka))</code></td>
