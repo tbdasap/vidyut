@@ -181,7 +181,7 @@ describe("Lisp expressions", () => {
   });
 
   it("splits a tinanta by pada", () => {
-    const r = vidyut.evaluateLisp("(tiN (:dhatu (ci\\Y svAdi)) (Lat kartari))");
+    const r = vidyut.evaluateLisp("(tiN (:dhatu (ci\\Y svAdi)) (la~w kartari))");
     const sections = r.blocks[0].sections;
     expect(sections.map((s) => s.heading)).toEqual(["parasmEpadam", "Atmanepadam"]);
     expect(sections[0].table.cells[0][0]).toEqual(["cinoti"]);
@@ -197,7 +197,7 @@ describe("Lisp expressions", () => {
   it("uses a loaded dhatupatha to resolve missing svaras", () => {
     const patha = "code\tdhatu\tartha\n09.0043\tjYA\\\tavaboDane\n";
     expect(vidyut.loadDhatupatha(patha)).toBe(true);
-    const r = vidyut.evaluateLisp("(tiN (:dhatu (jYA kryAdi)) (Lat kartari praTama eka))");
+    const r = vidyut.evaluateLisp("(tiN (:dhatu (jYA kryAdi)) (la~w kartari praTama eka))");
     expect(r.error).toBeFalsy();
   });
 });

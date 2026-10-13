@@ -39,7 +39,7 @@ export const UPASARGAS = [
 export const MAX_ITEMS = 30;
 
 // Keys of `completions` whose values are Rust variant names (matched without regard to case).
-const VARIANT_NAME_KEYS = ['lakaras', 'samasaTypes', 'krtArthas', 'taddhitaArthas'];
+const VARIANT_NAME_KEYS = ['samasaTypes', 'krtArthas', 'taddhitaArthas'];
 
 const GANA_BY_CODE = ['BvAdi', 'adAdi', 'juhotyAdi', 'divAdi', 'svAdi', 'tudAdi', 'ruDAdi', 'tanAdi',
     'kryAdi', 'curAdi'];

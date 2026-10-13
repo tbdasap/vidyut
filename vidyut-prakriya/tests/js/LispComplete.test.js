@@ -19,7 +19,7 @@ const dhatus = [
 const completions = {
   krts: ["kta", "ktavatu", "ktvA", "lyuw", "Satf"],
   taddhitas: ["aR", "izWan", "tva"],
-  lakaras: ["Lat", "Lit"],
+  lakaras: ["la~w", "li~w"],
   prayogas: ["kartari", "karmaRi", "BAve"],
   purushas: ["praTama", "maDyama", "uttama"],
   vacanas: ["eka", "dvi", "bahu"],
@@ -172,10 +172,10 @@ describe("grammar slots", () => {
   });
 
   it("walks through the slots of (tiN DHATU (LAKARA PRAYOGA ...))", () => {
-    expect(labels(at("(tiN (:dhatu (BU BvAdi)) ("))).toEqual(["Lat", "Lit"]);
-    expect(labels(at("(tiN (:dhatu (BU BvAdi)) (Lat "))).toEqual(["kartari", "karmaRi", "BAve"]);
-    expect(labels(at("(tiN (:dhatu (BU BvAdi)) (Lat kartari "))).toEqual(["praTama", "maDyama", "uttama"]);
-    expect(labels(at("(tiN (:dhatu (BU BvAdi)) (Lat kartari praTama "))).toEqual(["eka", "dvi", "bahu"]);
+    expect(labels(at("(tiN (:dhatu (BU BvAdi)) ("))).toEqual(["la~w", "li~w"]);
+    expect(labels(at("(tiN (:dhatu (BU BvAdi)) (la~w "))).toEqual(["kartari", "karmaRi", "BAve"]);
+    expect(labels(at("(tiN (:dhatu (BU BvAdi)) (la~w kartari "))).toEqual(["praTama", "maDyama", "uttama"]);
+    expect(labels(at("(tiN (:dhatu (BU BvAdi)) (la~w kartari praTama "))).toEqual(["eka", "dvi", "bahu"]);
   });
 
   it("offers the commands at the top and inside an open parenthesis", () => {
@@ -194,7 +194,7 @@ describe("grammar slots", () => {
   it("matches SLP1 letters by case, and variant names without regard to case", () => {
     expect(labels(at("(tadDita (:prAtipadika upagu) aR (artha t")).includes("TasyaApatyam")).toBe(true);
     expect(labels(at("(krt (:dhatu (BU BvAdi)) kta (artha b"))).toEqual(["Bhava"]);
-    expect(labels(at("(tiN (:dhatu (BU BvAdi)) (la"))).toEqual(["Lat"]);
+    expect(labels(at("(tiN (:dhatu (BU BvAdi)) (la"))).toEqual(["la~w"]);
     expect(labels(at("(:dhatu (b"))).toEqual([]);
   });
 

@@ -7,7 +7,7 @@
 and prints the full *prakriyā* (step-by-step derivation) for each result.
 
 ```sh
-cargo run --example vidyut_cli -- "(tiN (:dhatu (BU BvAdi)) (Lat kartari Prathama eka))"
+cargo run --example vidyut_cli -- "(tiN (:dhatu (BU BvAdi)) (la~w kartari Prathama eka))"
 ```
 
 All Sanskrit text is in **SLP1** (`kf` = कृ, `A` = ा, `S` = श, `zW` = ष्ठ).
@@ -64,12 +64,12 @@ SLP1 before it is read, so this works:
 
 ```text
 (sup (:prAtipadika राम) puM तृतीया ३)
-(tiN (:dhatu (भू भ्वादि)) (Lat kartari))
+(tiN (:dhatu (भू भ्वादि)) (la~w kartari))
 (krt (:dhatu (डुकृञ् तनादि)) ण्वुल्)
 ```
 
 Devanagari digits `१`-`७` work as the numeric vibhakti and vacana aliases. Option names and Rust
-variant names (`sanadi`, `artha`, `Lat`, `TasyaApatyam`) stay ASCII.
+variant names (`sanadi`, `artha`, `la~w`, `TasyaApatyam`) stay ASCII.
 
 A dhatu's upadesha may leave out its svara and anunasika markers (`\`, `^`, `~`). If the text is
 not in the dhatupatha for that gana, it is compared with the markers removed, and a single match is
@@ -196,6 +196,10 @@ table, under a button with the form's name and an "x". Click the button to go ba
 - **Enum values** (gana, lakara, prayoga, purusha, vacana, sanadi, antargana, krt, taddhita) can be
   an SLP1 label (`BvAdi`, `praTama`, `eka`) or the Rust variant name (`Bhvadi`, `Prathama`, `Eka`).
   Variant names are case-insensitive.
+- **`LAKARA`** is written as its label with anubandhas: `la~w`, `li~w`, `lu~w`, `lf~w`, `le~w`,
+  `lo~w`, `laN`, `viDili~N`, `ASIrli~N`, `lu~N`, `lf~N`. (vidhi-liN and ASIr-liN have their own
+  labels because both are `li~N`.) The Rust variant names (`Lat`, `VidhiLin`, ...) still work as
+  aliases.
 - **`PRAYOGA`** is an SLP1 label only: `kartari`, `karmaRi` or `BAve` (the spellings `Kartari` and
   `Karmani` are not accepted; `Bhave` still is).
 - **Artha values** are Rust variant names and must match exactly (`TasyaApatyam`, `Karta`).
@@ -205,10 +209,10 @@ table, under a button with the form's name and an "x". Click the button to go ba
   shell keeps a `\` as it is, unless it comes before `$`, `` ` ``, `"` or another `\`. Use single
   quotes if your expression needs one of those.
 - **`PURUSHA` and `VACANA` are optional.** An omitted slot expands to all of its values, and
-  they are told apart by value: `(Lat kartari Prathama)` gives 3 forms, `(Lat kartari dvi)` gives
-  the dual in every purusha, and `(Lat kartari)` gives 9.
+  they are told apart by value: `(la~w kartari Prathama)` gives 3 forms, `(la~w kartari dvi)` gives
+  the dual in every purusha, and `(la~w kartari)` gives 9.
   Numbers work too: `1`-`3` for praTama, maDyama, uttama in the first slot and `1`-`3` for eka,
-  dvi, bahu in the second, so `(Lat kartari 2 3)` is `maDyama bahu`. A lone number is a purusha;
+  dvi, bahu in the second, so `(la~w kartari 2 3)` is `maDyama bahu`. A lone number is a purusha;
   to ask for one vacana, use its name (`dvi`).
 - **Result count.** If an expression derives 50 or more results, the tool prints a warning on
   stderr before the output.
@@ -224,19 +228,19 @@ The examples below come from, or are checked against, the integration tests name
 
 | Expression | Forms |
 |---|---|
-| `(tiN (:dhatu (BU BvAdi)) (Lat kartari Prathama eka))` | `Bavati` |
-| `(tiN (:dhatu (BU BvAdi)) (Lat kartari Prathama))` | `Bavati`, `BavataH`, `Bavanti` |
-| `(tiN (:dhatu (BU BvAdi)) (Lat kartari dvi))` | `BavataH`, `BavaTaH`, `BavAvaH` |
-| `(tiN (:dhatu (BU BvAdi)) (Lat karmaRi Prathama eka))` | `BUyate` |
-| `(tiN (:dhatu (BU BvAdi) (prefix pra)) (Lat kartari Prathama eka))` | `praBavati` |
-| `(tiN (:dhatu (qukf\Y tanAdi)) (Lit kartari Prathama eka))` | `cakAra`, `cakre` |
+| `(tiN (:dhatu (BU BvAdi)) (la~w kartari Prathama eka))` | `Bavati` |
+| `(tiN (:dhatu (BU BvAdi)) (la~w kartari Prathama))` | `Bavati`, `BavataH`, `Bavanti` |
+| `(tiN (:dhatu (BU BvAdi)) (la~w kartari dvi))` | `BavataH`, `BavaTaH`, `BavAvaH` |
+| `(tiN (:dhatu (BU BvAdi)) (la~w karmaRi Prathama eka))` | `BUyate` |
+| `(tiN (:dhatu (BU BvAdi) (prefix pra)) (la~w kartari Prathama eka))` | `praBavati` |
+| `(tiN (:dhatu (qukf\Y tanAdi)) (li~w kartari Prathama eka))` | `cakAra`, `cakre` |
 
 ### Sanādi pratyayas
 
 | Expression | Forms |
 |---|---|
-| `(tiN (:dhatu (qukf\Y tanAdi) (sanadi Ric)) (Lat kartari Prathama eka))` | `kArayati`, `kArayate` |
-| `(tiN (:dhatu (jYA\ kryAdi) (sanadi san)) (Lat kartari Prathama eka))` | `jijYAsate` |
+| `(tiN (:dhatu (qukf\Y tanAdi) (sanadi Ric)) (la~w kartari Prathama eka))` | `kArayati`, `kArayate` |
+| `(tiN (:dhatu (jYA\ kryAdi) (sanadi san)) (la~w kartari Prathama eka))` | `jijYAsate` |
 
 More than one sanādi can be given in order, e.g. `(sanadi Ric san)`.
 
@@ -248,11 +252,11 @@ A `:nAmaDAtu` makes a verb from a pratipādika. Give the pratyaya explicitly (`k
 
 | Expression | Forms |
 |---|---|
-| `(tiN (:nAmaDAtu putra kyac) (Lat kartari Prathama eka))` | `putrIyati` |
-| `(tiN (:nAmaDAtu putra kAmyac) (Lat kartari Prathama eka))` | `putrakAmyati` |
-| `(tiN (:nAmaDAtu lohita) (Lat kartari Prathama eka))` | `lohitAyati`, `lohitAyate` (3.1.13) |
-| `(tiN (:nAmaDAtu muRqa) (Lat kartari Prathama eka))` | `muRqayati`, `muRqayate` (3.1.21) |
-| `(tiN (:nAmaDAtu senA (prefix aBi)) (Lat kartari Prathama eka))` | `aBizeRayati`, `aBizeRayate` (3.1.25, 8.3.65) |
+| `(tiN (:nAmaDAtu putra kyac) (la~w kartari Prathama eka))` | `putrIyati` |
+| `(tiN (:nAmaDAtu putra kAmyac) (la~w kartari Prathama eka))` | `putrakAmyati` |
+| `(tiN (:nAmaDAtu lohita) (la~w kartari Prathama eka))` | `lohitAyati`, `lohitAyate` (3.1.13) |
+| `(tiN (:nAmaDAtu muRqa) (la~w kartari Prathama eka))` | `muRqayati`, `muRqayate` (3.1.21) |
+| `(tiN (:nAmaDAtu senA (prefix aBi)) (la~w kartari Prathama eka))` | `aBizeRayati`, `aBizeRayate` (3.1.25, 8.3.65) |
 
 `NAMA_SANADI` is only for the pratyaya the nāma-dhātu is made with. To add a sanādi *after* it,
 use `(sanadi ...)`. The library does not yet apply a further sanādi after a nāma-dhātu's own
@@ -266,11 +270,11 @@ from `regressions.rs` (`test_nama_dhatu_Ric`, `kaumudi_2677__test`) and `kaumudi
 
 | Expression | Forms |
 |---|---|
-| `(tiN (:nAmaDAtu priya Ric) (Lat kartari Prathama eka))` | `prApayati`, `prApayate` |
-| `(tiN (:nAmaDAtu yuvan Ric) (Lat kartari Prathama eka))` | `yavayati`, `kanayati` (and `-te`) |
-| `(tiN (:nAmaDAtu bahu Ric) (Lat kartari Prathama eka))` | `bahayati`, `BAvayati` (and `-te`) |
-| `(tiN (:nAmaDAtu bahu Ric (prefix pra)) (Lat kartari Prathama eka))` | `prabahayati`, `praBAvayati` |
-| `(tiN (:nAmaDAtu pawu Ric) (Lun kartari Prathama eka))` | `apapawat`, `apIpawat` (and variants) |
+| `(tiN (:nAmaDAtu priya Ric) (la~w kartari Prathama eka))` | `prApayati`, `prApayate` |
+| `(tiN (:nAmaDAtu yuvan Ric) (la~w kartari Prathama eka))` | `yavayati`, `kanayati` (and `-te`) |
+| `(tiN (:nAmaDAtu bahu Ric) (la~w kartari Prathama eka))` | `bahayati`, `BAvayati` (and `-te`) |
+| `(tiN (:nAmaDAtu bahu Ric (prefix pra)) (la~w kartari Prathama eka))` | `prabahayati`, `praBAvayati` |
+| `(tiN (:nAmaDAtu pawu Ric) (lu~N kartari Prathama eka))` | `apapawat`, `apIpawat` (and variants) |
 
 ## `krt`: kṛdantas
 
@@ -287,11 +291,11 @@ from `regressions.rs` (`test_nama_dhatu_Ric`, `kaumudi_2677__test`) and `kaumudi
 | `(krt (:dhatu (BU BvAdi)) kta)` | `BUta` |
 | `(krt (:dhatu (BU BvAdi)) lyuw)` | `Bavana` |
 | `(krt (:dhatu (qukf\Y tanAdi)) tfc)` | `kartf` |
-| `(krt (:dhatu (BU BvAdi)) Satf (lakara Lat) (prayoga kartari))` | `Bavat` |
+| `(krt (:dhatu (BU BvAdi)) Satf (lakara la~w) (prayoga kartari))` | `Bavat` |
 | `(krt (:dhatu (qukf\Y tanAdi)) aR (upapada kumBa))` | `kumBakAra` |
 | `(krt (:dhatu (qukf\Y tanAdi)) wa (upapada kumBa))` | `kumBakara` |
 
-`lakara` and `prayoga` apply only to `Satf` and `SAnac`; they default to `Lat` and `kartari`.
+`lakara` and `prayoga` apply only to `Satf` and `SAnac`; they default to `la~w` and `kartari`.
 
 ### Uṇādi pratyayas
 
@@ -393,7 +397,7 @@ vacana are given. Otherwise they print a table of just the forms, with vacanas a
   heading. With a single purusha and vacana, each pada's prakriya is printed under its heading.
 
 ```text
-(tiN (:dhatu (ci\Y svAdi)) (Lat kartari))
+(tiN (:dhatu (ci\Y svAdi)) (la~w kartari))
 ===== parasmEpadam =====
          eka     dvi               bahu
 praTama  cinoti  cinutaH           cinvanti
@@ -474,7 +478,7 @@ A kṛdanta or taddhitānta can be the base of another derivation. Use `(:krdant
 |---|---|
 | `(tadDita (:taddhitanta (:prAtipadika upagu) aR) tva)` | `Opagavatva` |
 | `(tadDita (:krdanta (:dhatu (qukf\Y tanAdi)) tfc) tva)` | `kartftva` |
-| `(tiN (:nAmaDAtu (:krdanta (:dhatu (aSa~ BvAdi)) lyuw) kyac) (Lat kartari Prathama eka))` | `aSanIyati`, `aSanAyati` |
+| `(tiN (:nAmaDAtu (:krdanta (:dhatu (aSa~ BvAdi)) lyuw) kyac) (la~w kartari Prathama eka))` | `aSanIyati`, `aSanAyati` |
 
 If a nested `:taddhitanta` derives several forms, the outer derivation is applied to **each** of
 them and every result is printed:

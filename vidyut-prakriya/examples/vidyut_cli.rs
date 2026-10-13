@@ -12,10 +12,10 @@
 //! With arguments, evaluates a single expression and exits. Usage:
 //!
 //!     cargo run --example vidyut_cli -- \
-//!         "(tiN (:dhatu (jYA\\ kryAdi) (sanadi san)) (Lat kartari Prathama eka))"
+//!         "(tiN (:dhatu (jYA\\ kryAdi) (sanadi san)) (la~w kartari Prathama eka))"
 //!
 //!     cargo run --example vidyut_cli -- \
-//!         "(tiN (:nAmaDAtu putra kyac) (Lat kartari Prathama eka))"
+//!         "(tiN (:nAmaDAtu putra kyac) (la~w kartari Prathama eka))"
 //!
 //! In debug mode, prakriyas will also include debug information. To exclude this debug
 //! information, build with `--release` instead.
@@ -237,37 +237,37 @@ const EXAMPLES: &[Example] = &[
     Example {
         head: "tiN",
         description: "A single tinanta",
-        expr: "(tiN (:dhatu (BU BvAdi)) (Lat kartari Prathama eka))",
+        expr: "(tiN (:dhatu (BU BvAdi)) (la~w kartari Prathama eka))",
     },
     Example {
         head: "tiN",
         description: "All vacanas of one purusha",
-        expr: "(tiN (:dhatu (BU BvAdi)) (Lat kartari Prathama))",
+        expr: "(tiN (:dhatu (BU BvAdi)) (la~w kartari Prathama))",
     },
     Example {
         head: "tiN",
         description: "All purushas and vacanas",
-        expr: "(tiN (:dhatu (BU BvAdi)) (Lat kartari))",
+        expr: "(tiN (:dhatu (BU BvAdi)) (la~w kartari))",
     },
     Example {
         head: "tiN",
         description: "A dhatu with a sanadi (mind the `\\` in the upadesha)",
-        expr: "(tiN (:dhatu (jYA\\ kryAdi) (sanadi san)) (Lat kartari Prathama eka))",
+        expr: "(tiN (:dhatu (jYA\\ kryAdi) (sanadi san)) (la~w kartari Prathama eka))",
     },
     Example {
         head: "tiN",
         description: "A dhatu with prefixes",
-        expr: "(tiN (:dhatu (BU BvAdi) (prefix pra)) (Lat kartari Prathama eka))",
+        expr: "(tiN (:dhatu (BU BvAdi) (prefix pra)) (la~w kartari Prathama eka))",
     },
     Example {
         head: "tiN",
         description: "A nama-dhatu",
-        expr: "(tiN (:nAmaDAtu putra kyac) (Lat kartari Prathama eka))",
+        expr: "(tiN (:nAmaDAtu putra kyac) (la~w kartari Prathama eka))",
     },
     Example {
         head: "tiN",
         description: "A nama-dhatu with Ric",
-        expr: "(tiN (:nAmaDAtu pawu Ric) (Lat kartari Prathama eka))",
+        expr: "(tiN (:nAmaDAtu pawu Ric) (la~w kartari Prathama eka))",
     },
     Example {
         head: "krt",

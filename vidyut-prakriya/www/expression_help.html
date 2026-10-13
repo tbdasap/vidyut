@@ -72,7 +72,7 @@ li { margin: 0.25rem 0; }
 <h1 id="lisp-expressions-for-vidyut_cli">Lisp expressions for <code>vidyut_cli</code><a class="headerlink" href="#lisp-expressions-for-vidyut_cli" title="Permanent link">¶</a></h1>
 <p><code>examples/vidyut_cli.rs</code> derives Sanskrit words from a short Lisp-style expression
 and prints the full <em>prakriyā</em> (step-by-step derivation) for each result.</p>
-<pre><code class="language-sh">cargo run --example vidyut_cli -- &quot;(tiN (:dhatu (BU BvAdi)) (Lat kartari Prathama eka))&quot;
+<pre><code class="language-sh">cargo run --example vidyut_cli -- &quot;(tiN (:dhatu (BU BvAdi)) (la~w kartari Prathama eka))&quot;
 </code></pre>
 <p>All Sanskrit text is in <strong>SLP1</strong> (<code>kf</code> = कृ, <code>A</code> = ा, <code>S</code> = श, <code>zW</code> = ष्ठ).</p>
 <p>Debug builds also print debug information. Use <code>--release</code> to leave it out.</p>
@@ -117,11 +117,11 @@ shares it.</p>
 <p><strong>Input</strong> can be SLP1, Devanagari, or a mix. Any atom with a Devanagari character is converted to
 SLP1 before it is read, so this works:</p>
 <pre><code class="language-text">(sup (:prAtipadika राम) puM तृतीया ३)
-(tiN (:dhatu (भू भ्वादि)) (Lat kartari))
+(tiN (:dhatu (भू भ्वादि)) (la~w kartari))
 (krt (:dhatu (डुकृञ् तनादि)) ण्वुल्)
 </code></pre>
 <p>Devanagari digits <code>१</code>-<code>७</code> work as the numeric vibhakti and vacana aliases. Option names and Rust
-variant names (<code>sanadi</code>, <code>artha</code>, <code>Lat</code>, <code>TasyaApatyam</code>) stay ASCII.</p>
+variant names (<code>sanadi</code>, <code>artha</code>, <code>la~w</code>, <code>TasyaApatyam</code>) stay ASCII.</p>
 <p>A dhatu's upadesha may leave out its svara and anunasika markers (<code>\</code>, <code>^</code>, <code>~</code>). If the text is
 not in the dhatupatha for that gana, it is compared with the markers removed, and a single match is
 used: <code>(:dhatu (ज्ञा क्र्यादि))</code> finds <code>jYA\</code>. If several dhatus match, the tool lists them and asks
@@ -226,6 +226,10 @@ table, under a button with the form's name and an "x". Click the button to go ba
 <li><strong>Enum values</strong> (gana, lakara, prayoga, purusha, vacana, sanadi, antargana, krt, taddhita) can be
   an SLP1 label (<code>BvAdi</code>, <code>praTama</code>, <code>eka</code>) or the Rust variant name (<code>Bhvadi</code>, <code>Prathama</code>, <code>Eka</code>).
   Variant names are case-insensitive.</li>
+<li><strong><code>LAKARA</code></strong> is written as its label with anubandhas: <code>la~w</code>, <code>li~w</code>, <code>lu~w</code>, <code>lf~w</code>, <code>le~w</code>,
+  <code>lo~w</code>, <code>laN</code>, <code>viDili~N</code>, <code>ASIrli~N</code>, <code>lu~N</code>, <code>lf~N</code>. (vidhi-liN and ASIr-liN have their own
+  labels because both are <code>li~N</code>.) The Rust variant names (<code>Lat</code>, <code>VidhiLin</code>, ...) still work as
+  aliases.</li>
 <li><strong><code>PRAYOGA</code></strong> is an SLP1 label only: <code>kartari</code>, <code>karmaRi</code> or <code>BAve</code> (the spellings <code>Kartari</code> and
   <code>Karmani</code> are not accepted; <code>Bhave</code> still is).</li>
 <li><strong>Artha values</strong> are Rust variant names and must match exactly (<code>TasyaApatyam</code>, <code>Karta</code>).</li>
@@ -235,10 +239,10 @@ table, under a button with the form's name and an "x". Click the button to go ba
   shell keeps a <code>\</code> as it is, unless it comes before <code>$</code>, <code>`</code>, <code>"</code> or another <code>\</code>. Use single
   quotes if your expression needs one of those.</li>
 <li><strong><code>PURUSHA</code> and <code>VACANA</code> are optional.</strong> An omitted slot expands to all of its values, and
-  they are told apart by value: <code>(Lat kartari Prathama)</code> gives 3 forms, <code>(Lat kartari dvi)</code> gives
-  the dual in every purusha, and <code>(Lat kartari)</code> gives 9.
+  they are told apart by value: <code>(la~w kartari Prathama)</code> gives 3 forms, <code>(la~w kartari dvi)</code> gives
+  the dual in every purusha, and <code>(la~w kartari)</code> gives 9.
   Numbers work too: <code>1</code>-<code>3</code> for praTama, maDyama, uttama in the first slot and <code>1</code>-<code>3</code> for eka,
-  dvi, bahu in the second, so <code>(Lat kartari 2 3)</code> is <code>maDyama bahu</code>. A lone number is a purusha;
+  dvi, bahu in the second, so <code>(la~w kartari 2 3)</code> is <code>maDyama bahu</code>. A lone number is a purusha;
   to ask for one vacana, use its name (<code>dvi</code>).</li>
 <li><strong>Result count.</strong> If an expression derives 50 or more results, the tool prints a warning on
   stderr before the output.</li>
@@ -258,27 +262,27 @@ table, under a button with the form's name and an "x". Click the button to go ba
 </thead>
 <tbody>
 <tr>
-<td><code>(tiN (:dhatu (BU BvAdi)) (Lat kartari Prathama eka))</code></td>
+<td><code>(tiN (:dhatu (BU BvAdi)) (la~w kartari Prathama eka))</code></td>
 <td><code>Bavati</code></td>
 </tr>
 <tr>
-<td><code>(tiN (:dhatu (BU BvAdi)) (Lat kartari Prathama))</code></td>
+<td><code>(tiN (:dhatu (BU BvAdi)) (la~w kartari Prathama))</code></td>
 <td><code>Bavati</code>, <code>BavataH</code>, <code>Bavanti</code></td>
 </tr>
 <tr>
-<td><code>(tiN (:dhatu (BU BvAdi)) (Lat kartari dvi))</code></td>
+<td><code>(tiN (:dhatu (BU BvAdi)) (la~w kartari dvi))</code></td>
 <td><code>BavataH</code>, <code>BavaTaH</code>, <code>BavAvaH</code></td>
 </tr>
 <tr>
-<td><code>(tiN (:dhatu (BU BvAdi)) (Lat karmaRi Prathama eka))</code></td>
+<td><code>(tiN (:dhatu (BU BvAdi)) (la~w karmaRi Prathama eka))</code></td>
 <td><code>BUyate</code></td>
 </tr>
 <tr>
-<td><code>(tiN (:dhatu (BU BvAdi) (prefix pra)) (Lat kartari Prathama eka))</code></td>
+<td><code>(tiN (:dhatu (BU BvAdi) (prefix pra)) (la~w kartari Prathama eka))</code></td>
 <td><code>praBavati</code></td>
 </tr>
 <tr>
-<td><code>(tiN (:dhatu (qukf\Y tanAdi)) (Lit kartari Prathama eka))</code></td>
+<td><code>(tiN (:dhatu (qukf\Y tanAdi)) (li~w kartari Prathama eka))</code></td>
 <td><code>cakAra</code>, <code>cakre</code></td>
 </tr>
 </tbody>
@@ -293,11 +297,11 @@ table, under a button with the form's name and an "x". Click the button to go ba
 </thead>
 <tbody>
 <tr>
-<td><code>(tiN (:dhatu (qukf\Y tanAdi) (sanadi Ric)) (Lat kartari Prathama eka))</code></td>
+<td><code>(tiN (:dhatu (qukf\Y tanAdi) (sanadi Ric)) (la~w kartari Prathama eka))</code></td>
 <td><code>kArayati</code>, <code>kArayate</code></td>
 </tr>
 <tr>
-<td><code>(tiN (:dhatu (jYA\ kryAdi) (sanadi san)) (Lat kartari Prathama eka))</code></td>
+<td><code>(tiN (:dhatu (jYA\ kryAdi) (sanadi san)) (la~w kartari Prathama eka))</code></td>
 <td><code>jijYAsate</code></td>
 </tr>
 </tbody>
@@ -316,23 +320,23 @@ table, under a button with the form's name and an "x". Click the button to go ba
 </thead>
 <tbody>
 <tr>
-<td><code>(tiN (:nAmaDAtu putra kyac) (Lat kartari Prathama eka))</code></td>
+<td><code>(tiN (:nAmaDAtu putra kyac) (la~w kartari Prathama eka))</code></td>
 <td><code>putrIyati</code></td>
 </tr>
 <tr>
-<td><code>(tiN (:nAmaDAtu putra kAmyac) (Lat kartari Prathama eka))</code></td>
+<td><code>(tiN (:nAmaDAtu putra kAmyac) (la~w kartari Prathama eka))</code></td>
 <td><code>putrakAmyati</code></td>
 </tr>
 <tr>
-<td><code>(tiN (:nAmaDAtu lohita) (Lat kartari Prathama eka))</code></td>
+<td><code>(tiN (:nAmaDAtu lohita) (la~w kartari Prathama eka))</code></td>
 <td><code>lohitAyati</code>, <code>lohitAyate</code> (3.1.13)</td>
 </tr>
 <tr>
-<td><code>(tiN (:nAmaDAtu muRqa) (Lat kartari Prathama eka))</code></td>
+<td><code>(tiN (:nAmaDAtu muRqa) (la~w kartari Prathama eka))</code></td>
 <td><code>muRqayati</code>, <code>muRqayate</code> (3.1.21)</td>
 </tr>
 <tr>
-<td><code>(tiN (:nAmaDAtu senA (prefix aBi)) (Lat kartari Prathama eka))</code></td>
+<td><code>(tiN (:nAmaDAtu senA (prefix aBi)) (la~w kartari Prathama eka))</code></td>
 <td><code>aBizeRayati</code>, <code>aBizeRayate</code> (3.1.25, 8.3.65)</td>
 </tr>
 </tbody>
@@ -353,23 +357,23 @@ from <code>regressions.rs</code> (<code>test_nama_dhatu_Ric</code>, <code>kaumud
 </thead>
 <tbody>
 <tr>
-<td><code>(tiN (:nAmaDAtu priya Ric) (Lat kartari Prathama eka))</code></td>
+<td><code>(tiN (:nAmaDAtu priya Ric) (la~w kartari Prathama eka))</code></td>
 <td><code>prApayati</code>, <code>prApayate</code></td>
 </tr>
 <tr>
-<td><code>(tiN (:nAmaDAtu yuvan Ric) (Lat kartari Prathama eka))</code></td>
+<td><code>(tiN (:nAmaDAtu yuvan Ric) (la~w kartari Prathama eka))</code></td>
 <td><code>yavayati</code>, <code>kanayati</code> (and <code>-te</code>)</td>
 </tr>
 <tr>
-<td><code>(tiN (:nAmaDAtu bahu Ric) (Lat kartari Prathama eka))</code></td>
+<td><code>(tiN (:nAmaDAtu bahu Ric) (la~w kartari Prathama eka))</code></td>
 <td><code>bahayati</code>, <code>BAvayati</code> (and <code>-te</code>)</td>
 </tr>
 <tr>
-<td><code>(tiN (:nAmaDAtu bahu Ric (prefix pra)) (Lat kartari Prathama eka))</code></td>
+<td><code>(tiN (:nAmaDAtu bahu Ric (prefix pra)) (la~w kartari Prathama eka))</code></td>
 <td><code>prabahayati</code>, <code>praBAvayati</code></td>
 </tr>
 <tr>
-<td><code>(tiN (:nAmaDAtu pawu Ric) (Lun kartari Prathama eka))</code></td>
+<td><code>(tiN (:nAmaDAtu pawu Ric) (lu~N kartari Prathama eka))</code></td>
 <td><code>apapawat</code>, <code>apIpawat</code> (and variants)</td>
 </tr>
 </tbody>
@@ -404,7 +408,7 @@ from <code>regressions.rs</code> (<code>test_nama_dhatu_Ric</code>, <code>kaumud
 <td><code>kartf</code></td>
 </tr>
 <tr>
-<td><code>(krt (:dhatu (BU BvAdi)) Satf (lakara Lat) (prayoga kartari))</code></td>
+<td><code>(krt (:dhatu (BU BvAdi)) Satf (lakara la~w) (prayoga kartari))</code></td>
 <td><code>Bavat</code></td>
 </tr>
 <tr>
@@ -417,7 +421,7 @@ from <code>regressions.rs</code> (<code>test_nama_dhatu_Ric</code>, <code>kaumud
 </tr>
 </tbody>
 </table>
-<p><code>lakara</code> and <code>prayoga</code> apply only to <code>Satf</code> and <code>SAnac</code>; they default to <code>Lat</code> and <code>kartari</code>.</p>
+<p><code>lakara</code> and <code>prayoga</code> apply only to <code>Satf</code> and <code>SAnac</code>; they default to <code>la~w</code> and <code>kartari</code>.</p>
 <h3 id="uṇādi-pratyayas">Uṇādi pratyayas<a class="headerlink" href="#uṇādi-pratyayas" title="Permanent link">¶</a></h3>
 <p>An uṇādi pratyaya is written in the same slot as any other <code>KRT</code>. There is no separate head. Base
 kṛts are tried first, so a label that is both a base kṛt and an uṇādi pratyaya always means the
@@ -591,7 +595,7 @@ vacana are given. Otherwise they print a table of just the forms, with vacanas a
   (including every karmani and bhAve derivation, which is Atmanepada) gets one table and no
   heading. With a single purusha and vacana, each pada's prakriya is printed under its heading.</li>
 </ul>
-<pre><code class="language-text">(tiN (:dhatu (ci\Y svAdi)) (Lat kartari))
+<pre><code class="language-text">(tiN (:dhatu (ci\Y svAdi)) (la~w kartari))
 ===== parasmEpadam =====
          eka     dvi               bahu
 praTama  cinoti  cinutaH           cinvanti
@@ -736,7 +740,7 @@ use <code>(:sup (:avyaya TEXT))</code>. The type is a Rust variant name, matched
 <td><code>kartftva</code></td>
 </tr>
 <tr>
-<td><code>(tiN (:nAmaDAtu (:krdanta (:dhatu (aSa~ BvAdi)) lyuw) kyac) (Lat kartari Prathama eka))</code></td>
+<td><code>(tiN (:nAmaDAtu (:krdanta (:dhatu (aSa~ BvAdi)) lyuw) kyac) (la~w kartari Prathama eka))</code></td>
 <td><code>aSanIyati</code>, <code>aSanAyati</code></td>
 </tr>
 </tbody>
