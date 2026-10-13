@@ -1141,6 +1141,8 @@ fn try_add_krt(kp: &mut KrtPrakriya) -> Option<bool> {
                     kp.try_add("3.1.109", K::kyap);
                     avashyaka_blocked = true;
                 }
+            } else if dhatu.has_u_in(&["Sansu~", "du\\ha~^", "guhU~^"]) {
+                kp.optional_try_add(Varttika("3.1.109.1"), K::kyap);
             } else if dhatu.has_upadha('f') && !dhatu.has_text_in(&["kfp", "cft"]) && !skip_3_1_110
             {
                 kp.try_add("3.1.110", K::kyap);
