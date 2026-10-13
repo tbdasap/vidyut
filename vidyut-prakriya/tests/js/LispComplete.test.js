@@ -20,7 +20,7 @@ const completions = {
   krts: ["kta", "ktavatu", "ktvA", "lyuw", "Satf"],
   taddhitas: ["aR", "izWan", "tva"],
   lakaras: ["Lat", "Lit"],
-  prayogas: ["Kartari", "Karmani", "Bhave"],
+  prayogas: ["kartari", "karmaRi", "BAve"],
   purushas: ["praTama", "maDyama", "uttama"],
   vacanas: ["eka", "dvi", "bahu"],
   vibhaktis: ["praTamA", "dvitIyA"],
@@ -173,9 +173,9 @@ describe("grammar slots", () => {
 
   it("walks through the slots of (tiN DHATU (LAKARA PRAYOGA ...))", () => {
     expect(labels(at("(tiN (:dhatu (BU BvAdi)) ("))).toEqual(["Lat", "Lit"]);
-    expect(labels(at("(tiN (:dhatu (BU BvAdi)) (Lat "))).toEqual(["Kartari", "Karmani", "Bhave"]);
-    expect(labels(at("(tiN (:dhatu (BU BvAdi)) (Lat Kartari "))).toEqual(["praTama", "maDyama", "uttama"]);
-    expect(labels(at("(tiN (:dhatu (BU BvAdi)) (Lat Kartari praTama "))).toEqual(["eka", "dvi", "bahu"]);
+    expect(labels(at("(tiN (:dhatu (BU BvAdi)) (Lat "))).toEqual(["kartari", "karmaRi", "BAve"]);
+    expect(labels(at("(tiN (:dhatu (BU BvAdi)) (Lat kartari "))).toEqual(["praTama", "maDyama", "uttama"]);
+    expect(labels(at("(tiN (:dhatu (BU BvAdi)) (Lat kartari praTama "))).toEqual(["eka", "dvi", "bahu"]);
   });
 
   it("offers the commands at the top and inside an open parenthesis", () => {

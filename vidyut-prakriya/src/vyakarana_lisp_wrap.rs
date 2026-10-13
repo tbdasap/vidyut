@@ -1,7 +1,7 @@
 //! A Lisp-style expression language for the *vyakarana* APIs. (unstable)
 //!
 //! This module parses expressions such as
-//! `(tiN (:dhatu (BU BvAdi)) (Lat Kartari Prathama eka))` into the argument types of
+//! `(tiN (:dhatu (BU BvAdi)) (Lat kartari Prathama eka))` into the argument types of
 //! `Vyakarana` (`Tinanta`, `Krdanta`, `Taddhitanta`, `Subanta`, `Samasa` and `Pratipadika`),
 //! derives them, and returns the results as plain data (`Evaluation`). It does no I/O and has no
 //! opinion on script: all text is SLP1. A front end (such as `examples/vidyut_cli.rs`) is
@@ -16,7 +16,7 @@
 //! let v = Vyakarana::new();
 //! let dhatupatha = Dhatupatha::from_text("code\tdhatu\tartha\n01.0001\tBU\tsattAyAm")?;
 //! let lisp = LispEvaluator::new(&v, &dhatupatha);
-//! let sexp = parse("(tiN (:dhatu (BU BvAdi)) (Lat Kartari Prathama eka))")?;
+//! let sexp = parse("(tiN (:dhatu (BU BvAdi)) (Lat kartari Prathama eka))")?;
 //! let result = lisp.evaluate(&sexp)?;
 //! assert_eq!(result.blocks.len(), 1);
 //! # Ok::<(), Box<dyn std::error::Error>>(())
@@ -90,8 +90,8 @@
 //! dhatu's prefixes are `(prefix pra upa)`, and `(upasarga pra upa)` is an alias.
 //!
 //! `PURUSHA` and `VACANA` are both optional. Any slot that is omitted expands to all of its values
-//! (praTama, maDyama, uttama; eka, dvi, bahu), so `(Lat Kartari Prathama)` derives three forms and
-//! `(Lat Kartari)` derives nine. The two are told apart by value, so `(Lat Kartari dvi)` derives
+//! (praTama, maDyama, uttama; eka, dvi, bahu), so `(Lat kartari Prathama)` derives three forms and
+//! `(Lat kartari)` derives nine. The two are told apart by value, so `(Lat kartari dvi)` derives
 //! the dual in every purusha. If both are given, the purusha must come first.
 //!
 //! For `:nAmaDAtu`, `NAMA_SANADI` must be one of `kAmyac`, `kyaN`, `kyac` or `Ric`. If it is omitted,
@@ -222,6 +222,16 @@ macro_rules! parse_enum {
     }};
 }
 
+/// Parses a prayoga: `kartari`, `karmaRi` or `BAve` (SLP1, so case matters). `Bhave` also works.
+fn parse_prayoga(s: &str) -> Result<Prayoga, String> {
+    Prayoga::iter()
+        .find(|x| x.as_str() == s)
+        .or_else(|| (s.eq_ignore_ascii_case("Bhave")).then_some(Prayoga::Bhave))
+        .ok_or_else(|| {
+            format!("invalid prayoga: `{s}` (expected `kartari`, `karmaRi` or `BAve`)")
+        })
+}
+
 /// Options shared by `:dhatu` and `:nAmaDAtu`.
 #[derive(Default)]
 struct DhatuOptions {
@@ -344,7 +354,7 @@ pub struct Completions {
     pub taddhitas: Vec<String>,
     /// Lakāras, by variant name (`Lat`).
     pub lakaras: Vec<String>,
-    /// Prayogas, by variant name (`Kartari`).
+    /// Prayogas (`kartari`).
     pub prayogas: Vec<String>,
     /// Puruṣas.
     pub purushas: Vec<String>,
@@ -385,9 +395,9 @@ pub fn completions() -> Completions {
         krts,
         taddhitas: labels(Taddhita::iter(), |x| x.as_str().to_string()),
         // The labels of a lakara (such as `la~w`) carry anubandhas, so use the variant names that
-        // the docs use (`Lat`, `Kartari`).
+        // the docs use (`Lat`).
         lakaras: labels(Lakara::iter(), |x| format!("{:?}", x)),
-        prayogas: labels(Prayoga::iter(), |x| format!("{:?}", x)),
+        prayogas: labels(Prayoga::iter(), |x| x.as_str().to_string()),
         purushas: labels(Purusha::iter(), |x| x.as_str().to_string()),
         vacanas: labels(Vacana::iter(), |x| x.as_str().to_string()),
         vibhaktis: labels(Vibhakti::iter(), |x| x.as_str().to_string()),
@@ -566,7 +576,7 @@ fn eval_params(sexp: &Sexp) -> Result<(Lakara, Prayoga, Vec<Purusha>, Vec<Vacana
         return Err("expected `(LAKARA PRAYOGA [PURUSHA] [VACANA])`".to_string());
     }
     let lakara = parse_enum!(Lakara, params[0].as_atom()?)?;
-    let prayoga = parse_enum!(Prayoga, params[1].as_atom()?)?;
+    let prayoga = parse_prayoga(params[1].as_atom()?)?;
 
     let mut purusha = None;
     let mut vacana = None;
@@ -1190,7 +1200,7 @@ impl<'a> LispEvaluator<'a> {
             match name {
                 "artha" => artha = Some(parse_artha::<KrtArtha>(name, v.as_atom()?)?),
                 "lakara" => lakara = Some(parse_enum!(Lakara, v.as_atom()?)?),
-                "prayoga" => prayoga = Some(parse_enum!(Prayoga, v.as_atom()?)?),
+                "prayoga" => prayoga = Some(parse_prayoga(v.as_atom()?)?),
                 "upapada" => upapada = Some(self.eval_upapada(v)?),
                 other => return Err(format!("unknown krt option: `{}`", other)),
             }
@@ -1835,6 +1845,19 @@ mod tests {
         assert!(dhatu("(:nAmaDAtu putra kyac (antargana Kutadi))").is_err());
     }
 
+    #[test]
+    fn prayoga_is_written_in_slp1() {
+        for ok in ["kartari", "karmaRi", "BAve", "Bhave"] {
+            assert!(parse_prayoga(ok).is_ok(), "{ok}");
+        }
+        for bad in ["Kartari", "Karmani", "karmani", "KARTARI", "karman"] {
+            assert!(parse_prayoga(bad).is_err(), "{bad}");
+        }
+        assert_eq!(parse_prayoga("karmaRi"), Ok(Prayoga::Karmani));
+        assert!(params("(Lat Kartari)").is_err());
+        assert!(params("(Lat kartari)").is_ok());
+    }
+
     /// Returns just the (purushas, vacanas) from `eval_params`.
     fn params(input: &str) -> Result<(Vec<Purusha>, Vec<Vacana>), String> {
         let (_, _, purushas, vacanas) = eval_params(&parse(input)?)?;
@@ -1846,35 +1869,35 @@ mod tests {
 
     #[test]
     fn omitted_purusha_and_vacana_mean_all() {
-        let (p, v) = params("(Lat Kartari)").expect("ok");
+        let (p, v) = params("(Lat kartari)").expect("ok");
         assert_eq!(p, ALL_PURUSHAS);
         assert_eq!(v, ALL_VACANAS);
     }
 
     #[test]
     fn omitted_vacana_means_all_vacanas() {
-        let (p, v) = params("(Lat Kartari Prathama)").expect("ok");
+        let (p, v) = params("(Lat kartari Prathama)").expect("ok");
         assert_eq!(p, vec![Purusha::Prathama]);
         assert_eq!(v, ALL_VACANAS);
     }
 
     #[test]
     fn lone_vacana_is_classified_by_value() {
-        let (p, v) = params("(Lat Kartari dvi)").expect("ok");
+        let (p, v) = params("(Lat kartari dvi)").expect("ok");
         assert_eq!(p, ALL_PURUSHAS);
         assert_eq!(v, vec![Vacana::Dvi]);
     }
 
     #[test]
     fn explicit_purusha_and_vacana_mean_one_form() {
-        let (p, v) = params("(Lat Kartari Prathama dvi)").expect("ok");
+        let (p, v) = params("(Lat kartari Prathama dvi)").expect("ok");
         assert_eq!(p, vec![Purusha::Prathama]);
         assert_eq!(v, vec![Vacana::Dvi]);
     }
 
     #[test]
     fn accepts_slp1_labels_for_purusha_and_vacana() {
-        let (p, v) = params("(Lat Kartari maDyama bahu)").expect("ok");
+        let (p, v) = params("(Lat kartari maDyama bahu)").expect("ok");
         assert_eq!(p, vec![Purusha::Madhyama]);
         assert_eq!(v, vec![Vacana::Bahu]);
     }
@@ -1883,20 +1906,20 @@ mod tests {
     fn rejects_bad_params() {
         // Too few and too many atoms.
         assert!(params("(Lat)").is_err());
-        assert!(params("(Lat Kartari Prathama eka dvi)").is_err());
+        assert!(params("(Lat kartari Prathama eka dvi)").is_err());
         // Duplicates.
-        assert!(params("(Lat Kartari Prathama Madhyama)").is_err());
-        assert!(params("(Lat Kartari eka dvi)").is_err());
+        assert!(params("(Lat kartari Prathama Madhyama)").is_err());
+        assert!(params("(Lat kartari eka dvi)").is_err());
         // Wrong order.
-        assert!(params("(Lat Kartari dvi Prathama)").is_err());
+        assert!(params("(Lat kartari dvi Prathama)").is_err());
         // Neither a purusha nor a vacana.
-        assert!(params("(Lat Kartari xyz)").is_err());
-        assert!(params("(Lat Kartari Prathama xyz)").is_err());
+        assert!(params("(Lat kartari xyz)").is_err());
+        assert!(params("(Lat kartari Prathama xyz)").is_err());
     }
 
     #[test]
     fn tinanta_cross_product_is_purusha_major() {
-        let sexp = parse("(tiN (:dhatu (BU BvAdi)) (Lat Kartari))").expect("ok");
+        let sexp = parse("(tiN (:dhatu (BU BvAdi)) (Lat kartari))").expect("ok");
         let all = lisp().eval_tinanta(&sexp, None).expect("ok");
         assert_eq!(all.len(), 9);
         let got: Vec<_> = all.iter().map(|a| (a.purusha(), a.vacana())).collect();
@@ -1927,7 +1950,7 @@ mod tests {
     #[test]
     fn parses_krdanta_options() {
         let k =
-            krdanta("(krt (:dhatu (BU BvAdi)) Satf (lakara Lat) (prayoga Kartari))").expect("ok");
+            krdanta("(krt (:dhatu (BU BvAdi)) Satf (lakara Lat) (prayoga kartari))").expect("ok");
         assert_eq!(k.lakara(), Some(Lakara::Lat));
         assert_eq!(k.prayoga(), Some(Prayoga::Kartari));
     }
@@ -2487,25 +2510,25 @@ mod tests {
 
     #[test]
     fn ubhayapadi_dhatu_has_forms_in_both_padas() {
-        let r = forms_by_pada("(tiN (:dhatu (ci\\Y svAdi)) (Lat Kartari praTama eka))");
+        let r = forms_by_pada("(tiN (:dhatu (ci\\Y svAdi)) (Lat kartari praTama eka))");
         assert_eq!(r[0], (DhatuPada::Parasmaipada, vec!["cinoti".to_string()]));
         assert_eq!(r[1], (DhatuPada::Atmanepada, vec!["cinute".to_string()]));
     }
 
     #[test]
     fn single_pada_dhatus_have_one_pada() {
-        let r = forms_by_pada("(tiN (:dhatu (BU BvAdi)) (Lat Kartari praTama eka))");
+        let r = forms_by_pada("(tiN (:dhatu (BU BvAdi)) (Lat kartari praTama eka))");
         assert_eq!(r[0].1, vec!["Bavati".to_string()]);
         assert!(r[1].1.is_empty());
 
-        let r = forms_by_pada("(tiN (:dhatu (eDa~\\ BvAdi)) (Lat Kartari praTama eka))");
+        let r = forms_by_pada("(tiN (:dhatu (eDa~\\ BvAdi)) (Lat kartari praTama eka))");
         assert!(r[0].1.is_empty());
         assert_eq!(r[1].1, vec!["eDate".to_string()]);
     }
 
     #[test]
     fn karmani_is_atmanepada() {
-        let r = forms_by_pada("(tiN (:dhatu (BU BvAdi)) (Lat Karmani praTama eka))");
+        let r = forms_by_pada("(tiN (:dhatu (BU BvAdi)) (Lat karmaRi praTama eka))");
         assert!(r[0].1.is_empty());
         assert_eq!(r[1].1, vec!["BUyate".to_string()]);
     }
@@ -2541,13 +2564,13 @@ mod tests {
     fn tinanta_accepts_numeric_purusha_and_vacana() {
         let by_name = lisp()
             .eval_tinanta(
-                &parse("(tiN (:dhatu (BU BvAdi)) (Lat Kartari maDyama bahu))").unwrap(),
+                &parse("(tiN (:dhatu (BU BvAdi)) (Lat kartari maDyama bahu))").unwrap(),
                 None,
             )
             .unwrap();
         let by_number = lisp()
             .eval_tinanta(
-                &parse("(tiN (:dhatu (BU BvAdi)) (Lat Kartari 2 3))").unwrap(),
+                &parse("(tiN (:dhatu (BU BvAdi)) (Lat kartari 2 3))").unwrap(),
                 None,
             )
             .unwrap();
@@ -2556,7 +2579,7 @@ mod tests {
         // A lone number is a purusha.
         let one = lisp()
             .eval_tinanta(
-                &parse("(tiN (:dhatu (BU BvAdi)) (Lat Kartari 3))").unwrap(),
+                &parse("(tiN (:dhatu (BU BvAdi)) (Lat kartari 3))").unwrap(),
                 None,
             )
             .unwrap();
@@ -2566,7 +2589,7 @@ mod tests {
         // Names and numbers mix; a number after a name is a vacana.
         let mixed = lisp()
             .eval_tinanta(
-                &parse("(tiN (:dhatu (BU BvAdi)) (Lat Kartari uttama 2))").unwrap(),
+                &parse("(tiN (:dhatu (BU BvAdi)) (Lat kartari uttama 2))").unwrap(),
                 None,
             )
             .unwrap();
@@ -2574,7 +2597,7 @@ mod tests {
         assert_eq!(mixed[0].vacana(), Vacana::Dvi);
 
         for bad in ["1 4", "4 1", "dvi 1", "1 2 3", "0"] {
-            let e = parse(&format!("(tiN (:dhatu (BU BvAdi)) (Lat Kartari {}))", bad)).unwrap();
+            let e = parse(&format!("(tiN (:dhatu (BU BvAdi)) (Lat kartari {}))", bad)).unwrap();
             assert!(lisp().eval_tinanta(&e, None).is_err(), "{}", bad);
         }
     }
@@ -2583,7 +2606,7 @@ mod tests {
     fn every_form_in_a_table_has_its_derivation() {
         for input in [
             "(sup (:prAtipadika rAma) puM)",
-            "(tiN (:dhatu (BU BvAdi)) (Lat Kartari))",
+            "(tiN (:dhatu (BU BvAdi)) (Lat kartari))",
         ] {
             let r = lisp().evaluate_str(input).unwrap();
             let SectionBody::Table(t) = &r.blocks[0].sections[0].body else {
@@ -2621,9 +2644,9 @@ mod tests {
         assert_eq!(shape("(sup (:prAtipadika rAma) puM 3)"), (1, 3));
         assert_eq!(shape("(sup (:prAtipadika rAma) puM dvi)"), (8, 1));
         assert_eq!(shape("(sup (:prAtipadika rAma) puM 3 eka)"), (1, 0));
-        assert_eq!(shape("(tiN (:dhatu (BU BvAdi)) (Lat Kartari))"), (3, 3));
+        assert_eq!(shape("(tiN (:dhatu (BU BvAdi)) (Lat kartari))"), (3, 3));
         assert_eq!(
-            shape("(tiN (:dhatu (BU BvAdi)) (Lat Kartari praTama))"),
+            shape("(tiN (:dhatu (BU BvAdi)) (Lat kartari praTama))"),
             (1, 3)
         );
     }
@@ -2631,7 +2654,7 @@ mod tests {
     #[test]
     fn evaluate_splits_tinanta_by_pada() {
         let r = lisp()
-            .evaluate_str("(tiN (:dhatu (ci\\Y svAdi)) (Lat Kartari))")
+            .evaluate_str("(tiN (:dhatu (ci\\Y svAdi)) (Lat kartari))")
             .unwrap();
         let sections = &r.blocks[0].sections;
         assert_eq!(sections.len(), 2);
@@ -2640,7 +2663,7 @@ mod tests {
 
         // One pada: no heading.
         let r = lisp()
-            .evaluate_str("(tiN (:dhatu (BU BvAdi)) (Lat Kartari))")
+            .evaluate_str("(tiN (:dhatu (BU BvAdi)) (Lat kartari))")
             .unwrap();
         assert_eq!(r.blocks[0].sections.len(), 1);
         assert_eq!(r.blocks[0].sections[0].heading, None);
@@ -2745,14 +2768,14 @@ mod tests {
             want
         );
         // `:nAmaDAtu`, with `:namadhatu` and `:nAmaDatu` as aliases.
-        let want = forms("(tiN (:nAmaDAtu putra kyac) (Lat Kartari praTama eka))");
+        let want = forms("(tiN (:nAmaDAtu putra kyac) (Lat kartari praTama eka))");
         assert!(!want.is_empty());
         for alias in [":namadhatu", ":nAmaDatu"] {
-            let input = format!("(tiN ({} putra kyac) (Lat Kartari praTama eka))", alias);
+            let input = format!("(tiN ({} putra kyac) (Lat kartari praTama eka))", alias);
             assert_eq!(forms(&input), want, "{}", alias);
         }
         // `:DAtu`-headed expressions through `tiN`.
-        let r = lisp().evaluate_str("(tiN (:DAtu (BU BvAdi)) (Lat Kartari praTama eka))");
+        let r = lisp().evaluate_str("(tiN (:DAtu (BU BvAdi)) (Lat kartari praTama eka))");
         assert!(r.is_ok());
     }
 
@@ -2791,7 +2814,7 @@ mod tests {
     fn non_ascii_text_has_a_readable_error() {
         // U+0952 (anudatta) must be converted to `\` before it gets here.
         let e = lisp()
-            .evaluate_str("(tiN (:dhatu (mA\u{952}N juhotyAdi)) (Lat Kartari praTama eka))")
+            .evaluate_str("(tiN (:dhatu (mA\u{952}N juhotyAdi)) (Lat kartari praTama eka))")
             .unwrap_err();
         assert!(e.contains("U+0952"), "{}", e);
         assert!(e.contains("not an ASCII SLP1 character"), "{}", e);
@@ -2978,7 +3001,7 @@ mod tests {
             assert!(parse_enum!(Lakara, x).is_ok(), "lakara {}", x);
         }
         for x in &c.prayogas {
-            assert!(parse_enum!(Prayoga, x).is_ok(), "prayoga {}", x);
+            assert!(parse_prayoga(x).is_ok(), "prayoga {}", x);
         }
         for x in &c.purushas {
             assert!(parse_purusha(x).is_ok(), "purusha {}", x);
