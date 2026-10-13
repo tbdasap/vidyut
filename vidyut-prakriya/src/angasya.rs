@@ -610,6 +610,23 @@ fn try_shit_pratyaya_rules(p: &mut Prakriya) {
         let i = p.find_last_with_tag(T::Dhatu)?;
         let i_n = p.next_not_empty(i)?;
 
+        // 7.3.70 (ghor lopo leṭi vā): "for ghu dhātus (dā, dhā), [the antya] is
+        // optionally elided under leṬ." This gives both `dadhat` (weak, elided)
+        // and `dadhāti` (strong, retained) as alternates for non-Uttama; for
+        // Uttama corpus mostly retains the long ā (`dadhāni`, `dadhāma`) but
+        // the rule's optionality permits both.
+        {
+            let anga = p.get(i)?;
+            let n = p.pratyaya(i_n)?;
+            let fire_7_3_70 = anga.has_tag(T::Ghu)
+                && anga.has_antya('A')
+                && n.has_tag(T::Sarvadhatuka)
+                && n.last().has_lakara(Let);
+            if fire_7_3_70 {
+                p.optional_run_at("7.3.70", i, op::antya_lopa);
+            }
+        }
+
         fn map_pa_ghra(anga: &Term) -> Option<&'static str> {
             // Check ganas above to avoid `pA rakzaRe` (pAti), `f gatO` (iyarti)
             if anga.has_gana(Adadi) && !anga.has_gana(Juhotyadi) {
@@ -1588,6 +1605,7 @@ pub fn run_before_dvitva(p: &mut Prakriya, is_lun: bool, skip_at_agama: bool) ->
     }
 
     try_iw_agama(p);
+
     try_shit_pratyaya_rules(p);
     try_ksa_lopa(p);
     try_sarvadhatuke(p);
