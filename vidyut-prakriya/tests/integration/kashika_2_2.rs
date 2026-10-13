@@ -13,6 +13,17 @@ fn sutra_2_2_8() {
     assert_has_sasthi_tatpurusha("brAhmaRa", "kambala", &["brAhmaRakambala"]);
 }
 
+#[test]
+fn sasthi_tatpurusha_deletes_n_before_vowel_sandhi() {
+    // 8.2.7 deletes the `n` before the vowel sandhi (6.1.87, 6.1.101) can apply.
+    assert_has_sasthi_tatpurusha("rAjan", "indra", &["rAjendra"]);
+    assert_has_sasthi_tatpurusha("rAjan", "fzi", &["rAjarzi"]);
+    assert_has_sasthi_tatpurusha("yogin", "ISvara", &["yogISvara"]);
+    assert_has_sasthi_tatpurusha("yogin", "indra", &["yogIndra"]);
+    // No vowel follows, so only 8.2.7 applies.
+    assert_has_sasthi_tatpurusha("rAjan", "puruza", &["rAjapuruza"]);
+}
+
 #[ignore]
 #[test]
 fn sutra_2_2_24() {

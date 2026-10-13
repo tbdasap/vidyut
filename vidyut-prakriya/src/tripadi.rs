@@ -12,6 +12,7 @@ the tripādi applies rules in order and will (generally) never "go back" to app
 */
 
 mod pada_8_2;
+pub(crate) use pada_8_2::try_na_lopa;
 mod pada_8_3;
 mod pada_8_4;
 

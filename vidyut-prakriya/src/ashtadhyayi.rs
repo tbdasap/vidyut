@@ -673,6 +673,12 @@ fn run_main_rules(p: &mut Prakriya, dhatu_args: Option<&Dhatu>, args: MainArgs) 
 
     if !args.defer_sandhi {
         p.allowing_settled_changes(|p| {
+            if p.terms().iter().any(|t| t.is_samasa()) {
+                // The `n` of an n-stem member of a samasa is deleted by 8.2.7 before vowel sandhi,
+                // as if the rule were siddha: rAjan + indra -> rAjendra, not *rAjaindra.
+                // (Otherwise, the `n` would stand between the two vowels until the tripadi.)
+                tripadi::try_na_lopa(p);
+            }
             ac_sandhi::try_sup_sandhi_after_angasya(p);
             ac_sandhi::run_common(p);
         });

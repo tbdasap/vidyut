@@ -46,7 +46,7 @@ fn do_ru_adesha(rule: impl Into<Rule>, p: &mut Prakriya, i: usize) {
 /// Example: rAjan + Bis -> rAjaBis.
 ///
 /// (8.2.7 - 8.2.8)
-fn try_na_lopa(p: &mut Prakriya) -> Option<()> {
+pub(crate) fn try_na_lopa(p: &mut Prakriya) -> Option<()> {
     for i_prati in 0..p.terms().len() {
         let prati = p.get(i_prati)?;
         let is_pada = || p.is_pada(i_prati);
