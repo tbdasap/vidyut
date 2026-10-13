@@ -480,11 +480,14 @@ fn prepare_samasa(p: &mut Prakriya, args: &Samasa) -> Result<()> {
                 it_samjna::run(p, i).expect("ok");
             }
         }
-        p.push(make_sup_pratyaya(pada.vibhakti()));
+        p.run("4.1.2", |p| p.push(make_sup_pratyaya(pada.vibhakti())));
     }
 
-    // Remove the trailing sup-pratyaya.
-    p.terms_mut().pop();
+    // The samasa is a pratipadika, so the sup-pratyaya of its last member is removed (2.4.71).
+    // Log the step so that the history shows the vigraha with that sup-pratyaya.
+    p.run("2.4.71", |p| {
+        p.terms_mut().pop();
+    });
 
     samjna::run(p);
 

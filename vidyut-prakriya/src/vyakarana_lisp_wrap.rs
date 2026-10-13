@@ -2216,6 +2216,22 @@ mod tests {
     }
 
     #[test]
+    fn samasa_history_shows_the_sup_of_the_last_pada() {
+        let r = lisp()
+            .evaluate_str(
+                "(samasa Tatpurusha (:sup (:prAtipadika rAjan) puM zazWI eka) \
+                 (:sup (:prAtipadika puruza) puM praTamA eka))",
+            )
+            .unwrap();
+        let SectionBody::Derivations(ds) = &r.blocks[0].sections[0].body else {
+            panic!("expected derivations");
+        };
+        assert_eq!(ds[0].text, "rAjapuruza");
+        let steps: Vec<_> = ds[0].steps.iter().map(|s| s.terms.join(" + ")).collect();
+        assert!(steps.contains(&"rAjan + Nas + puruza + su~".to_string()), "{steps:?}");
+    }
+
+    #[test]
     fn samasa_with_avyaya_pada_and_stri_option() {
         let s = samasas(
             "(samasa avyayibhava (:sup (:avyaya upa)) \
