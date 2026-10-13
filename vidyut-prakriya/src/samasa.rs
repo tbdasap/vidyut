@@ -5,11 +5,12 @@ use crate::args::Stri;
 use crate::args::Sup;
 use crate::core::operators as op;
 use crate::core::Rule::Varttika;
+use crate::core::{Morph, Term, TermView};
 use crate::core::{Prakriya, Rule};
 use crate::core::{PrakriyaTag as PT, Tag as T};
-use crate::core::{Term, TermView};
 use crate::ganapatha as gana;
 use crate::it_samjna;
+use crate::samjna;
 
 // 2.1.3 samAsaH
 // 2.1.4 saha supA
@@ -181,6 +182,18 @@ fn make_su_pratyaya() -> Term {
 ///
 /// Returns: whether or not `p` contains a samasa.
 fn decide_samasa_type(p: &mut Prakriya, args: &Samasa) -> Option<bool> {
+    if args.is_tatpurusha() {
+        // The purva-pada may be a gati by 1.4.61 - 1.4.79 (SuklIkftya, UrIkftya, ...). Those rules
+        // are otherwise run only for a dhatu's own prefixes, so run them here. Upasargas already
+        // have their samjna (1.4.58 - 1.4.60) from the dhatu.
+        if let Some(v) = TermView::pratipadika_view(p, 0) {
+            let i = v.end();
+            if p.has(i, |t| !matches!(t.morph, Morph::Upasarga(_))) {
+                samjna::try_nipata_rules(p, i);
+            }
+        }
+    }
+
     let mut sp = SamasaPrakriya::new(p);
 
     let purva = TermView::pratipadika_view(sp.p, 0)?;
