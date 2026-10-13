@@ -28,6 +28,22 @@ fn sutra_8_2_8() {
 }
 
 #[test]
+fn sutra_8_2_8_in_samasa() {
+    // Varttika 8.2.8.1: a locative `Ni` does not block the na-lopa of a samasa's first member, and
+    // the na-lopa comes before vowel sandhi.
+    assert_has_saptami_tatpurusha("carman", "tila", &["carmatila"]);
+    assert_has_saptami_tatpurusha("rAjan", "indra", &["rAjendra"]);
+    assert_has_saptami_tatpurusha("rAjan", "puruza", &["rAjapuruza"]);
+
+    // `ahan` is not simply deprived of its `n`: it becomes `ahar` (8.2.68, 8.2.69).
+    assert_has_sasthi_tatpurusha("ahan", "gaRa", &["ahargaRa"]);
+
+    // The last member of a samasa is not a pada, so the early na-lopa does not apply to it
+    // (5.4.91 gives `rAja`).
+    assert_has_sasthi_tatpurusha("puruza", "rAjan", &["puruzarAja"]);
+}
+
+#[test]
 fn sutra_8_2_9() {
     // makAra-anta
     assert_has_taddhita("kim", T::matup, &["kiMvat"]);
