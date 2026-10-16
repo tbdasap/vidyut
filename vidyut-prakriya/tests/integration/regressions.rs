@@ -726,3 +726,18 @@ fn kaumudi_2677__test() {
     assert_has_tip(&[], &Dhatu::nama(phit("pfTu"), Some(Sanadi::Ric)), Lun, &["apipraTat", "apapraTat"]);
     assert_has_tip(&[], &Dhatu::nama(phit("BfSa"), Some(Sanadi::Ric)), Lun, &["abaBraSat"]);
 }
+
+#[test]
+#[allow(non_snake_case)]
+fn sutra_3_3_104_bhidadi() {
+    let bhidA = krdanta(&[], &d("Bi\\di~^r", Rudhadi), Krt::aN);
+    assert_has_sup_1s(&bhidA, Stri, &["BidA"]);
+    let kzipA = krdanta(&[], &d("kzi\\pa~", Tudadi), Krt::aN);
+    assert_has_sup_1s(&kzipA, Stri, &["kzipA"]);
+    let meDA = krdanta(&[], &d("meDf~^", Bhvadi), Krt::aN);
+    assert_has_sup_1s(&meDA, Stri, &["meDA"]);
+    let vidA = krdanta(&[], &d("vida~", Adadi), Krt::aN);
+    assert_has_sup_1s(&vidA, Stri, &["vidA"]);
+    let cUqA = krdanta(&[], &d("cula~", Curadi), Krt::aN);
+    assert_has_sup_1s(&cUqA, Stri, &["cUqA"]);
+}

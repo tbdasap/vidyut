@@ -1745,9 +1745,6 @@ fn try_add_strilinga_pratyayas(kp: &mut KrtPrakriya) -> Option<bool> {
     } else if dhatu.is_guru() && dhatu.has_antya(HAL) {
         // kuRqA, huRqA, ...
         kp.try_add_with("3.3.103", a, |p| p.add_tag(PT::Stri));
-    } else if dhatu.has_tag(T::zit) {
-        // TODO: bhid-Adi
-        kp.try_add_with("3.3.104", aN, |p| p.add_tag(PT::Stri));
     } else if dhatu.has_antya('A') {
         let ok = if kp.has_upapada_in(&["Srad", "antar"]) {
             // SradDA, antarDA
@@ -1760,6 +1757,20 @@ fn try_add_strilinga_pratyayas(kp: &mut KrtPrakriya) -> Option<bool> {
             // pradA, upadA, ...
             kp.try_add_with("3.3.106", aN, |p| p.add_tag(PT::Stri));
         }
+    }
+
+    let dhatu = kp.dhatu_end();
+    // cUqA (from `cula~`)
+    let is_cuda = kp.dhatu_start().has_u("cula~");
+    if is_cuda && kp.krt == aN && !kp.has_krt {
+        let i = kp.i_dhatu;
+        // kp.p.run_at("3.3.104", i, |t| t.set_text("cUq"));
+        kp.try_add_with("3.3.104", aN, |p| p.add_tag(PT::Stri));
+        let url = "nyAsa,codayaterqatvAdeSo nipAtyate; upaDAyA dIrGaSca,https://ashtadhyayi.com/nyaas/12?scroll=nyaas-33104#:~:text=%E0%A4%9A%E0%A5%8B%E0%A4%A6%E0%A4%AF%E0%A4%A4%E0%A5%87%E0%A4%B0%E0%A5%8D%E0%A4%A1%E0%A4%A4%E0%A5%8D%E0%A4%B5%E0%A4%BE%E0%A4%A6%E0%A5%87%E0%A4%B6%E0%A5%8B%20%E0%A4%A8%E0%A4%BF%E0%A4%AA%E0%A4%BE%E0%A4%A4%E0%A5%8D%E0%A4%AF%E0%A4%A4%E0%A5%87%2C%20%E0%A4%89%E0%A4%AA%E0%A4%A7%E0%A4%BE%E0%A4%AF%E0%A4%BE%20%E0%A4%A6%E0%A5%80%E0%A4%B0%E0%A5%8D%E0%A4%98%E0%A4%B6%E0%A5%8D%E0%A4%9A";
+        kp.p.run_at(Rule::Anyatra(url), i, |t| t.set_text("cUq"));
+    } else if dhatu.has_tag(T::zit) || dhatu.has_u_in(gana::BHID_ADI) {
+        // BidA, CidA, ...
+        kp.try_add_with("3.3.104", aN, |p| p.add_tag(PT::Stri));
     }
 
     // kfti, citi, mati, ...
