@@ -399,9 +399,10 @@ fn try_ha_adesha(p: &mut Prakriya) -> Option<()> {
                 } else if dhatu.has_text("Ah") {
                     p.run_at("8.2.35", i, op::antya("T"));
                 } else if dhatu.has_adi('d') {
-                    if !dhatu.has_u_in(&["dfha~", "dfhi~"])  { // 7.2.20 nipatana for dfQa
+                    if !(dhatu.has_u_in(&["dfha~", "dfhi~"]) && p.get(maybe_j?)?.is_nistha())  {
                         p.run_at("8.2.32", i, op::antya("G"));
                     } else {
+                        // 7.2.20 nipatana for "dfha~", "dfhi~" if nistha pratyaya is present
                         p.step(Rule::Anyatra("nipAtana-vivakzA, dAderDAtorGaH 8.2.32 ❌, https://ashtadhyayi.com/sutraani/7.2.20"));
                     }
                 }

@@ -729,7 +729,9 @@ fn kaumudi_2677__test() {
 
 #[test]
 #[allow(non_snake_case)]
-fn sutra_3_3_104_bhidadi() {
+fn sutra_3_3_104_zidBidadi() {
+    let laBa = krdanta(&[], &d("qula\\Ba~\\z", Bhvadi), Krt::aN);
+    assert_has_sup_1s(&laBa, Stri, &["lamBA"]);
     let bhidA = krdanta(&[], &d("Bi\\di~^r", Rudhadi), Krt::aN);
     assert_has_sup_1s(&bhidA, Stri, &["BidA"]);
     let kzipA = krdanta(&[], &d("kzi\\pa~", Tudadi), Krt::aN);

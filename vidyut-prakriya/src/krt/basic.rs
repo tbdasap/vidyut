@@ -44,7 +44,7 @@ We focus on (1), not only because we expect this case to be more common but also
 importantly -- because some of these rules have additional side effects beyond merely adding a
 pratyaya. For example, 3.1.108 "hanas ta ca", which adds the pratyaya *kyap* while also changing
 the last letter of the dhatu to *t*. Therefore, we cannot simply focus on (2) and return a list of
-rules and pratyayas: with such an approach, modeling side effects is more cumbersome and less local.
+rules and pratyayas: with such an approach, modeling of side effects is more cumbersome and less local.
 
 
 ### Internal API
@@ -955,7 +955,7 @@ fn try_add_upapada_krt(kp: &mut KrtPrakriya) -> Option<bool> {
                     t.add_tags(&[T::FlagIttva, T::FlagForceDvittva])
                 });
             } else if dhatu.has_u_in(&["dF"]) {
-                kp.p.run_at(Varttika("3.2.178.3"), i_dhatu, |t| {
+                kp.p.run_at(Varttika("3.2.178.5"), i_dhatu, |t| {
                     let _result = t.mutate_last_vowel(|c| sounds::to_hrasva(c).unwrap());
                     t.add_tags(&[T::FlagIttva, T::FlagForceDvittva])
                 });
@@ -1290,7 +1290,7 @@ fn try_add_krt(kp: &mut KrtPrakriya) -> Option<bool> {
             } else if krt == K::ac {
                 // ajvidhiḥ sarvadhātubhyaḥ paṭhyante ca pacādayaḥ।
                 // aṇbādhanārtham eva syāt sidhyanti śvapacādayaḥ।
-                kp.try_add(Rule::Varttika("3.1.134.1"), K::ac);
+                kp.try_add(Varttika("3.1.134.1"), K::ac);
             }
         }
 

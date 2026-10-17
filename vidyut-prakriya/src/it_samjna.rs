@@ -476,6 +476,11 @@ mod tests {
                 "pac",
                 vec![T::qvit, T::Anudatta, T::adit, T::svaritet, T::zit],
             ),
+            (
+                "qula\\Ba~\\z",
+                "laB",
+                vec![T::qvit, T::Anudatta, T::adit, T::anudattet, T::zit],
+            ),
         ];
 
         for (raw, expected, tags) in tests {
