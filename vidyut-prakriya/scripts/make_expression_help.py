@@ -73,6 +73,7 @@ pre {
   background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px;
   padding: 0.8rem 1rem; overflow-x: auto; font-size: 0.9rem; line-height: 1.45;
 }
+a code { color: var(--link); }
 pre code { background: none; border: 0; padding: 0; font-size: inherit; overflow-wrap: normal; }
 table {
   border-collapse: collapse; margin: 1rem 0; display: block; overflow-x: auto; max-width: 100%;
