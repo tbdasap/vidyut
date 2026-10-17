@@ -18,8 +18,8 @@
  *   hacky way if that fixes the problem.
  */
 
-import { suggest, applySuggestion, caretPosition, parenSegments } from "/static/lisp-complete.js";
-import { initWasm, Krt, Unadi, Gana, Vidyut, Lakara, Prayoga, Purusha, Vacana, DhatuPada, Sanadi, Linga, Vibhakti, Antargana } from "/static/vidyut-prakriya.js";
+import { suggest, applySuggestion, caretPosition, parenSegments } from "./lisp-complete.js";
+import { initWasm, Krt, Unadi, Gana, Vidyut, Lakara, Prayoga, Purusha, Vacana, DhatuPada, Sanadi, Linga, Vibhakti, Antargana } from "./vidyut-prakriya.js";
 
 // ===================================================
 // vidyut-prakriya
@@ -34,12 +34,12 @@ function parseSutras(tsv) {
     });
     return sutras;
 }
-const sutras = fetch("/static/data/sutrapatha.tsv").then(resp => resp.text()).then(text => parseSutras(text));
-const varttikas = fetch("/static/data/varttikas.tsv").then(resp => resp.text()).then(text => parseSutras(text));
-const kaumudi = fetch("/static/data/kaumudi.tsv").then(resp => resp.text()).then(text => parseSutras(text));
-const dhatuGanaSutras = fetch("/static/data/dhatupatha-ganasutras.tsv").then(resp => resp.text()).then(text => parseSutras(text));
-const linganushasanam = fetch("/static/data/linganushasanam.tsv").then(resp => resp.text()).then(text => parseSutras(text));
-const unadipatha = fetch("/static/data/unadipatha.tsv").then(resp => resp.text()).then(text => parseSutras(text));
+const sutras = fetch("static/data/sutrapatha.tsv").then(resp => resp.text()).then(text => parseSutras(text));
+const varttikas = fetch("static/data/varttikas.tsv").then(resp => resp.text()).then(text => parseSutras(text));
+const kaumudi = fetch("static/data/kaumudi.tsv").then(resp => resp.text()).then(text => parseSutras(text));
+const dhatuGanaSutras = fetch("static/data/dhatupatha-ganasutras.tsv").then(resp => resp.text()).then(text => parseSutras(text));
+const linganushasanam = fetch("static/data/linganushasanam.tsv").then(resp => resp.text()).then(text => parseSutras(text));
+const unadipatha = fetch("static/data/unadipatha.tsv").then(resp => resp.text()).then(text => parseSutras(text));
 
 // Parse a dhatupatha string into separate objects.
 function parseDhatus(vidyut, tsvText) {
@@ -312,7 +312,7 @@ const App = () => ({
         // Initialize WASM environment.
         await initWasm();
 
-        const resp = await fetch("/static/data/dhatupatha.tsv");
+        const resp = await fetch("static/data/dhatupatha.tsv");
         const dhatupatha = await resp.text();
 
         // Vidyut needs its own copy of the dhatupatha.
@@ -633,7 +633,7 @@ const App = () => ({
     // Load the (optional) list of namadhatus.
     async loadNamadhatus() {
         try {
-            const resp = await fetch("/static/data/namadhatu.tsv");
+            const resp = await fetch("static/data/namadhatu.tsv");
             const namadhatu_text = await resp.text();
             if (!resp.ok) {
                 console.warn(`Could not load namadhatu.tsv (HTTP ${resp.status}).`);
