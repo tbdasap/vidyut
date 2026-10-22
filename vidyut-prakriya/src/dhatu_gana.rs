@@ -361,7 +361,7 @@ pub const BHID_ADI: &[&str] = &[
     "sf\\ja~",
     "sf\\ja~\\",
     // kfpA
-    "kfpU~\\",
+    "krapa~\\",
 ];
 
 pub const SHAM_ADI: &[&str] = &[

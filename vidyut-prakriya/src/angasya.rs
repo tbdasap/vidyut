@@ -1445,7 +1445,7 @@ fn try_an_pratyaya_rules(p: &mut Prakriya) {
     option_block(p, |p| {
         let i = p.find_last_with_tag(T::Dhatu)?;
 
-        if !p.has(i + 1, |t| t.is(V::aN)) {
+        if !p.has(i + 1, |t| t.is(V::aN) || t.is(K::aN)) {
             return None;
         }
 

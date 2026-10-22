@@ -116,6 +116,7 @@ fn try_run_gana_sutras(p: &mut Prakriya, i: usize) -> Option<()> {
         }
     } else if is_bhvadi && dhatu.has_antargana(Antargana::Ghatadi) {
         p.add_tag_at(DP("01.0933"), i, T::mit);
+        p.add_tag_at(DP("01.0941"), i, T::zit);
     } else if is_bhvadi
         && dhatu.has_u_in(&[
             "dala~",
