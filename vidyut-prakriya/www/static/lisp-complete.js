@@ -18,18 +18,17 @@ const HEAD_ALIASES = {
     'taddhita': 'tadDita',
     ':namadhatu': ':nAmaDAtu',
     ':nAmaDatu': ':nAmaDAtu',
-    'upasarga': 'prefix',
 };
 
 const COMMANDS = ['tiN', 'krt', 'tadDita', 'sup', 'samasa', 'stri'];
 const DHATU_HEADS = [':dhatu', ':nAmaDAtu'];
-const PRATI_HEADS = [':prAtipadika', ':avyaya', ':nyAp', ':krdanta', ':taddhitanta', ':stri'];
+const PRATI_HEADS = [':prAtipadika', ':avyaya', ':nyAp', ':krdanta', ':taddhitanta', ':samasa', ':stri'];
 const KRT_OPTIONS = ['artha', 'lakara', 'prayoga', 'upapada'];
 const TADDHITA_OPTIONS = ['artha'];
-const DHATU_OPTIONS = ['sanadi', 'prefix', 'upasarga', 'antargana'];
-const NAMA_OPTIONS = ['sanadi', 'prefix', 'upasarga'];
+const DHATU_OPTIONS = ['sanadi', 'upasarga', 'antargana'];
+const NAMA_OPTIONS = ['sanadi', 'upasarga'];
 
-// The upasargas (for `(prefix ...)`).
+// The upasargas (for `(upasarga ...)`).
 export const UPASARGAS = [
     'pra', 'parA', 'apa', 'sam', 'anu', 'ava', 'nis', 'nir', 'dus', 'dur', 'vi', 'A', 'ni',
     'aDi', 'api', 'ati', 'su', 'ud', 'aBi', 'prati', 'pari', 'upa',
@@ -161,6 +160,7 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
                 heads = pi === 1 ? PRATI_HEADS : null;
                 break;
             case 'samasa':
+            case ':samasa':
                 heads = pi >= 2 ? [':sup', 'stri'] : null;
                 break;
             case ':dhatu':
@@ -201,13 +201,14 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
             return keys[i] ? { kind: 'enum', key: keys[i] } : { kind: 'none' };
         }
         case 'stri':
-            if (parentHead === 'samasa') {
+            if (parentHead === 'samasa' || parentHead === ':samasa') {
                 return { kind: 'words', words: ['true', 'false'] };
             }
             return i === 1 ? { kind: 'prati-expr', heads: PRATI_HEADS } : { kind: 'none' };
         case ':stri':
             return i === 1 ? { kind: 'prati-expr', heads: PRATI_HEADS } : { kind: 'none' };
         case 'samasa':
+        case ':samasa':
             if (i === 1) return { kind: 'enum', key: 'samasaTypes' };
             return { kind: 'heads', heads: [':sup', 'stri'], atHead: false };
         case ':dhatu':
@@ -221,7 +222,7 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
             return { kind: 'heads', heads: NAMA_OPTIONS, atHead: false };
         case 'sanadi':
             return { kind: 'enum', key: 'sanadis' };
-        case 'prefix':
+        case 'upasarga':
             return { kind: 'enum', key: 'upasargas' };
         case 'antargana':
             return { kind: 'enum', key: 'antaganas' };

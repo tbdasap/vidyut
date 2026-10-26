@@ -375,7 +375,17 @@ fn prepare_pratipadika_inner(p: &mut Prakriya, pratipadika: &Pratipadika) -> Res
             );
             Ok(())
         })?,
-        Pratipadika::Samasa(samasa) => prepare_samasa(p, samasa)?,
+        Pratipadika::Samasa(samasa) => derive_base_in_isolation(p, |sub| {
+            use crate::args::SamasaType;
+            prepare_samasa(sub, samasa)?;
+            if samasa.samasa_type() == SamasaType::Avyayibhava {
+                samjna::run(sub);
+                samasa::run_avyaya_sup_lopa(sub);
+            }
+            samjna::try_decide_pratipadika(sub);
+            run_main_rules(sub, None, MainArgs { is_base: true, defer_sandhi: true, ..MainArgs::default() });
+            Ok(())
+        })?,
     }
 
     samjna::try_decide_pratipadika(p);
@@ -471,7 +481,10 @@ fn prepare_samasa(p: &mut Prakriya, args: &Samasa) -> Result<()> {
 
     for pada in args.padas() {
         let pratipadika = pada.pratipadika();
+        let samasa_type = p.samasa_type_tags();
         prepare_pratipadika(p, pratipadika)?;
+        // A member that is itself a samasa must not decide the type of this samasa.
+        p.set_samasa_type_tags(samasa_type);
 
         if pada.is_avyaya() {
             let i = p.terms().len() - 1;

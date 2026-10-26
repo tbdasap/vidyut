@@ -125,6 +125,11 @@ describe("dhatu pickers", () => {
     expect(out.cursor).toBe("(:dhatu (Gawa~\\ BvAdi) (antargana GawAdi)".length);
   });
 
+  it("completes the members of a :samasa base like those of samasa", () => {
+    expect(labels(at("(sup (:samasa "))).toContain("Tatpurusha");
+    expect(labels(at("(sup (:samasa Tatpurusha ("))).toEqual([":sup", "stri"]);
+  });
+
   it("ranks exact, then prefix, then substring", () => {
     const list = [
       { code: "1", aupadeshikaNoSvaras: "aBU", normalDhatu: "", artha: "" },
@@ -139,7 +144,7 @@ describe("grammar slots", () => {
   it("offers only pratipadika heads after (:nAmaDAtu", () => {
     const r = at("(tiN (:nAmaDAtu ");
     expect(r.slot.kind).toBe("prati-expr");
-    expect(labels(r)).toEqual([":prAtipadika", ":avyaya", ":nyAp", ":krdanta", ":taddhitanta", ":stri"]);
+    expect(labels(r)).toEqual([":prAtipadika", ":avyaya", ":nyAp", ":krdanta", ":taddhitanta", ":samasa", ":stri"]);
     expect(r.items.every((i) => !i.label.includes("dhatu"))).toBe(true);
   });
 
@@ -184,11 +189,11 @@ describe("grammar slots", () => {
   });
 
   it("offers option heads in the option positions", () => {
-    expect(labels(at("(:dhatu (BU BvAdi) ("))).toEqual(["sanadi", "prefix", "upasarga", "antargana"]);
+    expect(labels(at("(:dhatu (BU BvAdi) ("))).toEqual(["sanadi", "upasarga", "antargana"]);
     expect(labels(at("(:dhatu (BU BvAdi) (sanadi "))).toEqual(
       ["kAmyac", "kyaN", "kyac", "Ric", "yaN", "san"]);
     expect(labels(at("(:dhatu (BU BvAdi) (antargana "))).toEqual(["GawAdi", "kuwAdi"]);
-    expect(labels(at("(:dhatu (BU BvAdi) (prefix p"))).toEqual(["pra", "parA", "prati", "pari", "apa", "api", "upa"]);
+    expect(labels(at("(:dhatu (BU BvAdi) (upasarga p"))).toEqual(["pra", "parA", "prati", "pari", "apa", "api", "upa"]);
   });
 
   it("matches SLP1 letters by case, and variant names without regard to case", () => {

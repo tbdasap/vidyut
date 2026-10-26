@@ -7,7 +7,7 @@ Users interested in understanding this module should start by reading the commen
 use crate::args::Artha;
 use crate::core::{PrakriyaTag, PrakriyaTag as PT, Tag, Term, TermView};
 use crate::sounds::Set;
-use enumset::EnumSet;
+use enumset::{enum_set, EnumSet};
 
 /// A simple string label for some rule in the grammar.
 pub type Code = &'static str;
@@ -752,12 +752,37 @@ impl Prakriya {
     /// `adopt_choices` is set, this prakriya also takes over the base's artha and its decisions
     /// about optional rules. That is correct only if the base was created with `fork_for_base`,
     /// so its decisions extend this prakriya's own.
+    /// The tags that say what type of samasa a prakriya is.
+    const SAMASA_TYPE_TAGS: EnumSet<PrakriyaTag> = enum_set!(
+        PrakriyaTag::Karmadharaya
+            | PrakriyaTag::Avyayibhava
+            | PrakriyaTag::Tatpurusha
+            | PrakriyaTag::Bahuvrihi
+            | PrakriyaTag::Dvandva
+            | PrakriyaTag::Samahara
+    );
+
+    /// Returns the samasa-type tags of this prakriya.
+    pub(crate) fn samasa_type_tags(&self) -> EnumSet<PrakriyaTag> {
+        self.tags & Self::SAMASA_TYPE_TAGS
+    }
+
+    /// Replaces the samasa-type tags of this prakriya with `tags`.
+    ///
+    /// A samasa that is a member of another samasa must not decide the outer samasa's type.
+    pub(crate) fn set_samasa_type_tags(&mut self, tags: EnumSet<PrakriyaTag>) {
+        self.tags = (self.tags & !Self::SAMASA_TYPE_TAGS) | tags;
+    }
+
     pub(crate) fn absorb(&mut self, base: Prakriya, adopt_choices: bool) {
         if adopt_choices {
             self.rule_choices = base.rule_choices;
             self.artha = base.artha;
         }
         self.history.extend(base.history);
+        // The type of a samasa is a fact about the whole word, so the derivation that completes
+        // it must still see it (for example, 1.4.3.1 for `bahuSreyasI`).
+        self.tags |= base.tags & Self::SAMASA_TYPE_TAGS;
         for mut t in base.terms {
             t.seal();
             self.terms.push(t);

@@ -127,8 +127,7 @@ DHATU       := (:dhatu (UPADESHA GANA) OPTION*)
              | (:nAmaDAtu PRATIPADIKA [NAMA_SANADI] OPTION*)
 
 OPTION      := (sanadi SANADI+)        ; e.g. (sanadi Ric san)
-             | (prefix PREFIX+)        ; e.g. (prefix pra upa)
-             | (upasarga PREFIX+)      ; an alias of prefix
+             | (upasarga PREFIX+)      ; e.g. (upasarga pra upa)
              | (antargana ANTARGANA)   ; :dhatu only, e.g. (antargana Kutadi)
 
 PRATIPADIKA := (:prAtipadika TEXT)
@@ -136,6 +135,7 @@ PRATIPADIKA := (:prAtipadika TEXT)
              | (:nyAp TEXT)
              | (:krdanta DHATU KRT KRT_OPTION*)
              | (:taddhitanta PRATIPADIKA TADDHITA TADDHITA_OPTION*)
+             | (:samasa SAMASA_TYPE SUP SUP+ [(stri true)])       ; a samasa as a base
 
 KRT_OPTION      := (artha KRT_ARTHA)    ; e.g. (artha Karta)
                  | (lakara LAKARA)      ; Satf and SAnac only
@@ -234,7 +234,7 @@ Click an expression in any example table to open it in the Advanced tab of the w
 | [`(tiN (:dhatu (BU BvAdi)) (la~w kartari Prathama))`](index.html?tab=advanced&lisp=%28tiN%20%28%3Adhatu%20%28BU%20BvAdi%29%29%20%28la~w%20kartari%20Prathama%29%29) | `Bavati`, `BavataH`, `Bavanti` |
 | [`(tiN (:dhatu (BU BvAdi)) (la~w kartari dvi))`](index.html?tab=advanced&lisp=%28tiN%20%28%3Adhatu%20%28BU%20BvAdi%29%29%20%28la~w%20kartari%20dvi%29%29) | `BavataH`, `BavaTaH`, `BavAvaH` |
 | [`(tiN (:dhatu (BU BvAdi)) (la~w karmaRi Prathama eka))`](index.html?tab=advanced&lisp=%28tiN%20%28%3Adhatu%20%28BU%20BvAdi%29%29%20%28la~w%20karmaRi%20Prathama%20eka%29%29) | `BUyate` |
-| [`(tiN (:dhatu (BU BvAdi) (prefix pra)) (la~w kartari Prathama eka))`](index.html?tab=advanced&lisp=%28tiN%20%28%3Adhatu%20%28BU%20BvAdi%29%20%28prefix%20pra%29%29%20%28la~w%20kartari%20Prathama%20eka%29%29) | `praBavati` |
+| [`(tiN (:dhatu (BU BvAdi) (upasarga pra)) (la~w kartari Prathama eka))`](index.html?tab=advanced&lisp=%28tiN%20%28%3Adhatu%20%28BU%20BvAdi%29%20%28upasarga%20pra%29%29%20%28la~w%20kartari%20Prathama%20eka%29%29) | `praBavati` |
 | [`(tiN (:dhatu (qukf\Y tanAdi)) (li~w kartari Prathama eka))`](index.html?tab=advanced&lisp=%28tiN%20%28%3Adhatu%20%28qukf%5CY%20tanAdi%29%29%20%28li~w%20kartari%20Prathama%20eka%29%29) | `cakAra`, `cakre` |
 
 ### Sanādi pratyayas
@@ -258,7 +258,7 @@ A `:nAmaDAtu` makes a verb from a pratipādika. Give the pratyaya explicitly (`k
 | [`(tiN (:nAmaDAtu putra kAmyac) (la~w kartari Prathama eka))`](index.html?tab=advanced&lisp=%28tiN%20%28%3AnAmaDAtu%20putra%20kAmyac%29%20%28la~w%20kartari%20Prathama%20eka%29%29) | `putrakAmyati` |
 | [`(tiN (:nAmaDAtu lohita) (la~w kartari Prathama eka))`](index.html?tab=advanced&lisp=%28tiN%20%28%3AnAmaDAtu%20lohita%29%20%28la~w%20kartari%20Prathama%20eka%29%29) | `lohitAyati`, `lohitAyate` (3.1.13) |
 | [`(tiN (:nAmaDAtu muRqa) (la~w kartari Prathama eka))`](index.html?tab=advanced&lisp=%28tiN%20%28%3AnAmaDAtu%20muRqa%29%20%28la~w%20kartari%20Prathama%20eka%29%29) | `muRqayati`, `muRqayate` (3.1.21) |
-| [`(tiN (:nAmaDAtu senA (prefix aBi)) (la~w kartari Prathama eka))`](index.html?tab=advanced&lisp=%28tiN%20%28%3AnAmaDAtu%20senA%20%28prefix%20aBi%29%29%20%28la~w%20kartari%20Prathama%20eka%29%29) | `aBizeRayati`, `aBizeRayate` (3.1.25, 8.3.65) |
+| [`(tiN (:nAmaDAtu senA (upasarga aBi)) (la~w kartari Prathama eka))`](index.html?tab=advanced&lisp=%28tiN%20%28%3AnAmaDAtu%20senA%20%28upasarga%20aBi%29%29%20%28la~w%20kartari%20Prathama%20eka%29%29) | `aBizeRayati`, `aBizeRayate` (3.1.25, 8.3.65) |
 
 `NAMA_SANADI` is only for the pratyaya the nāma-dhātu is made with. To add a sanādi *after* it,
 use `(sanadi ...)`. The library does not yet apply a further sanādi after a nāma-dhātu's own
@@ -275,7 +275,7 @@ from `regressions.rs` (`test_nama_dhatu_Ric`, `kaumudi_2677__test`) and `kaumudi
 | [`(tiN (:nAmaDAtu priya Ric) (la~w kartari Prathama eka))`](index.html?tab=advanced&lisp=%28tiN%20%28%3AnAmaDAtu%20priya%20Ric%29%20%28la~w%20kartari%20Prathama%20eka%29%29) | `prApayati`, `prApayate` |
 | [`(tiN (:nAmaDAtu yuvan Ric) (la~w kartari Prathama eka))`](index.html?tab=advanced&lisp=%28tiN%20%28%3AnAmaDAtu%20yuvan%20Ric%29%20%28la~w%20kartari%20Prathama%20eka%29%29) | `yavayati`, `kanayati` (and `-te`) |
 | [`(tiN (:nAmaDAtu bahu Ric) (la~w kartari Prathama eka))`](index.html?tab=advanced&lisp=%28tiN%20%28%3AnAmaDAtu%20bahu%20Ric%29%20%28la~w%20kartari%20Prathama%20eka%29%29) | `bahayati`, `BAvayati` (and `-te`) |
-| [`(tiN (:nAmaDAtu bahu Ric (prefix pra)) (la~w kartari Prathama eka))`](index.html?tab=advanced&lisp=%28tiN%20%28%3AnAmaDAtu%20bahu%20Ric%20%28prefix%20pra%29%29%20%28la~w%20kartari%20Prathama%20eka%29%29) | `prabahayati`, `praBAvayati` |
+| [`(tiN (:nAmaDAtu bahu Ric (upasarga pra)) (la~w kartari Prathama eka))`](index.html?tab=advanced&lisp=%28tiN%20%28%3AnAmaDAtu%20bahu%20Ric%20%28upasarga%20pra%29%29%20%28la~w%20kartari%20Prathama%20eka%29%29) | `prabahayati`, `praBAvayati` |
 | [`(tiN (:nAmaDAtu pawu Ric) (lu~N kartari Prathama eka))`](index.html?tab=advanced&lisp=%28tiN%20%28%3AnAmaDAtu%20pawu%20Ric%29%20%28lu~N%20kartari%20Prathama%20eka%29%29) | `apapawat`, `apIpawat` (and variants) |
 
 ## `krt`: kṛdantas
@@ -490,6 +490,16 @@ them and every result is printed:
 | [`(tadDita (:taddhitanta (:prAtipadika yuvan) izWan) tva)`](index.html?tab=advanced&lisp=%28tadDita%20%28%3Ataddhitanta%20%28%3AprAtipadika%20yuvan%29%20izWan%29%20tva%29) | `yavizWatva`, `kanizWatva` |
 | [`(sup (:taddhitanta (:prAtipadika yuvan) izWan) puM praTamA eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3Ataddhitanta%20%28%3AprAtipadika%20yuvan%29%20izWan%29%20puM%20praTamA%20eka%29) | `yavizWaH`, `kanizWaH` |
 
+`(:samasa SAMASA_TYPE SUP SUP+ [(stri true)])` is a samāsa used as a pratipādika, with the same
+arguments as `samasa`. Like `:krdanta` and `:taddhitanta`, it is a base that another derivation
+completes, so tripadi runs once, on the final word, rather than on the samāsa alone:
+
+| Expression | Forms |
+|---|---|
+| [`(sup (:samasa Tatpurusha (:sup (:prAtipadika rAjan) puM zazWI eka) (:sup (:prAtipadika puruza) puM praTamA eka)) puM praTamA eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3Asamasa%20Tatpurusha%20%28%3Asup%20%28%3AprAtipadika%20rAjan%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20puruza%29%20puM%20praTamA%20eka%29%29%20puM%20praTamA%20eka%29) | `rAjapuruzaH` |
+| [`(sup (:samasa Tatpurusha (:sup (:prAtipadika yogin) puM zazWI eka) (:sup (:prAtipadika ISvara) puM praTamA eka)) puM praTamA eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3Asamasa%20Tatpurusha%20%28%3Asup%20%28%3AprAtipadika%20yogin%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20ISvara%29%20puM%20praTamA%20eka%29%29%20puM%20praTamA%20eka%29) | `yogISvaraH` |
+| [`(samasa Tatpurusha (:sup (:samasa Tatpurusha (:sup (:prAtipadika rAjan) puM zazWI eka) (:sup (:prAtipadika puruza) puM praTamA eka)) puM zazWI eka) (:sup (:prAtipadika putra) puM praTamA eka))`](index.html?tab=advanced&lisp=%28samasa%20Tatpurusha%20%28%3Asup%20%28%3Asamasa%20Tatpurusha%20%28%3Asup%20%28%3AprAtipadika%20rAjan%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20puruza%29%20puM%20praTamA%20eka%29%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20putra%29%20puM%20praTamA%20eka%29%29) | `rAjapuruzaputra` |
+
 `(:stri PRATIPADIKA)` is the feminine stem derived by `stri`, usable where a pratipādika is
 expected (`PRATIPADIKA := ... | (:stri PRATIPADIKA)`). The library has no stryanta pratipādika, so
 the example derives the feminine form and passes its text as a stem that already ends in a
@@ -577,7 +587,7 @@ The history is only expanded in the printed output, so the stem is matched by it
 - A `:nAmaDAtu` base must be a plain pratipadika or a `:krdanta`. A `:taddhitanta` base is not
   supported by the library, and the tool reports an error instead of passing it on.
 - There is no `require` option. Results are never filtered.
-- `krt` and `tadDita` take no `sanadi`, `prefix` or `upasarga` option. Put them on the `(:dhatu ...)` inside.
+- `krt` and `tadDita` take no `sanadi` or `upasarga` option. Put them on the `(:dhatu ...)` inside.
 - `sup` needs a linga unless the base is an avyaya. In `samasa` and nested `(:sup ...)`, the
   vibhakti and vacana are required too.
 - A `samasa` needs at least two padas. `(stri true)` marks the samasa as feminine.

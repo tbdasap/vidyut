@@ -45,8 +45,7 @@
 //! DHATU := (:dhatu (UPADESHA GANA) OPTION*)         ; `:DAtu` is an alias of `:dhatu`
 //!        | (:nAmaDAtu PRATIPADIKA [NAMA_SANADI] OPTION*)
 //! OPTION := (sanadi SANADI+)         ; e.g. (sanadi Ric san)
-//!         | (prefix PREFIX+)         ; e.g. (prefix pra upa)
-//!         | (upasarga PREFIX+)       ; an alias of prefix
+//!         | (upasarga PREFIX+)       ; e.g. (upasarga pra upa)
 //!         | (antargana ANTARGANA)     ; :dhatu only, e.g. (antargana Kutadi)
 //!
 //! PRATIPADIKA := (:prAtipadika TEXT)
@@ -55,6 +54,7 @@
 //!              | (:nyAp TEXT)                                         ; a stem that ends in a nyAp-pratyaya
 //!              | (:krdanta DHATU KRT KRT_OPTION*)                    ; a krdanta as a base
 //!              | (:taddhitanta PRATIPADIKA TADDHITA TADDHITA_OPTION*) ; a taddhitanta as a base
+//!              | (:samasa SAMASA_TYPE SUP SUP+ [(stri true)])        ; a samasa as a base
 //!              | (:stri PRATIPADIKA)                                  ; the feminine stem
 //! KRT_OPTION := (artha KRT_ARTHA)     ; e.g. (artha Karta)
 //!             | (lakara LAKARA)       ; Satf and SAnac only
@@ -87,7 +87,7 @@
 //! `:tadDitAnta` for `:taddhitanta`, `taddhita` for `tadDita`, and `:namadhatu` for `:nAmaDAtu`.
 //!
 //! Every option is a parenthesized list that starts with its name, e.g. `(sanadi san)`. A
-//! dhatu's prefixes are `(prefix pra upa)`, and `(upasarga pra upa)` is an alias.
+//! dhatu's prefixes are `(upasarga pra upa)`.
 //!
 //! `PURUSHA` and `VACANA` are both optional. Any slot that is omitted expands to all of its values
 //! (praTama, maDyama, uttama; eka, dvi, bahu), so `(la~w kartari Prathama)` derives three forms and
@@ -908,14 +908,14 @@ impl<'a> LispEvaluator<'a> {
                         sanadi.push(parse_enum!(Sanadi, v)?);
                     }
                 }
-                "prefix" | "upasarga" => prefixes.extend(values.iter().map(|x| x.to_string())),
+                "upasarga" => prefixes.extend(values.iter().map(|x| x.to_string())),
                 "antargana" => match values.as_slice() {
                     [v] => antargana = Some(parse_enum!(Antargana, v)?),
                     _ => return Err("`antargana` takes exactly one value".to_string()),
                 },
                 other => {
                     return Err(format!(
-                        "unknown dhatu option: `{}` (expected sanadi, prefix, upasarga or \
+                        "unknown dhatu option: `{}` (expected sanadi, upasarga or \
                          antargana)",
                         other
                     ))
@@ -1176,6 +1176,11 @@ impl<'a> LispEvaluator<'a> {
                 .flat_map(|t| self.pin_each_form(t))
                 .map(|t| Pratipadika::Taddhitanta(Box::new(t)))
                 .collect()),
+            ":samasa" => Ok(self
+                .eval_samasa(sexp)?
+                .into_iter()
+                .map(|s| Pratipadika::Samasa(Box::new(s)))
+                .collect()),
             ":stri" => match items {
                 [_, base] => {
                     // The library has no pratipadika for a stryanta, so we derive each feminine form
@@ -1216,7 +1221,7 @@ impl<'a> LispEvaluator<'a> {
             },
             other => Err(format!(
                 "unknown pratipadika type: `{}` (expected `:prAtipadika`, `:avyaya`, `:nyAp`, \
-                 `:krdanta`, `:taddhitanta` or `:stri`)",
+                 `:krdanta`, `:taddhitanta`, `:samasa` or `:stri`)",
                 other
             )),
         }
@@ -1390,7 +1395,7 @@ impl<'a> LispEvaluator<'a> {
     /// Returns one `Samasa` per combination of the forms of its padas.
     pub fn eval_samasa(&self, sexp: &Sexp) -> Result<Vec<Samasa>, String> {
         let items = sexp.as_list()?;
-        if items.len() < 4 || items[0].as_atom()? != "samasa" {
+        if items.len() < 4 || !matches!(items[0].as_atom()?, "samasa" | ":samasa") {
             return Err("expected `(samasa TYPE (:sup ...) (:sup ...) ...)`".to_string());
         }
         let samasa_type = parse_samasa_type(items[1].as_atom()?)?;
@@ -1862,7 +1867,7 @@ mod tests {
 
     #[test]
     fn parses_namadhatu_with_extra_options() {
-        let d = dhatu("(:nAmaDAtu putra kyac (sanadi san) (prefix pra))").expect("ok");
+        let d = dhatu("(:nAmaDAtu putra kyac (sanadi san) (upasarga pra))").expect("ok");
         assert_eq!(d.sanadi(), &[Sanadi::san]);
         assert_eq!(d.prefixes(), &["pra".to_string()]);
     }
@@ -2427,6 +2432,40 @@ mod tests {
     }
 
     #[test]
+    fn samasa_is_a_pratipadika_base() {
+        let samasa = "(:samasa Tatpurusha (:sup (:prAtipadika rAjan) puM zazWI eka) \
+                      (:sup (:prAtipadika puruza) puM praTamA eka))";
+        // As a base, the samasa takes sup, and tripadi runs once, at the end.
+        assert_eq!(
+            derived_forms(&format!("(sup {} puM praTamA eka)", samasa)),
+            derived_forms(
+                "(samasa Tatpurusha (:sup (:prAtipadika rAjan) puM zazWI eka) \
+                 (:sup (:prAtipadika puruza) puM praTamA eka))"
+            )
+            .iter()
+            .map(|f| format!("{}H", f))
+            .collect::<Vec<_>>()
+        );
+        // The na-lopa of 8.2.7 still comes before the vowel sandhi (`yogISvara`, not `yogiISvara`).
+        assert_eq!(
+            derived_forms(
+                "(sup (:samasa Tatpurusha (:sup (:prAtipadika yogin) puM zazWI eka) \
+                 (:sup (:prAtipadika ISvara) puM praTamA eka)) puM praTamA eka)"
+            ),
+            vec!["yogISvaraH"]
+        );
+        // `(:samasa ...)` also takes the `(stri true)` option and nests in a samasa.
+        assert!(derived_forms(&format!("(stri {})", samasa)).contains(&"rAjapuruzA".to_string()));
+        assert_eq!(
+            derived_forms(&format!(
+                "(samasa Tatpurusha (:sup {} puM zazWI eka) (:sup (:prAtipadika putra) puM praTamA eka))",
+                samasa
+            )),
+            vec!["rAjapuruzaputra"]
+        );
+    }
+
+    #[test]
     fn stri_keeps_a_krdanta_that_gets_no_stri_pratyaya() {
         // `uKAsras` takes no strI-pratyaya (4.1.6.2). Chaining it into `sup` must still give
         // `uKAsrat` (8.2.72), which needs the dhatu `sransu~\\`, not `uKAsraH`.
@@ -2801,20 +2840,19 @@ mod tests {
     }
 
     #[test]
-    fn prefix_and_upasarga_are_aliases_and_accumulate() {
+    fn upasarga_options_accumulate() {
         let prefixes = |input: &str| {
             let d = dhatu(input).unwrap();
             d.prefixes().to_vec()
         };
         let want = vec!["pra".to_string(), "upa".to_string()];
-        assert_eq!(prefixes("(:dhatu (BU BvAdi) (prefix pra upa))"), want);
         assert_eq!(prefixes("(:dhatu (BU BvAdi) (upasarga pra upa))"), want);
         assert_eq!(
-            prefixes("(:dhatu (BU BvAdi) (prefix pra) (upasarga upa))"),
+            prefixes("(:dhatu (BU BvAdi) (upasarga pra) (upasarga upa))"),
             want
         );
         assert_eq!(
-            prefixes("(:nAmaDAtu putra kyac (prefix pra))"),
+            prefixes("(:nAmaDAtu putra kyac (upasarga pra))"),
             vec!["pra".to_string()]
         );
     }
@@ -2826,6 +2864,8 @@ mod tests {
             "(:dhatu (BU BvAdi) sanadi(san))",
             "(:dhatu (BU BvAdi) prefixes(pra))",
             "(:dhatu (BU BvAdi) (prefixes pra))",
+            "(:dhatu (BU BvAdi) (prefix pra))",
+            "(:nAmaDAtu putra kyac (prefix pra))",
         ] {
             assert!(dhatu(input).is_err(), "{}", input);
         }

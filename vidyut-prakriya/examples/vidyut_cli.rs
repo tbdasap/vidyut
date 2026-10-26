@@ -257,7 +257,7 @@ const EXAMPLES: &[Example] = &[
     Example {
         head: "tiN",
         description: "A dhatu with prefixes",
-        expr: "(tiN (:dhatu (BU BvAdi) (prefix pra)) (la~w kartari Prathama eka))",
+        expr: "(tiN (:dhatu (BU BvAdi) (upasarga pra)) (la~w kartari Prathama eka))",
     },
     Example {
         head: "tiN",

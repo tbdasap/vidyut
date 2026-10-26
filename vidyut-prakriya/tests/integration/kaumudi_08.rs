@@ -475,7 +475,18 @@ fn skip_sk_266() {}
 
 #[test]
 fn sk_267() {
-    let bahu_shreyasii = bahuvrihi("bahu", "SreyasI");
+    // SreyasI is the feminine of `Sreyas`, which is `praSasya` + `Iyasun` (5.3.60). Derive each step
+    // instead of writing the final stem.
+    let v = vidyut_prakriya::Vyakarana::new();
+    let shreyas = taddhitanta("praSasya", T::Iyasun).with_require("Sreyas");
+    let stems: Vec<_> = v
+        .derive_stryantas(&Pratipadika::from(&shreyas))
+        .iter()
+        .map(|p| p.text())
+        .collect();
+    assert_eq!(stems, vec!["SreyasI"]);
+
+    let bahu_shreyasii = bahuvrihi("bahu", nyap(&stems[0]));
     assert_has_sup_ss(&bahu_shreyasii, Pum, &["bahuSreyasi"]);
     assert_has_sup_2p(&bahu_shreyasii, Pum, &["bahuSreyasIn"]);
 }
@@ -485,7 +496,7 @@ fn skip_sk_268() {}
 
 #[test]
 fn sk_269() {
-    let bahu_shreyasii = bahuvrihi("bahu", "SreyasI");
+    let bahu_shreyasii = bahuvrihi("bahu", nyap("SreyasI"));
     assert_has_sup_4s(&bahu_shreyasii, Pum, &["bahuSreyasyE"]);
     assert_has_sup_6s(&bahu_shreyasii, Pum, &["bahuSreyasyAH"]);
     assert_has_sup_6p(&bahu_shreyasii, Pum, &["bahuSreyasInAm"]);
@@ -493,7 +504,7 @@ fn sk_269() {
 
 #[test]
 fn sk_270() {
-    let bahu_shreyasii = bahuvrihi("bahu", "SreyasI");
+    let bahu_shreyasii = bahuvrihi("bahu", nyap("SreyasI"));
     let ati_lakshmii = bahuvrihi("ati", "lakzmI");
     assert_has_sup_7s(&bahu_shreyasii, Pum, &["bahuSreyasyAm"]);
     assert_has_sup_1s(&ati_lakshmii, Pum, &["atilakzmIH"]);
