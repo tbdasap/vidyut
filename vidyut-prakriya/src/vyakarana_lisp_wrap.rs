@@ -1528,7 +1528,7 @@ impl<'a> LispEvaluator<'a> {
             })
         });
 
-        let steps = p
+        let all_steps: Vec<Step> = p
             .history()
             .iter()
             .map(|step| {
@@ -1547,7 +1547,38 @@ impl<'a> LispEvaluator<'a> {
                 }
             })
             .collect();
-        Derivation { text, steps, base }
+
+        // A base that the library derived in isolation (a samasa) is part of this history. Show it
+        // apart, as a base.
+        let split = match (&base, p.base_ends().last()) {
+            (None, Some(&n)) if n > 0 && n < all_steps.len() => Some(n),
+            _ => None,
+        };
+        if let Some(n) = split {
+            let mut base_steps = all_steps;
+            let steps = base_steps.split_off(n);
+            let base_text = base_steps
+                .iter()
+                .rev()
+                .find(|s| !s.is_debug && !s.terms.is_empty())
+                .map(|s| s.terms.join(" + "))
+                .unwrap_or_default();
+            let base = Derivation {
+                text: base_text,
+                steps: base_steps,
+                base: None,
+            };
+            return Derivation {
+                text,
+                steps,
+                base: Some(Box::new(base)),
+            };
+        }
+        Derivation {
+            text,
+            steps: all_steps,
+            base,
+        }
     }
 
     fn derivations(&self, prakriyas: &[Prakriya]) -> Vec<Derivation> {
@@ -2429,6 +2460,36 @@ mod tests {
             .map(|p| p.text())
             .collect();
         assert_eq!(texts, vec!["narayA"]);
+    }
+
+    #[test]
+    fn history_shows_the_derivation_of_a_samasa_base() {
+        let derivations = |expr: &str| -> Vec<Derivation> {
+            let r = lisp().evaluate_str(expr).unwrap();
+            let SectionBody::Derivations(ds) = &r.blocks[0].sections[0].body else {
+                panic!("expected derivations");
+            };
+            ds.clone()
+        };
+        let ds = derivations(
+            "(sup (:samasa Tatpurusha (:sup (:prAtipadika rAjan) puM zazWI eka) \
+             (:sup (:prAtipadika puruza) puM praTamA eka)) puM praTamA eka)",
+        );
+        let d = ds.iter().find(|d| d.text == "rAjapuruzaH").expect("derived");
+        let base = d.base.as_ref().expect("has a base");
+        // The samasa rule is in the base, and the sup of the whole word is after it.
+        let codes = |d: &Derivation| d.steps.iter().map(|s| s.code.clone()).collect::<Vec<_>>();
+        assert!(codes(base).contains(&"2.2.8".to_string()), "{:?}", codes(base));
+        assert_eq!(base.text, "rAjan + puruza");
+        assert!(d.steps.iter().any(|s| s.terms.last().map_or(false, |t| t == "su~")));
+        assert!(!codes(d).contains(&"2.2.8".to_string()));
+
+        // A plain samasa has no base.
+        let ds = derivations(
+            "(samasa Tatpurusha (:sup (:prAtipadika rAjan) puM zazWI eka) \
+             (:sup (:prAtipadika puruza) puM praTamA eka))",
+        );
+        assert!(ds.iter().all(|d| d.base.is_none()));
     }
 
     #[test]

@@ -492,7 +492,9 @@ them and every result is printed:
 
 `(:samasa SAMASA_TYPE SUP SUP+ [(stri true)])` is a samāsa used as a pratipādika, with the same
 arguments as `samasa`. Like `:krdanta` and `:taddhitanta`, it is a base that another derivation
-completes, so tripadi runs once, on the final word, rather than on the samāsa alone:
+completes, so tripadi runs once, on the final word, rather than on the samāsa alone. The history
+shows the samāsa's own derivation first, then a `base derived` line, then the derivation of the
+final word:
 
 | Expression | Forms |
 |---|---|

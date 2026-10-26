@@ -258,6 +258,9 @@ pub struct Prakriya {
     was_vetoed: bool,
     /// Whether rules may currently change settled pairs. See `allowing_settled_changes`.
     settled_exempt: bool,
+    /// The indexes in `history` where a base that was derived in isolation ends (see
+    /// `mark_base_end`).
+    base_ends: Vec<usize>,
 }
 
 /// Public API
@@ -290,6 +293,12 @@ impl Prakriya {
     /// an empty `Vec`.
     pub fn history(&self) -> &[Step] {
         &self.history
+    }
+
+    /// (unstable) Returns the indexes in `history()` where a base that was derived in isolation
+    /// ends. The steps before such an index derive the base, and the steps after it use the base.
+    pub fn base_ends(&self) -> &[usize] {
+        &self.base_ends
     }
 
     /// (experimental) Returns the semantic condition (artha) under which this derivation was
@@ -342,6 +351,7 @@ impl Prakriya {
             has_siddha: false,
             was_vetoed: false,
             settled_exempt: false,
+            base_ends: Vec::new(),
         }
     }
 
@@ -743,6 +753,7 @@ impl Prakriya {
             has_siddha: false,
             was_vetoed: false,
             settled_exempt: false,
+            base_ends: Vec::new(),
         }
     }
 
@@ -752,6 +763,13 @@ impl Prakriya {
     /// `adopt_choices` is set, this prakriya also takes over the base's artha and its decisions
     /// about optional rules. That is correct only if the base was created with `fork_for_base`,
     /// so its decisions extend this prakriya's own.
+    /// Records that the steps so far derive a base, so that a caller can show them apart.
+    pub(crate) fn mark_base_end(&mut self) {
+        if !self.history.is_empty() {
+            self.base_ends.push(self.history.len());
+        }
+    }
+
     /// The tags that say what type of samasa a prakriya is.
     const SAMASA_TYPE_TAGS: EnumSet<PrakriyaTag> = enum_set!(
         PrakriyaTag::Karmadharaya
@@ -779,6 +797,9 @@ impl Prakriya {
             self.rule_choices = base.rule_choices;
             self.artha = base.artha;
         }
+        let offset = self.history.len();
+        self.base_ends
+            .extend(base.base_ends.iter().map(|i| i + offset));
         self.history.extend(base.history);
         // The type of a samasa is a fact about the whole word, so the derivation that completes
         // it must still see it (for example, 1.4.3.1 for `bahuSreyasI`).

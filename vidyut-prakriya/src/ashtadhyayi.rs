@@ -375,17 +375,29 @@ fn prepare_pratipadika_inner(p: &mut Prakriya, pratipadika: &Pratipadika) -> Res
             );
             Ok(())
         })?,
-        Pratipadika::Samasa(samasa) => derive_base_in_isolation(p, |sub| {
-            use crate::args::SamasaType;
-            prepare_samasa(sub, samasa)?;
-            if samasa.samasa_type() == SamasaType::Avyayibhava {
-                samjna::run(sub);
-                samasa::run_avyaya_sup_lopa(sub);
-            }
-            samjna::try_decide_pratipadika(sub);
-            run_main_rules(sub, None, MainArgs { is_base: true, defer_sandhi: true, ..MainArgs::default() });
-            Ok(())
-        })?,
+        Pratipadika::Samasa(samasa) => {
+            derive_base_in_isolation(p, |sub| {
+                use crate::args::SamasaType;
+                prepare_samasa(sub, samasa)?;
+                if samasa.samasa_type() == SamasaType::Avyayibhava {
+                    samjna::run(sub);
+                    samasa::run_avyaya_sup_lopa(sub);
+                }
+                samjna::try_decide_pratipadika(sub);
+                run_main_rules(
+                    sub,
+                    None,
+                    MainArgs {
+                        is_base: true,
+                        defer_sandhi: true,
+                        ..MainArgs::default()
+                    },
+                );
+                Ok(())
+            })?;
+            p.mark_base_end();
+        }
+
     }
 
     samjna::try_decide_pratipadika(p);
