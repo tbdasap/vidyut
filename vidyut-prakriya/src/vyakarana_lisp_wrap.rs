@@ -1182,21 +1182,35 @@ impl<'a> LispEvaluator<'a> {
                     // and use its text as a stem that is marked as already ending in a nyAp-pratyaya.
                     let v = self.v;
                     let mut forms: Vec<String> = Vec::new();
+                    let mut stems: Vec<Pratipadika> = Vec::new();
                     for base in self.eval_pratipadika(base)? {
+                        // A krdanta that gets no strI-pratyaya (e.g. `uKAsras`) is already a
+                        // feminine stem. Keep it as a krdanta: its dhatu is still needed by later
+                        // rules, such as 8.2.72 in `uKAsrat`.
+                        let own_texts: Vec<String> = match &base {
+                            Pratipadika::Krdanta(k) => {
+                                v.derive_krdantas(k).iter().map(|p| p.text()).collect()
+                            }
+                            _ => Vec::new(),
+                        };
+                        let mut keeps_base = false;
                         for p in v.derive_stryantas(&base) {
                             let text = p.text();
-                            if !forms.contains(&text) {
+                            if own_texts.contains(&text) {
+                                keeps_base = true;
+                            } else if !forms.contains(&text) {
                                 forms.push(text.clone());
                                 // Keep the whole derivation (the base's and the stri-pratyaya's)
                                 // so that it is shown as this stem's base.
-                                self.bases.borrow_mut().push((text, p));
+                                self.bases.borrow_mut().push((text.clone(), p));
+                                stems.push(Pratipadika::nyap(slp1(&text)?));
                             }
                         }
+                        if keeps_base {
+                            stems.push(base);
+                        }
                     }
-                    forms
-                        .iter()
-                        .map(|f| Ok(Pratipadika::nyap(slp1(f)?)))
-                        .collect()
+                    Ok(stems)
                 }
                 _ => Err("expected `(:stri PRATIPADIKA)`".to_string()),
             },
@@ -2413,6 +2427,33 @@ mod tests {
     }
 
     #[test]
+    fn stri_keeps_a_krdanta_that_gets_no_stri_pratyaya() {
+        // `uKAsras` takes no strI-pratyaya (4.1.6.2). Chaining it into `sup` must still give
+        // `uKAsrat` (8.2.72), which needs the dhatu `sransu~\\`, not `uKAsraH`.
+        let v = lisp().vyakarana();
+        let forms = |expr: &str| -> Vec<String> {
+            let args = lisp().eval_sup(&parse(expr).unwrap(), false).unwrap();
+            let mut out: Vec<String> = args
+                .iter()
+                .flat_map(|a| v.derive_subantas(a))
+                .map(|p| p.text())
+                .collect();
+            out.sort();
+            out.dedup();
+            out
+        };
+        let direct = forms(
+            "(sup (:krdanta (:dhatu (sransu~\\ BvAdi)) kvi~p (upapada uKA)) strI praTamA eka)",
+        );
+        let chained = forms(
+            "(sup (:stri (:krdanta (:dhatu (sransu~\\ BvAdi)) kvi~p (upapada uKA))) strI praTamA eka)",
+        );
+        // 8.4.56 is optional at the end of an utterance.
+        assert_eq!(direct, vec!["uKAsrad", "uKAsrat"]);
+        assert_eq!(chained, direct);
+    }
+
+    #[test]
     fn sup_accepts_numeric_vibhakti() {
         let names = [
             "praTamA", "dvitIyA", "tftIyA", "caturTI", "paYcamI", "zazWI", "saptamI",
@@ -3181,5 +3222,14 @@ mod tests {
             .unwrap();
         assert!(r.blocks.is_empty());
         assert_eq!(r.warnings.len(), 1);
+    }
+
+    //Todo(sriramg):  This has to be moved to its own unit-Test in the integration dir
+    #[test]
+    fn evaluate_test_expression() {
+        let mut forms =
+            derived_forms("(stri (:krdanta  (:dhatu (ancu~ BvAdi) (upasarga ud)) kvin)) ");
+        forms.sort();
+        assert_eq!(forms, vec!["udIcI"]);
     }
 }

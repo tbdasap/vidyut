@@ -10,7 +10,7 @@
 //! see the `angasya` module.
 
 use crate::ac_sandhi;
-use crate::args::Agama as A;
+use crate::args::{Agama as A, Upasarga};
 use crate::args::Aupadeshika as Au;
 use crate::args::BaseKrt as K;
 use crate::args::Lakara::*;
@@ -1143,6 +1143,9 @@ fn try_bhasya_for_index(p: &mut Prakriya, i: usize) -> Option<()> {
             p.set(i_start, |t| t.set_antya("u"));
         }
         p.run_at("6.4.138", i_end, |t| t.set_adi(""));
+        if p.has(i_start, |t| t.is_any_upasarga(&[Upasarga::ud])) {
+            p.run_at("6.4.139", i_end, |t| t.set_text("Ic"));
+        }
     } else if bha.has_antya('n') {
         let mut block_lopa = false;
         if taddhita {

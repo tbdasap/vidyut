@@ -260,6 +260,31 @@ fn sutra_4_1_6() {
     assert_has_stri(&yajat, &["yajantI"]);
 }
 
+// Vartikka test for . allow for ancu~
+#[test]
+fn sutra_4_1_6_2() {
+    let udichi = create_krdanta("udac", &["ud"], &d("ancu~", Bhvadi), Krt::kvin);
+    assert_has_stri(udichi, &["udIcI"]);
+}
+
+//               But not for sansru
+#[test]
+fn sutra_4_1_6_2_after_the_stri_step() {
+    let v = vidyut_prakriya::Vyakarana::new();
+    let ukasras = create_upapada_krdanta("uKAsras", "uKA", &[], &d("sransu~\\", Bhvadi), Krt::kvip);
+
+    // The stri step adds no pratyaya, so the stem is still `uKAsras`.
+    let stems: Vec<_> = v
+        .derive_stryantas(&Pratipadika::from(&ukasras))
+        .iter()
+        .map(|p| p.text())
+        .collect();
+    assert_eq!(stems, vec!["uKAsras"]);
+
+    // A krdanta that is already a feminine stem still gets 8.2.72 in `uKAsrat`.
+    assert_has_sup_1s(&ukasras, Stri, &["uKAsrat"]);
+}
+
 #[test]
 fn sutra_4_1_7() {
     assert_has_stri("DIvan", &["DIvarI"]);

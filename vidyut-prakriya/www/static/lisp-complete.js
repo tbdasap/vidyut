@@ -32,7 +32,7 @@ const NAMA_OPTIONS = ['sanadi', 'prefix', 'upasarga'];
 // The upasargas (for `(prefix ...)`).
 export const UPASARGAS = [
     'pra', 'parA', 'apa', 'sam', 'anu', 'ava', 'nis', 'nir', 'dus', 'dur', 'vi', 'A', 'ni',
-    'aDi', 'api', 'ati', 'su', 'ut', 'aBi', 'prati', 'pari', 'upa',
+    'aDi', 'api', 'ati', 'su', 'ud', 'aBi', 'prati', 'pari', 'upa',
 ];
 
 // The most candidates that the pop-up shows.

@@ -40,7 +40,12 @@ struct StriPrakriya<'a> {
 
 impl<'a> StriPrakriya<'a> {
     fn new(p: &'a mut Prakriya) -> Option<Self> {
-        let i_prati = p.find_last_where(|t| t.is_pratipadika() || t.is_taddhita() || t.is_krt())?;
+        let mut i_prati = p.find_last_where(|t| t.is_pratipadika() || t.is_taddhita() || t.is_krt())?;
+        if p.has(i_prati, |t| t.is_krt() && t.is_empty()) {
+            // One of kvin or kvip which become empty. So
+            // takes the previous term.
+            i_prati = i_prati - 1;
+        }
         Some(Self {
             p,
             done: false,
@@ -354,11 +359,15 @@ fn run_stri_pratyaya(p: &mut Prakriya) -> Option<()> {
         // kartrI, daRqinI, ...
         sp.try_add("4.1.5", NIp);
     } else if last.has_tag_in(&[T::udit, T::fdit, T::xdit]) {
-        if last.is_dhatu() {
+        if last.is_dhatu() && !last.has_u("ancu~") {
             sp.block(Varttika("4.1.6.1"));
         } else {
-            // BavatI, pacantI, ...
-            sp.try_add("4.1.6", NIp);
+            if last.has_u("ancu~") {
+                sp.try_add(Varttika("4.1.6.1"), NIp);
+            } else {
+                // BavatI, pacantI, ...
+                sp.try_add("4.1.6", NIp);
+            }
         }
     }
 
