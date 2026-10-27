@@ -8,6 +8,10 @@ import {
   ganaAndAntargana,
   matchingParen,
   parenSegments,
+  depthAt,
+  newlineWithIndent,
+  closeParenIndent,
+  formatLisp,
 } from "../../www/static/lisp-complete.js";
 
 const dhatus = [
@@ -126,8 +130,8 @@ describe("dhatu pickers", () => {
   });
 
   it("completes the members of a :samasa base like those of samasa", () => {
-    expect(labels(at("(sup (:samasa "))).toContain("tatpuruza");
-    expect(labels(at("(sup (:samasa tatpuruza ("))).toEqual([":sup", "stri"]);
+    expect(labels(at("(sup (:samAsa "))).toContain("tatpuruza");
+    expect(labels(at("(sup (:samAsa tatpuruza ("))).toEqual([":sup", "stri"]);
   });
 
   it("ranks exact, then prefix, then substring", () => {
@@ -144,7 +148,7 @@ describe("grammar slots", () => {
   it("offers only pratipadika heads after (:nAmaDAtu", () => {
     const r = at("(tiN (:nAmaDAtu ");
     expect(r.slot.kind).toBe("prati-expr");
-    expect(labels(r)).toEqual([":prAtipadika", ":avyaya", ":nyAp", ":krdanta", ":taddhitanta", ":samasa", ":stri"]);
+    expect(labels(r)).toEqual([":prAtipadika", ":avyaya", ":nyAp", ":krdanta", ":taddhitanta", ":samAsa", ":stri"]);
     expect(r.items.every((i) => !i.label.includes("dhatu"))).toBe(true);
   });
 
@@ -185,7 +189,7 @@ describe("grammar slots", () => {
 
   it("offers the commands at the top and inside an open parenthesis", () => {
     expect(labels(at("(")).includes("tiN")).toBe(true);
-    expect(labels(at("(s"))).toEqual(["sup", "samasa", "stri"]);
+    expect(labels(at("(s"))).toEqual(["sup", "samAsa", "strI"]);
   });
 
   it("offers option heads in the option positions", () => {
@@ -312,5 +316,70 @@ describe("suggestion kinds", () => {
     const d = suggest("(tiN aSa", 8, data);
     expect(d.items[0].kind).toBe("dhatu");
     expect(d.items[0].label).toBe("aSa~");
+  });
+});
+
+describe("indenting", () => {
+  it("counts the open lists", () => {
+    expect(depthAt("", 0)).toBe(0);
+    expect(depthAt("(sup (:prAtipadika rAma", 23)).toBe(2);
+    expect(depthAt("(a (b) c", 8)).toBe(1);
+    expect(depthAt("(a))", 4)).toBe(0);
+  });
+
+  it("indents a new line by two spaces per open list", () => {
+    const text = "(sup (:samAsa tatpuruza";
+    const out = newlineWithIndent(text, text.length);
+    expect(out.text).toBe(text + "\n    ");
+    expect(out.cursor).toBe(out.text.length);
+    expect(newlineWithIndent("abc", 3).text).toBe("abc\n");
+  });
+
+  it("splits a line in the middle and replaces a selection", () => {
+    expect(newlineWithIndent("(a (b c))", 6)).toEqual({ text: "(a (b \n    c))", cursor: 11 });
+    expect(newlineWithIndent("(a XX b)", 3, 5)).toEqual({ text: "(a \n   b)", cursor: 6 });
+  });
+
+  it("lines up a ) at the start of a line with its (", () => {
+    const text = "(sup\n  (a\n    ";
+    const fix = closeParenIndent(text, text.length);
+    expect(fix).toEqual({ start: text.length - 4, end: text.length, replacement: "  )" });
+    expect(closeParenIndent("(a b", 4)).toBeNull();
+    expect(closeParenIndent(")", 0)).toBeNull();
+  });
+});
+
+describe("formatLisp", () => {
+  it("keeps a short expression on one line and normalises spaces", () => {
+    expect(formatLisp("(sup  (:prAtipadika rAma)\n puM  tftIyA eka)")).toBe(
+      "(sup (:prAtipadika rAma) puM tftIyA eka)",
+    );
+  });
+
+  it("breaks a long expression by nesting", () => {
+    const text =
+      "(sup (:samAsa tatpuruza (:sup (:prAtipadika yogin) puM zazWI eka) (:sup (:prAtipadika ISvara) puM praTamA eka)) puM praTamA eka)";
+    expect(formatLisp(text)).toBe(
+      [
+        "(sup",
+        "  (:samAsa tatpuruza",
+        "    (:sup (:prAtipadika yogin) puM zazWI eka)",
+        "    (:sup (:prAtipadika ISvara) puM praTamA eka))",
+        "  puM praTamA eka)",
+      ].join("\n"),
+    );
+  });
+
+  it("formats each top-level expression on its own line and is idempotent", () => {
+    const out = formatLisp("(a b)   (c d)");
+    expect(out).toBe("(a b)\n(c d)");
+    const long = "(sup (:samAsa tatpuruza (:sup (:prAtipadika yogin) puM zazWI eka) (:sup (:prAtipadika ISvara) puM praTamA eka)) puM praTamA eka)";
+    expect(formatLisp(formatLisp(long))).toBe(formatLisp(long));
+  });
+
+  it("returns null for unbalanced parentheses and empty text for empty input", () => {
+    expect(formatLisp("(a (b)")).toBeNull();
+    expect(formatLisp("a b)")).toBeNull();
+    expect(formatLisp("")).toBe("");
   });
 });

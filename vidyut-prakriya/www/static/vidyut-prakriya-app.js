@@ -18,7 +18,7 @@
  *   hacky way if that fixes the problem.
  */
 
-import { suggest, applySuggestion, caretPosition, parenSegments } from "./lisp-complete.js";
+import { suggest, applySuggestion, caretPosition, parenSegments, newlineWithIndent, closeParenIndent, formatLisp } from "./lisp-complete.js";
 import { initWasm, Krt, Unadi, Gana, Vidyut, Lakara, Prayoga, Purusha, Vacana, DhatuPada, Sanadi, Linga, Vibhakti, Antargana } from "./vidyut-prakriya.js";
 
 // ===================================================
@@ -275,6 +275,7 @@ const App = () => ({
     // The caret of the expression editor. Used to highlight the parenthesis that matches the one
     // next to the caret.
     lispCaret: 0,
+    lispFormatError: '',
     // Values for the enum-valued slots (see `Vidyut.lispCompletions`).
     lispCompletions: null,
 
@@ -461,14 +462,18 @@ const App = () => ({
         });
     },
 
-    // Returns the label or detail of a suggestion for display: in Devanagari if that script is
-    // chosen, otherwise in SLP1. Keywords such as `:dhatu` and `tiN` are always as typed. What a
-    // suggestion inserts is SLP1 in every case.
-    lispShow(text, item) {
-        if (!text || this.script !== 'devanagari' || item.kind === 'head') {
+    // Writes expression text (a suggestion's label, detail or insert) in the chosen script: in
+    // Devanagari if that script is chosen, otherwise as it is, in SLP1. Parentheses, colons and
+    // spaces stay, and so do `true` and `false`, which are not Sanskrit. `lispToSlp1` reverses
+    // this when the expression is evaluated.
+    lispShow(text) {
+        if (!text || this.script !== 'devanagari') {
             return text;
         }
-        return this.deva(text);
+        return text
+            .split(/([\s():]+)/)
+            .map((word, i) => (i % 2 === 1 || word === 'true' || word === 'false' ? word : this.deva(word)))
+            .join('');
     },
 
     // The text of the expression editor in pieces, so that a matching pair of parentheses can be
@@ -528,6 +533,24 @@ const App = () => ({
             this.lispUpdateSuggest(textarea);
             return;
         }
+        const plain = !event.ctrlKey && !event.metaKey && !event.altKey && !event.isComposing;
+        const accepting = s.open && s.items.length;
+        if (plain && event.key === 'Enter' && !accepting) {
+            // Indent the new line by the depth of nesting.
+            event.preventDefault();
+            const out = newlineWithIndent(textarea.value, textarea.selectionStart, textarea.selectionEnd);
+            this.lispEdit(textarea, textarea.selectionStart, textarea.selectionEnd, out.text.slice(textarea.selectionStart, out.cursor));
+            return;
+        }
+        if (plain && event.key === ')' && textarea.selectionStart === textarea.selectionEnd) {
+            // A `)` at the start of a line lines up with its `(`.
+            const fix = closeParenIndent(textarea.value, textarea.selectionStart);
+            if (fix) {
+                event.preventDefault();
+                this.lispEdit(textarea, fix.start, fix.end, fix.replacement);
+                return;
+            }
+        }
         if (!s.open || event.ctrlKey || event.metaKey || event.altKey) {
             return;
         }
@@ -546,6 +569,31 @@ const App = () => ({
         }
     },
 
+    // Lays out the whole expression. Text with unbalanced parentheses is left as it is.
+    lispFormat() {
+        const textarea = this.$refs.lispEditor;
+        const out = formatLisp(textarea.value);
+        if (out === null) {
+            this.lispFormatError = 'Cannot format: the parentheses do not balance.';
+            return;
+        }
+        this.lispFormatError = '';
+        if (out !== textarea.value) {
+            this.lispEdit(textarea, 0, textarea.value.length, out);
+        }
+    },
+
+    // Replaces `[start, end)` of the editor with `text`. This goes through the browser's editing
+    // command when possible, so that undo still works.
+    lispEdit(textarea, start, end, text) {
+        textarea.focus();
+        textarea.setSelectionRange(start, end);
+        if (!document.execCommand('insertText', false, text)) {
+            textarea.setRangeText(text, start, end, 'end');
+            textarea.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+    },
+
     // Inserts the `index`-th suggestion. The text area keeps the focus.
     lispAccept(textarea, index) {
         const item = this.lispSuggest.items[index];
@@ -553,7 +601,12 @@ const App = () => ({
         if (!item || !result) {
             return;
         }
-        const out = applySuggestion(textarea.value, result, item);
+        // What is inserted follows the script, as what is shown does.
+        const shown = { ...item, insert: this.lispShow(item.insert) };
+        if (item.afterClose) {
+            shown.afterClose = this.lispShow(item.afterClose);
+        }
+        const out = applySuggestion(textarea.value, result, shown);
         this.lispInput = out.text;
         textarea.value = out.text;
         textarea.setSelectionRange(out.cursor, out.cursor);

@@ -461,8 +461,8 @@
             :class="i === lispSuggest.active ? 'bg-sky-100' : 'hover:bg-slate-50'"
             @click="lispAccept($refs.lispEditor, i)"
             @mouseenter="lispSuggest.active = i">
-            <span class="font-mono font-bold" x-text="lispShow(item.label, item)"></span>
-            <span class="text-slate-500 text-sm" x-show="item.detail" x-text="lispShow(item.detail, item)"></span>
+            <span class="font-mono font-bold" x-text="lispShow(item.label)"></span>
+            <span class="text-slate-500 text-sm" x-show="item.detail" x-text="lispShow(item.detail)"></span>
           </div>
         </template>
         <p class="px-3 py-1 text-xs text-slate-400 border-t">
@@ -473,8 +473,11 @@
     <div class="my-2">
       <button class="bg-slate-600 text-white rounded px-4 py-2 hover:bg-slate-800 mr-2"
         @click="evaluateLisp()">Evaluate</button>
+      <button class="bg-white text-slate-700 border border-slate-300 rounded px-4 py-2 hover:bg-slate-50 mr-2"
+        @click="lispFormat()">Format</button>
       <button class="bg-white text-slate-700 border border-slate-300 rounded px-4 py-2 hover:bg-slate-50"
         @click="clearLisp()">Clear</button>
+      <span class="text-red-600 ml-2" x-show="lispFormatError" x-text="lispFormatError"></span>
     </div>
 
     <!-- Results -->

@@ -20,9 +20,9 @@ const HEAD_ALIASES = {
     ':nAmaDatu': ':nAmaDAtu',
 };
 
-const COMMANDS = ['tiN', 'krt', 'tadDita', 'sup', 'samasa', 'stri'];
+const COMMANDS = ['tiN', 'krt', 'tadDita', 'sup', 'samAsa', 'strI'];
 const DHATU_HEADS = [':dhatu', ':nAmaDAtu'];
-const PRATI_HEADS = [':prAtipadika', ':avyaya', ':nyAp', ':krdanta', ':taddhitanta', ':samasa', ':stri'];
+const PRATI_HEADS = [':prAtipadika', ':avyaya', ':nyAp', ':krdanta', ':taddhitanta', ':samAsa', ':stri'];
 const KRT_OPTIONS = ['artha', 'lakara', 'prayoga', 'upapada'];
 const TADDHITA_OPTIONS = ['artha'];
 const DHATU_OPTIONS = ['sanadi', 'upasarga', 'antargana'];
@@ -155,12 +155,12 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
                 break;
             case 'sup':
             case ':sup':
-            case 'stri':
+            case 'strI':
             case ':stri':
                 heads = pi === 1 ? PRATI_HEADS : null;
                 break;
-            case 'samasa':
-            case ':samasa':
+            case 'samAsa':
+            case ':samAsa':
                 heads = pi >= 2 ? [':sup', 'stri'] : null;
                 break;
             case ':dhatu':
@@ -201,14 +201,17 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
             return keys[i] ? { kind: 'enum', key: keys[i] } : { kind: 'none' };
         }
         case 'stri':
-            if (parentHead === 'samasa' || parentHead === ':samasa') {
+            // The `(stri true)` option of a samAsa.
+            if (parentHead === 'samAsa' || parentHead === ':samAsa') {
                 return { kind: 'words', words: ['true', 'false'] };
             }
+            return { kind: 'none' };
+        case 'strI':
             return i === 1 ? { kind: 'prati-expr', heads: PRATI_HEADS } : { kind: 'none' };
         case ':stri':
             return i === 1 ? { kind: 'prati-expr', heads: PRATI_HEADS } : { kind: 'none' };
-        case 'samasa':
-        case ':samasa':
+        case 'samAsa':
+        case ':samAsa':
             if (i === 1) return { kind: 'enum', key: 'samasaTypes' };
             return { kind: 'heads', heads: [':sup', 'stri'], atHead: false };
         case ':dhatu':
@@ -450,6 +453,145 @@ export function applySuggestion(text, result, item) {
         insert += ' ';
     }
     return { text: before + insert + after, cursor: (before + insert).length };
+}
+
+// The width of one level of nesting when the editor indents a line.
+export const INDENT = '  ';
+
+/** Returns the number of lists that are open (not yet closed by `)`) before `pos`. */
+export function depthAt(text, pos) {
+    let depth = 0;
+    for (let i = 0; i < pos && i < text.length; i++) {
+        if (text[i] === '(') {
+            depth++;
+        } else if (text[i] === ')' && depth > 0) {
+            depth--;
+        }
+    }
+    return depth;
+}
+
+/**
+ * Replaces the selection `[start, end)` with a newline and the indent for the new line: two
+ * spaces for each list that is open at that point.
+ *
+ * Returns `{ text, cursor }`.
+ */
+export function newlineWithIndent(text, start, end = start) {
+    const insert = '\n' + INDENT.repeat(depthAt(text, start));
+    return { text: text.slice(0, start) + insert + text.slice(end), cursor: start + insert.length };
+}
+
+/**
+ * Handles typing `)` at `cursor`. If only spaces come before the cursor on its line, the line is
+ * re-indented to the level of the list that the `)` closes, so that the `)` lines up with that
+ * list's `(`.
+ *
+ * Returns `{ start, end, replacement }` (replace `[start, end)` with `replacement`) or null if the
+ * `)` is not at the start of a line and needs no special handling.
+ */
+export function closeParenIndent(text, cursor) {
+    const lineStart = text.lastIndexOf('\n', cursor - 1) + 1;
+    if (!/^[ \t]*$/.test(text.slice(lineStart, cursor))) {
+        return null;
+    }
+    const depth = depthAt(text, cursor);
+    if (depth === 0) {
+        return null;
+    }
+    return { start: lineStart, end: cursor, replacement: INDENT.repeat(depth - 1) + ')' };
+}
+
+// The line width that `formatLisp` breaks lines at.
+export const FORMAT_WIDTH = 72;
+
+// Parses `text` into a list of nodes: an atom is a string, a list is an array. Returns null if
+// the parentheses do not balance.
+function parseNodes(text) {
+    const root = [];
+    const stack = [root];
+    let tok = '';
+    const flush = () => {
+        if (tok) {
+            stack[stack.length - 1].push(tok);
+        }
+        tok = '';
+    };
+    for (const c of text) {
+        if (c === '(') {
+            flush();
+            const list = [];
+            stack[stack.length - 1].push(list);
+            stack.push(list);
+        } else if (c === ')') {
+            flush();
+            if (stack.length === 1) {
+                return null;
+            }
+            stack.pop();
+        } else if (isSpace(c)) {
+            flush();
+        } else {
+            tok += c;
+        }
+    }
+    flush();
+    return stack.length === 1 ? root : null;
+}
+
+function flatten(node) {
+    return Array.isArray(node) ? '(' + node.map(flatten).join(' ') + ')' : node;
+}
+
+function layout(node, indent, width) {
+    const flat = flatten(node);
+    if (!Array.isArray(node) || indent + flat.length <= width) {
+        return flat;
+    }
+    const pad = ' '.repeat(indent + INDENT.length);
+    const lines = [];
+    let i = 0;
+    let first = '(';
+    if (typeof node[0] === 'string') {
+        // The head and the atoms that directly follow it stay on the first line.
+        let j = 0;
+        while (j < node.length && typeof node[j] === 'string') {
+            j++;
+        }
+        first += node.slice(0, j).join(' ');
+        i = j;
+    } else if (node.length) {
+        first += layout(node[0], indent + 1, width);
+        i = 1;
+    }
+    lines.push(first);
+    while (i < node.length) {
+        if (typeof node[i] === 'string') {
+            // A run of atoms shares a line.
+            let j = i;
+            while (j < node.length && typeof node[j] === 'string') {
+                j++;
+            }
+            lines.push(pad + node.slice(i, j).join(' '));
+            i = j;
+        } else {
+            lines.push(pad + layout(node[i], indent + INDENT.length, width));
+            i++;
+        }
+    }
+    return lines.join('\n') + ')';
+}
+
+/**
+ * Lays out the expression(s) in `text`: a list that fits within `width` columns stays on one
+ * line; a longer one keeps its head on the first line, and each of its sublists goes on its own
+ * line, indented by two spaces. Each top-level expression starts a new line.
+ *
+ * Returns null if the parentheses do not balance, so the caller can leave the text alone.
+ */
+export function formatLisp(text, width = FORMAT_WIDTH) {
+    const nodes = parseNodes(text);
+    return nodes ? nodes.map((n) => layout(n, 0, width)).join('\n') : null;
 }
 
 /**
