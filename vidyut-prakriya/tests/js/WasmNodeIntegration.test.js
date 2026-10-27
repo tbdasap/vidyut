@@ -173,7 +173,7 @@ describe("Lisp expressions", () => {
 
   it("attaches the derivation of a base", () => {
     const r = vidyut.evaluateLisp(
-      "(tadDita (:prAtipadika (krt (:DAtu (dfha~ BvAdi)) kta)) izWan)"
+      "(tadDita (:prAtipadika (kft (:DAtu (dfha~ BvAdi)) kta)) izWan)"
     );
     const d = section(r).derivations.find((x) => x.text === "dfhitizWa");
     expect(d.base.text).toBe("dfhita");

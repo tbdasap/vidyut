@@ -20,7 +20,7 @@
 //! In debug mode, prakriyas will also include debug information. To exclude this debug
 //! information, build with `--release` instead.
 //!
-//!     cargo run --example vidyut_cli -- "(krt (:DAtu (BU BvAdi)) tavya)"
+//!     cargo run --example vidyut_cli -- "(kft (:DAtu (BU BvAdi)) tavya)"
 //!
 //!     cargo run --example vidyut_cli -- \
 //!         "(tadDita (:prAtipadika upagu) aR (artha TasyaApatyam))"
@@ -270,14 +270,14 @@ const EXAMPLES: &[Example] = &[
         expr: "(tiN (:nAmaDAtu pawu Ric) (la~w kartari Prathama eka))",
     },
     Example {
-        head: "krt",
+        head: "kft",
         description: "A krdanta",
-        expr: "(krt (:DAtu (BU BvAdi)) tavya)",
+        expr: "(kft (:DAtu (BU BvAdi)) tavya)",
     },
     Example {
-        head: "krt",
+        head: "kft",
         description: "A krdanta with an artha",
-        expr: "(krt (:DAtu (qukf\\Y tanAdi)) Rvul (artha Karta))",
+        expr: "(kft (:DAtu (qukf\\Y tanAdi)) Rvul (artha Karta))",
     },
     Example {
         head: "tadDita",
@@ -330,14 +330,14 @@ const EXAMPLES: &[Example] = &[
 /// Grammar summary per head, shown by `help <head>`.
 const GRAMMARS: &[(&str, &str)] = &[
     ("tiN", "(tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]))"),
-    ("krt", "(krt DHATU KRT KRT_OPTION*)"),
+    ("kft", "(kft DHATU KRT KRT_OPTION*)"),
     ("tadDita", "(tadDita PRATIPADIKA TADDHITA TADDHITA_OPTION*)"),
     ("sup", "(sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA])"),
     ("samAsa", "(samAsa SAMASA_TYPE SUP SUP+ [(stri true)])"),
     ("strI", "(strI PRATIPADIKA)"),
 ];
 
-const HEADS: &[&str] = &["tiN", "krt", "tadDita", "sup", "samAsa", "strI"];
+const HEADS: &[&str] = &["tiN", "kft", "tadDita", "sup", "samAsa", "strI"];
 
 fn print_examples(heads: &[&str]) {
     for head in heads {
@@ -660,7 +660,7 @@ mod tests {
         let l = lisp();
         let r = eval(
             &l,
-            "(tadDita (:prAtipadika (krt (:DAtu (dfha~ BvAdi)) kta)) izWan)",
+            "(tadDita (:prAtipadika (kft (:DAtu (dfha~ BvAdi)) kta)) izWan)",
         );
         let SectionBody::Derivations(ds) = &r.blocks[0].sections[0].body else {
             panic!("expected derivations");

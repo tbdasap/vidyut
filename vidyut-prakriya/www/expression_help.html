@@ -86,7 +86,7 @@ and prints the full <em>prakriyā</em> (step-by-step derivation) for each result
 <li><a href="#expression-types">Expression types</a></li>
 <li><a href="#values-and-quoting">Values and quoting</a></li>
 <li><a href="#tin-verbs"><code>tiN</code>: verbs</a></li>
-<li><a href="#krt-kṛdantas"><code>krt</code>: kṛdantas</a></li>
+<li><a href="#kft-kṛdantas"><code>kft</code>: kṛdantas</a></li>
 <li><a href="#taddita-taddhitāntas"><code>tadDita</code>: taddhitāntas</a></li>
 <li><a href="#sup-subantas"><code>sup</code>: subantas</a></li>
 <li><a href="#samasa-compounds"><code>samAsa</code>: compounds</a></li>
@@ -119,7 +119,7 @@ shares it.</p>
 SLP1 before it is read, so this works:</p>
 <pre><code class="language-text">(sup (:prAtipadika राम) puM तृतीया ३)
 (tiN (:DAtu (भू भ्वादि)) (la~w kartari))
-(krt (:DAtu (डुकृञ् तनादि)) ण्वुल्)
+(kft (:DAtu (डुकृञ् तनादि)) ण्वुल्)
 </code></pre>
 <p>Devanagari digits <code>१</code>-<code>७</code> work as the numeric vibhakti and vacana aliases. Option names and Rust
 variant names (<code>sanAdi</code>, <code>artha</code>, <code>la~w</code>, <code>TasyaApatyam</code>) stay ASCII.</p>
@@ -153,7 +153,7 @@ let result = lisp.evaluate_str(&quot;(sup (:prAtipadika rAma) puM tftIyA eka)&qu
 </code></pre>
 <h2 id="expression-types">Expression types<a class="headerlink" href="#expression-types" title="Permanent link">¶</a></h2>
 <pre><code class="language-text">(tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]))
-(krt DHATU KRT KRT_OPTION*)
+(kft DHATU KRT KRT_OPTION*)
 (tadDita PRATIPADIKA TADDHITA TADDHITA_OPTION*)
 (sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA])
 (sup PRATIPADIKA)                        ; PRATIPADIKA is an avyaya
@@ -190,11 +190,11 @@ VIBHAKTI    := praTamA | dvitIyA | tftIyA | caturTI | paYcamI | zazWI | saptamI 
 SAMASA_TYPE := avyayIBAva | tatpuruza | karmaDAraya | dviGu | ekadeSin | bahuvrIhi
              | dvandva | samAhAradvandva
 </code></pre>
-<p>Head aliases: <code>:dhatu</code> is the same as <code>:DAtu</code>, <code>:krdanta</code> as <code>:kfdanta</code>, <code>kft</code> as <code>krt</code>,
+<p>Head aliases: <code>:dhatu</code> is the same as <code>:DAtu</code>, <code>:krdanta</code> as <code>:kfdanta</code>, <code>krt</code> as <code>kft</code>,
 <code>taddhita</code> as <code>tadDita</code>, and <code>:namadhatu</code> (or <code>:nAmaDatu</code>) as
 <code>:nAmaDAtu</code>. The option <code>sanadi</code> is the same as <code>sanAdi</code>. The pratipadika head is
 <code>:prAtipadika</code>; the older <code>:pratipadika</code> is not accepted. For example, <code>(kft (:DAtu (BU BvAdi)) tavya)</code> is
-<code>(krt (:DAtu (BU BvAdi)) tavya)</code>. In Devanagari, <code>(कृत् (:धातु (भू भ्वादि)) तव्य)</code> works through
+<code>(kft (:DAtu (BU BvAdi)) tavya)</code>. In Devanagari, <code>(कृत् (:धातु (भू भ्वादि)) तव्य)</code> works through
 the same aliases.</p>
 <p>Every option is a parenthesized list that starts with its name: <code>(name value ...)</code>. The older
 <code>name(value ...)</code> spelling is not accepted.</p>
@@ -388,8 +388,8 @@ from <code>regressions.rs</code> (<code>test_nama_dhatu_Ric</code>, <code>kaumud
 </tr>
 </tbody>
 </table>
-<h2 id="krt-kṛdantas"><code>krt</code>: kṛdantas<a class="headerlink" href="#krt-kṛdantas" title="Permanent link">¶</a></h2>
-<pre><code class="language-text">(krt DHATU KRT [(artha ..)] [(lakara ..)] [(prayoga ..)] [(upapada TEXT)])
+<h2 id="kft-kṛdantas"><code>kft</code>: kṛdantas<a class="headerlink" href="#kft-kṛdantas" title="Permanent link">¶</a></h2>
+<pre><code class="language-text">(kft DHATU KRT [(artha ..)] [(lakara ..)] [(prayoga ..)] [(upapada TEXT)])
 </code></pre>
 <p><code>KRT</code> is the SLP1 label of a kṛt pratyaya. Base kṛts are tried first, then uṇādi pratyayas.
 (Tests: <code>kashika_1_1.rs</code>, <code>kashika_3_2.rs</code>.)</p>
@@ -402,31 +402,31 @@ from <code>regressions.rs</code> (<code>test_nama_dhatu_Ric</code>, <code>kaumud
 </thead>
 <tbody>
 <tr>
-<td><a href="index.html?tab=advanced&amp;lisp=%28krt%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20tavya%29"><code>(krt (:DAtu (BU BvAdi)) tavya)</code></a></td>
+<td><a href="index.html?tab=advanced&amp;lisp=%28krt%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20tavya%29"><code>(kft (:DAtu (BU BvAdi)) tavya)</code></a></td>
 <td><code>Bavitavya</code></td>
 </tr>
 <tr>
-<td><a href="index.html?tab=advanced&amp;lisp=%28krt%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20kta%29"><code>(krt (:DAtu (BU BvAdi)) kta)</code></a></td>
+<td><a href="index.html?tab=advanced&amp;lisp=%28krt%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20kta%29"><code>(kft (:DAtu (BU BvAdi)) kta)</code></a></td>
 <td><code>BUta</code></td>
 </tr>
 <tr>
-<td><a href="index.html?tab=advanced&amp;lisp=%28krt%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20lyuw%29"><code>(krt (:DAtu (BU BvAdi)) lyuw)</code></a></td>
+<td><a href="index.html?tab=advanced&amp;lisp=%28krt%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20lyuw%29"><code>(kft (:DAtu (BU BvAdi)) lyuw)</code></a></td>
 <td><code>Bavana</code></td>
 </tr>
 <tr>
-<td><a href="index.html?tab=advanced&amp;lisp=%28krt%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20tfc%29"><code>(krt (:DAtu (qukf\Y tanAdi)) tfc)</code></a></td>
+<td><a href="index.html?tab=advanced&amp;lisp=%28krt%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20tfc%29"><code>(kft (:DAtu (qukf\Y tanAdi)) tfc)</code></a></td>
 <td><code>kartf</code></td>
 </tr>
 <tr>
-<td><a href="index.html?tab=advanced&amp;lisp=%28krt%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20Satf%20%28lakara%20la~w%29%20%28prayoga%20kartari%29%29"><code>(krt (:DAtu (BU BvAdi)) Satf (lakara la~w) (prayoga kartari))</code></a></td>
+<td><a href="index.html?tab=advanced&amp;lisp=%28krt%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20Satf%20%28lakara%20la~w%29%20%28prayoga%20kartari%29%29"><code>(kft (:DAtu (BU BvAdi)) Satf (lakara la~w) (prayoga kartari))</code></a></td>
 <td><code>Bavat</code></td>
 </tr>
 <tr>
-<td><a href="index.html?tab=advanced&amp;lisp=%28krt%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20aR%20%28upapada%20kumBa%29%29"><code>(krt (:DAtu (qukf\Y tanAdi)) aR (upapada kumBa))</code></a></td>
+<td><a href="index.html?tab=advanced&amp;lisp=%28krt%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20aR%20%28upapada%20kumBa%29%29"><code>(kft (:DAtu (qukf\Y tanAdi)) aR (upapada kumBa))</code></a></td>
 <td><code>kumBakAra</code></td>
 </tr>
 <tr>
-<td><a href="index.html?tab=advanced&amp;lisp=%28krt%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20wa%20%28upapada%20kumBa%29%29"><code>(krt (:DAtu (qukf\Y tanAdi)) wa (upapada kumBa))</code></a></td>
+<td><a href="index.html?tab=advanced&amp;lisp=%28krt%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20wa%20%28upapada%20kumBa%29%29"><code>(kft (:DAtu (qukf\Y tanAdi)) wa (upapada kumBa))</code></a></td>
 <td><code>kumBakara</code></td>
 </tr>
 </tbody>
@@ -445,19 +445,19 @@ base kṛt.</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="index.html?tab=advanced&amp;lisp=%28krt%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20uR%29"><code>(krt (:DAtu (qukf\Y tanAdi)) uR)</code></a></td>
+<td><a href="index.html?tab=advanced&amp;lisp=%28krt%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20uR%29"><code>(kft (:DAtu (qukf\Y tanAdi)) uR)</code></a></td>
 <td><code>kAru</code></td>
 </tr>
 <tr>
-<td><a href="index.html?tab=advanced&amp;lisp=%28krt%20%28%3ADAtu%20%28jIva~%20BvAdi%29%29%20radAnuk%29"><code>(krt (:DAtu (jIva~ BvAdi)) radAnuk)</code></a></td>
+<td><a href="index.html?tab=advanced&amp;lisp=%28krt%20%28%3ADAtu%20%28jIva~%20BvAdi%29%29%20radAnuk%29"><code>(kft (:DAtu (jIva~ BvAdi)) radAnuk)</code></a></td>
 <td><code>jIradAnu</code></td>
 </tr>
 <tr>
-<td><a href="index.html?tab=advanced&amp;lisp=%28krt%20%28%3ADAtu%20%28ava~%20BvAdi%29%29%20wizac%29"><code>(krt (:DAtu (ava~ BvAdi)) wizac)</code></a></td>
+<td><a href="index.html?tab=advanced&amp;lisp=%28krt%20%28%3ADAtu%20%28ava~%20BvAdi%29%29%20wizac%29"><code>(kft (:DAtu (ava~ BvAdi)) wizac)</code></a></td>
 <td><code>aviza</code></td>
 </tr>
 <tr>
-<td><a href="index.html?tab=advanced&amp;lisp=%28krt%20%28%3ADAtu%20%28maha~%20BvAdi%29%29%20wizac%29"><code>(krt (:DAtu (maha~ BvAdi)) wizac)</code></a></td>
+<td><a href="index.html?tab=advanced&amp;lisp=%28krt%20%28%3ADAtu%20%28maha~%20BvAdi%29%29%20wizac%29"><code>(kft (:DAtu (maha~ BvAdi)) wizac)</code></a></td>
 <td><code>mahiza</code></td>
 </tr>
 </tbody>
@@ -477,7 +477,7 @@ To choose the linga, vibhakti and vacana, give a full <code>(:sup ...)</code> co
 </thead>
 <tbody>
 <tr>
-<td><a href="index.html?tab=advanced&amp;lisp=%28krt%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20aR%20%28upapada%20%28%3Asup%20%28%3AprAtipadika%20kumBa%29%20puM%20dvitIyA%20eka%29%29%29"><code>(krt (:DAtu (qukf\Y tanAdi)) aR (upapada (:sup (:prAtipadika kumBa) puM dvitIyA eka)))</code></a></td>
+<td><a href="index.html?tab=advanced&amp;lisp=%28krt%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20aR%20%28upapada%20%28%3Asup%20%28%3AprAtipadika%20kumBa%29%20puM%20dvitIyA%20eka%29%29%29"><code>(kft (:DAtu (qukf\Y tanAdi)) aR (upapada (:sup (:prAtipadika kumBa) puM dvitIyA eka)))</code></a></td>
 <td><code>kumBakAra</code></td>
 </tr>
 </tbody>
@@ -834,7 +834,7 @@ nyāp-pratyaya. Each distinct feminine form becomes one base:</p>
 </table>
 <p>Only <code>sup</code> and <code>samAsa</code> were checked with this base. Use <code>strI</code> as the linga.</p>
 <p>A subanta can be a base for a kṛdanta's upapada, and for the padas of a samasa, through the
-<code>(:sup ...)</code> component (see above). It cannot be the base of a <code>krt</code> or <code>tadDita</code>, since a subanta
+<code>(:sup ...)</code> component (see above). It cannot be the base of a <code>kft</code> or <code>tadDita</code>, since a subanta
 is a finished pada.</p>
 <h3 id="how-a-base-is-derived">How a base is derived<a class="headerlink" href="#how-a-base-is-derived" title="Permanent link">¶</a></h3>
 <p>A <code>(:kfdanta ...)</code> or <code>(:tadDitAnta ...)</code> base is derived on its own before the expression that
@@ -874,7 +874,7 @@ pratyaya triggers, such as the ṭi-lopa for <code>izWan</code>, still apply to 
 </tbody>
 </table>
 <h3 id="using-a-derived-text-as-a-plain-stem">Using a derived text as a plain stem<a class="headerlink" href="#using-a-derived-text-as-a-plain-stem" title="Permanent link">¶</a></h3>
-<p><code>(:prAtipadika EXPRESSION)</code> derives any <code>tiN</code>, <code>krt</code>, <code>tadDita</code>, <code>sup</code>, <code>samAsa</code> or <code>strI</code>
+<p><code>(:prAtipadika EXPRESSION)</code> derives any <code>tiN</code>, <code>kft</code>, <code>tadDita</code>, <code>sup</code>, <code>samAsa</code> or <code>strI</code>
 expression and uses each distinct resulting text as a basic stem. This differs from <code>:kfdanta</code>
 and <code>:tadDitAnta</code>, which keep the derivation history, so later rules still see a krdanta:</p>
 <table>
@@ -890,11 +890,11 @@ and <code>:tadDitAnta</code>, which keep the derivation history, so later rules 
 <td><code>dfhitezWa</code>, <code>dfQezWa</code></td>
 </tr>
 <tr>
-<td><a href="index.html?tab=advanced&amp;lisp=%28tadDita%20%28%3AprAtipadika%20%28krt%20%28%3ADAtu%20%28dfha~%20BvAdi%29%29%20kta%29%29%20izWan%29"><code>(tadDita (:prAtipadika (krt (:DAtu (dfha~ BvAdi)) kta)) izWan)</code></a></td>
+<td><a href="index.html?tab=advanced&amp;lisp=%28tadDita%20%28%3AprAtipadika%20%28krt%20%28%3ADAtu%20%28dfha~%20BvAdi%29%29%20kta%29%29%20izWan%29"><code>(tadDita (:prAtipadika (kft (:DAtu (dfha~ BvAdi)) kta)) izWan)</code></a></td>
 <td><code>dfhitizWa</code>, <code>draQizWa</code></td>
 </tr>
 <tr>
-<td><a href="index.html?tab=advanced&amp;lisp=%28sup%20%28%3AprAtipadika%20%28krt%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20tavya%29%29%20puM%201%20eka%29"><code>(sup (:prAtipadika (krt (:DAtu (BU BvAdi)) tavya)) puM 1 eka)</code></a></td>
+<td><a href="index.html?tab=advanced&amp;lisp=%28sup%20%28%3AprAtipadika%20%28krt%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20tavya%29%29%20puM%201%20eka%29"><code>(sup (:prAtipadika (kft (:DAtu (BU BvAdi)) tavya)) puM 1 eka)</code></a></td>
 <td><code>BavitavyaH</code></td>
 </tr>
 </tbody>
@@ -924,7 +924,7 @@ line, then the derivation built on it:</p>
 <li>A <code>:nAmaDAtu</code> base must be a plain pratipadika or a <code>:kfdanta</code>. A <code>:tadDitAnta</code> base is not
   supported by the library, and the tool reports an error instead of passing it on.</li>
 <li>There is no <code>require</code> option. Results are never filtered.</li>
-<li><code>krt</code> and <code>tadDita</code> take no <code>sanAdi</code> or <code>upasarga</code> option. Put them on the <code>(:DAtu ...)</code> inside.</li>
+<li><code>kft</code> and <code>tadDita</code> take no <code>sanAdi</code> or <code>upasarga</code> option. Put them on the <code>(:DAtu ...)</code> inside.</li>
 <li><code>sup</code> needs a linga unless the base is an avyaya. In <code>samAsa</code> and nested <code>(:sup ...)</code>, the
   vibhakti and vacana are required too.</li>
 <li>A <code>samAsa</code> needs at least two padas. <code>(stri true)</code> marks the samasa as feminine.</li>

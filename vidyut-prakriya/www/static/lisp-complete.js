@@ -13,14 +13,14 @@
 const HEAD_ALIASES = {
     ':dhatu': ':DAtu',
     ':krdanta': ':kfdanta',
-    'kft': 'krt',
+    'krt': 'kft',
     'taddhita': 'tadDita',
     ':namadhatu': ':nAmaDAtu',
     ':nAmaDatu': ':nAmaDAtu',
     'sanadi': 'sanAdi',
 };
 
-const COMMANDS = ['tiN', 'krt', 'tadDita', 'sup', 'samAsa', 'strI'];
+const COMMANDS = ['tiN', 'kft', 'tadDita', 'sup', 'samAsa', 'strI'];
 const DHATU_HEADS = [':DAtu', ':nAmaDAtu'];
 const PRATI_HEADS = [':prAtipadika', ':avyaya', ':nyAp', ':kfdanta', ':tadDitAnta', ':samAsa', ':stri'];
 const KRT_OPTIONS = ['artha', 'lakara', 'prayoga', 'upapada'];
@@ -145,7 +145,7 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
             case 'tiN':
                 heads = pi === 1 ? DHATU_HEADS : null;
                 break;
-            case 'krt':
+            case 'kft':
             case ':kfdanta':
                 heads = pi === 1 ? DHATU_HEADS : pi >= 3 ? KRT_OPTIONS : null;
                 break;
@@ -184,7 +184,7 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
     switch (h) {
         case 'tiN':
             return i === 1 ? { kind: 'dhatu-expr', heads: DHATU_HEADS } : { kind: 'none' };
-        case 'krt':
+        case 'kft':
         case ':kfdanta':
             if (i === 1) return { kind: 'dhatu-expr', heads: DHATU_HEADS };
             if (i === 2) return { kind: 'enum', key: 'krts' };
@@ -234,7 +234,7 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
         case 'prayoga':
             return { kind: 'enum', key: 'prayogas' };
         case 'artha':
-            if (parentHead === 'krt' || parentHead === ':kfdanta') {
+            if (parentHead === 'kft' || parentHead === ':kfdanta') {
                 return { kind: 'enum', key: 'krtArthas' };
             }
             if (parentHead === 'tadDita' || parentHead === ':tadDitAnta') {

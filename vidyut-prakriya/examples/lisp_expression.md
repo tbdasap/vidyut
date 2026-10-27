@@ -23,7 +23,7 @@ Debug builds also print debug information. Use `--release` to leave it out.
 5. [Expression types](#expression-types)
 6. [Values and quoting](#values-and-quoting)
 7. [`tiN`: verbs](#tin-verbs)
-8. [`krt`: kṛdantas](#krt-kṛdantas)
+8. [`kft`: kṛdantas](#kft-kṛdantas)
 9. [`tadDita`: taddhitāntas](#taddita-taddhitāntas)
 10. [`sup`: subantas](#sup-subantas)
 11. [`samAsa`: compounds](#samasa-compounds)
@@ -65,7 +65,7 @@ SLP1 before it is read, so this works:
 ```text
 (sup (:prAtipadika राम) puM तृतीया ३)
 (tiN (:DAtu (भू भ्वादि)) (la~w kartari))
-(krt (:DAtu (डुकृञ् तनादि)) ण्वुल्)
+(kft (:DAtu (डुकृञ् तनादि)) ण्वुल्)
 ```
 
 Devanagari digits `१`-`७` work as the numeric vibhakti and vacana aliases. Option names and Rust
@@ -112,7 +112,7 @@ let result = lisp.evaluate_str("(sup (:prAtipadika rAma) puM tftIyA eka)")?;
 
 ```text
 (tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]))
-(krt DHATU KRT KRT_OPTION*)
+(kft DHATU KRT KRT_OPTION*)
 (tadDita PRATIPADIKA TADDHITA TADDHITA_OPTION*)
 (sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA])
 (sup PRATIPADIKA)                        ; PRATIPADIKA is an avyaya
@@ -153,11 +153,11 @@ SAMASA_TYPE := avyayIBAva | tatpuruza | karmaDAraya | dviGu | ekadeSin | bahuvrI
              | dvandva | samAhAradvandva
 ```
 
-Head aliases: `:dhatu` is the same as `:DAtu`, `:krdanta` as `:kfdanta`, `kft` as `krt`,
+Head aliases: `:dhatu` is the same as `:DAtu`, `:krdanta` as `:kfdanta`, `krt` as `kft`,
 `taddhita` as `tadDita`, and `:namadhatu` (or `:nAmaDatu`) as
 `:nAmaDAtu`. The option `sanadi` is the same as `sanAdi`. The pratipadika head is
 `:prAtipadika`; the older `:pratipadika` is not accepted. For example, `(kft (:DAtu (BU BvAdi)) tavya)` is
-`(krt (:DAtu (BU BvAdi)) tavya)`. In Devanagari, `(कृत् (:धातु (भू भ्वादि)) तव्य)` works through
+`(kft (:DAtu (BU BvAdi)) tavya)`. In Devanagari, `(कृत् (:धातु (भू भ्वादि)) तव्य)` works through
 the same aliases.
 
 Every option is a parenthesized list that starts with its name: `(name value ...)`. The older
@@ -288,10 +288,10 @@ from `regressions.rs` (`test_nama_dhatu_Ric`, `kaumudi_2677__test`) and `kaumudi
 | [`(tiN (:nAmaDAtu bahu Ric (upasarga pra)) (la~w kartari Prathama eka))`](index.html?tab=advanced&lisp=%28tiN%20%28%3AnAmaDAtu%20bahu%20Ric%20%28upasarga%20pra%29%29%20%28la~w%20kartari%20Prathama%20eka%29%29) | `prabahayati`, `praBAvayati` |
 | [`(tiN (:nAmaDAtu pawu Ric) (lu~N kartari Prathama eka))`](index.html?tab=advanced&lisp=%28tiN%20%28%3AnAmaDAtu%20pawu%20Ric%29%20%28lu~N%20kartari%20Prathama%20eka%29%29) | `apapawat`, `apIpawat` (and variants) |
 
-## `krt`: kṛdantas
+## `kft`: kṛdantas
 
 ```text
-(krt DHATU KRT [(artha ..)] [(lakara ..)] [(prayoga ..)] [(upapada TEXT)])
+(kft DHATU KRT [(artha ..)] [(lakara ..)] [(prayoga ..)] [(upapada TEXT)])
 ```
 
 `KRT` is the SLP1 label of a kṛt pratyaya. Base kṛts are tried first, then uṇādi pratyayas.
@@ -299,13 +299,13 @@ from `regressions.rs` (`test_nama_dhatu_Ric`, `kaumudi_2677__test`) and `kaumudi
 
 | Expression | Forms |
 |---|---|
-| [`(krt (:DAtu (BU BvAdi)) tavya)`](index.html?tab=advanced&lisp=%28krt%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20tavya%29) | `Bavitavya` |
-| [`(krt (:DAtu (BU BvAdi)) kta)`](index.html?tab=advanced&lisp=%28krt%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20kta%29) | `BUta` |
-| [`(krt (:DAtu (BU BvAdi)) lyuw)`](index.html?tab=advanced&lisp=%28krt%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20lyuw%29) | `Bavana` |
-| [`(krt (:DAtu (qukf\Y tanAdi)) tfc)`](index.html?tab=advanced&lisp=%28krt%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20tfc%29) | `kartf` |
-| [`(krt (:DAtu (BU BvAdi)) Satf (lakara la~w) (prayoga kartari))`](index.html?tab=advanced&lisp=%28krt%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20Satf%20%28lakara%20la~w%29%20%28prayoga%20kartari%29%29) | `Bavat` |
-| [`(krt (:DAtu (qukf\Y tanAdi)) aR (upapada kumBa))`](index.html?tab=advanced&lisp=%28krt%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20aR%20%28upapada%20kumBa%29%29) | `kumBakAra` |
-| [`(krt (:DAtu (qukf\Y tanAdi)) wa (upapada kumBa))`](index.html?tab=advanced&lisp=%28krt%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20wa%20%28upapada%20kumBa%29%29) | `kumBakara` |
+| [`(kft (:DAtu (BU BvAdi)) tavya)`](index.html?tab=advanced&lisp=%28krt%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20tavya%29) | `Bavitavya` |
+| [`(kft (:DAtu (BU BvAdi)) kta)`](index.html?tab=advanced&lisp=%28krt%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20kta%29) | `BUta` |
+| [`(kft (:DAtu (BU BvAdi)) lyuw)`](index.html?tab=advanced&lisp=%28krt%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20lyuw%29) | `Bavana` |
+| [`(kft (:DAtu (qukf\Y tanAdi)) tfc)`](index.html?tab=advanced&lisp=%28krt%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20tfc%29) | `kartf` |
+| [`(kft (:DAtu (BU BvAdi)) Satf (lakara la~w) (prayoga kartari))`](index.html?tab=advanced&lisp=%28krt%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20Satf%20%28lakara%20la~w%29%20%28prayoga%20kartari%29%29) | `Bavat` |
+| [`(kft (:DAtu (qukf\Y tanAdi)) aR (upapada kumBa))`](index.html?tab=advanced&lisp=%28krt%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20aR%20%28upapada%20kumBa%29%29) | `kumBakAra` |
+| [`(kft (:DAtu (qukf\Y tanAdi)) wa (upapada kumBa))`](index.html?tab=advanced&lisp=%28krt%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20wa%20%28upapada%20kumBa%29%29) | `kumBakara` |
 
 `lakara` and `prayoga` apply only to `Satf` and `SAnac`; they default to `la~w` and `kartari`.
 
@@ -317,10 +317,10 @@ base kṛt.
 
 | Expression | Forms |
 |---|---|
-| [`(krt (:DAtu (qukf\Y tanAdi)) uR)`](index.html?tab=advanced&lisp=%28krt%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20uR%29) | `kAru` |
-| [`(krt (:DAtu (jIva~ BvAdi)) radAnuk)`](index.html?tab=advanced&lisp=%28krt%20%28%3ADAtu%20%28jIva~%20BvAdi%29%29%20radAnuk%29) | `jIradAnu` |
-| [`(krt (:DAtu (ava~ BvAdi)) wizac)`](index.html?tab=advanced&lisp=%28krt%20%28%3ADAtu%20%28ava~%20BvAdi%29%29%20wizac%29) | `aviza` |
-| [`(krt (:DAtu (maha~ BvAdi)) wizac)`](index.html?tab=advanced&lisp=%28krt%20%28%3ADAtu%20%28maha~%20BvAdi%29%29%20wizac%29) | `mahiza` |
+| [`(kft (:DAtu (qukf\Y tanAdi)) uR)`](index.html?tab=advanced&lisp=%28krt%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20uR%29) | `kAru` |
+| [`(kft (:DAtu (jIva~ BvAdi)) radAnuk)`](index.html?tab=advanced&lisp=%28krt%20%28%3ADAtu%20%28jIva~%20BvAdi%29%29%20radAnuk%29) | `jIradAnu` |
+| [`(kft (:DAtu (ava~ BvAdi)) wizac)`](index.html?tab=advanced&lisp=%28krt%20%28%3ADAtu%20%28ava~%20BvAdi%29%29%20wizac%29) | `aviza` |
+| [`(kft (:DAtu (maha~ BvAdi)) wizac)`](index.html?tab=advanced&lisp=%28krt%20%28%3ADAtu%20%28maha~%20BvAdi%29%29%20wizac%29) | `mahiza` |
 
 (Tests: `kashika_1_1.rs`, `kashika_1_3.rs`.)
 
@@ -333,7 +333,7 @@ To choose the linga, vibhakti and vacana, give a full `(:sup ...)` component ins
 
 | Expression | Forms |
 |---|---|
-| [`(krt (:DAtu (qukf\Y tanAdi)) aR (upapada (:sup (:prAtipadika kumBa) puM dvitIyA eka)))`](index.html?tab=advanced&lisp=%28krt%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20aR%20%28upapada%20%28%3Asup%20%28%3AprAtipadika%20kumBa%29%20puM%20dvitIyA%20eka%29%29%29) | `kumBakAra` |
+| [`(kft (:DAtu (qukf\Y tanAdi)) aR (upapada (:sup (:prAtipadika kumBa) puM dvitIyA eka)))`](index.html?tab=advanced&lisp=%28krt%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20aR%20%28upapada%20%28%3Asup%20%28%3AprAtipadika%20kumBa%29%20puM%20dvitIyA%20eka%29%29%29) | `kumBakAra` |
 
 ## `tadDita`: taddhitāntas
 
@@ -527,7 +527,7 @@ nyāp-pratyaya. Each distinct feminine form becomes one base:
 Only `sup` and `samAsa` were checked with this base. Use `strI` as the linga.
 
 A subanta can be a base for a kṛdanta's upapada, and for the padas of a samasa, through the
-`(:sup ...)` component (see above). It cannot be the base of a `krt` or `tadDita`, since a subanta
+`(:sup ...)` component (see above). It cannot be the base of a `kft` or `tadDita`, since a subanta
 is a finished pada.
 
 ### How a base is derived
@@ -559,15 +559,15 @@ Chains that work through `sup`:
 
 ### Using a derived text as a plain stem
 
-`(:prAtipadika EXPRESSION)` derives any `tiN`, `krt`, `tadDita`, `sup`, `samAsa` or `strI`
+`(:prAtipadika EXPRESSION)` derives any `tiN`, `kft`, `tadDita`, `sup`, `samAsa` or `strI`
 expression and uses each distinct resulting text as a basic stem. This differs from `:kfdanta`
 and `:tadDitAnta`, which keep the derivation history, so later rules still see a krdanta:
 
 | Expression | Forms |
 |---|---|
 | [`(tadDita (:kfdanta (:DAtu (dfha~ BvAdi)) kta) izWan)`](index.html?tab=advanced&lisp=%28tadDita%20%28%3Akfdanta%20%28%3ADAtu%20%28dfha~%20BvAdi%29%29%20kta%29%20izWan%29) | `dfhitezWa`, `dfQezWa` |
-| [`(tadDita (:prAtipadika (krt (:DAtu (dfha~ BvAdi)) kta)) izWan)`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AprAtipadika%20%28krt%20%28%3ADAtu%20%28dfha~%20BvAdi%29%29%20kta%29%29%20izWan%29) | `dfhitizWa`, `draQizWa` |
-| [`(sup (:prAtipadika (krt (:DAtu (BU BvAdi)) tavya)) puM 1 eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3AprAtipadika%20%28krt%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20tavya%29%29%20puM%201%20eka%29) | `BavitavyaH` |
+| [`(tadDita (:prAtipadika (kft (:DAtu (dfha~ BvAdi)) kta)) izWan)`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AprAtipadika%20%28krt%20%28%3ADAtu%20%28dfha~%20BvAdi%29%29%20kta%29%29%20izWan%29) | `dfhitizWa`, `draQizWa` |
+| [`(sup (:prAtipadika (kft (:DAtu (BU BvAdi)) tavya)) puM 1 eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3AprAtipadika%20%28krt%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20tavya%29%29%20puM%201%20eka%29) | `BavitavyaH` |
 
 An expression with several results becomes several stems, and each is derived in turn. Prefer
 `:kfdanta` and `:tadDitAnta` when the base's own derivation matters.
@@ -599,7 +599,7 @@ The history is only expanded in the printed output, so the stem is matched by it
 - A `:nAmaDAtu` base must be a plain pratipadika or a `:kfdanta`. A `:tadDitAnta` base is not
   supported by the library, and the tool reports an error instead of passing it on.
 - There is no `require` option. Results are never filtered.
-- `krt` and `tadDita` take no `sanAdi` or `upasarga` option. Put them on the `(:DAtu ...)` inside.
+- `kft` and `tadDita` take no `sanAdi` or `upasarga` option. Put them on the `(:DAtu ...)` inside.
 - `sup` needs a linga unless the base is an avyaya. In `samAsa` and nested `(:sup ...)`, the
   vibhakti and vacana are required too.
 - A `samAsa` needs at least two padas. `(stri true)` marks the samasa as feminine.
