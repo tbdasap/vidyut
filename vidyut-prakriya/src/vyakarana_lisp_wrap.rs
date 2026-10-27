@@ -55,13 +55,13 @@
 //!              | (:kfdanta DHATU KRT KRT_OPTION*)                    ; a krdanta as a base
 //!              | (:tadDitAnta PRATIPADIKA TADDHITA TADDHITA_OPTION*) ; a taddhitanta as a base
 //!              | (:samAsa SAMASA_TYPE SUP SUP+ [(stri true)])        ; a samasa as a base
-//!              | (:stri PRATIPADIKA)                                  ; the feminine stem
-//! KRT_OPTION := (artha KRT_ARTHA)     ; e.g. (artha Karta)
-//!             | (lakara LAKARA)       ; Satf and SAnac only
+//!              | (:strI PRATIPADIKA)                                  ; the feminine stem
+//! KRT_OPTION := (arTa KRT_ARTHA)     ; e.g. (arTa Karta)
+//!             | (lakAra LAKARA)       ; Satf and SAnac only
 //!             | (prayoga PRAYOGA)     ; Satf and SAnac only
 //!             | (upapada TEXT)        ; a basic pratipadika, used as puM prathama ekavacana
 //!             | (upapada SUP)         ; a full (:sup ...) component
-//! TADDHITA_OPTION := (artha TADDHITA_ARTHA)  ; e.g. (artha TasyaApatyam)
+//! TADDHITA_OPTION := (arTa TADDHITA_ARTHA)  ; e.g. (arTa TasyaApatyam)
 //! ```
 //!
 //! `KRT` is an SLP1 label or variant name of a kRt pratyaya. `BaseKrt` is tried before `Unadi`.
@@ -84,7 +84,8 @@
 //! distinct form, and every result is printed (nothing is filtered).
 //!
 //! Head aliases: `:dhatu` for `:DAtu`, `:krdanta` for `:kfdanta`, `krt` for `kft`,
-//! `taddhita` for `tadDita`, and `:namadhatu` for `:nAmaDAtu`.
+//! `taddhita` for `tadDita`, `:stri` for `:strI`, and `:namadhatu` for `:nAmaDAtu`. The options `sanadi`, `artha` and
+//! `lakara` are aliases of `sanAdi`, `arTa` and `lakAra`.
 //!
 //! Every option is a parenthesized list that starts with its name, e.g. `(sanAdi san)`. A
 //! dhatu's prefixes are `(upasarga pra upa)`.
@@ -98,7 +99,7 @@
 //! the derivation picks the pratyaya using the rules in 3.1 (for example, `(:nAmaDAtu lohita)`
 //! gets `kyaN` from 3.1.13). Any `(sanAdi ...)` option is applied *after* the nama-sanadi.
 //!
-//! Enum values (gana, lakara, prayoga, purusha, vacana, sanadi, antargana) may be written either
+//! Enum values (gana, lakAra, prayoga, purusha, vacana, sanAdi, antargana) may be written either
 //! as their SLP1 label (`kryAdi`, `la~w`, `praTama`, `eka`) or as their Rust variant name
 //! (`Kryadi`, `Lat`, `Prathama`, `Eka`). Variant names are case-insensitive. The lakaras are
 //! `la~w li~w lu~w lf~w le~w lo~w laN viDili~N ASIrli~N lu~N lf~N`, and the prayogas are
@@ -334,6 +335,7 @@ fn single_expr<'a>(name: &str, values: &[&'a Sexp]) -> Result<&'a Sexp, String> 
 /// - `krt` is `kft`
 /// - `taddhita` is `tadDita`
 /// - `:namadhatu` and `:nAmaDatu` are `:nAmaDAtu`
+/// - `:stri` is `:strI`
 fn canonical_head(head: &str) -> &str {
     match head {
         ":dhatu" => ":DAtu",
@@ -341,6 +343,7 @@ fn canonical_head(head: &str) -> &str {
         "krt" => "kft",
         "taddhita" => "tadDita",
         ":namadhatu" | ":nAmaDatu" => ":nAmaDAtu",
+        ":stri" => ":strI",
         other => other,
     }
 }
@@ -406,9 +409,9 @@ pub struct Completions {
     pub nama_sanadis: Vec<String>,
     /// Samāsa types.
     pub samasa_types: Vec<String>,
-    /// Values of `(artha ...)` on a kṛdanta.
+    /// Values of `(arTa ...)` on a kṛdanta.
     pub krt_arthas: Vec<String>,
-    /// Values of `(artha ...)` on a taddhitānta.
+    /// Values of `(arTa ...)` on a taddhitānta.
     pub taddhita_arthas: Vec<String>,
 }
 
@@ -783,9 +786,10 @@ pub struct Derivation {
     pub text: String,
     /// The history of this derivation.
     pub steps: Vec<Step>,
-    /// If this derivation is built on a stem that was derived from an expression (see
-    /// `(:prAtipadika EXPRESSION)`), the derivation of that stem.
-    pub base: Option<Box<Derivation>>,
+    /// The derivations of the stems that this derivation is built on, in the order that they enter
+    /// the word. A stem is one that was derived from an expression (see
+    /// `(:prAtipadika EXPRESSION)`). A samasa can have one per member.
+    pub bases: Vec<Derivation>,
 }
 
 /// The body of one section of a `Block`.
@@ -1133,7 +1137,7 @@ impl<'a> LispEvaluator<'a> {
     ///              | (:avyaya TEXT)
     ///              | (:kfdanta DHATU KRT OPTION*)
     ///              | (:tadDitAnta PRATIPADIKA TADDHITA OPTION*)
-    ///              | (:stri PRATIPADIKA)
+    ///              | (:strI PRATIPADIKA)
     /// ```
     ///
     /// Returns one pratipadika per possible form of the base. A `:tadDitAnta` can derive several
@@ -1196,7 +1200,7 @@ impl<'a> LispEvaluator<'a> {
                 .into_iter()
                 .map(|s| Pratipadika::Samasa(Box::new(s)))
                 .collect()),
-            ":stri" => match items {
+            ":strI" => match items {
                 [_, base] => {
                     // The library has no pratipadika for a stryanta, so we derive each feminine form
                     // and use its text as a stem that is marked as already ending in a nyAp-pratyaya.
@@ -1232,11 +1236,11 @@ impl<'a> LispEvaluator<'a> {
                     }
                     Ok(stems)
                 }
-                _ => Err("expected `(:stri PRATIPADIKA)`".to_string()),
+                _ => Err("expected `(:strI PRATIPADIKA)`".to_string()),
             },
             other => Err(format!(
                 "unknown pratipadika type: `{}` (expected `:prAtipadika`, `:avyaya`, `:nyAp`, \
-                 `:kfdanta`, `:tadDitAnta`, `:samAsa` or `:stri`)",
+                 `:kfdanta`, `:tadDitAnta`, `:samAsa` or `:strI`)",
                 other
             )),
         }
@@ -1265,8 +1269,8 @@ impl<'a> LispEvaluator<'a> {
         for (name, values) in collect_raw_options(&items[3..])? {
             let v = single_expr(name, &values)?;
             match name {
-                "artha" => artha = Some(parse_artha::<KrtArtha>(name, v.as_atom()?)?),
-                "lakara" => lakara = Some(parse_lakara(v.as_atom()?)?),
+                "arTa" | "artha" => artha = Some(parse_artha::<KrtArtha>(name, v.as_atom()?)?),
+                "lakAra" | "lakara" => lakara = Some(parse_lakara(v.as_atom()?)?),
                 "prayoga" => prayoga = Some(parse_prayoga(v.as_atom()?)?),
                 "upapada" => upapada = Some(self.eval_upapada(v)?),
                 other => return Err(format!("unknown krt option: `{}`", other)),
@@ -1313,7 +1317,7 @@ impl<'a> LispEvaluator<'a> {
         for (name, values) in collect_options(&items[3..])? {
             let v = single_value(name, &values)?;
             match name {
-                "artha" => artha = Some(parse_artha::<TaddhitaArtha>(name, v)?),
+                "arTa" | "artha" => artha = Some(parse_artha::<TaddhitaArtha>(name, v)?),
                 other => return Err(format!("unknown taddhita option: `{}`", other)),
             }
         }
@@ -1510,38 +1514,50 @@ impl<'a> LispEvaluator<'a> {
         Ok(all_args)
     }
 
-    /// Returns the text of the first real (non-debug) term in `p`'s history: its base.
-    fn first_term(p: &Prakriya) -> Option<String> {
-        p.history()
+    /// Returns the distinct texts of the terms in `p`'s history (not counting debug lines), in the
+    /// order that they first appear. A stem that was derived separately enters the history as a
+    /// term with its finished text, so the stems are among these.
+    fn term_texts(p: &Prakriya) -> Vec<String> {
+        let mut ret: Vec<String> = Vec::new();
+        for text in p
+            .history()
             .iter()
             .filter(|s| !s.rule().code().trim().is_empty())
             .flat_map(|s| s.result().iter())
             .map(|t| t.text())
-            .find(|t| !t.is_empty())
-            .map(|t| t.to_string())
+            .filter(|t| !t.is_empty())
+        {
+            if !ret.iter().any(|x| x == text) {
+                ret.push(text.to_string());
+            }
+        }
+        ret
     }
 
     /// Converts `p` to a `Derivation`.
     ///
-    /// If `p` is built on a stem that was derived from an expression, that derivation is attached
-    /// as `base`. `seen` holds the indexes of the bases already used, so that a base is never its own
-    /// base even when its text equals the text of the derivation built on it (as for `:stri`).
+    /// If `p` is built on stems that were derived from expressions, those derivations are attached
+    /// as `bases`. `seen` holds the indexes of the bases already used, so that a base is never its own
+    /// base even when its text equals the text of the derivation built on it (as for `:strI`).
     fn derivation(&self, p: &Prakriya, seen: &mut Vec<usize>) -> Derivation {
         let text = p.text();
 
-        let base = Self::first_term(p).and_then(|first| {
-            let found = self
-                .bases
-                .borrow()
-                .iter()
-                .enumerate()
-                .find(|(i, (t, _))| *t == first && !seen.contains(i))
-                .map(|(i, (_, base))| (i, base.clone()));
-            found.map(|(i, b)| {
-                seen.push(i);
-                Box::new(self.derivation(&b, seen))
+        let bases: Vec<Derivation> = Self::term_texts(p)
+            .iter()
+            .filter_map(|text| {
+                let found = self
+                    .bases
+                    .borrow()
+                    .iter()
+                    .enumerate()
+                    .find(|(i, (t, _))| t == text && !seen.contains(i))
+                    .map(|(i, (_, base))| (i, base.clone()));
+                found.map(|(i, b)| {
+                    seen.push(i);
+                    self.derivation(&b, seen)
+                })
             })
-        });
+            .collect();
 
         let all_steps: Vec<Step> = p
             .history()
@@ -1567,8 +1583,8 @@ impl<'a> LispEvaluator<'a> {
 
         // A base that the library derived in isolation (a samasa) is part of this history. Show it
         // apart, as a base.
-        let split = match (&base, p.base_ends().last()) {
-            (None, Some(&n)) if n > 0 && n < all_steps.len() => Some(n),
+        let split = match (bases.is_empty(), p.base_ends().last()) {
+            (true, Some(&n)) if n > 0 && n < all_steps.len() => Some(n),
             _ => None,
         };
         if let Some(n) = split {
@@ -1583,18 +1599,18 @@ impl<'a> LispEvaluator<'a> {
             let base = Derivation {
                 text: base_text,
                 steps: base_steps,
-                base: None,
+                bases: Vec::new(),
             };
             return Derivation {
                 text,
                 steps,
-                base: Some(Box::new(base)),
+                bases: vec![base],
             };
         }
         Derivation {
             text,
             steps: all_steps,
-            base,
+            bases,
         }
     }
 
@@ -2081,7 +2097,7 @@ mod tests {
     #[test]
     fn parses_krdanta_options() {
         let k =
-            krdanta("(kft (:DAtu (BU BvAdi)) Satf (lakara la~w) (prayoga kartari))").expect("ok");
+            krdanta("(kft (:DAtu (BU BvAdi)) Satf (lakAra la~w) (prayoga kartari))").expect("ok");
         assert_eq!(k.lakara(), Some(Lakara::Lat));
         assert_eq!(k.prayoga(), Some(Prayoga::Kartari));
     }
@@ -2140,12 +2156,12 @@ mod tests {
         assert!(krdanta("(kft (:DAtu (BU BvAdi)) tavya bogus(x))").is_err());
         assert!(krdanta("(kfd (:DAtu (BU BvAdi)) tavya)").is_err());
         // `artha` takes exactly one value.
-        assert!(krdanta("(kft (:DAtu (BU BvAdi)) tavya (artha Karta Karma))").is_err());
+        assert!(krdanta("(kft (:DAtu (BU BvAdi)) tavya (arTa Karta Karma))").is_err());
     }
 
     #[test]
     fn parses_simple_taddhitanta() {
-        let t = taddhitanta("(tadDita (:prAtipadika upagu) aR (artha TasyaApatyam))").expect("ok");
+        let t = taddhitanta("(tadDita (:prAtipadika upagu) aR (arTa TasyaApatyam))").expect("ok");
         assert_eq!(t.taddhita(), Taddhita::aR);
         assert_eq!(t.artha(), Some(TaddhitaArtha::TasyaApatyam));
         assert!(matches!(t.pratipadika(), Pratipadika::Basic(_)));
@@ -2217,8 +2233,8 @@ mod tests {
     #[test]
     fn rejects_bad_taddhitanta() {
         assert!(taddhitanta("(tadDita (:prAtipadika upagu) nosuch)").is_err());
-        assert!(taddhitanta("(tadDita (:prAtipadika upagu) aR (artha Nope))").is_err());
-        assert!(taddhitanta("(tadDita (:prAtipadika upagu) aR (lakara la~w))").is_err());
+        assert!(taddhitanta("(tadDita (:prAtipadika upagu) aR (arTa Nope))").is_err());
+        assert!(taddhitanta("(tadDita (:prAtipadika upagu) aR (lakAra la~w))").is_err());
         assert!(taddhitanta("(tadDita upagu aR)").is_err());
         assert!(taddhitanta("(tadDita (:bogus upagu) aR)").is_err());
     }
@@ -2466,7 +2482,7 @@ mod tests {
         let v = lisp().vyakarana();
         let args = lisp()
             .eval_sup(
-                &parse("(sup (:stri (:prAtipadika nara)) strI tftIyA eka)").unwrap(),
+                &parse("(sup (:strI (:prAtipadika nara)) strI tftIyA eka)").unwrap(),
                 false,
             )
             .unwrap();
@@ -2493,7 +2509,7 @@ mod tests {
              (:sup (:prAtipadika puruza) puM praTamA eka)) puM praTamA eka)",
         );
         let d = ds.iter().find(|d| d.text == "rAjapuruzaH").expect("derived");
-        let base = d.base.as_ref().expect("has a base");
+        let base = d.bases.first().expect("has a base");
         // The samasa rule is in the base, and the sup of the whole word is after it.
         let codes = |d: &Derivation| d.steps.iter().map(|s| s.code.clone()).collect::<Vec<_>>();
         assert!(codes(base).contains(&"2.2.8".to_string()), "{:?}", codes(base));
@@ -2506,7 +2522,7 @@ mod tests {
             "(samAsa tatpuruza (:sup (:prAtipadika rAjan) puM zazWI eka) \
              (:sup (:prAtipadika puruza) puM praTamA eka))",
         );
-        assert!(ds.iter().all(|d| d.base.is_none()));
+        assert!(ds.iter().all(|d| d.bases.is_empty()));
     }
 
     #[test]
@@ -2583,7 +2599,7 @@ mod tests {
             "(sup (:kfdanta (:DAtu (sransu~\\ BvAdi)) kvi~p (upapada uKA)) strI praTamA eka)",
         );
         let chained = forms(
-            "(sup (:stri (:kfdanta (:DAtu (sransu~\\ BvAdi)) kvi~p (upapada uKA))) strI praTamA eka)",
+            "(sup (:strI (:kfdanta (:DAtu (sransu~\\ BvAdi)) kvi~p (upapada uKA))) strI praTamA eka)",
         );
         // 8.4.56 is optional at the end of an utterance.
         assert_eq!(direct, vec!["uKAsrad", "uKAsrat"]);
@@ -2920,7 +2936,7 @@ mod tests {
             panic!("expected derivations");
         };
         let d = ds.iter().find(|d| d.text == "dfhitizWa").expect("derived");
-        let base = d.base.as_ref().expect("has a base");
+        let base = d.bases.first().expect("has a base");
         assert_eq!(base.text, "dfhita");
         assert!(base.steps.iter().any(|s| s.code == "3.2.102"));
         // Steps carry the source of the rule and which terms changed.
@@ -2934,7 +2950,7 @@ mod tests {
         let SectionBody::Derivations(ds) = &r.blocks[0].sections[0].body else {
             panic!("expected derivations");
         };
-        assert!(ds.iter().all(|d| d.base.is_none()));
+        assert!(ds.iter().all(|d| d.bases.is_empty()));
     }
 
     #[test]
@@ -3006,6 +3022,71 @@ mod tests {
     }
 
     #[test]
+    fn stri_base_is_spelled_stri_with_long_i_and_stri_is_an_alias() {
+        let forms = |input: &str| -> Vec<String> {
+            let r = lisp().evaluate_str(input).unwrap();
+            let mut ret = Vec::new();
+            for block in &r.blocks {
+                for section in &block.sections {
+                    if let SectionBody::Derivations(ds) = &section.body {
+                        ret.extend(ds.iter().map(|d| d.text.clone()));
+                    }
+                }
+            }
+            ret
+        };
+        let want = forms("(sup (:strI (:prAtipadika nara)) strI tftIyA eka)");
+        assert_eq!(want, vec!["narayA"]);
+        assert_eq!(forms("(sup (:stri (:prAtipadika nara)) strI tftIyA eka)"), want);
+    }
+
+    #[test]
+    fn every_derived_stem_of_a_word_is_attached_as_a_base() {
+        let r = lisp()
+            .evaluate_str(
+                "(sup (:samAsa karmaDAraya \
+                 (:sup (:prAtipadika (kft (:DAtu (qukf\\Y tanAdi) (sanAdi Ric)) lyu~w)) puM praTamA eka) \
+                 (:sup (:prAtipadika (kft (:DAtu (ra\\nja^~ BvAdi)) asu~n)) puM praTamA eka)) \
+                 puM praTamA eka)",
+            )
+            .unwrap();
+        let SectionBody::Derivations(ds) = &r.blocks[0].sections[0].body else {
+            panic!("expected derivations");
+        };
+        let d = &ds[0];
+        let texts: Vec<_> = d.bases.iter().map(|b| b.text.as_str()).collect();
+        assert_eq!(texts, vec!["kAraRa", "rajas"]);
+    }
+
+    #[test]
+    fn artha_and_lakara_options_are_spelled_with_capitals() {
+        let forms = |input: &str| -> Vec<String> {
+            let r = lisp().evaluate_str(input).unwrap();
+            let mut ret = Vec::new();
+            for block in &r.blocks {
+                for section in &block.sections {
+                    if let SectionBody::Derivations(ds) = &section.body {
+                        ret.extend(ds.iter().map(|d| d.text.clone()));
+                    }
+                }
+            }
+            ret
+        };
+        let want = forms("(kft (:DAtu (BU BvAdi)) Satf (lakAra la~w) (arTa Karta))");
+        assert!(!want.is_empty());
+        assert_eq!(
+            forms("(kft (:DAtu (BU BvAdi)) Satf (lakara la~w) (artha Karta))"),
+            want
+        );
+        let want = forms("(tadDita (:prAtipadika upagu) aR (arTa TasyaApatyam))");
+        assert!(!want.is_empty());
+        assert_eq!(
+            forms("(tadDita (:prAtipadika upagu) aR (artha TasyaApatyam))"),
+            want
+        );
+    }
+
+    #[test]
     fn sanadi_option_is_spelled_sanadi_with_long_a() {
         let a = dhatu("(:DAtu (jYA\\ kryAdi) (sanAdi san))").expect("ok");
         let b = dhatu("(:DAtu (jYA\\ kryAdi) (sanadi san))").expect("ok");
@@ -3046,7 +3127,7 @@ mod tests {
         let e = dhatu("(:DAtu (BU BvAdi) sanadi(san))").unwrap_err();
         assert!(e.contains("(sanadi VALUE)"), "{}", e);
         assert!(krdanta("(kft (:DAtu (qukf\\Y tanAdi)) Rvul artha(Karta))").is_err());
-        assert!(krdanta("(kft (:DAtu (qukf\\Y tanAdi)) Rvul (artha Karta))").is_ok());
+        assert!(krdanta("(kft (:DAtu (qukf\\Y tanAdi)) Rvul (arTa Karta))").is_ok());
     }
 
     #[test]
@@ -3112,11 +3193,11 @@ mod tests {
             }
             ret
         };
-        let want = forms("(tadDita (:prAtipadika upagu) aR (artha TasyaApatyam))");
+        let want = forms("(tadDita (:prAtipadika upagu) aR (arTa TasyaApatyam))");
         assert!(!want.is_empty());
         // `taddhita` is an alias of `tadDita`.
         assert_eq!(
-            forms("(taddhita (:prAtipadika upagu) aR (artha TasyaApatyam))"),
+            forms("(taddhita (:prAtipadika upagu) aR (arTa TasyaApatyam))"),
             want
         );
         // `:pratipadika` is no longer accepted.
@@ -3262,14 +3343,14 @@ mod tests {
     #[test]
     fn a_stri_base_keeps_the_history_of_the_base_it_was_built_on() {
         let r = lisp()
-            .evaluate_str("(sup (:stri (:kfdanta (:DAtu (zwu\\Y BvAdi)) kvasu)) strI praTamA eka)")
+            .evaluate_str("(sup (:strI (:kfdanta (:DAtu (zwu\\Y BvAdi)) kvasu)) strI praTamA eka)")
             .unwrap();
         let mut found = false;
         for block in &r.blocks {
             for section in &block.sections {
                 if let SectionBody::Derivations(ds) = &section.body {
                     for d in ds {
-                        let base = d.base.as_ref().expect("stri base is attached");
+                        let base = d.bases.first().expect("stri base is attached");
                         let codes: Vec<_> = base.steps.iter().map(|s| s.code.as_str()).collect();
                         // The kvasu rules come before the stri rules.
                         let kvasu = codes.iter().position(|c| *c == "3.2.107");
@@ -3367,14 +3448,14 @@ mod tests {
     #[test]
     fn a_stri_pratyaya_is_added_once_to_a_stri_base() {
         let r = lisp()
-            .evaluate_str("(sup (:stri (:kfdanta (:DAtu (pac BvAdi)) Satf)) strI praTamA eka)")
+            .evaluate_str("(sup (:strI (:kfdanta (:DAtu (pac BvAdi)) Satf)) strI praTamA eka)")
             .unwrap();
         let mut found = false;
         for block in &r.blocks {
             for section in &block.sections {
                 if let SectionBody::Derivations(ds) = &section.body {
                     for d in ds {
-                        let base = d.base.as_ref().expect("stri base is attached");
+                        let base = d.bases.first().expect("stri base is attached");
                         let n = base.steps.iter().filter(|s| s.code == "4.1.6").count();
                         assert_eq!(n, 1, "{:?}", base.steps.iter().map(|s| &s.code).collect::<Vec<_>>());
                         found = true;
@@ -3384,7 +3465,7 @@ mod tests {
         }
         assert!(found);
         assert_eq!(
-            derived_forms("(sup (:stri (:kfdanta (:DAtu (pac BvAdi)) Satf)) strI praTamA eka)"),
+            derived_forms("(sup (:strI (:kfdanta (:DAtu (pac BvAdi)) Satf)) strI praTamA eka)"),
             vec!["patI"]
         );
     }

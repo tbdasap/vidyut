@@ -426,11 +426,11 @@
       <!-- Highlight layer: the same text in the same place, drawn behind the text area, so that a
            matching pair of parentheses can be marked. -->
       <div x-ref="lispMirror" aria-hidden="true"
-        class="absolute inset-0 border border-transparent bg-white p-2 font-mono text-lg overflow-auto whitespace-pre-wrap break-words text-transparent pointer-events-none"><template x-for="seg in lispSegments()" :key="seg.key"><span
-          :class="seg.mark === 'match' ? 'bg-sky-200 outline outline-1 outline-sky-500' : (seg.mark === 'unmatched' ? 'bg-red-200 outline outline-1 outline-red-500' : '')"
+        class="absolute inset-0 border border-transparent bg-white p-2 font-mono text-lg overflow-auto whitespace-pre-wrap break-words text-slate-900 pointer-events-none"><template x-for="seg in lispSegments()" :key="seg.key"><span
+          :class="[seg.mark === 'match' ? 'bg-sky-200 outline outline-1 outline-sky-500' : (seg.mark === 'unmatched' ? 'bg-red-200 outline outline-1 outline-red-500' : ''), seg.kind === 'command' ? 'text-purple-700' : (seg.kind === 'base' ? 'text-orange-500' : (seg.kind === 'option' ? 'text-blue-600' : ''))]"
           x-text="seg.text"></span></template></div>
-      <textarea x-ref="lispEditor" x-model="lispInput" rows="6" spellcheck="false" autocomplete="off"
-        class="relative w-full border p-2 font-mono text-lg bg-transparent"
+      <textarea x-ref="lispEditor" x-model="lispInput" :rows="lispRows" spellcheck="false" autocomplete="off"
+        class="relative w-full border p-2 font-mono text-lg bg-transparent text-transparent caret-slate-900"
         placeholder="(sup (:prAtipadika rAma) puM tftIyA eka)&#10;(tiN (:DAtu (BU BvAdi)) (la~w kartari))"
         role="combobox" aria-autocomplete="list" :aria-expanded="lispSuggest.open"
         aria-controls="lisp-suggestions"

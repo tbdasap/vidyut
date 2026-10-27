@@ -17,14 +17,17 @@ const HEAD_ALIASES = {
     'taddhita': 'tadDita',
     ':namadhatu': ':nAmaDAtu',
     ':nAmaDatu': ':nAmaDAtu',
+    ':stri': ':strI',
     'sanadi': 'sanAdi',
+    'artha': 'arTa',
+    'lakara': 'lakAra',
 };
 
 const COMMANDS = ['tiN', 'kft', 'tadDita', 'sup', 'samAsa', 'strI'];
 const DHATU_HEADS = [':DAtu', ':nAmaDAtu'];
-const PRATI_HEADS = [':prAtipadika', ':avyaya', ':nyAp', ':kfdanta', ':tadDitAnta', ':samAsa', ':stri'];
-const KRT_OPTIONS = ['artha', 'lakara', 'prayoga', 'upapada'];
-const TADDHITA_OPTIONS = ['artha'];
+const PRATI_HEADS = [':prAtipadika', ':avyaya', ':nyAp', ':kfdanta', ':tadDitAnta', ':samAsa', ':strI'];
+const KRT_OPTIONS = ['arTa', 'lakAra', 'prayoga', 'upapada'];
+const TADDHITA_OPTIONS = ['arTa'];
 const DHATU_OPTIONS = ['sanAdi', 'upasarga', 'antargana'];
 const NAMA_OPTIONS = ['sanAdi', 'upasarga'];
 
@@ -156,7 +159,7 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
             case 'sup':
             case ':sup':
             case 'strI':
-            case ':stri':
+            case ':strI':
                 heads = pi === 1 ? PRATI_HEADS : null;
                 break;
             case 'samAsa':
@@ -208,7 +211,7 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
             return { kind: 'none' };
         case 'strI':
             return i === 1 ? { kind: 'prati-expr', heads: PRATI_HEADS } : { kind: 'none' };
-        case ':stri':
+        case ':strI':
             return i === 1 ? { kind: 'prati-expr', heads: PRATI_HEADS } : { kind: 'none' };
         case 'samAsa':
         case ':samAsa':
@@ -229,11 +232,11 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
             return { kind: 'enum', key: 'upasargas' };
         case 'antargana':
             return { kind: 'enum', key: 'antaganas' };
-        case 'lakara':
+        case 'lakAra':
             return { kind: 'enum', key: 'lakaras' };
         case 'prayoga':
             return { kind: 'enum', key: 'prayogas' };
-        case 'artha':
+        case 'arTa':
             if (parentHead === 'kft' || parentHead === ':kfdanta') {
                 return { kind: 'enum', key: 'krtArthas' };
             }
@@ -652,30 +655,56 @@ export function matchingParen(text, cursor) {
     return { at, match: -1 };
 }
 
+// The option names, for colouring: `(sanAdi san)`, `(arTa Karta)` and so on. `stri` is the option
+// of `samAsa`, not the command `strI`.
+const OPTION_NAMES = new Set([
+    ...KRT_OPTIONS, ...TADDHITA_OPTIONS, ...DHATU_OPTIONS, ...NAMA_OPTIONS, 'stri',
+    ...Object.entries(HEAD_ALIASES).filter(([, v]) => !v.startsWith(':') && !COMMANDS.includes(v)).map(([k]) => k),
+]);
+
 /**
- * Splits `text` into `{ text, mark }` segments for drawing behind the editor. `mark` is
- * `'match'` for a parenthesis of a matched pair, `'unmatched'` for one without a partner, and
- * `''` for the rest. A final newline is added so that the last line has the height that the text
- * area gives it.
+ * Says how to colour the first word of a list: `'command'` (`tiN`, `kft`, ...), `'base'` (any
+ * word that starts with a colon, such as `:DAtu`), `'option'` (`sanAdi`, `arTa`, ...) or `''`.
+ * `toSlp1` converts the word first, so Devanagari is coloured the same way.
  */
-export function parenSegments(text, cursor) {
+export function headKind(word, toSlp1 = (w) => w) {
+    const w = canon(toSlp1(word));
+    if (COMMANDS.includes(w)) return 'command';
+    if (w.startsWith(':')) return 'base';
+    if (OPTION_NAMES.has(w)) return 'option';
+    return '';
+}
+
+/**
+ * Splits `text` into `{ text, mark, kind }` segments for drawing behind the editor. `mark` is
+ * `'match'` for a parenthesis of a matched pair, `'unmatched'` for one without a partner, and
+ * `''` for the rest. `kind` is the `headKind` of the word that starts a list, and `''` for other
+ * text. A final newline is added so that the last line has the height that the text area gives it.
+ */
+export function parenSegments(text, cursor, toSlp1 = (w) => w) {
+    const n = text.length;
+    const marks = new Array(n).fill('');
+    const kinds = new Array(n).fill('');
     const m = matchingParen(text, cursor);
-    const marks = new Map();
     if (m) {
-        if (m.match < 0) {
-            marks.set(m.at, 'unmatched');
-        } else {
-            marks.set(m.at, 'match');
-            marks.set(m.match, 'match');
-        }
+        marks[m.at] = m.match < 0 ? 'unmatched' : 'match';
+        if (m.match >= 0) marks[m.match] = 'match';
+    }
+    for (let i = 0; i < n; i++) {
+        if (text[i] !== '(') continue;
+        let a = i + 1;
+        while (a < n && isSpace(text[a])) a++;
+        let b = a;
+        while (b < n && !isSpace(text[b]) && text[b] !== '(' && text[b] !== ')') b++;
+        if (b > a) kinds.fill(headKind(text.slice(a, b), toSlp1), a, b);
     }
     const out = [];
     let from = 0;
-    for (const i of [...marks.keys()].sort((a, b) => a - b)) {
-        if (i > from) out.push({ text: text.slice(from, i), mark: '' });
-        out.push({ text: text[i], mark: marks.get(i) });
-        from = i + 1;
+    for (let i = 1; i <= n; i++) {
+        if (i < n && marks[i] === marks[from] && kinds[i] === kinds[from]) continue;
+        out.push({ text: text.slice(from, i), mark: marks[from], kind: kinds[from] });
+        from = i;
     }
-    out.push({ text: text.slice(from) + '\n', mark: '' });
+    out.push({ text: '\n', mark: '', kind: '' });
     return out;
 }

@@ -243,8 +243,8 @@ export class Vidyut {
      * - `sections[j]` is `{ heading, kind, table, derivations }`. If `kind` is `"table"`, then
      *   `table` is `{ rowLabels, colLabels, cells }`, and `cells[row][col]` is a list of forms.
      *   If `kind` is `"derivations"`, then `derivations` is a list of
-     *   `{ text, history, base }`, where `history` has the same format as the other `derive*`
-     *   methods and `base` (if set) is the derivation of the stem that this one is built on.
+     *   `{ text, history, bases }`, where `history` has the same format as the other `derive*`
+     *   methods and `bases` is the list of derivations of the stems that this one is built on.
      */
     evaluateLisp(input) {
         return this.wasm.evaluateLisp(input);

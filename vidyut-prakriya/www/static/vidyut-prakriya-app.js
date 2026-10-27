@@ -204,8 +204,13 @@ function fixSvaras(s) {
     return s.replaceAll('^', " ̭");
 }
 
+// The height of the expression editor, in lines: at least the first, and at most the second once
+// the Format button has grown it.
+const LISP_MIN_ROWS = 6;
+const LISP_MAX_ROWS = 60;
+
 // Sutras that the Advanced tab shows even when they change nothing.
-const ALWAYS_SHOWN_SUTRAS = new Set(["1.3.72"]);
+const ALWAYS_SHOWN_SUTRAS = new Set(["1.3.72", "1.2.46"]);
 
 function codeToNumber(code) {
     const [major, minor] = code.split('.').map(Number);
@@ -300,6 +305,7 @@ const App = () => ({
     skipAtAgama: false,
     // Skip Comman Sutras
     skipCommonSutras: true,
+    lispRows: LISP_MIN_ROWS,
 
     // data
     sutras: {},
@@ -489,7 +495,7 @@ const App = () => ({
     // The text of the expression editor in pieces, so that a matching pair of parentheses can be
     // highlighted behind the text area.
     lispSegments() {
-        return parenSegments(this.lispInput, this.lispCaret).map((seg, i) => ({ ...seg, key: i }));
+        return parenSegments(this.lispInput, this.lispCaret, (w) => this.lispToSlp1(w)).map((seg, i) => ({ ...seg, key: i }));
     },
 
     // Copies the scroll position of the text area to the highlight layer behind it.
@@ -579,18 +585,24 @@ const App = () => ({
         }
     },
 
-    // Lays out the whole expression. Text with unbalanced parentheses is left as it is.
+    // Lays out the whole expression, written in the chosen script (Devanagari or SLP1). The layout is
+    // worked out in SLP1, so that it does not depend on the script of the text. Text with
+    // unbalanced parentheses is left as it is.
     lispFormat() {
         const textarea = this.$refs.lispEditor;
-        const out = formatLisp(textarea.value);
-        if (out === null) {
+        const laidOut = formatLisp(this.lispToSlp1(textarea.value));
+        if (laidOut === null) {
             this.lispFormatError = 'Cannot format: the parentheses do not balance.';
             return;
         }
         this.lispFormatError = '';
+        const out = this.lispShow(laidOut);
         if (out !== textarea.value) {
             this.lispEdit(textarea, 0, textarea.value.length, out);
         }
+        // Grow the editor to show the whole expression, up to LISP_MAX_ROWS lines.
+        const lines = textarea.value.split('\n').length;
+        this.lispRows = Math.min(Math.max(lines, LISP_MIN_ROWS), LISP_MAX_ROWS);
     },
 
     // Replaces `[start, end)` of the editor with `text`. This goes through the browser's editing
@@ -674,14 +686,12 @@ const App = () => ({
         this.lispActiveForm = null;
     },
 
-    // Returns `d` and the derivations of its bases, innermost first. Each has a `caption`.
+    // Returns `d` and the derivations of its bases, in the order that they enter the word, with the
+    // bases of each base before it. Each has a `caption`.
     lispChain(d) {
-        const chain = [];
-        for (let cur = d.base; cur; cur = cur.base) {
-            chain.unshift(cur);
-        }
-        return chain.map(x => ({ caption: 'Base: ' + this.deva(x.text), text: x.text, history: x.history }))
-            .concat([{ caption: this.deva(d.text), text: d.text, history: d.history }]);
+        const part = (x, caption) => ({ caption, text: x.text, history: x.history });
+        const bases = (x) => (x.bases || []).flatMap(b => [...bases(b), part(b, 'Base: ' + this.deva(b.text))]);
+        return [...bases(d), part(d, this.deva(d.text))];
     },
 
     // Set the active dhatu (and show its forms)

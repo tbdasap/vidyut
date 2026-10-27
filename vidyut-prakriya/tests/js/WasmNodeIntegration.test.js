@@ -168,7 +168,7 @@ describe("Lisp expressions", () => {
     const step = d.history.find((x) => x.rule.code === "6.1.87");
     expect(step.rule.source).toBe("ashtadhyayi");
     expect(step.result.some((t) => t.wasChanged)).toBe(true);
-    expect(d.base).toBeFalsy();
+    expect(d.bases).toEqual([]);
   });
 
   it("attaches the derivation of a base", () => {
@@ -176,8 +176,8 @@ describe("Lisp expressions", () => {
       "(tadDita (:prAtipadika (kft (:DAtu (dfha~ BvAdi)) kta)) izWan)"
     );
     const d = section(r).derivations.find((x) => x.text === "dfhitizWa");
-    expect(d.base.text).toBe("dfhita");
-    expect(d.base.history.some((x) => x.rule.code === "3.2.102")).toBe(true);
+    expect(d.bases[0].text).toBe("dfhita");
+    expect(d.bases[0].history.some((x) => x.rule.code === "3.2.102")).toBe(true);
   });
 
   it("splits a tinanta by pada", () => {

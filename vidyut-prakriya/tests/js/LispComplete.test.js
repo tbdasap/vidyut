@@ -148,7 +148,7 @@ describe("grammar slots", () => {
   it("offers only pratipadika heads after (:nAmaDAtu", () => {
     const r = at("(tiN (:nAmaDAtu ");
     expect(r.slot.kind).toBe("prati-expr");
-    expect(labels(r)).toEqual([":prAtipadika", ":avyaya", ":nyAp", ":kfdanta", ":tadDitAnta", ":samAsa", ":stri"]);
+    expect(labels(r)).toEqual([":prAtipadika", ":avyaya", ":nyAp", ":kfdanta", ":tadDitAnta", ":samAsa", ":strI"]);
     expect(r.items.every((i) => !i.label.includes("dhatu"))).toBe(true);
   });
 
@@ -169,8 +169,8 @@ describe("grammar slots", () => {
   it("offers krts, taddhitas and arthas", () => {
     expect(labels(at("(kft (:DAtu (BU BvAdi)) kt"))).toEqual(["kta", "ktavatu", "ktvA"]);
     expect(labels(at("(tadDita (:prAtipadika upagu) "))).toEqual(["aR", "izWan", "tva"]);
-    expect(labels(at("(kft (:DAtu (BU BvAdi)) kta (artha "))).toEqual(["Karta", "Bhava"]);
-    expect(labels(at("(tadDita (:prAtipadika upagu) aR (artha Ta"))).toEqual(["TasyaApatyam"]);
+    expect(labels(at("(kft (:DAtu (BU BvAdi)) kta (arTa "))).toEqual(["Karta", "Bhava"]);
+    expect(labels(at("(tadDita (:prAtipadika upagu) aR (arTa Ta"))).toEqual(["TasyaApatyam"]);
   });
 
   it("walks through the slots of (sup ...)", () => {
@@ -201,10 +201,16 @@ describe("grammar slots", () => {
   });
 
   it("matches SLP1 letters by case, and variant names without regard to case", () => {
-    expect(labels(at("(tadDita (:prAtipadika upagu) aR (artha t")).includes("TasyaApatyam")).toBe(true);
-    expect(labels(at("(kft (:DAtu (BU BvAdi)) kta (artha b"))).toEqual(["Bhava"]);
+    expect(labels(at("(tadDita (:prAtipadika upagu) aR (arTa t")).includes("TasyaApatyam")).toBe(true);
+    expect(labels(at("(kft (:DAtu (BU BvAdi)) kta (arTa b"))).toEqual(["Bhava"]);
     expect(labels(at("(tiN (:DAtu (BU BvAdi)) (la"))).toEqual(["la~w"]);
     expect(labels(at("(:DAtu (b"))).toEqual([]);
+  });
+
+  it("offers arTa and lakAra, and accepts artha and lakara as aliases", () => {
+    expect(labels(at("(kft (:DAtu (BU BvAdi)) Satf (")).slice(0, 2)).toEqual(["arTa", "lakAra"]);
+    expect(labels(at("(kft (:DAtu (BU BvAdi)) kta (artha "))).toEqual(["Karta", "Bhava"]);
+    expect(labels(at("(kft (:DAtu (BU BvAdi)) Satf (lakara l"))).toEqual(["la~w", "li~w"]);
   });
 
   it("accepts the head aliases", () => {
@@ -290,19 +296,55 @@ describe("matchingParen", () => {
 describe("parenSegments", () => {
   it("marks both parentheses of a pair", () => {
     expect(parenSegments("(a)", 0)).toEqual([
-      { text: "(", mark: "match" },
-      { text: "a", mark: "" },
-      { text: ")", mark: "match" },
-      { text: "\n", mark: "" },
+      { text: "(", mark: "match", kind: "" },
+      { text: "a", mark: "", kind: "" },
+      { text: ")", mark: "match", kind: "" },
+      { text: "\n", mark: "", kind: "" },
     ]);
   });
   it("marks a lone parenthesis as unmatched", () => {
     const segs = parenSegments("(a", 1);
-    expect(segs[0]).toEqual({ text: "(", mark: "unmatched" });
+    expect(segs[0]).toEqual({ text: "(", mark: "unmatched", kind: "" });
   });
   it("keeps the whole text", () => {
     const segs = parenSegments("(x (y) z)", 4);
     expect(segs.map((s) => s.text).join("")).toBe("(x (y) z)\n");
+  });
+});
+
+describe("colouring of heads", () => {
+  const coloured = (text, toSlp1) =>
+    parenSegments(text, 0, toSlp1).filter((s) => s.kind).map((s) => [s.text, s.kind]);
+  it("tells commands, bases and options apart", () => {
+    expect(coloured("(kft (:DAtu (BU BvAdi) (upasarga pra)) kvi~p (arTa Karta))")).toEqual([
+      ["kft", "command"],
+      [":DAtu", "base"],
+      ["upasarga", "option"],
+      ["arTa", "option"],
+    ]);
+  });
+  it("colours aliases and a samAsa option", () => {
+    expect(coloured("(krt (:dhatu (BU BvAdi) (sanadi san)))")).toEqual([
+      ["krt", "command"],
+      [":dhatu", "base"],
+      ["sanadi", "option"],
+    ]);
+    expect(coloured("(samAsa tatpuruza (stri true))")).toEqual([
+      ["samAsa", "command"],
+      ["stri", "option"],
+    ]);
+  });
+  it("leaves values and a bare head alone", () => {
+    expect(coloured("(tiN (:DAtu (BU BvAdi)) (la~w kartari))").map((x) => x[0])).toEqual(["tiN", ":DAtu"]);
+    expect(coloured("(")).toEqual([]);
+  });
+  it("reads Devanagari through toSlp1", () => {
+    const toSlp1 = (w) => ({ "सुप्": "sup" }[w] || w);
+    expect(coloured("(सुप् (:prAtipadika rAma))", toSlp1)).toEqual([["सुप्", "command"], [":prAtipadika", "base"]]);
+  });
+  it("keeps the whole text", () => {
+    const t = "(kft (:DAtu (BU BvAdi)) kta\n  (arTa Karta))";
+    expect(parenSegments(t, 3).map((s) => s.text).join("")).toBe(t + "\n");
   });
 });
 

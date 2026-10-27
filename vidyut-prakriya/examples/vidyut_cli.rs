@@ -23,7 +23,7 @@
 //!     cargo run --example vidyut_cli -- "(kft (:DAtu (BU BvAdi)) tavya)"
 //!
 //!     cargo run --example vidyut_cli -- \
-//!         "(tadDita (:prAtipadika upagu) aR (artha TasyaApatyam))"
+//!         "(tadDita (:prAtipadika upagu) aR (arTa TasyaApatyam))"
 //!
 //!     cargo run --example vidyut_cli -- \
 //!         "(sup (:prAtipadika rAma) puM tftIyA eka)"
@@ -158,11 +158,11 @@ fn render_table(table: &Table) -> String {
     out
 }
 
-/// Returns the formatted history of `d`. If `d` is built on a stem that was derived from an
-/// expression, that derivation comes first, followed by a marker line.
+/// Returns the formatted history of `d`. If `d` is built on stems that were derived from
+/// expressions, each derivation comes first, followed by a marker line.
 fn derivation_lines(d: &Derivation) -> Vec<String> {
     let mut lines = Vec::new();
-    if let Some(base) = &d.base {
+    for base in &d.bases {
         lines.extend(derivation_lines(base));
         lines.push(format!(
             "{:<10} | ==== base derived: {} ====",
@@ -277,12 +277,12 @@ const EXAMPLES: &[Example] = &[
     Example {
         head: "kft",
         description: "A krdanta with an artha",
-        expr: "(kft (:DAtu (qukf\\Y tanAdi)) Rvul (artha Karta))",
+        expr: "(kft (:DAtu (qukf\\Y tanAdi)) Rvul (arTa Karta))",
     },
     Example {
         head: "tadDita",
         description: "A taddhitanta",
-        expr: "(tadDita (:prAtipadika upagu) aR (artha TasyaApatyam))",
+        expr: "(tadDita (:prAtipadika upagu) aR (arTa TasyaApatyam))",
     },
     Example {
         head: "tadDita",
@@ -312,7 +312,7 @@ const EXAMPLES: &[Example] = &[
     Example {
         head: "sup",
         description: "A subanta on a strI-pratyaya stem",
-        expr: "(sup (:stri (:prAtipadika nara)) strI tftIyA eka)",
+        expr: "(sup (:strI (:prAtipadika nara)) strI tftIyA eka)",
     },
     Example {
         head: "samAsa",

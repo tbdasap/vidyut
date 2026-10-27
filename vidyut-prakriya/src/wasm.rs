@@ -150,15 +150,16 @@ pub struct WebTable {
     derivations: Vec<Vec<Vec<WebDerivation>>>,
 }
 
-/// A derived form with its history and, optionally, the derivation of its base.
+/// A derived form with its history and, the derivations of its bases.
 #[derive(Serialize)]
 pub struct WebDerivation {
     /// The final text.
     text: String,
     /// The steps that produced `text`, in the same format as `WebPrakriya::history`.
     history: Vec<WebStep>,
-    /// The derivation of the stem that this derivation is built on, if any.
-    base: Option<Box<WebDerivation>>,
+    /// The derivations of the stems that this derivation is built on, in the order that they enter
+    /// the word.
+    bases: Vec<WebDerivation>,
 }
 
 /// One section of a block: either a table or a list of derivations.
@@ -249,7 +250,7 @@ fn to_web_derivation(d: &lisp::Derivation) -> WebDerivation {
                 anyChanged: step.any_changed,
             })
             .collect(),
-        base: d.base.as_ref().map(|b| Box::new(to_web_derivation(b))),
+        bases: d.bases.iter().map(to_web_derivation).collect(),
     }
 }
 
