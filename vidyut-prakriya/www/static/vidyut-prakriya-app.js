@@ -204,6 +204,9 @@ function fixSvaras(s) {
     return s.replaceAll('^', " ̭");
 }
 
+// Sutras that the Advanced tab shows even when they change nothing.
+const ALWAYS_SHOWN_SUTRAS = new Set(["1.3.72"]);
+
 function codeToNumber(code) {
     const [major, minor] = code.split('.').map(Number);
     // Multiply major by 1000 to "shift" it left, then add minor
@@ -1002,10 +1005,12 @@ const App = () => ({
     },
 
     // The classes of a step in the Advanced tab. It hides a step that changed no term, as well as
-    // the steps that `stepClasses` hides. Debug lines (no rule code) are left to `skipCommonSutras`.
+    // the steps that `stepClasses` hides, except the sutras in `ALWAYS_SHOWN_SUTRAS`. Debug lines
+    // (no rule code) are left to `skipCommonSutras`.
     lispStepClasses(step) {
-        const isRule = step.rule.code.trim() !== '';
-        return isRule && this.stepHasNoChange(step) ? ['hidden'] : this.stepClasses(step);
+        const code = step.rule.code.trim();
+        const hide = code !== '' && !ALWAYS_SHOWN_SUTRAS.has(code) && this.stepHasNoChange(step);
+        return hide ? ['hidden'] : this.stepClasses(step);
     },
 
     stepClasses(step) {
