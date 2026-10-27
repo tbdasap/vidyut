@@ -149,8 +149,8 @@ SUP         := (:sup PRATIPADIKA LINGA VIBHAKTI VACANA)   ; every slot is requir
 LINGA       := puM | strI | napuMsaka
 VIBHAKTI    := praTamA | dvitIyA | tftIyA | caturTI | paYcamI | zazWI | saptamI | samboDanam
              | 1 | 2 | 3 | 4 | 5 | 6 | 7  ; numeric aliases for praTamA ... saptamI
-SAMASA_TYPE := Avyayibhava | Tatpurusha | Karmadharaya | Dvigu | Ekadeshin | Bahuvrihi
-             | Dvandva | SamaharaDvandva
+SAMASA_TYPE := avyayIBAva | tatpuruza | karmaDAraya | dviGu | ekadeSin | bahuvrIhi
+             | dvandva | samAhAradvandva
 ```
 
 Head aliases: `:DAtu` is the same as `:dhatu`, `:kfdanta` as `:krdanta`, `kft` as `krt`, and
@@ -452,10 +452,10 @@ use `(:sup (:avyaya TEXT))`. The type is a Rust variant name, matched case-insen
 
 | Expression | Forms |
 |---|---|
-| [`(samasa Tatpurusha (:sup (:prAtipadika rAjan) puM zazWI eka) (:sup (:prAtipadika puruza) puM praTamA eka))`](index.html?tab=advanced&lisp=%28samasa%20Tatpurusha%20%28%3Asup%20%28%3AprAtipadika%20rAjan%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20puruza%29%20puM%20praTamA%20eka%29%29) | `rAjapuruza` |
-| [`(samasa Tatpurusha (:sup (:tadDitAnta (:prAtipadika Sukla) cvi~)) (:sup (:krdanta (:dhatu (qukf\Y tanAdi)) ktvA)))`](index.html?tab=advanced&lisp=%28samasa%20Tatpurusha%20%28%3Asup%20%28%3AtadDitAnta%20%28%3AprAtipadika%20Sukla%29%20cvi~%29%29%20%28%3Asup%20%28%3Akrdanta%20%28%3Adhatu%20%28qukf%5CY%20tanAdi%29%29%20ktvA%29%29%29) | `SuklIkftya` |
-| [`(samasa Avyayibhava (:sup (:avyaya upa)) (:sup (:prAtipadika agni) puM praTamA eka))`](index.html?tab=advanced&lisp=%28samasa%20Avyayibhava%20%28%3Asup%20%28%3Aavyaya%20upa%29%29%20%28%3Asup%20%28%3AprAtipadika%20agni%29%20puM%20praTamA%20eka%29%29) | `upAgni` |
-| [`(samasa Bahuvrihi (:sup (:prAtipadika UQa) puM praTamA eka) (:sup (:prAtipadika raTa) puM praTamA eka))`](index.html?tab=advanced&lisp=%28samasa%20Bahuvrihi%20%28%3Asup%20%28%3AprAtipadika%20UQa%29%20puM%20praTamA%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20raTa%29%20puM%20praTamA%20eka%29%29) | `UQaraTa` |
+| [`(samasa tatpuruza (:sup (:prAtipadika rAjan) puM zazWI eka) (:sup (:prAtipadika puruza) puM praTamA eka))`](index.html?tab=advanced&lisp=%28samasa%20tatpuruza%20%28%3Asup%20%28%3AprAtipadika%20rAjan%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20puruza%29%20puM%20praTamA%20eka%29%29) | `rAjapuruza` |
+| [`(samasa tatpuruza (:sup (:tadDitAnta (:prAtipadika Sukla) cvi~)) (:sup (:krdanta (:dhatu (qukf\Y tanAdi)) ktvA)))`](index.html?tab=advanced&lisp=%28samasa%20tatpuruza%20%28%3Asup%20%28%3AtadDitAnta%20%28%3AprAtipadika%20Sukla%29%20cvi~%29%29%20%28%3Asup%20%28%3Akrdanta%20%28%3Adhatu%20%28qukf%5CY%20tanAdi%29%29%20ktvA%29%29%29) | `SuklIkftya` |
+| [`(samasa avyayIBAva (:sup (:avyaya upa)) (:sup (:prAtipadika agni) puM praTamA eka))`](index.html?tab=advanced&lisp=%28samasa%20avyayIBAva%20%28%3Asup%20%28%3Aavyaya%20upa%29%29%20%28%3Asup%20%28%3AprAtipadika%20agni%29%20puM%20praTamA%20eka%29%29) | `upAgni` |
+| [`(samasa bahuvrIhi (:sup (:prAtipadika UQa) puM praTamA eka) (:sup (:prAtipadika raTa) puM praTamA eka))`](index.html?tab=advanced&lisp=%28samasa%20bahuvrIhi%20%28%3Asup%20%28%3AprAtipadika%20UQa%29%20puM%20praTamA%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20raTa%29%20puM%20praTamA%20eka%29%29) | `UQaraTa` |
 
 ## `stri`: feminine stems
 
@@ -498,9 +498,9 @@ final word:
 
 | Expression | Forms |
 |---|---|
-| [`(sup (:samasa Tatpurusha (:sup (:prAtipadika rAjan) puM zazWI eka) (:sup (:prAtipadika puruza) puM praTamA eka)) puM praTamA eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3Asamasa%20Tatpurusha%20%28%3Asup%20%28%3AprAtipadika%20rAjan%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20puruza%29%20puM%20praTamA%20eka%29%29%20puM%20praTamA%20eka%29) | `rAjapuruzaH` |
-| [`(sup (:samasa Tatpurusha (:sup (:prAtipadika yogin) puM zazWI eka) (:sup (:prAtipadika ISvara) puM praTamA eka)) puM praTamA eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3Asamasa%20Tatpurusha%20%28%3Asup%20%28%3AprAtipadika%20yogin%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20ISvara%29%20puM%20praTamA%20eka%29%29%20puM%20praTamA%20eka%29) | `yogISvaraH` |
-| [`(samasa Tatpurusha (:sup (:samasa Tatpurusha (:sup (:prAtipadika rAjan) puM zazWI eka) (:sup (:prAtipadika puruza) puM praTamA eka)) puM zazWI eka) (:sup (:prAtipadika putra) puM praTamA eka))`](index.html?tab=advanced&lisp=%28samasa%20Tatpurusha%20%28%3Asup%20%28%3Asamasa%20Tatpurusha%20%28%3Asup%20%28%3AprAtipadika%20rAjan%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20puruza%29%20puM%20praTamA%20eka%29%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20putra%29%20puM%20praTamA%20eka%29%29) | `rAjapuruzaputra` |
+| [`(sup (:samasa tatpuruza (:sup (:prAtipadika rAjan) puM zazWI eka) (:sup (:prAtipadika puruza) puM praTamA eka)) puM praTamA eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3Asamasa%20tatpuruza%20%28%3Asup%20%28%3AprAtipadika%20rAjan%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20puruza%29%20puM%20praTamA%20eka%29%29%20puM%20praTamA%20eka%29) | `rAjapuruzaH` |
+| [`(sup (:samasa tatpuruza (:sup (:prAtipadika yogin) puM zazWI eka) (:sup (:prAtipadika ISvara) puM praTamA eka)) puM praTamA eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3Asamasa%20tatpuruza%20%28%3Asup%20%28%3AprAtipadika%20yogin%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20ISvara%29%20puM%20praTamA%20eka%29%29%20puM%20praTamA%20eka%29) | `yogISvaraH` |
+| [`(samasa tatpuruza (:sup (:samasa tatpuruza (:sup (:prAtipadika rAjan) puM zazWI eka) (:sup (:prAtipadika puruza) puM praTamA eka)) puM zazWI eka) (:sup (:prAtipadika putra) puM praTamA eka))`](index.html?tab=advanced&lisp=%28samasa%20tatpuruza%20%28%3Asup%20%28%3Asamasa%20tatpuruza%20%28%3Asup%20%28%3AprAtipadika%20rAjan%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20puruza%29%20puM%20praTamA%20eka%29%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20putra%29%20puM%20praTamA%20eka%29%29) | `rAjapuruzaputra` |
 
 `(:stri PRATIPADIKA)` is the feminine stem derived by `stri`, usable where a pratipādika is
 expected (`PRATIPADIKA := ... | (:stri PRATIPADIKA)`). The library has no stryanta pratipādika, so
@@ -512,7 +512,7 @@ nyāp-pratyaya. Each distinct feminine form becomes one base:
 | [`(sup (:stri (:prAtipadika nara)) strI tftIyA eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3Astri%20%28%3AprAtipadika%20nara%29%29%20strI%20tftIyA%20eka%29) | `narayA` |
 | [`(sup (:stri (:prAtipadika deva)) strI saptamI eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3Astri%20%28%3AprAtipadika%20deva%29%29%20strI%20saptamI%20eka%29) | `devAyAm` |
 | [`(sup (:stri (:krdanta (:dhatu (BU BvAdi)) tavya)) strI zazWI eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3Astri%20%28%3Akrdanta%20%28%3Adhatu%20%28BU%20BvAdi%29%29%20tavya%29%29%20strI%20zazWI%20eka%29) | `BavitavyAyAH` |
-| [`(samasa Karmadharaya (:sup (:prAtipadika mahat) strI praTamA eka) (:sup (:stri (:prAtipadika nara)) strI praTamA eka))`](index.html?tab=advanced&lisp=%28samasa%20Karmadharaya%20%28%3Asup%20%28%3AprAtipadika%20mahat%29%20strI%20praTamA%20eka%29%20%28%3Asup%20%28%3Astri%20%28%3AprAtipadika%20nara%29%29%20strI%20praTamA%20eka%29%29) | `mahAnarA` |
+| [`(samasa karmaDAraya (:sup (:prAtipadika mahat) strI praTamA eka) (:sup (:stri (:prAtipadika nara)) strI praTamA eka))`](index.html?tab=advanced&lisp=%28samasa%20karmaDAraya%20%28%3Asup%20%28%3AprAtipadika%20mahat%29%20strI%20praTamA%20eka%29%20%28%3Asup%20%28%3Astri%20%28%3AprAtipadika%20nara%29%29%20strI%20praTamA%20eka%29%29) | `mahAnarA` |
 
 Only `sup` and `samasa` were checked with this base. Use `strI` as the linga.
 

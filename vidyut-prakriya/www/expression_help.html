@@ -187,8 +187,8 @@ SUP         := (:sup PRATIPADIKA LINGA VIBHAKTI VACANA)   ; every slot is requir
 LINGA       := puM | strI | napuMsaka
 VIBHAKTI    := praTamA | dvitIyA | tftIyA | caturTI | paYcamI | zazWI | saptamI | samboDanam
              | 1 | 2 | 3 | 4 | 5 | 6 | 7  ; numeric aliases for praTamA ... saptamI
-SAMASA_TYPE := Avyayibhava | Tatpurusha | Karmadharaya | Dvigu | Ekadeshin | Bahuvrihi
-             | Dvandva | SamaharaDvandva
+SAMASA_TYPE := avyayIBAva | tatpuruza | karmaDAraya | dviGu | ekadeSin | bahuvrIhi
+             | dvandva | samAhAradvandva
 </code></pre>
 <p>Head aliases: <code>:DAtu</code> is the same as <code>:dhatu</code>, <code>:kfdanta</code> as <code>:krdanta</code>, <code>kft</code> as <code>krt</code>, and
 <code>:tadDitAnta</code> as <code>:taddhitanta</code>, <code>taddhita</code> as <code>tadDita</code>, and <code>:namadhatu</code> (or <code>:nAmaDatu</code>) as
@@ -682,19 +682,19 @@ use <code>(:sup (:avyaya TEXT))</code>. The type is a Rust variant name, matched
 </thead>
 <tbody>
 <tr>
-<td><a href="index.html?tab=advanced&amp;lisp=%28samasa%20Tatpurusha%20%28%3Asup%20%28%3AprAtipadika%20rAjan%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20puruza%29%20puM%20praTamA%20eka%29%29"><code>(samasa Tatpurusha (:sup (:prAtipadika rAjan) puM zazWI eka) (:sup (:prAtipadika puruza) puM praTamA eka))</code></a></td>
+<td><a href="index.html?tab=advanced&amp;lisp=%28samasa%20tatpuruza%20%28%3Asup%20%28%3AprAtipadika%20rAjan%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20puruza%29%20puM%20praTamA%20eka%29%29"><code>(samasa tatpuruza (:sup (:prAtipadika rAjan) puM zazWI eka) (:sup (:prAtipadika puruza) puM praTamA eka))</code></a></td>
 <td><code>rAjapuruza</code></td>
 </tr>
 <tr>
-<td><a href="index.html?tab=advanced&amp;lisp=%28samasa%20Tatpurusha%20%28%3Asup%20%28%3AtadDitAnta%20%28%3AprAtipadika%20Sukla%29%20cvi~%29%29%20%28%3Asup%20%28%3Akrdanta%20%28%3Adhatu%20%28qukf%5CY%20tanAdi%29%29%20ktvA%29%29%29"><code>(samasa Tatpurusha (:sup (:tadDitAnta (:prAtipadika Sukla) cvi~)) (:sup (:krdanta (:dhatu (qukf\Y tanAdi)) ktvA)))</code></a></td>
+<td><a href="index.html?tab=advanced&amp;lisp=%28samasa%20tatpuruza%20%28%3Asup%20%28%3AtadDitAnta%20%28%3AprAtipadika%20Sukla%29%20cvi~%29%29%20%28%3Asup%20%28%3Akrdanta%20%28%3Adhatu%20%28qukf%5CY%20tanAdi%29%29%20ktvA%29%29%29"><code>(samasa tatpuruza (:sup (:tadDitAnta (:prAtipadika Sukla) cvi~)) (:sup (:krdanta (:dhatu (qukf\Y tanAdi)) ktvA)))</code></a></td>
 <td><code>SuklIkftya</code></td>
 </tr>
 <tr>
-<td><a href="index.html?tab=advanced&amp;lisp=%28samasa%20Avyayibhava%20%28%3Asup%20%28%3Aavyaya%20upa%29%29%20%28%3Asup%20%28%3AprAtipadika%20agni%29%20puM%20praTamA%20eka%29%29"><code>(samasa Avyayibhava (:sup (:avyaya upa)) (:sup (:prAtipadika agni) puM praTamA eka))</code></a></td>
+<td><a href="index.html?tab=advanced&amp;lisp=%28samasa%20avyayIBAva%20%28%3Asup%20%28%3Aavyaya%20upa%29%29%20%28%3Asup%20%28%3AprAtipadika%20agni%29%20puM%20praTamA%20eka%29%29"><code>(samasa avyayIBAva (:sup (:avyaya upa)) (:sup (:prAtipadika agni) puM praTamA eka))</code></a></td>
 <td><code>upAgni</code></td>
 </tr>
 <tr>
-<td><a href="index.html?tab=advanced&amp;lisp=%28samasa%20Bahuvrihi%20%28%3Asup%20%28%3AprAtipadika%20UQa%29%20puM%20praTamA%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20raTa%29%20puM%20praTamA%20eka%29%29"><code>(samasa Bahuvrihi (:sup (:prAtipadika UQa) puM praTamA eka) (:sup (:prAtipadika raTa) puM praTamA eka))</code></a></td>
+<td><a href="index.html?tab=advanced&amp;lisp=%28samasa%20bahuvrIhi%20%28%3Asup%20%28%3AprAtipadika%20UQa%29%20puM%20praTamA%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20raTa%29%20puM%20praTamA%20eka%29%29"><code>(samasa bahuvrIhi (:sup (:prAtipadika UQa) puM praTamA eka) (:sup (:prAtipadika raTa) puM praTamA eka))</code></a></td>
 <td><code>UQaraTa</code></td>
 </tr>
 </tbody>
@@ -781,15 +781,15 @@ final word:</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="index.html?tab=advanced&amp;lisp=%28sup%20%28%3Asamasa%20Tatpurusha%20%28%3Asup%20%28%3AprAtipadika%20rAjan%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20puruza%29%20puM%20praTamA%20eka%29%29%20puM%20praTamA%20eka%29"><code>(sup (:samasa Tatpurusha (:sup (:prAtipadika rAjan) puM zazWI eka) (:sup (:prAtipadika puruza) puM praTamA eka)) puM praTamA eka)</code></a></td>
+<td><a href="index.html?tab=advanced&amp;lisp=%28sup%20%28%3Asamasa%20tatpuruza%20%28%3Asup%20%28%3AprAtipadika%20rAjan%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20puruza%29%20puM%20praTamA%20eka%29%29%20puM%20praTamA%20eka%29"><code>(sup (:samasa tatpuruza (:sup (:prAtipadika rAjan) puM zazWI eka) (:sup (:prAtipadika puruza) puM praTamA eka)) puM praTamA eka)</code></a></td>
 <td><code>rAjapuruzaH</code></td>
 </tr>
 <tr>
-<td><a href="index.html?tab=advanced&amp;lisp=%28sup%20%28%3Asamasa%20Tatpurusha%20%28%3Asup%20%28%3AprAtipadika%20yogin%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20ISvara%29%20puM%20praTamA%20eka%29%29%20puM%20praTamA%20eka%29"><code>(sup (:samasa Tatpurusha (:sup (:prAtipadika yogin) puM zazWI eka) (:sup (:prAtipadika ISvara) puM praTamA eka)) puM praTamA eka)</code></a></td>
+<td><a href="index.html?tab=advanced&amp;lisp=%28sup%20%28%3Asamasa%20tatpuruza%20%28%3Asup%20%28%3AprAtipadika%20yogin%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20ISvara%29%20puM%20praTamA%20eka%29%29%20puM%20praTamA%20eka%29"><code>(sup (:samasa tatpuruza (:sup (:prAtipadika yogin) puM zazWI eka) (:sup (:prAtipadika ISvara) puM praTamA eka)) puM praTamA eka)</code></a></td>
 <td><code>yogISvaraH</code></td>
 </tr>
 <tr>
-<td><a href="index.html?tab=advanced&amp;lisp=%28samasa%20Tatpurusha%20%28%3Asup%20%28%3Asamasa%20Tatpurusha%20%28%3Asup%20%28%3AprAtipadika%20rAjan%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20puruza%29%20puM%20praTamA%20eka%29%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20putra%29%20puM%20praTamA%20eka%29%29"><code>(samasa Tatpurusha (:sup (:samasa Tatpurusha (:sup (:prAtipadika rAjan) puM zazWI eka) (:sup (:prAtipadika puruza) puM praTamA eka)) puM zazWI eka) (:sup (:prAtipadika putra) puM praTamA eka))</code></a></td>
+<td><a href="index.html?tab=advanced&amp;lisp=%28samasa%20tatpuruza%20%28%3Asup%20%28%3Asamasa%20tatpuruza%20%28%3Asup%20%28%3AprAtipadika%20rAjan%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20puruza%29%20puM%20praTamA%20eka%29%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20putra%29%20puM%20praTamA%20eka%29%29"><code>(samasa tatpuruza (:sup (:samasa tatpuruza (:sup (:prAtipadika rAjan) puM zazWI eka) (:sup (:prAtipadika puruza) puM praTamA eka)) puM zazWI eka) (:sup (:prAtipadika putra) puM praTamA eka))</code></a></td>
 <td><code>rAjapuruzaputra</code></td>
 </tr>
 </tbody>
@@ -819,7 +819,7 @@ nyāp-pratyaya. Each distinct feminine form becomes one base:</p>
 <td><code>BavitavyAyAH</code></td>
 </tr>
 <tr>
-<td><a href="index.html?tab=advanced&amp;lisp=%28samasa%20Karmadharaya%20%28%3Asup%20%28%3AprAtipadika%20mahat%29%20strI%20praTamA%20eka%29%20%28%3Asup%20%28%3Astri%20%28%3AprAtipadika%20nara%29%29%20strI%20praTamA%20eka%29%29"><code>(samasa Karmadharaya (:sup (:prAtipadika mahat) strI praTamA eka) (:sup (:stri (:prAtipadika nara)) strI praTamA eka))</code></a></td>
+<td><a href="index.html?tab=advanced&amp;lisp=%28samasa%20karmaDAraya%20%28%3Asup%20%28%3AprAtipadika%20mahat%29%20strI%20praTamA%20eka%29%20%28%3Asup%20%28%3Astri%20%28%3AprAtipadika%20nara%29%29%20strI%20praTamA%20eka%29%29"><code>(samasa karmaDAraya (:sup (:prAtipadika mahat) strI praTamA eka) (:sup (:stri (:prAtipadika nara)) strI praTamA eka))</code></a></td>
 <td><code>mahAnarA</code></td>
 </tr>
 </tbody>

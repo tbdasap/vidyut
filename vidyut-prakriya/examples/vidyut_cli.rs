@@ -29,7 +29,7 @@
 //!         "(sup (:prAtipadika rAma) puM tftIyA eka)"
 //!
 //!     cargo run --example vidyut_cli -- \
-//!         "(samasa Tatpurusha (:sup (:prAtipadika rAjan) puM zazWI eka) \
+//!         "(samasa tatpuruza (:sup (:prAtipadika rAjan) puM zazWI eka) \
 //!                             (:sup (:prAtipadika puruza) puM praTamA eka))"
 //!
 //!     cargo run --example vidyut_cli -- "(stri (:prAtipadika nara))"
@@ -317,7 +317,7 @@ const EXAMPLES: &[Example] = &[
     Example {
         head: "samasa",
         description: "A tatpurusha",
-        expr: "(samasa Tatpurusha (:sup (:prAtipadika rAjan) puM zazWI eka) \
+        expr: "(samasa tatpuruza (:sup (:prAtipadika rAjan) puM zazWI eka) \
                (:sup (:prAtipadika puruza) puM praTamA eka))",
     },
     Example {

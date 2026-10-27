@@ -29,7 +29,7 @@ const completions = {
   antaganas: ["GawAdi", "kuwAdi"],
   sanadis: ["kAmyac", "kyaN", "kyac", "Ric", "yaN", "san"],
   namaSanadis: ["kAmyac", "kyaN", "kyac", "Ric"],
-  samasaTypes: ["Tatpurusha", "Dvigu"],
+  samasaTypes: ["tatpuruza", "dviGu"],
   krtArthas: ["Karta", "Bhava"],
   taddhitaArthas: ["TasyaApatyam", "Gotra"],
 };
@@ -126,8 +126,8 @@ describe("dhatu pickers", () => {
   });
 
   it("completes the members of a :samasa base like those of samasa", () => {
-    expect(labels(at("(sup (:samasa "))).toContain("Tatpurusha");
-    expect(labels(at("(sup (:samasa Tatpurusha ("))).toEqual([":sup", "stri"]);
+    expect(labels(at("(sup (:samasa "))).toContain("tatpuruza");
+    expect(labels(at("(sup (:samasa tatpuruza ("))).toEqual([":sup", "stri"]);
   });
 
   it("ranks exact, then prefix, then substring", () => {
