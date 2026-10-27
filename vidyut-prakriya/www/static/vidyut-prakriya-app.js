@@ -436,7 +436,7 @@ const App = () => ({
     // anudatta (U+0952) is `\` and svarita (U+0951) is `^`. ASCII passes through Sanscript as-is.
     lispToSlp1(input) {
         const digits = input.replace(/[\u0966-\u096F]/g, d => String(d.charCodeAt(0) - 0x0966));
-        const accents = digits.replace(/\u0952/g, '\\').replace(/\u0951/g, '^');
+        const accents = digits.replace(/\u0952/g, '\\').replace(/[\u0951\u1CE1]/g, '^');
         return accents.replace(/[\u0900-\u097F]+/g, run => Sanscript.t(run, 'devanagari', 'slp1'));
     },
 
@@ -462,6 +462,13 @@ const App = () => ({
         });
     },
 
+    // One SLP1 word in Devanagari. Not `deva`: it puts a space before the svarita to display it, and
+    // a space would split the word in two. Sanscript writes `^` as U+1CE1, but `lispToSlp1` reads
+    // U+0951, so use that.
+    lispWord(word) {
+        return Sanscript.t(word, 'slp1_accented', 'devanagari').replace(/\u1CE1/g, '\u0951');
+    },
+
     // Writes expression text (a suggestion's label, detail or insert) in the chosen script: in
     // Devanagari if that script is chosen, otherwise as it is, in SLP1. Parentheses, colons and
     // spaces stay, and so do `true` and `false`, which are not Sanskrit. `lispToSlp1` reverses
@@ -472,7 +479,7 @@ const App = () => ({
         }
         return text
             .split(/([\s():]+)/)
-            .map((word, i) => (i % 2 === 1 || word === 'true' || word === 'false' ? word : this.deva(word)))
+            .map((word, i) => (i % 2 === 1 || word === 'true' || word === 'false' ? word : this.lispWord(word)))
             .join('');
     },
 
@@ -877,7 +884,9 @@ const App = () => ({
     deva(s) {
         return Sanscript.t(fixSvaras(s), 'slp1_accented', this.script);
     },
-
+    deva_bare(s) {
+        return Sanscript.t(s, 'slp1_accented', this.script);
+    },
     to_slp1(s) {
         return Sanscript.t(removeSlpSvaras(s), this.script, 'slp1');
     },
