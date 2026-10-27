@@ -2832,6 +2832,8 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
                 up.optional_add_with_agama(UP("4.213"), A::huk);
                 // rahas
                 up.add_with(UP("4.214"), set_text("rah"));
+            } else if dhatu.has_u_in(&["ra\\nja~^", "BU"]) {
+                up.add_with(UP("4.216"), mark_as(T::kit));
             } else if dhatu.has_u("vasa~\\") && dhatu.has_gana(Adadi) {
                 // vAsas
                 up.add_with(UP("4.217"), mark_as(T::Rit));
