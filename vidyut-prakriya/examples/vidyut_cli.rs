@@ -29,10 +29,10 @@
 //!         "(sup (:prAtipadika rAma) puM tftIyA eka)"
 //!
 //!     cargo run --example vidyut_cli -- \
-//!         "(samasa tatpuruza (:sup (:prAtipadika rAjan) puM zazWI eka) \
+//!         "(samAsa tatpuruza (:sup (:prAtipadika rAjan) puM zazWI eka) \
 //!                             (:sup (:prAtipadika puruza) puM praTamA eka))"
 //!
-//!     cargo run --example vidyut_cli -- "(stri (:prAtipadika nara))"
+//!     cargo run --example vidyut_cli -- "(strI (:prAtipadika nara))"
 //!//! The grammar is documented in `src/vyakarana_lisp_wrap.rs` and `examples/lisp_expression.md`.
 use std::cell::{Cell, RefCell};
 use std::process;
@@ -315,15 +315,15 @@ const EXAMPLES: &[Example] = &[
         expr: "(sup (:stri (:prAtipadika nara)) strI tftIyA eka)",
     },
     Example {
-        head: "samasa",
+        head: "samAsa",
         description: "A tatpurusha",
-        expr: "(samasa tatpuruza (:sup (:prAtipadika rAjan) puM zazWI eka) \
+        expr: "(samAsa tatpuruza (:sup (:prAtipadika rAjan) puM zazWI eka) \
                (:sup (:prAtipadika puruza) puM praTamA eka))",
     },
     Example {
-        head: "stri",
+        head: "strI",
         description: "A strI-pratyaya",
-        expr: "(stri (:prAtipadika nara))",
+        expr: "(strI (:prAtipadika nara))",
     },
 ];
 
@@ -333,11 +333,11 @@ const GRAMMARS: &[(&str, &str)] = &[
     ("krt", "(krt DHATU KRT KRT_OPTION*)"),
     ("tadDita", "(tadDita PRATIPADIKA TADDHITA TADDHITA_OPTION*)"),
     ("sup", "(sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA])"),
-    ("samasa", "(samasa SAMASA_TYPE SUP SUP+ [(stri true)])"),
-    ("stri", "(stri PRATIPADIKA)"),
+    ("samAsa", "(samAsa SAMASA_TYPE SUP SUP+ [(stri true)])"),
+    ("strI", "(strI PRATIPADIKA)"),
 ];
 
-const HEADS: &[&str] = &["tiN", "krt", "tadDita", "sup", "samasa", "stri"];
+const HEADS: &[&str] = &["tiN", "krt", "tadDita", "sup", "samAsa", "strI"];
 
 fn print_examples(heads: &[&str]) {
     for head in heads {
