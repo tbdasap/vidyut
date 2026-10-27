@@ -71,12 +71,16 @@ impl From<&StepTerm> for WebStepTerm {
 }
 
 /// A lightweight `Step` that exposes fewer private fields than the native `Step` struct.
+#[allow(non_snake_case)]
 #[derive(Serialize)]
 pub struct WebStep {
     /// The rule that created this step.
     rule: WebRule,
     /// The result of applying the given rule.
     result: Vec<WebStepTerm>,
+    /// Whether any term of the result was changed, including one that the rule elided (an elided
+    /// term is not in `result`).
+    anyChanged: bool,
 }
 
 /// A lightweight `Prakriya` that exposes fewer private fields than the native `Prakriya` struct.
@@ -116,6 +120,7 @@ fn to_web_history(history: &[Step]) -> Vec<WebStep> {
                 code: step.rule().code().to_string(),
             },
             result: step.result().iter().map(|t| t.into()).collect(),
+            anyChanged: step.result().iter().any(|t| t.was_changed()),
         })
         .collect()
 }
@@ -241,6 +246,7 @@ fn to_web_derivation(d: &lisp::Derivation) -> WebDerivation {
                         wasChanged: *changed,
                     })
                     .collect(),
+                anyChanged: step.any_changed,
             })
             .collect(),
         base: d.base.as_ref().map(|b| Box::new(to_web_derivation(b))),

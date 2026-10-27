@@ -431,7 +431,7 @@
           x-text="seg.text"></span></template></div>
       <textarea x-ref="lispEditor" x-model="lispInput" rows="6" spellcheck="false" autocomplete="off"
         class="relative w-full border p-2 font-mono text-lg bg-transparent"
-        placeholder="(sup (:prAtipadika rAma) puM tftIyA eka)&#10;(tiN (:dhatu (BU BvAdi)) (la~w kartari))"
+        placeholder="(sup (:prAtipadika rAma) puM tftIyA eka)&#10;(tiN (:DAtu (BU BvAdi)) (la~w kartari))"
         role="combobox" aria-autocomplete="list" :aria-expanded="lispSuggest.open"
         aria-controls="lisp-suggestions"
         @input="lispUpdateSuggest($event.target)"
@@ -507,7 +507,7 @@
                 </thead>
                 <tbody>
                   <template x-for="step in part.history">
-                    <tr class="hover:bg-sky-50" :class="stepClasses(step)">
+                    <tr class="hover:bg-sky-50" :class="lispStepClasses(step)">
                       <td class="py-2 px-4 text-xl border-r" x-html="renderStepResult(step)"></td>
                       <td class="py-2 px-4 text-lg" x-html="renderStepRule(step.rule)"></td>
                       <td class="text-sm text-right">
@@ -586,7 +586,7 @@
                             </thead>
                             <tbody>
                               <template x-for="step in part.history">
-                                <tr class="hover:bg-sky-50" :class="stepClasses(step)">
+                                <tr class="hover:bg-sky-50" :class="lispStepClasses(step)">
                                   <td class="py-2 px-4 text-xl border-r" x-html="renderStepResult(step)"></td>
                                   <td class="py-2 px-4 text-lg" x-html="renderStepRule(step.rule)"></td>
                                   <td class="text-sm text-right">

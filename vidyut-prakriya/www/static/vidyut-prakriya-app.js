@@ -986,6 +986,19 @@ const App = () => ({
         this.to_slp1(title)
     },
 
+    // True if no term of the step differs from the previous step (in text or in tags). A term that
+    // the step elided is not in `step.result`, so `anyChanged` counts it.
+    stepHasNoChange(step) {
+        return !step.anyChanged;
+    },
+
+    // The classes of a step in the Advanced tab. It hides a step that changed no term, as well as
+    // the steps that `stepClasses` hides. Debug lines (no rule code) are left to `skipCommonSutras`.
+    lispStepClasses(step) {
+        const isRule = step.rule.code.trim() !== '';
+        return isRule && this.stepHasNoChange(step) ? ['hidden'] : this.stepClasses(step);
+    },
+
     stepClasses(step) {
         const code = step.rule.code;
         if (code.trim() === "" && this.skipCommonSutras) {

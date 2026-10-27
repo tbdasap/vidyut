@@ -12,7 +12,7 @@
 //! With arguments, evaluates a single expression and exits. Usage:
 //!
 //!     cargo run --example vidyut_cli -- \
-//!         "(tiN (:dhatu (jYA\\ kryAdi) (sanadi san)) (la~w kartari Prathama eka))"
+//!         "(tiN (:DAtu (jYA\\ kryAdi) (sanAdi san)) (la~w kartari Prathama eka))"
 //!
 //!     cargo run --example vidyut_cli -- \
 //!         "(tiN (:nAmaDAtu putra kyac) (la~w kartari Prathama eka))"
@@ -20,7 +20,7 @@
 //! In debug mode, prakriyas will also include debug information. To exclude this debug
 //! information, build with `--release` instead.
 //!
-//!     cargo run --example vidyut_cli -- "(krt (:dhatu (BU BvAdi)) tavya)"
+//!     cargo run --example vidyut_cli -- "(krt (:DAtu (BU BvAdi)) tavya)"
 //!
 //!     cargo run --example vidyut_cli -- \
 //!         "(tadDita (:prAtipadika upagu) aR (artha TasyaApatyam))"
@@ -237,27 +237,27 @@ const EXAMPLES: &[Example] = &[
     Example {
         head: "tiN",
         description: "A single tinanta",
-        expr: "(tiN (:dhatu (BU BvAdi)) (la~w kartari Prathama eka))",
+        expr: "(tiN (:DAtu (BU BvAdi)) (la~w kartari Prathama eka))",
     },
     Example {
         head: "tiN",
         description: "All vacanas of one purusha",
-        expr: "(tiN (:dhatu (BU BvAdi)) (la~w kartari Prathama))",
+        expr: "(tiN (:DAtu (BU BvAdi)) (la~w kartari Prathama))",
     },
     Example {
         head: "tiN",
         description: "All purushas and vacanas",
-        expr: "(tiN (:dhatu (BU BvAdi)) (la~w kartari))",
+        expr: "(tiN (:DAtu (BU BvAdi)) (la~w kartari))",
     },
     Example {
         head: "tiN",
         description: "A dhatu with a sanadi (mind the `\\` in the upadesha)",
-        expr: "(tiN (:dhatu (jYA\\ kryAdi) (sanadi san)) (la~w kartari Prathama eka))",
+        expr: "(tiN (:DAtu (jYA\\ kryAdi) (sanAdi san)) (la~w kartari Prathama eka))",
     },
     Example {
         head: "tiN",
         description: "A dhatu with prefixes",
-        expr: "(tiN (:dhatu (BU BvAdi) (upasarga pra)) (la~w kartari Prathama eka))",
+        expr: "(tiN (:DAtu (BU BvAdi) (upasarga pra)) (la~w kartari Prathama eka))",
     },
     Example {
         head: "tiN",
@@ -272,12 +272,12 @@ const EXAMPLES: &[Example] = &[
     Example {
         head: "krt",
         description: "A krdanta",
-        expr: "(krt (:dhatu (BU BvAdi)) tavya)",
+        expr: "(krt (:DAtu (BU BvAdi)) tavya)",
     },
     Example {
         head: "krt",
         description: "A krdanta with an artha",
-        expr: "(krt (:dhatu (qukf\\Y tanAdi)) Rvul (artha Karta))",
+        expr: "(krt (:DAtu (qukf\\Y tanAdi)) Rvul (artha Karta))",
     },
     Example {
         head: "tadDita",
@@ -287,7 +287,7 @@ const EXAMPLES: &[Example] = &[
     Example {
         head: "tadDita",
         description: "A taddhitanta on a taddhitanta",
-        expr: "(tadDita (:taddhitanta (:prAtipadika upagu) aR) tva)",
+        expr: "(tadDita (:tadDitAnta (:prAtipadika upagu) aR) tva)",
     },
     Example {
         head: "sup",
@@ -589,10 +589,10 @@ mod tests {
     fn devanagari_dhatu_resolves_to_the_full_upadesha() {
         let l = lisp();
         // `jYA\` is the only jYA in kryAdi.
-        let sexp = normalize(parse("(:dhatu (ज्ञा क्र्यादि))").unwrap());
+        let sexp = normalize(parse("(:DAtu (ज्ञा क्र्यादि))").unwrap());
         let d = l.eval_any_dhatu(&sexp).unwrap().remove(0);
         assert_eq!(d.aupadeshika(), Some("jYA\\"));
-        let sexp = normalize(parse("(:dhatu (भू भ्वादि))").unwrap());
+        let sexp = normalize(parse("(:DAtu (भू भ्वादि))").unwrap());
         let d = l.eval_any_dhatu(&sexp).unwrap().remove(0);
         assert_eq!(d.aupadeshika(), Some("BU"));
     }
@@ -600,7 +600,7 @@ mod tests {
     #[test]
     fn devanagari_upasarga_option() {
         let l = lisp();
-        let sexp = normalize(parse("(:dhatu (भू भ्वादि) (उपसर्ग प्र))").unwrap());
+        let sexp = normalize(parse("(:DAtu (भू भ्वादि) (उपसर्ग प्र))").unwrap());
         let d = l.eval_any_dhatu(&sexp).unwrap().remove(0);
         assert_eq!(d.prefixes(), &["pra".to_string()]);
     }
@@ -608,7 +608,7 @@ mod tests {
     #[test]
     fn devanagari_head_aliases() {
         let l = lisp();
-        // `:धातु` is `:DAtu`, which is an alias of `:dhatu`.
+        // `:धातु` is `:DAtu`, which `:dhatu` is an alias of.
         let sexp = normalize(parse("(:धातु (भू भ्वादि))").unwrap());
         assert_eq!(l.eval_any_dhatu(&sexp).unwrap().len(), 1);
         let sexp = normalize(parse("(कृत् (:धातु (भू भ्वादि)) तव्य)").unwrap());
@@ -660,7 +660,7 @@ mod tests {
         let l = lisp();
         let r = eval(
             &l,
-            "(tadDita (:prAtipadika (krt (:dhatu (dfha~ BvAdi)) kta)) izWan)",
+            "(tadDita (:prAtipadika (krt (:DAtu (dfha~ BvAdi)) kta)) izWan)",
         );
         let SectionBody::Derivations(ds) = &r.blocks[0].sections[0].body else {
             panic!("expected derivations");

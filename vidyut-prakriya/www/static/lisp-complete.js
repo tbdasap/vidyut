@@ -11,22 +11,22 @@
 // `(:prAtipadika TEXT)`) have no candidates.
 
 const HEAD_ALIASES = {
-    ':DAtu': ':dhatu',
-    ':kfdanta': ':krdanta',
+    ':dhatu': ':DAtu',
+    ':krdanta': ':kfdanta',
     'kft': 'krt',
-    ':tadDitAnta': ':taddhitanta',
     'taddhita': 'tadDita',
     ':namadhatu': ':nAmaDAtu',
     ':nAmaDatu': ':nAmaDAtu',
+    'sanadi': 'sanAdi',
 };
 
 const COMMANDS = ['tiN', 'krt', 'tadDita', 'sup', 'samAsa', 'strI'];
-const DHATU_HEADS = [':dhatu', ':nAmaDAtu'];
-const PRATI_HEADS = [':prAtipadika', ':avyaya', ':nyAp', ':krdanta', ':taddhitanta', ':samAsa', ':stri'];
+const DHATU_HEADS = [':DAtu', ':nAmaDAtu'];
+const PRATI_HEADS = [':prAtipadika', ':avyaya', ':nyAp', ':kfdanta', ':tadDitAnta', ':samAsa', ':stri'];
 const KRT_OPTIONS = ['artha', 'lakara', 'prayoga', 'upapada'];
 const TADDHITA_OPTIONS = ['artha'];
-const DHATU_OPTIONS = ['sanadi', 'upasarga', 'antargana'];
-const NAMA_OPTIONS = ['sanadi', 'upasarga'];
+const DHATU_OPTIONS = ['sanAdi', 'upasarga', 'antargana'];
+const NAMA_OPTIONS = ['sanAdi', 'upasarga'];
 
 // The upasargas (for `(upasarga ...)`).
 export const UPASARGAS = [
@@ -130,7 +130,7 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
         const keys = ['lakaras', 'prayogas', 'purushas', 'vacanas'];
         return i < keys.length ? { kind: 'enum', key: keys[i] } : { kind: 'none' };
     }
-    if (ph === ':dhatu' && pi === 1) {
+    if (ph === ':DAtu' && pi === 1) {
         // (UPADESHA GANA)
         if (i === 0) return { kind: 'dhatu-entry', atHead: true };
         if (i === 1) return { kind: 'enum', key: 'ganas' };
@@ -146,11 +146,11 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
                 heads = pi === 1 ? DHATU_HEADS : null;
                 break;
             case 'krt':
-            case ':krdanta':
+            case ':kfdanta':
                 heads = pi === 1 ? DHATU_HEADS : pi >= 3 ? KRT_OPTIONS : null;
                 break;
             case 'tadDita':
-            case ':taddhitanta':
+            case ':tadDitAnta':
                 heads = pi === 1 ? PRATI_HEADS : pi >= 3 ? TADDHITA_OPTIONS : null;
                 break;
             case 'sup':
@@ -163,7 +163,7 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
             case ':samAsa':
                 heads = pi >= 2 ? [':sup', 'stri'] : null;
                 break;
-            case ':dhatu':
+            case ':DAtu':
                 heads = pi >= 2 ? DHATU_OPTIONS : null;
                 break;
             case ':nAmaDAtu':
@@ -185,12 +185,12 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
         case 'tiN':
             return i === 1 ? { kind: 'dhatu-expr', heads: DHATU_HEADS } : { kind: 'none' };
         case 'krt':
-        case ':krdanta':
+        case ':kfdanta':
             if (i === 1) return { kind: 'dhatu-expr', heads: DHATU_HEADS };
             if (i === 2) return { kind: 'enum', key: 'krts' };
             return { kind: 'heads', heads: KRT_OPTIONS, atHead: false };
         case 'tadDita':
-        case ':taddhitanta':
+        case ':tadDitAnta':
             if (i === 1) return { kind: 'prati-expr', heads: PRATI_HEADS };
             if (i === 2) return { kind: 'enum', key: 'taddhitas' };
             return { kind: 'heads', heads: TADDHITA_OPTIONS, atHead: false };
@@ -214,7 +214,7 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
         case ':samAsa':
             if (i === 1) return { kind: 'enum', key: 'samasaTypes' };
             return { kind: 'heads', heads: [':sup', 'stri'], atHead: false };
-        case ':dhatu':
+        case ':DAtu':
             if (i === 1) return { kind: 'dhatu-entry', atHead: false };
             return { kind: 'heads', heads: DHATU_OPTIONS, atHead: false };
         case ':nAmaDAtu':
@@ -223,7 +223,7 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
                 return { kind: 'enum', key: 'namaSanadis', heads: NAMA_OPTIONS };
             }
             return { kind: 'heads', heads: NAMA_OPTIONS, atHead: false };
-        case 'sanadi':
+        case 'sanAdi':
             return { kind: 'enum', key: 'sanadis' };
         case 'upasarga':
             return { kind: 'enum', key: 'upasargas' };
@@ -234,10 +234,10 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
         case 'prayoga':
             return { kind: 'enum', key: 'prayogas' };
         case 'artha':
-            if (parentHead === 'krt' || parentHead === ':krdanta') {
+            if (parentHead === 'krt' || parentHead === ':kfdanta') {
                 return { kind: 'enum', key: 'krtArthas' };
             }
-            if (parentHead === 'tadDita' || parentHead === ':taddhitanta') {
+            if (parentHead === 'tadDita' || parentHead === ':tadDitAnta') {
                 return { kind: 'enum', key: 'taddhitaArthas' };
             }
             return { kind: 'none' };
@@ -325,7 +325,7 @@ function filterWords(words, query, limit, ignoreCase = false) {
  *
  * Returns `{ range, items, hint, total }`. `range` is `{ start, end }`, the part of the text that
  * a choice replaces. Each item is `{ kind, label, detail, insert, afterClose }`, where `kind` is
- * `head` (a keyword such as `:dhatu`), `word` (a pratyaya or other value) or `dhatu`; `label` and
+ * `head` (a keyword such as `:DAtu`), `word` (a pratyaya or other value) or `dhatu`; `label` and
  * `detail` are SLP1 and are only for display; and `insert` replaces
  * the range and `afterClose` (if set) is added after the `)` that closes the dhatu entry.
  */
@@ -372,7 +372,7 @@ export function suggest(text, cursor, data) {
                     kind: 'dhatu',
                     label: d.aupadeshika,
                     detail,
-                    insert: `(:dhatu (${pair})${opt})`,
+                    insert: `(:DAtu (${pair})${opt})`,
                 });
             }
         }
@@ -399,7 +399,7 @@ export function suggest(text, cursor, data) {
             break;
         case 'dhatu-expr':
             if (query && /^[A-Za-z~]/.test(ctx.token.text)) {
-                // A bare word: search the dhatupatha and insert a whole `(:dhatu ...)`.
+                // A bare word: search the dhatupatha and insert a whole `(:DAtu ...)`.
                 if (!ctx.token.text.startsWith(':')) addDhatus('expr');
             }
             if (!query || ctx.token.text.startsWith(':')) {
