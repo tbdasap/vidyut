@@ -1146,6 +1146,20 @@ impl<'a> LispEvaluator<'a> {
         match canonical_head(head) {
             ":prAtipadika" => match items {
                 [_, Sexp::Atom(text)] => Ok(vec![parse_basic_pratipadika(text)?]),
+                // A samasa is kept as a samasa base. Re-parsing its text as a literal stem would
+                // run vowel sandhi again inside the finished word (`rajaupahita` -> `rajopahita`).
+                [_, expr @ Sexp::List(inner)]
+                    if inner
+                        .first()
+                        .and_then(|h| h.as_atom().ok())
+                        .map_or(false, |h| canonical_head(h) == "samasa") =>
+                {
+                    Ok(self
+                        .eval_samasa(expr)?
+                        .into_iter()
+                        .map(|s| Pratipadika::Samasa(Box::new(s)))
+                        .collect())
+                }
                 // An expression: derive it and use each distinct result as the text.
                 [_, expr @ Sexp::List(_)] => self
                     .derived_texts(expr)?
@@ -2490,6 +2504,26 @@ mod tests {
              (:sup (:prAtipadika puruza) puM praTamA eka))",
         );
         assert!(ds.iter().all(|d| d.base.is_none()));
+    }
+
+    #[test]
+    fn samasa_inside_pratipadika_keeps_its_hiatus() {
+        // 8.3.19 leaves `rajaupahita`; sandhi must not run again on the finished word.
+        for expr in [
+            "(:prAtipadika (samasa Karmadharaya (:sup (:prAtipadika rajas) puM praTamA eka) \
+             (:sup (:prAtipadika upahita) puM praTamA eka)))",
+            "(:samasa Karmadharaya (:sup (:prAtipadika rajas) puM praTamA eka) \
+             (:sup (:prAtipadika upahita) puM praTamA eka))",
+        ] {
+            let r = lisp()
+                .evaluate_str(&format!("(sup {expr} puM praTamA eka)"))
+                .unwrap();
+            let SectionBody::Derivations(ds) = &r.blocks[0].sections[0].body else {
+                panic!("expected derivations");
+            };
+            let texts: Vec<_> = ds.iter().map(|d| d.text.as_str()).collect();
+            assert_eq!(texts, ["rajaupahitaH"], "{expr}");
+        }
     }
 
     #[test]
