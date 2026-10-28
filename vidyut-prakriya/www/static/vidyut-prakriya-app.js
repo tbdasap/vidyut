@@ -404,7 +404,11 @@ const App = () => ({
             // A compact link. If it was changed, say so and do not guess.
             const decoded = this.vidyut.decodeLisp(lispz);
             if (decoded.value !== null) {
-                this.lispInput = this.lispShow(decoded.value);
+                // Show it laid out, as if Format had been pressed. The text of a decoded link
+                // is on one line.
+                const shown = this.lispShow(decoded.value);
+                this.lispInput = this.lispLayOut(shown) ?? shown;
+                this.lispFitRows(this.lispInput);
                 this.evaluateLisp();
             } else {
                 this.lispFormatError = 'Cannot open this link: ' + decoded.error + '.';
@@ -601,24 +605,31 @@ const App = () => ({
         }
     },
 
-    // Lays out the whole expression, written in the chosen script (Devanagari or SLP1). The layout is
-    // worked out in SLP1, so that it does not depend on the script of the text. Text with
-    // unbalanced parentheses is left as it is.
+    // Returns `text` laid out in the chosen script (Devanagari or SLP1), or null if its parentheses
+    // do not balance. The layout is worked out in SLP1, so that it does not depend on the script.
+    lispLayOut(text) {
+        const laidOut = formatLisp(this.lispToSlp1(text));
+        return laidOut === null ? null : this.lispShow(laidOut);
+    },
+
+    // Grows the editor to show `text`, from LISP_MIN_ROWS up to LISP_MAX_ROWS lines.
+    lispFitRows(text) {
+        this.lispRows = Math.min(Math.max(text.split('\n').length, LISP_MIN_ROWS), LISP_MAX_ROWS);
+    },
+
+    // Lays out the whole expression in the editor. Text with unbalanced parentheses is left as it is.
     lispFormat() {
         const textarea = this.$refs.lispEditor;
-        const laidOut = formatLisp(this.lispToSlp1(textarea.value));
-        if (laidOut === null) {
+        const out = this.lispLayOut(textarea.value);
+        if (out === null) {
             this.lispFormatError = 'Cannot format: the parentheses do not balance.';
             return;
         }
         this.lispFormatError = '';
-        const out = this.lispShow(laidOut);
         if (out !== textarea.value) {
             this.lispEdit(textarea, 0, textarea.value.length, out);
         }
-        // Grow the editor to show the whole expression, up to LISP_MAX_ROWS lines.
-        const lines = textarea.value.split('\n').length;
-        this.lispRows = Math.min(Math.max(lines, LISP_MIN_ROWS), LISP_MAX_ROWS);
+        this.lispFitRows(textarea.value);
     },
 
     // Replaces `[start, end)` of the editor with `text`. This goes through the browser's editing

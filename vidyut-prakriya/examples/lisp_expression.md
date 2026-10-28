@@ -53,7 +53,9 @@ runs the expression, and **Clear** empties the text area and the results. Tables
 tables, and each full derivation is shown with the same history table as the subanta tab (a base's
 derivation comes first, under a "Base:" caption). Text may be SLP1 or Devanagari, and results use
 the script selected on the page. The expression is kept in the `lispz` URL parameter (see [Compact form](#compact-form)), so "Copy
-URL" shares it. A link with the older `lisp` parameter, which holds the text, still opens.
+URL" shares it. A link that opens successfully shows the expression laid
+out, as if **Format** had been pressed. A link with the older `lisp` parameter, which holds the text,
+still opens, and its text is shown as it is.
 
 From JavaScript, `vidyut.loadDhatupatha(tsvText)` (optional) and `vidyut.evaluateLisp(input)` return
 `{ error, warnings, blocks }`. See `Vidyut.evaluateLisp` in `www/static/vidyut-prakriya.js`.

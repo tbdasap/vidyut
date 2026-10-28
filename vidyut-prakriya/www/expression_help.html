@@ -112,7 +112,9 @@ runs the expression, and <strong>Clear</strong> empties the text area and the re
 tables, and each full derivation is shown with the same history table as the subanta tab (a base's
 derivation comes first, under a "Base:" caption). Text may be SLP1 or Devanagari, and results use
 the script selected on the page. The expression is kept in the <code>lispz</code> URL parameter (see <a href="#compact-form">Compact form</a>), so "Copy
-URL" shares it. A link with the older <code>lisp</code> parameter, which holds the text, still opens.</p>
+URL" shares it. A link that opens successfully shows the expression laid
+out, as if <strong>Format</strong> had been pressed. A link with the older <code>lisp</code> parameter, which holds the text,
+still opens, and its text is shown as it is.</p>
 <p>From JavaScript, <code>vidyut.loadDhatupatha(tsvText)</code> (optional) and <code>vidyut.evaluateLisp(input)</code> return
 <code>{ error, warnings, blocks }</code>. See <code>Vidyut.evaluateLisp</code> in <code>www/static/vidyut-prakriya.js</code>.</p>
 <h2 id="scripts-devanagari-and-slp1">Scripts: Devanagari and SLP1<a class="headerlink" href="#scripts-devanagari-and-slp1" title="Permanent link">¶</a></h2>
@@ -952,8 +954,8 @@ cargo run --example vidyut_cli -- decode AQEBBAEKAQICQlU7AAD7AwAbGrD6OJfSmGEa4we
   marker, its items and an end marker. A dhatu is therefore always given by its upadesha and gana.
   The format is described at the top of <code>src/vyakarana_lisp_codec.rs</code>.</li>
 <li><strong>What comes back.</strong> The <em>canonical</em> expression: on one line, with the aliases of heads and option
-  names replaced (<code>krt</code> is <code>kft</code>, <code>:dhatu</code> is <code>:DAtu</code>, <code>artha</code> is <code>arTa</code>). Whitespace and the order
-  of nothing else is changed. It evaluates to the same result. Use <strong>Format</strong> for a readable layout.
+  names replaced (<code>krt</code> is <code>kft</code>, <code>:dhatu</code> is <code>:DAtu</code>, <code>artha</code> is <code>arTa</code>). Whitespace is not kept,
+  and nothing else changes. It evaluates to the same result. Use <strong>Format</strong> for a readable layout.
   The expression must be in SLP1 (the browser and the CLI convert Devanagari first).</li>
 <li><strong>Size.</strong> The header and the 16-byte tag make a short expression about as long as its text, but a
   long one is a little over half the length.</li>
