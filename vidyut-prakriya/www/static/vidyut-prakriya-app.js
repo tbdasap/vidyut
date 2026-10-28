@@ -186,6 +186,7 @@ const Params = {
     Upasarga: "upasarga",
     SkipAtAgama: "skipAtAgama",
     Lisp: "lisp",
+    LispZ: "lispz",
 }
 
 function setParam(url, key, value) {
@@ -368,6 +369,7 @@ const App = () => ({
         const skipAtAgama = params.get(Params.SkipAtAgama);
         const supActivePratipadika = params.get(Params.SupActivePratipadika)
         const lisp = params.get(Params.Lisp);
+        const lispz = params.get(Params.LispZ);
 
         console.log(`realUrlState, prayoga=${prayoga}, upasarga=${upasarga}, sanadi=${sanadi},  dhatuCode=${dhatuCode}`);
         if (tab) {
@@ -398,7 +400,16 @@ const App = () => ({
         if (activePada) {
             this.setActivePada(JSON.parse(activePada));
         }
-        if (lisp) {
+        if (lispz) {
+            // A compact link. If it was changed, say so and do not guess.
+            const decoded = this.vidyut.decodeLisp(lispz);
+            if (decoded.value !== null) {
+                this.lispInput = this.lispShow(decoded.value);
+                this.evaluateLisp();
+            } else {
+                this.lispFormatError = 'Cannot open this link: ' + decoded.error + '.';
+            }
+        } else if (lisp) {
             this.lispInput = lisp;
             this.evaluateLisp();
         }
@@ -419,7 +430,12 @@ const App = () => ({
         setParam(url, Params.Sanadi, this.sanadi);
         setParam(url, Params.Upasarga, this.upasarga);
         setParam(url, Params.SkipAtAgama, this.skipAtAgama);
-        setParam(url, Params.Lisp, this.activeTab === 'advanced' ? this.lispInput.trim() : null);
+        // The expression goes in the URL as a compact string. If it cannot be encoded (it has a
+        // parenthesis too many, for example), the text itself goes there.
+        const lispText = this.activeTab === 'advanced' ? this.lispInput.trim() : '';
+        const lispz = lispText && this.vidyut ? this.vidyut.encodeLisp(this.lispToSlp1(lispText)) : null;
+        setParam(url, Params.LispZ, lispz && lispz.value !== null ? lispz.value : null);
+        setParam(url, Params.Lisp, lispText && !(lispz && lispz.value !== null) ? lispText : null);
         if (this.supActivePratipadika) {
             setParam(url, Params.SupActivePratipadika, JSON.stringify(this.supActivePratipadika));
         } else {

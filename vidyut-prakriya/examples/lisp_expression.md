@@ -30,6 +30,7 @@ Debug builds also print debug information. Use `--release` to leave it out.
 12. [`strI`: feminine stems](#stri-feminine-stems)
 13. [Chaining](#chaining)
 14. [Errors and limits](#errors-and-limits)
+15. [Compact form](#compact-form)
 
 ## Interactive mode
 
@@ -51,8 +52,8 @@ The web app (`www/index.html`) has an **Advanced** tab with a text area. **Evalu
 runs the expression, and **Clear** empties the text area and the results. Tables are shown as HTML
 tables, and each full derivation is shown with the same history table as the subanta tab (a base's
 derivation comes first, under a "Base:" caption). Text may be SLP1 or Devanagari, and results use
-the script selected on the page. The expression is kept in the `lisp` URL parameter, so "Copy URL"
-shares it.
+the script selected on the page. The expression is kept in the `lispz` URL parameter (see [Compact form](#compact-form)), so "Copy
+URL" shares it. A link with the older `lisp` parameter, which holds the text, still opens.
 
 From JavaScript, `vidyut.loadDhatupatha(tsvText)` (optional) and `vidyut.evaluateLisp(input)` return
 `{ error, warnings, blocks }`. See `Vidyut.evaluateLisp` in `www/static/vidyut-prakriya.js`.
@@ -610,3 +611,41 @@ The history is only expanded in the printed output, so the stem is matched by it
   vibhakti and vacana are required too.
 - A `samAsa` needs at least two padas. `(stri true)` marks the samasa as feminine.
 - `(:DAtu ...)` always needs a gana. `(antargana ...)` is only for `:DAtu`.
+
+## Compact form
+
+`encode_expression` and `decode_expression` (module `vidyut_prakriya::vyakarana_lisp_codec`, and
+`encodeLisp` and `decodeLisp` in JavaScript) turn an expression into a short URL-safe string and
+back. The CLI has `encode EXPRESSION` and `decode STRING`:
+
+```sh
+cargo run --example vidyut_cli -- encode "(kft (:DAtu (BU BvAdi)) tavya)"
+# AQEBBAEKAQICQlU7AAD7AwAbGrD6OJfSmGEa4wel_PPL
+cargo run --example vidyut_cli -- decode AQEBBAEKAQICQlU7AAD7AwAbGrD6OJfSmGEa4wel_PPL
+# (kft (:DAtu (BU BvAdi)) tavya)
+```
+
+- **What it holds.** The string holds the parsed expression, not its text. Each word that the
+  grammar knows (a command, base, option, pratyaya, gana, ...) is written as its number in a frozen
+  word list. Other words (a stem, the upadesha of a dhatu) are written as bytes. A list is a start
+  marker, its items and an end marker. A dhatu is therefore always given by its upadesha and gana.
+  The format is described at the top of `src/vyakarana_lisp_codec.rs`.
+- **What comes back.** The *canonical* expression: on one line, with the aliases of heads and option
+  names replaced (`krt` is `kft`, `:dhatu` is `:DAtu`, `artha` is `arTa`). Whitespace is not kept,
+  and nothing else changes. It evaluates to the same result. Use **Format** for a readable layout.
+  The expression must be in SLP1 (the browser and the CLI convert Devanagari first).
+- **Size.** The header and the 16-byte tag make a short expression about as long as its text, but a
+  long one is a little over half the length.
+- **Changes are detected.** The string ends in a tag (the first 16 bytes of an HMAC-SHA256 of
+  everything before it). A string that was cut, extended, damaged, edited, or made by something
+  else is refused with an error, and nothing is decoded. The decoder also refuses input that is not
+  in the one form the encoder writes, and expressions over 64 KiB or 64 levels deep.
+- **What this does not protect against.** The key is in the source code and so in the web app, so
+  it is **not secret**. Someone who reads the source can make a string that decodes. The tag is a
+  safeguard against accidents and casual edits, not against a determined forger. The key id in the
+  header allows a later version to change the key, and then older strings stop decoding.
+- **Stability.** The word list (`src/vyakarana_lisp_vocab.rs`) must never be reordered or edited,
+  only appended to, and a test checks this. Other tests hold the encoding of sample expressions.
+  A change to the format needs a new format version.
+- **The dhatu is not checked.** Decoding does not look up a dhatu in the dhatupatha. A string with
+  a dhatu that does not exist decodes, and evaluating the expression reports the error.

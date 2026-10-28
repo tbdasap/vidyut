@@ -22,6 +22,7 @@ use crate::core::{Prakriya, Step, StepTerm};
 use serde::{Deserialize, Serialize};
 extern crate console_error_panic_hook;
 
+use crate::vyakarana_lisp_codec as codec;
 use crate::vyakarana_lisp_wrap as lisp;
 use crate::Dhatupatha;
 use crate::Vyakarana;
@@ -160,6 +161,24 @@ pub struct WebDerivation {
     /// The derivations of the stems that this derivation is built on, in the order that they enter
     /// the word.
     bases: Vec<WebDerivation>,
+}
+
+/// The result of `encodeLisp` or `decodeLisp`.
+#[derive(Serialize)]
+pub struct WebCodecResult {
+    /// The result, if there is no error.
+    value: Option<String>,
+    /// The reason that there is no result.
+    error: Option<String>,
+}
+
+impl WebCodecResult {
+    fn new(result: std::result::Result<String, codec::CodecError>) -> Self {
+        match result {
+            Ok(value) => Self { value: Some(value), error: None },
+            Err(e) => Self { value: None, error: Some(e.to_string()) },
+        }
+    }
 }
 
 /// One section of a block: either a table or a list of derivations.
@@ -644,6 +663,23 @@ impl Vidyut {
             Ok(e) => to_web_evaluation(e),
             Err(e) => WebEvaluation::from_error(e),
         };
+        serde_wasm_bindgen::to_value(&result).expect("wasm")
+    }
+
+    /// Encodes a Lisp expression (SLP1) as a short, tamper-evident string. Returns
+    /// `{ value, error }`: `value` is the string, or null if the expression cannot be encoded.
+    #[allow(non_snake_case)]
+    pub fn encodeLisp(&self, expression: &str) -> JsValue {
+        let result = WebCodecResult::new(codec::encode_expression(expression));
+        serde_wasm_bindgen::to_value(&result).expect("wasm")
+    }
+
+    /// Decodes a string made by `encodeLisp` into the canonical Lisp expression (SLP1). Returns
+    /// `{ value, error }`: `value` is the expression, or null (and `error` is set) if the string
+    /// is not valid or was changed.
+    #[allow(non_snake_case)]
+    pub fn decodeLisp(&self, encoded: &str) -> JsValue {
+        let result = WebCodecResult::new(codec::decode_expression(encoded));
         serde_wasm_bindgen::to_value(&result).expect("wasm")
     }
 

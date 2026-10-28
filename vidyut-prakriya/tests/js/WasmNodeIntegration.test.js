@@ -200,4 +200,23 @@ describe("Lisp expressions", () => {
     const r = vidyut.evaluateLisp("(tiN (:DAtu (jYA kryAdi)) (la~w kartari praTama eka))");
     expect(r.error).toBeFalsy();
   });
+
+  it("encodes a Lisp expression and decodes it back, and refuses a changed string", () => {
+    const text = "(krt (:dhatu (BU BvAdi)) tavya (artha Bhava))";
+    const enc = vidyut.encodeLisp(text);
+    expect(enc.error).toBeNull();
+    expect(enc.value).toMatch(/^[A-Za-z0-9_-]+$/);
+    const dec = vidyut.decodeLisp(enc.value);
+    expect(dec.error).toBeNull();
+    expect(dec.value).toBe("(kft (:DAtu (BU BvAdi)) tavya (arTa Bhava))");
+    // The canonical text derives the same forms as the original.
+    const forms = (t) => section(vidyut.evaluateLisp(t)).derivations.map((d) => d.text);
+    expect(forms(dec.value)).toEqual(forms(text));
+    // Any change is an error, and there is no value.
+    const changed = enc.value.slice(0, 5) + (enc.value[5] === "A" ? "B" : "A") + enc.value.slice(6);
+    expect(vidyut.decodeLisp(changed).value).toBeNull();
+    expect(vidyut.decodeLisp(changed).error).toMatch(/changed|base64/);
+    expect(vidyut.decodeLisp("").value).toBeNull();
+    expect(vidyut.encodeLisp("(a").value).toBeNull();
+  });
 });

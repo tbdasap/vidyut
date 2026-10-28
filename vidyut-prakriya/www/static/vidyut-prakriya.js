@@ -251,6 +251,29 @@ export class Vidyut {
     }
 
     /**
+     * Encodes a Lisp expression (SLP1) as a short URL-safe string that holds the parsed expression,
+     * not its text, and that detects changes. Returns `{ value, error }`: `value` is the string,
+     * and `error` says why there is none. `decodeLisp` reverses it.
+     *
+     * The string ends in a tag made with a key that is part of the source, so it is no protection
+     * against someone who is set on forging one. It detects damage and casual edits.
+     */
+    encodeLisp(expression) {
+        const r = this.wasm.encodeLisp(expression);
+        return { value: r.value ?? null, error: r.error ?? null };
+    }
+
+    /**
+     * Decodes a string made by `encodeLisp` into the canonical expression (SLP1), on one line and
+     * with aliases such as `krt` replaced by their canonical names. Returns `{ value, error }`:
+     * if the string is not valid or was changed, `value` is null and `error` says so.
+     */
+    decodeLisp(encoded) {
+        const r = this.wasm.decodeLisp(encoded);
+        return { value: r.value ?? null, error: r.error ?? null };
+    }
+
+    /**
      * Derives all tinantas that match the input conditions.
      *
      * dhatu: an object that defines a dhatu. For details, see the comments on `class Vidyut`.

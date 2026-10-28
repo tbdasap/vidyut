@@ -93,6 +93,7 @@ and prints the full <em>prakriyā</em> (step-by-step derivation) for each result
 <li><a href="#stri-feminine-stems"><code>strI</code>: feminine stems</a></li>
 <li><a href="#chaining">Chaining</a></li>
 <li><a href="#errors-and-limits">Errors and limits</a></li>
+<li><a href="#compact-form">Compact form</a></li>
 </ol>
 <h2 id="interactive-mode">Interactive mode<a class="headerlink" href="#interactive-mode" title="Permanent link">¶</a></h2>
 <p>With no arguments, the tool starts a prompt with line editing and history (saved in
@@ -110,8 +111,8 @@ and prints the full <em>prakriyā</em> (step-by-step derivation) for each result
 runs the expression, and <strong>Clear</strong> empties the text area and the results. Tables are shown as HTML
 tables, and each full derivation is shown with the same history table as the subanta tab (a base's
 derivation comes first, under a "Base:" caption). Text may be SLP1 or Devanagari, and results use
-the script selected on the page. The expression is kept in the <code>lisp</code> URL parameter, so "Copy URL"
-shares it.</p>
+the script selected on the page. The expression is kept in the <code>lispz</code> URL parameter (see <a href="#compact-form">Compact form</a>), so "Copy
+URL" shares it. A link with the older <code>lisp</code> parameter, which holds the text, still opens.</p>
 <p>From JavaScript, <code>vidyut.loadDhatupatha(tsvText)</code> (optional) and <code>vidyut.evaluateLisp(input)</code> return
 <code>{ error, warnings, blocks }</code>. See <code>Vidyut.evaluateLisp</code> in <code>www/static/vidyut-prakriya.js</code>.</p>
 <h2 id="scripts-devanagari-and-slp1">Scripts: Devanagari and SLP1<a class="headerlink" href="#scripts-devanagari-and-slp1" title="Permanent link">¶</a></h2>
@@ -934,6 +935,41 @@ line, then the derivation built on it:</p>
   vibhakti and vacana are required too.</li>
 <li>A <code>samAsa</code> needs at least two padas. <code>(stri true)</code> marks the samasa as feminine.</li>
 <li><code>(:DAtu ...)</code> always needs a gana. <code>(antargana ...)</code> is only for <code>:DAtu</code>.</li>
+</ul>
+<h2 id="compact-form">Compact form<a class="headerlink" href="#compact-form" title="Permanent link">¶</a></h2>
+<p><code>encode_expression</code> and <code>decode_expression</code> (module <code>vidyut_prakriya::vyakarana_lisp_codec</code>, and
+<code>encodeLisp</code> and <code>decodeLisp</code> in JavaScript) turn an expression into a short URL-safe string and
+back. The CLI has <code>encode EXPRESSION</code> and <code>decode STRING</code>:</p>
+<pre><code class="language-sh">cargo run --example vidyut_cli -- encode &quot;(kft (:DAtu (BU BvAdi)) tavya)&quot;
+# AQEBBAEKAQICQlU7AAD7AwAbGrD6OJfSmGEa4wel_PPL
+cargo run --example vidyut_cli -- decode AQEBBAEKAQICQlU7AAD7AwAbGrD6OJfSmGEa4wel_PPL
+# (kft (:DAtu (BU BvAdi)) tavya)
+</code></pre>
+<ul>
+<li><strong>What it holds.</strong> The string holds the parsed expression, not its text. Each word that the
+  grammar knows (a command, base, option, pratyaya, gana, ...) is written as its number in a frozen
+  word list. Other words (a stem, the upadesha of a dhatu) are written as bytes. A list is a start
+  marker, its items and an end marker. A dhatu is therefore always given by its upadesha and gana.
+  The format is described at the top of <code>src/vyakarana_lisp_codec.rs</code>.</li>
+<li><strong>What comes back.</strong> The <em>canonical</em> expression: on one line, with the aliases of heads and option
+  names replaced (<code>krt</code> is <code>kft</code>, <code>:dhatu</code> is <code>:DAtu</code>, <code>artha</code> is <code>arTa</code>). Whitespace and the order
+  of nothing else is changed. It evaluates to the same result. Use <strong>Format</strong> for a readable layout.
+  The expression must be in SLP1 (the browser and the CLI convert Devanagari first).</li>
+<li><strong>Size.</strong> The header and the 16-byte tag make a short expression about as long as its text, but a
+  long one is a little over half the length.</li>
+<li><strong>Changes are detected.</strong> The string ends in a tag (the first 16 bytes of an HMAC-SHA256 of
+  everything before it). A string that was cut, extended, damaged, edited, or made by something
+  else is refused with an error, and nothing is decoded. The decoder also refuses input that is not
+  in the one form the encoder writes, and expressions over 64 KiB or 64 levels deep.</li>
+<li><strong>What this does not protect against.</strong> The key is in the source code and so in the web app, so
+  it is <strong>not secret</strong>. Someone who reads the source can make a string that decodes. The tag is a
+  safeguard against accidents and casual edits, not against a determined forger. The key id in the
+  header allows a later version to change the key, and then older strings stop decoding.</li>
+<li><strong>Stability.</strong> The word list (<code>src/vyakarana_lisp_vocab.rs</code>) must never be reordered or edited,
+  only appended to, and a test checks this. Other tests hold the encoding of sample expressions.
+  A change to the format needs a new format version.</li>
+<li><strong>The dhatu is not checked.</strong> Decoding does not look up a dhatu in the dhatupatha. A string with
+  a dhatu that does not exist decodes, and evaluating the expression reports the error.</li>
 </ul>
 </main>
 </body>

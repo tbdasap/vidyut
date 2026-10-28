@@ -38,6 +38,7 @@ use std::cell::{Cell, RefCell};
 use std::process;
 use unicode_width::UnicodeWidthStr;
 use vidyut_lipi::{Lipika, Scheme};
+use vidyut_prakriya::vyakarana_lisp_codec::{decode_expression, encode_expression};
 use vidyut_prakriya::vyakarana_lisp_wrap::*;
 use vidyut_prakriya::{Dhatupatha, Vyakarana};
 
@@ -365,6 +366,8 @@ fn print_help(topic: Option<&str>) {
             println!(
                 "  output NAME  print results in slp1 (default) or devanagari; no NAME shows it"
             );
+            println!("  encode EXPR  print a short string that holds EXPR and detects changes");
+            println!("  decode STR   print the expression that `encode` made STR from");
             println!("  quit         leave (also: exit, Ctrl-D)");
             println!("Run `help HEAD` for one head only. See examples/lisp_expression.md for the");
             println!("full grammar.");
@@ -438,6 +441,46 @@ fn evaluate_reporting(lisp: &LispEvaluator, input: &str) -> bool {
     }
 }
 
+/// Writes `sexp` on one line.
+fn sexp_to_text(sexp: &Sexp) -> String {
+    match sexp {
+        Sexp::Atom(a) => a.clone(),
+        Sexp::List(items) => {
+            let parts: Vec<String> = items.iter().map(sexp_to_text).collect();
+            format!("({})", parts.join(" "))
+        }
+    }
+}
+
+/// Runs `encode EXPRESSION` or `decode STRING`. Returns None if `line` is neither, and otherwise
+/// whether the command worked.
+///
+/// `encode` prints a short string that holds the expression and detects changes, and `decode`
+/// prints the expression (in SLP1) back from it.
+fn run_codec(line: &str) -> Option<bool> {
+    let line = line.trim();
+    let (command, rest) = line.split_once(char::is_whitespace)?;
+    let result = match command {
+        "encode" => parse(rest.trim())
+            .map_err(|e| format!("cannot encode the expression: {e}"))
+            .and_then(|sexp| {
+                encode_expression(&sexp_to_text(&normalize(sexp))).map_err(|e| e.to_string())
+            }),
+        "decode" => decode_expression(rest.trim()).map_err(|e| e.to_string()),
+        _ => return None,
+    };
+    Some(match result {
+        Ok(text) => {
+            println!("{}", text);
+            true
+        }
+        Err(e) => {
+            eprintln!("error: {}", e);
+            false
+        }
+    })
+}
+
 fn history_path() -> Option<std::path::PathBuf> {
     std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join(".vidyut_lisp_history"))
 }
@@ -485,7 +528,9 @@ fn repl(lisp: &LispEvaluator) {
                         Err(e) => eprintln!("error: {}", e),
                     },
                     _ => {
-                        evaluate_reporting(lisp, line);
+                        if run_codec(line).is_none() {
+                            evaluate_reporting(lisp, line);
+                        }
                     }
                 }
             }
@@ -522,7 +567,11 @@ fn main() {
         repl(&lisp);
         return;
     }
-    if !evaluate_reporting(&lisp, &input) {
+    let ok = match run_codec(&input) {
+        Some(ok) => ok,
+        None => evaluate_reporting(&lisp, &input),
+    };
+    if !ok {
         process::exit(1);
     }
 }

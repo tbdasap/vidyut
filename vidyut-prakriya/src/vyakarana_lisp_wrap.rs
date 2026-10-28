@@ -336,7 +336,7 @@ fn single_expr<'a>(name: &str, values: &[&'a Sexp]) -> Result<&'a Sexp, String> 
 /// - `taddhita` is `tadDita`
 /// - `:namadhatu` and `:nAmaDatu` are `:nAmaDAtu`
 /// - `:stri` is `:strI`
-fn canonical_head(head: &str) -> &str {
+pub(crate) fn canonical_head(head: &str) -> &str {
     match head {
         ":dhatu" => ":DAtu",
         ":krdanta" => ":kfdanta",
