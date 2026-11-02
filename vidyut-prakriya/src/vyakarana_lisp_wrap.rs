@@ -3562,8 +3562,8 @@ mod tests {
     #[test]
     fn evaluate_test_expression() {
         let mut forms =
-            derived_forms("(strI (:kfdanta  (:DAtu (ancu~ BvAdi) (upasarga ud)) kvin)) ");
+            derived_forms("(tadDita (:prAtipadika (krt (:DAtu (zU tudAdi) (upasarga ud)) kvip)) kan (arTa unmanAH)) ");
         forms.sort();
-        assert_eq!(forms, vec!["udIcI"]);
+        assert_eq!(forms, vec!["utsuka"]);
     }
 }

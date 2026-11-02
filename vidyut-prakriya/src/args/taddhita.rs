@@ -859,6 +859,8 @@ pub enum TaddhitaArtha {
     Karin,
     /// Who strives to gain by this. (5.2.75)
     Anvicchati,
+    /// Whose mind is longing after, yearning (5.2.80)
+    Unmanah,
     /// What one has or is in. (5.2.94)
     TadAsyaAstiAsmin,
     /// Words meaning direction, location, or time. (5.3.27)
@@ -1029,6 +1031,7 @@ impl TaddhitaArtha {
             TaddhitaArtha::AciraApahrta,
             TaddhitaArtha::Karin,
             TaddhitaArtha::Anvicchati,
+            TaddhitaArtha::Unmanah,
             TaddhitaArtha::TadAsyaAstiAsmin,
             TaddhitaArtha::DigDeshaKala,
             TaddhitaArtha::Ajnate,

@@ -1112,6 +1112,25 @@ fn try_pu_adi_hrasva(p: &mut Prakriya) {
     });
 }
 
+
+fn try_hrsva_rules_for_kan_kap(p: &mut Prakriya) {
+    option_block(p, |p| {
+        let i = p.find_last_where( |t| t.is_any_taddhita(&[D::kan]))?;
+        let j = p.find_prev_where(i, |t| !t.is_empty())?;
+        if p.get(j)?.has_antya(Set::from("AIU")) {
+            p.run_at("7.4.13", j, |t| {
+                if t.has_antya('A') {
+                t.set_antya("a");
+                } else if t.has_antya('I') {
+                    t.set_antya("i");
+                } else if t.has_antya('U') {
+                    t.set_antya("u");
+                }
+            });
+        }
+        Some(())
+    });
+}
 /// Runs rules that add nu~m to the base after na-lopa rules. (7.1.58 - 7.1.69)
 ///
 /// These rules add a nu~m-Agama that future rules will not delete.
@@ -1677,7 +1696,8 @@ pub fn run_before_dvitva(p: &mut Prakriya, is_lun: bool, skip_at_agama: bool) ->
     }
 
     try_tuk_agama_for_pit_krt(p);
-
+    // Do it after the above which is sensitive to "hrsva".
+    try_hrsva_rules_for_kan_kap(p);
     Some(())
 }
 

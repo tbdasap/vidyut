@@ -944,7 +944,7 @@ pub(crate) const VOCAB: &[&str] = &[
     "acira-apahfta",
     "kArin",
     "anvicCati",
-    "unmanaH",
+    "unmanAH",
     "tad-asya-asti-asmin",
     "dik-deSa-kAla",
     "ajYAte",

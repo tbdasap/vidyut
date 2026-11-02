@@ -81,6 +81,7 @@ pub fn run(tp: &mut TaddhitaPrakriya) {
     with_context_simple(tp, "5.2.70", &["tantra"], AciraApahrta, kan);
     with_context_simple(tp, "5.2.72", &["SIta", "uzRa"], Karin, kan);
     with_context_simple(tp, "5.2.75", &["pArSva"], Anvicchati, kan);
+    with_context_simple(tp, "5.2.80", &["ut", "ud", "utsU"], Unmanah, kan);
 
     tp.with_context(TadAsyaAstiAsmin, |tp| {
         let prati = tp.prati();
