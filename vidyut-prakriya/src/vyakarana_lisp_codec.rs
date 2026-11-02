@@ -399,8 +399,8 @@ mod tests {
     use crate::{Dhatupatha, Vyakarana};
 
     /// The number of entries of `VOCAB` that are frozen, and the digest of those entries.
-    const FROZEN_WORDS: usize = 795;
-    const FROZEN_DIGEST: &str = "c11f99cea3a50e10177bcec1fd13ae52c6da2c1629a905712b00ebaa86a0e39b";
+    const FROZEN_WORDS: usize = 940;
+    const FROZEN_DIGEST: &str = "80788469e5569f3c736c9fb497fbb2d8acbc9c783729734c4aa491006dcbf315";
 
     const SAMPLE: &str = "(tiN (:DAtu (BU BvAdi)) (la~w kartari praTama eka))";
     const LONG: &str = "(sup (:samAsa karmaDAraya (:sup (:samAsa tatpuruza (:sup (:tadDitAnta \

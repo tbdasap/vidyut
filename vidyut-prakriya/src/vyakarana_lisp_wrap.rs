@@ -56,17 +56,18 @@
 //!              | (:tadDitAnta PRATIPADIKA TADDHITA TADDHITA_OPTION*) ; a taddhitanta as a base
 //!              | (:samAsa SAMASA_TYPE SUP SUP+ [(stri true)])        ; a samasa as a base
 //!              | (:strI PRATIPADIKA)                                  ; the feminine stem
-//! KRT_OPTION := (arTa KRT_ARTHA)     ; e.g. (arTa Karta)
+//! KRT_OPTION := (arTa KRT_ARTHA)     ; e.g. (arTa kartA)
 //!             | (lakAra LAKARA)       ; Satf and SAnac only
 //!             | (prayoga PRAYOGA)     ; Satf and SAnac only
 //!             | (upapada TEXT)        ; a basic pratipadika, used as puM prathama ekavacana
 //!             | (upapada SUP)         ; a full (:sup ...) component
-//! TADDHITA_OPTION := (arTa TADDHITA_ARTHA)  ; e.g. (arTa TasyaApatyam)
+//! TADDHITA_OPTION := (arTa TADDHITA_ARTHA)  ; e.g. (arTa tasya-apatyam)
 //! ```
 //!
 //! `KRT` is an SLP1 label or variant name of a kRt pratyaya. `BaseKrt` is tried before `Unadi`.
-//! `TADDHITA` is the same for taddhita pratyayas. `KRT_ARTHA` and `TADDHITA_ARTHA` are Rust variant
-//! names (`Karta`, `TasyaApatyam`), matched exactly.
+//! `TADDHITA` is the same for taddhita pratyayas. `KRT_ARTHA` and `TADDHITA_ARTHA` are SLP1
+//! labels in the words of the sutra, with a hyphen between words (`kartA`, `tasya-apatyam`). The
+//! Rust variant names (`Karta`, `TasyaApatyam`) are accepted as aliases, matched exactly.
 //!
 //! Chaining: a krdanta or taddhitanta can be the base of another derivation, e.g.
 //! `(tadDita (:tadDitAnta (:prAtipadika upagu) aR) tva)`. A `:nAmaDAtu` base may be either a
@@ -109,6 +110,7 @@
 //! including svaras (e.g. `jYA\`, not `jYA`). Mind your shell's quoting rules for `\`.
 use crate::args::*;
 use crate::core::Rule;
+use crate::vyakarana_lisp_artha::*;
 use crate::{Dhatupatha, Prakriya, Vyakarana};
 use std::cell::RefCell;
 
@@ -355,9 +357,24 @@ fn expect_head(items: &[Sexp], head: &str) -> Result<(), String> {
     }
 }
 
-/// Parses an `Artha` enum from its Rust variant name (e.g. `TasyaApatyam`).
-///
-/// The artha enums have no SLP1 labels and no `iter()`, so we go through serde instead.
+/// Parses a `KrtArtha` from its SLP1 label (`kartA`) or its Rust variant name (`Karta`).
+fn parse_krt_artha(name: &str, value: &str) -> Result<KrtArtha, String> {
+    match krt_artha_from_label(value) {
+        Some(artha) => Ok(artha),
+        None => parse_artha(name, value),
+    }
+}
+
+/// Parses a `TaddhitaArtha` from its SLP1 label (`tasya-apatyam`) or its Rust variant name
+/// (`TasyaApatyam`).
+fn parse_taddhita_artha(name: &str, value: &str) -> Result<TaddhitaArtha, String> {
+    match taddhita_artha_from_label(value) {
+        Some(artha) => Ok(artha),
+        None => parse_artha(name, value),
+    }
+}
+
+/// Parses an `Artha` enum from its Rust variant name (e.g. `TasyaApatyam`), through serde.
 fn parse_artha<'a, T: serde::Deserialize<'a>>(name: &str, value: &'a str) -> Result<T, String> {
     use serde::de::IntoDeserializer;
     let de: serde::de::value::StrDeserializer<'a, serde::de::value::Error> =
@@ -444,8 +461,8 @@ pub fn completions() -> Completions {
             |x| x.as_str().to_string(),
         ),
         samasa_types: SAMASA_TYPES.iter().map(|(name, _)| name.to_string()).collect(),
-        krt_arthas: labels(KrtArtha::iter(), |x| format!("{:?}", x)),
-        taddhita_arthas: labels(TaddhitaArtha::iter(), |x| format!("{:?}", x)),
+        krt_arthas: labels(KrtArtha::iter(), |x| krt_artha_label(*x).to_string()),
+        taddhita_arthas: labels(TaddhitaArtha::iter(), |x| taddhita_artha_label(*x).to_string()),
     }
 }
 
@@ -1269,7 +1286,7 @@ impl<'a> LispEvaluator<'a> {
         for (name, values) in collect_raw_options(&items[3..])? {
             let v = single_expr(name, &values)?;
             match name {
-                "arTa" | "artha" => artha = Some(parse_artha::<KrtArtha>(name, v.as_atom()?)?),
+                "arTa" | "artha" => artha = Some(parse_krt_artha(name, v.as_atom()?)?),
                 "lakAra" | "lakara" => lakara = Some(parse_lakara(v.as_atom()?)?),
                 "prayoga" => prayoga = Some(parse_prayoga(v.as_atom()?)?),
                 "upapada" => upapada = Some(self.eval_upapada(v)?),
@@ -1317,7 +1334,7 @@ impl<'a> LispEvaluator<'a> {
         for (name, values) in collect_options(&items[3..])? {
             let v = single_value(name, &values)?;
             match name {
-                "arTa" | "artha" => artha = Some(parse_artha::<TaddhitaArtha>(name, v)?),
+                "arTa" | "artha" => artha = Some(parse_taddhita_artha(name, v)?),
                 other => return Err(format!("unknown taddhita option: `{}`", other)),
             }
         }
@@ -3087,6 +3104,28 @@ mod tests {
     }
 
     #[test]
+    fn artha_values_are_spelled_as_slp1_labels_and_rust_names_are_aliases() {
+        let t = taddhitanta("(tadDita (:prAtipadika upagu) aR (arTa tasya-apatyam))").expect("ok");
+        assert_eq!(t.artha(), Some(TaddhitaArtha::TasyaApatyam));
+        let k = krdanta("(kft (:DAtu (BU BvAdi)) Satf (arTa kartA))").expect("ok");
+        assert_eq!(k.artha(), Some(KrtArtha::Karta));
+        // Every label parses to its variant. The Rust name still does too.
+        for a in TaddhitaArtha::iter() {
+            assert_eq!(parse_taddhita_artha("arTa", taddhita_artha_label(a)), Ok(a));
+            assert_eq!(parse_taddhita_artha("arTa", &format!("{:?}", a)), Ok(a));
+        }
+        for a in KrtArtha::iter() {
+            assert_eq!(parse_krt_artha("arTa", krt_artha_label(a)), Ok(a));
+            assert_eq!(parse_krt_artha("arTa", &format!("{:?}", a)), Ok(a));
+        }
+        assert!(parse_taddhita_artha("arTa", "tasya apatyam").is_err());
+        let c = completions();
+        assert!(c.taddhita_arthas.contains(&"tasya-apatyam".to_string()));
+        assert!(!c.taddhita_arthas.contains(&"TasyaApatyam".to_string()));
+        assert!(c.krt_arthas.contains(&"kartA".to_string()));
+    }
+
+    #[test]
     fn sanadi_option_is_spelled_sanadi_with_long_a() {
         let a = dhatu("(:DAtu (jYA\\ kryAdi) (sanAdi san))").expect("ok");
         let b = dhatu("(:DAtu (jYA\\ kryAdi) (sanadi san))").expect("ok");
@@ -3127,7 +3166,7 @@ mod tests {
         let e = dhatu("(:DAtu (BU BvAdi) sanadi(san))").unwrap_err();
         assert!(e.contains("(sanadi VALUE)"), "{}", e);
         assert!(krdanta("(kft (:DAtu (qukf\\Y tanAdi)) Rvul artha(Karta))").is_err());
-        assert!(krdanta("(kft (:DAtu (qukf\\Y tanAdi)) Rvul (arTa Karta))").is_ok());
+        assert!(krdanta("(kft (:DAtu (qukf\\Y tanAdi)) Rvul (arTa kartA))").is_ok());
     }
 
     #[test]
@@ -3428,11 +3467,11 @@ mod tests {
             assert!(parse_samasa_type(x).is_ok(), "samasa {}", x);
         }
         for x in &c.krt_arthas {
-            assert!(parse_artha::<KrtArtha>("artha", x).is_ok(), "krt artha {}", x);
+            assert!(parse_krt_artha("artha", x).is_ok(), "krt artha {}", x);
         }
         for x in &c.taddhita_arthas {
             assert!(
-                parse_artha::<TaddhitaArtha>("artha", x).is_ok(),
+                parse_taddhita_artha("artha", x).is_ok(),
                 "taddhita artha {}",
                 x
             );

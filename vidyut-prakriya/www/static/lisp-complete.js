@@ -40,9 +40,6 @@ export const UPASARGAS = [
 // The most candidates that the pop-up shows.
 export const MAX_ITEMS = 30;
 
-// Keys of `completions` whose values are Rust variant names (matched without regard to case).
-const VARIANT_NAME_KEYS = ['krtArthas', 'taddhitaArthas'];
-
 const GANA_BY_CODE = ['BvAdi', 'adAdi', 'juhotyAdi', 'divAdi', 'svAdi', 'tudAdi', 'ruDAdi', 'tanAdi',
     'kryAdi', 'curAdi'];
 
@@ -304,13 +301,11 @@ export function ganaAndAntargana(d) {
     return { gana, antargana };
 }
 
-// `ignoreCase` is for the values that are Rust variant names, which the evaluator matches without
-// regard to case.
-function filterWords(words, query, limit, ignoreCase = false) {
-    const q = ignoreCase ? query.toLowerCase() : query;
+function filterWords(words, query, limit) {
+    const q = query;
     const ranked = [];
     for (const w of words) {
-        const r = q ? rank(ignoreCase ? w.toLowerCase() : w, q) : 1;
+        const r = q ? rank(w, q) : 1;
         if (r >= 0) ranked.push({ w, r });
     }
     ranked.sort((a, b) => a.r - b.r);
@@ -351,7 +346,7 @@ export function suggest(text, cursor, data) {
         }
     };
     const addWords = (words, ignoreCase = false) => {
-        for (const w of filterWords(words, query, MAX_ITEMS, ignoreCase)) {
+        for (const w of filterWords(words, query, MAX_ITEMS)) {
             items.push({ kind: 'word', label: w, detail: '', insert: w });
         }
     };
@@ -387,7 +382,7 @@ export function suggest(text, cursor, data) {
             break;
         case 'enum': {
             const words = slot.key === 'upasargas' ? UPASARGAS : comp[slot.key] || [];
-            addWords(words, VARIANT_NAME_KEYS.includes(slot.key));
+            addWords(words);
             if (slot.heads && !query) {
                 addHeads(slot.heads, false);
             }
@@ -655,7 +650,7 @@ export function matchingParen(text, cursor) {
     return { at, match: -1 };
 }
 
-// The option names, for colouring: `(sanAdi san)`, `(arTa Karta)` and so on. `stri` is the option
+// The option names, for colouring: `(sanAdi san)`, `(arTa kartA)` and so on. `stri` is the option
 // of `samAsa`, not the command `strI`.
 const OPTION_NAMES = new Set([
     ...KRT_OPTIONS, ...TADDHITA_OPTIONS, ...DHATU_OPTIONS, ...NAMA_OPTIONS, 'stri',

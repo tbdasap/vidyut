@@ -34,8 +34,8 @@ const completions = {
   sanadis: ["kAmyac", "kyaN", "kyac", "Ric", "yaN", "san"],
   namaSanadis: ["kAmyac", "kyaN", "kyac", "Ric"],
   samasaTypes: ["tatpuruza", "dviGu"],
-  krtArthas: ["Karta", "Bhava"],
-  taddhitaArthas: ["TasyaApatyam", "Gotra"],
+  krtArthas: ["kartA", "BAva"],
+  taddhitaArthas: ["tasya-apatyam", "gotram"],
 };
 const data = { dhatus, completions };
 
@@ -169,8 +169,8 @@ describe("grammar slots", () => {
   it("offers krts, taddhitas and arthas", () => {
     expect(labels(at("(kft (:DAtu (BU BvAdi)) kt"))).toEqual(["kta", "ktavatu", "ktvA"]);
     expect(labels(at("(tadDita (:prAtipadika upagu) "))).toEqual(["aR", "izWan", "tva"]);
-    expect(labels(at("(kft (:DAtu (BU BvAdi)) kta (arTa "))).toEqual(["Karta", "Bhava"]);
-    expect(labels(at("(tadDita (:prAtipadika upagu) aR (arTa Ta"))).toEqual(["TasyaApatyam"]);
+    expect(labels(at("(kft (:DAtu (BU BvAdi)) kta (arTa "))).toEqual(["kartA", "BAva"]);
+    expect(labels(at("(tadDita (:prAtipadika upagu) aR (arTa ta"))).toEqual(["tasya-apatyam"]);
   });
 
   it("walks through the slots of (sup ...)", () => {
@@ -200,16 +200,16 @@ describe("grammar slots", () => {
     expect(labels(at("(:DAtu (BU BvAdi) (upasarga p"))).toEqual(["pra", "parA", "prati", "pari", "apa", "api", "upa"]);
   });
 
-  it("matches SLP1 letters by case, and variant names without regard to case", () => {
-    expect(labels(at("(tadDita (:prAtipadika upagu) aR (arTa t")).includes("TasyaApatyam")).toBe(true);
-    expect(labels(at("(kft (:DAtu (BU BvAdi)) kta (arTa b"))).toEqual(["Bhava"]);
+  it("matches SLP1 letters by case", () => {
+    expect(labels(at("(tadDita (:prAtipadika upagu) aR (arTa t")).includes("tasya-apatyam")).toBe(true);
+    expect(labels(at("(kft (:DAtu (BU BvAdi)) kta (arTa B"))).toEqual(["BAva"]);
     expect(labels(at("(tiN (:DAtu (BU BvAdi)) (la"))).toEqual(["la~w"]);
     expect(labels(at("(:DAtu (b"))).toEqual([]);
   });
 
   it("offers arTa and lakAra, and accepts artha and lakara as aliases", () => {
     expect(labels(at("(kft (:DAtu (BU BvAdi)) Satf (")).slice(0, 2)).toEqual(["arTa", "lakAra"]);
-    expect(labels(at("(kft (:DAtu (BU BvAdi)) kta (artha "))).toEqual(["Karta", "Bhava"]);
+    expect(labels(at("(kft (:DAtu (BU BvAdi)) kta (artha "))).toEqual(["kartA", "BAva"]);
     expect(labels(at("(kft (:DAtu (BU BvAdi)) Satf (lakara l"))).toEqual(["la~w", "li~w"]);
   });
 

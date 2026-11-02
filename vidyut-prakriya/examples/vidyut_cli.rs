@@ -23,7 +23,7 @@
 //!     cargo run --example vidyut_cli -- "(kft (:DAtu (BU BvAdi)) tavya)"
 //!
 //!     cargo run --example vidyut_cli -- \
-//!         "(tadDita (:prAtipadika upagu) aR (arTa TasyaApatyam))"
+//!         "(tadDita (:prAtipadika upagu) aR (arTa tasya-apatyam))"
 //!
 //!     cargo run --example vidyut_cli -- \
 //!         "(sup (:prAtipadika rAma) puM tftIyA eka)"
@@ -278,12 +278,12 @@ const EXAMPLES: &[Example] = &[
     Example {
         head: "kft",
         description: "A krdanta with an artha",
-        expr: "(kft (:DAtu (qukf\\Y tanAdi)) Rvul (arTa Karta))",
+        expr: "(kft (:DAtu (qukf\\Y tanAdi)) Rvul (arTa kartA))",
     },
     Example {
         head: "tadDita",
         description: "A taddhitanta",
-        expr: "(tadDita (:prAtipadika upagu) aR (arTa TasyaApatyam))",
+        expr: "(tadDita (:prAtipadika upagu) aR (arTa tasya-apatyam))",
     },
     Example {
         head: "tadDita",

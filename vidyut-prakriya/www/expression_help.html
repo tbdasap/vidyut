@@ -125,7 +125,7 @@ SLP1 before it is read, so this works:</p>
 (kft (:DAtu (डुकृञ् तनादि)) ण्वुल्)
 </code></pre>
 <p>Devanagari digits <code>१</code>-<code>७</code> work as the numeric vibhakti and vacana aliases. Option names and Rust
-variant names (<code>sanAdi</code>, <code>arTa</code>, <code>la~w</code>, <code>TasyaApatyam</code>) stay ASCII.</p>
+variant names (<code>sanAdi</code>, <code>arTa</code>, <code>la~w</code>) stay ASCII. Values are written in Devanagari in the editor (<code>tasya-apatyam</code> is <code>तस्य-अपत्यम्</code>).</p>
 <p>A dhatu's upadesha may leave out its svara and anunasika markers (<code>\</code>, <code>^</code>, <code>~</code>). If the text is
 not in the dhatupatha for that gana, it is compared with the markers removed, and a single match is
 used: <code>(:DAtu (ज्ञा क्र्यादि))</code> finds <code>jYA\</code>. If several dhatus match, the tool lists them and asks
@@ -178,12 +178,12 @@ PRATIPADIKA := (:prAtipadika TEXT)
              | (:tadDitAnta PRATIPADIKA TADDHITA TADDHITA_OPTION*)
              | (:samAsa SAMASA_TYPE SUP SUP+ [(stri true)])       ; a samasa as a base
 
-KRT_OPTION      := (arTa KRT_ARTHA)    ; e.g. (arTa Karta)
+KRT_OPTION      := (arTa KRT_ARTHA)    ; e.g. (arTa kartA)
                  | (lakAra LAKARA)      ; Satf and SAnac only
                  | (prayoga PRAYOGA)    ; Satf and SAnac only
                  | (upapada TEXT)       ; a basic pratipadika used as puM prathama ekavacana
                  | (upapada SUP)        ; a full (:sup ...) component
-TADDHITA_OPTION := (arTa TADDHITA_ARTHA)   ; e.g. (arTa TasyaApatyam)
+TADDHITA_OPTION := (arTa TADDHITA_ARTHA)   ; e.g. (arTa tasya-apatyam)
 
 SUP         := (:sup PRATIPADIKA LINGA VIBHAKTI VACANA)   ; every slot is required
              | (:sup PRATIPADIKA)                         ; PRATIPADIKA is an avyaya
@@ -249,7 +249,7 @@ table, under a button with the form's name and an "x". Click the button to go ba
   aliases.</li>
 <li><strong><code>PRAYOGA</code></strong> is an SLP1 label only: <code>kartari</code>, <code>karmaRi</code> or <code>BAve</code> (the spellings <code>Kartari</code> and
   <code>Karmani</code> are not accepted; <code>Bhave</code> still is).</li>
-<li><strong>Artha values</strong> are Rust variant names and must match exactly (<code>TasyaApatyam</code>, <code>Karta</code>).</li>
+<li><strong>Artha values</strong> are SLP1 labels in the words of the sūtra, with a hyphen between words (<code>tasya-apatyam</code>, <code>kartA</code>), and must match exactly. The Rust variant names (<code>TasyaApatyam</code>, <code>Karta</code>) still work as aliases. The Advanced tab suggests the labels.</li>
 <li><strong><code>UPADESHA</code></strong> must be the dhātu's aupadeśika form exactly as in <code>dhatupatha.tsv</code>, including the
   accent marks: <code>jYA\</code>, not <code>jYA</code>.</li>
 <li><strong>Shell quoting.</strong> Wrap the whole expression in double quotes, as above. Inside double quotes the
@@ -507,7 +507,7 @@ To choose the linga, vibhakti and vacana, give a full <code>(:sup ...)</code> co
 <td><code>Opagava</code></td>
 </tr>
 <tr>
-<td><a href="index.html?tab=advanced&amp;lisp=%28tadDita%20%28%3AprAtipadika%20upagu%29%20aR%20%28arTa%20TasyaApatyam%29%29"><code>(tadDita (:prAtipadika upagu) aR (arTa TasyaApatyam))</code></a></td>
+<td><a href="index.html?tab=advanced&amp;lisp=%28tadDita%20%28%3AprAtipadika%20upagu%29%20aR%20%28arTa%20tasya-apatyam%29%29"><code>(tadDita (:prAtipadika upagu) aR (arTa tasya-apatyam))</code></a></td>
 <td><code>Opagava</code></td>
 </tr>
 <tr>

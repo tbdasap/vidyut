@@ -72,7 +72,7 @@ SLP1 before it is read, so this works:
 ```
 
 Devanagari digits `१`-`७` work as the numeric vibhakti and vacana aliases. Option names and Rust
-variant names (`sanAdi`, `arTa`, `la~w`, `TasyaApatyam`) stay ASCII.
+variant names (`sanAdi`, `arTa`, `la~w`) stay ASCII. Values are written in Devanagari in the editor (`tasya-apatyam` is `तस्य-अपत्यम्`).
 
 A dhatu's upadesha may leave out its svara and anunasika markers (`\`, `^`, `~`). If the text is
 not in the dhatupatha for that gana, it is compared with the markers removed, and a single match is
@@ -140,12 +140,12 @@ PRATIPADIKA := (:prAtipadika TEXT)
              | (:tadDitAnta PRATIPADIKA TADDHITA TADDHITA_OPTION*)
              | (:samAsa SAMASA_TYPE SUP SUP+ [(stri true)])       ; a samasa as a base
 
-KRT_OPTION      := (arTa KRT_ARTHA)    ; e.g. (arTa Karta)
+KRT_OPTION      := (arTa KRT_ARTHA)    ; e.g. (arTa kartA)
                  | (lakAra LAKARA)      ; Satf and SAnac only
                  | (prayoga PRAYOGA)    ; Satf and SAnac only
                  | (upapada TEXT)       ; a basic pratipadika used as puM prathama ekavacana
                  | (upapada SUP)        ; a full (:sup ...) component
-TADDHITA_OPTION := (arTa TADDHITA_ARTHA)   ; e.g. (arTa TasyaApatyam)
+TADDHITA_OPTION := (arTa TADDHITA_ARTHA)   ; e.g. (arTa tasya-apatyam)
 
 SUP         := (:sup PRATIPADIKA LINGA VIBHAKTI VACANA)   ; every slot is required
              | (:sup PRATIPADIKA)                         ; PRATIPADIKA is an avyaya
@@ -221,7 +221,7 @@ table, under a button with the form's name and an "x". Click the button to go ba
   aliases.
 - **`PRAYOGA`** is an SLP1 label only: `kartari`, `karmaRi` or `BAve` (the spellings `Kartari` and
   `Karmani` are not accepted; `Bhave` still is).
-- **Artha values** are Rust variant names and must match exactly (`TasyaApatyam`, `Karta`).
+- **Artha values** are SLP1 labels in the words of the sūtra, with a hyphen between words (`tasya-apatyam`, `kartA`), and must match exactly. The Rust variant names (`TasyaApatyam`, `Karta`) still work as aliases. The Advanced tab suggests the labels.
 - **`UPADESHA`** must be the dhātu's aupadeśika form exactly as in `dhatupatha.tsv`, including the
   accent marks: `jYA\`, not `jYA`.
 - **Shell quoting.** Wrap the whole expression in double quotes, as above. Inside double quotes the
@@ -355,7 +355,7 @@ To choose the linga, vibhakti and vacana, give a full `(:sup ...)` component ins
 | Expression | Forms |
 |---|---|
 | [`(tadDita (:prAtipadika upagu) aR)`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AprAtipadika%20upagu%29%20aR%29) | `Opagava` |
-| [`(tadDita (:prAtipadika upagu) aR (arTa TasyaApatyam))`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AprAtipadika%20upagu%29%20aR%20%28arTa%20TasyaApatyam%29%29) | `Opagava` |
+| [`(tadDita (:prAtipadika upagu) aR (arTa tasya-apatyam))`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AprAtipadika%20upagu%29%20aR%20%28arTa%20tasya-apatyam%29%29) | `Opagava` |
 | [`(tadDita (:prAtipadika dUra) izWan)`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AprAtipadika%20dUra%29%20izWan%29) | `davizWa` |
 | [`(tadDita (:prAtipadika dUra) Iyasun)`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AprAtipadika%20dUra%29%20Iyasun%29) | `davIyas` |
 | [`(tadDita (:prAtipadika yuvan) izWan)`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AprAtipadika%20yuvan%29%20izWan%29) | `yavizWa`, `kanizWa` (5.3.64) |
