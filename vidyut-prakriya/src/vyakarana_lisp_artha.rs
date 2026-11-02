@@ -134,7 +134,7 @@ pub const TADDHITA_ARTHA_LABELS: &[(TaddhitaArtha, &str)] = &[
     (AciraApahrta, "acira-apahfta"),
     (Karin, "kArin"),
     (Anvicchati, "anvicCati"),
-    (Unmanah, "unmanaH"),
+    (Unmanah, "unmanAH"),
     (TadAsyaAstiAsmin, "tad-asya-asti-asmin"),
     (DigDeshaKala, "dik-deSa-kAla"),
     (Ajnate, "ajYAte"),
