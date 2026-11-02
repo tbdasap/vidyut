@@ -794,6 +794,12 @@ pub struct Step {
     pub any_changed: bool,
     /// Whether this step is a debug annotation rather than a rule application.
     pub is_debug: bool,
+    /// Whether this step is the first after a fragment that was derived on its own (a krdanta,
+    /// a taddhitanta or a samasa) has been appended to the history. A display can break here.
+    pub fragment_start: bool,
+    /// If this step is the first after a samasa that was derived on its own (a member of the
+    /// word), the text of that samasa, such as `kAraRI + BU + ta`.
+    pub finished_base: Option<String>,
 }
 
 /// A derived form and its history.
@@ -1579,7 +1585,8 @@ impl<'a> LispEvaluator<'a> {
         let all_steps: Vec<Step> = p
             .history()
             .iter()
-            .map(|step| {
+            .enumerate()
+            .map(|(i, step)| {
                 let code = step.rule().code().to_string();
                 let any_changed = step.result().iter().any(|t| t.was_changed());
                 let terms: Vec<_> = step
@@ -1594,9 +1601,22 @@ impl<'a> LispEvaluator<'a> {
                     changed: terms.iter().map(|t| t.was_changed()).collect(),
                     any_changed,
                     code,
+                    fragment_start: i > 0 && p.fragment_ends().contains(&i),
+                    finished_base: None,
                 }
             })
             .collect();
+        let mut all_steps = all_steps;
+        for &end in p.base_ends() {
+            let text = all_steps[..end.min(all_steps.len())]
+                .iter()
+                .rev()
+                .find(|s| !s.is_debug && !s.terms.is_empty())
+                .map(|s| s.terms.join(" + "));
+            if let (Some(text), Some(step)) = (text, all_steps.get_mut(end)) {
+                step.finished_base = Some(text);
+            }
+        }
 
         // A base that the library derived in isolation (a samasa) is part of this history. Show it
         // apart, as a base.
@@ -3559,6 +3579,94 @@ mod tests {
     }
 
     //Todo(sriramg):  This has to be moved to its own unit-Test in the integration dir
+    #[test]
+    fn history_marks_where_each_krdanta_fragment_starts_and_ends() {
+        let r = lisp()
+            .evaluate_str(
+                "(samAsa karmaDAraya
+                   (:sup (:kfdanta (:DAtu (ma\\na~\\ divAdi)) asu~n) puM praTamA eka)
+                   (:sup (:samAsa tatpuruza
+                           (:sup (:prAtipadika Atman) puM zazWI eka)
+                           (:sup (:kfdanta (:DAtu (vada~ BvAdi)) GaY) puM praTamA eka))
+                         puM praTamA eka))",
+            )
+            .unwrap();
+        let SectionBody::Derivations(ds) = &r.blocks[0].sections[0].body else {
+            panic!("expected derivations");
+        };
+        let d = &ds[0];
+        assert_eq!(d.bases.len(), 1);
+        // The breaks are after `man + as`, before `vad` starts, and after `vAd + a`. The first
+        // step of the final word follows a base, so it is marked too.
+        let starts: Vec<(&str, String)> = d.bases[0]
+            .steps
+            .iter()
+            .enumerate()
+            .filter(|(_, s)| s.fragment_start)
+            .map(|(i, s)| {
+                // The text of the last rule before the break (debug lines are not rules).
+                let before = d.bases[0].steps[..i].iter().rev().find(|x| !x.is_debug);
+                (s.code.as_str(), before.map(|x| x.terms.join(" + ")).unwrap_or_default())
+            })
+            .collect();
+        assert_eq!(starts.len(), 3, "{:?}", starts);
+        assert_eq!(starts[0].1, "man + as");
+        assert_eq!(starts[2].1, "vAd + a");
+        // A word with no krdanta or taddhitanta fragment has no breaks.
+        let r = lisp().evaluate_str("(samAsa tatpuruza (:sup (:prAtipadika rAjan) puM zazWI eka) (:sup (:prAtipadika puruza) puM praTamA eka))").unwrap();
+        let SectionBody::Derivations(ds) = &r.blocks[0].sections[0].body else {
+            panic!("expected derivations");
+        };
+        assert!(ds[0].steps.iter().all(|s| !s.fragment_start));
+    }
+
+    #[test]
+    fn a_samasa_member_names_itself_before_its_sup() {
+        let r = lisp()
+            .evaluate_str(
+                "(samAsa karmaDAraya
+                   (:sup (:samAsa tatpuruza
+                           (:sup (:tadDitAnta (:prAtipadika kAraRa) cvi~))
+                           (:sup (:kfdanta (:DAtu (BU BvAdi)) kta) puM praTamA eka))
+                         puM praTamA eka)
+                   (:sup (:samAsa karmaDAraya
+                           (:sup (:kfdanta (:DAtu (ma\\na~\\ divAdi)) asu~n) puM praTamA eka)
+                           (:sup (:prAtipadika Atman) puM praTamA eka))
+                         puM praTamA eka))",
+            )
+            .unwrap();
+        let SectionBody::Derivations(ds) = &r.blocks[0].sections[0].body else {
+            panic!("expected derivations");
+        };
+        let d = &ds[0];
+        let named: Vec<(&str, &str)> = d
+            .bases
+            .iter()
+            .chain(std::iter::once(d))
+            .flat_map(|x| x.steps.iter())
+            .filter_map(|s| {
+                s.finished_base
+                    .as_deref()
+                    .map(|t| (s.code.as_str(), t))
+            })
+            .collect();
+        // The first member names itself before its own sup. The last member is the base that is
+        // shown apart, and its text names that table.
+        assert!(
+            named.contains(&("4.1.2", "kAraRI + BU + ta")),
+            "{:?}",
+            named
+        );
+        // Only a samasa names itself: a krdanta or taddhitanta does not.
+        let r = lisp()
+            .evaluate_str("(kft (:DAtu (BU BvAdi)) tavya)")
+            .unwrap();
+        let SectionBody::Derivations(ds) = &r.blocks[0].sections[0].body else {
+            panic!("expected derivations");
+        };
+        assert!(ds[0].steps.iter().all(|s| s.finished_base.is_none()));
+    }
+
     #[test]
     fn evaluate_test_expression() {
         let mut forms =

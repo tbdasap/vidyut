@@ -160,7 +160,8 @@ fn render_table(table: &Table) -> String {
 }
 
 /// Returns the formatted history of `d`. If `d` is built on stems that were derived from
-/// expressions, each derivation comes first, followed by a marker line.
+/// expressions, each derivation comes first, followed by a marker line. A blank line is added
+/// where a krdanta or taddhitanta fragment starts or ends.
 fn derivation_lines(d: &Derivation) -> Vec<String> {
     let mut lines = Vec::new();
     for base in &d.bases {
@@ -171,7 +172,20 @@ fn derivation_lines(d: &Derivation) -> Vec<String> {
             to_output(&base.text)
         ));
     }
-    for step in &d.steps {
+    for (i, step) in d.steps.iter().enumerate() {
+        // A blank line separates the fragments of the word that were derived on their own (a
+        // krdanta or a taddhitanta), but does not start the history.
+        if step.fragment_start && i > 0 {
+            lines.push(String::new());
+        }
+        // The first step of a derivation follows a base that is shown apart, with its own marker.
+        if let Some(text) = step.finished_base.as_ref().filter(|_| i > 0) {
+            lines.push(format!(
+                "{:<10} | ==== base derived: {} ====",
+                "",
+                to_output(text)
+            ));
+        }
         // Debug annotations are not Sanskrit, so they are not transliterated.
         let terms: Vec<String> = if step.is_debug {
             step.terms.clone()

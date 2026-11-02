@@ -345,6 +345,11 @@ fn prepare_pratipadika(p: &mut Prakriya, pratipadika: &Pratipadika) -> Result<()
 }
 
 fn prepare_pratipadika_inner(p: &mut Prakriya, pratipadika: &Pratipadika) -> Result<()> {
+    // A krdanta or taddhitanta is a fragment of its own, so mark where it starts and ends.
+    let is_fragment = matches!(pratipadika, Pratipadika::Krdanta(_) | Pratipadika::Taddhitanta(_));
+    if is_fragment {
+        p.mark_fragment_break();
+    }
     match pratipadika {
         Pratipadika::Krdanta(k) if k.require().is_some() => {
             // Log the steps if this prakriya does, so that the base's derivation can be shown.
@@ -398,6 +403,9 @@ fn prepare_pratipadika_inner(p: &mut Prakriya, pratipadika: &Pratipadika) -> Res
             p.mark_base_end();
         }
 
+    }
+    if is_fragment {
+        p.mark_fragment_break();
     }
 
     samjna::try_decide_pratipadika(p);

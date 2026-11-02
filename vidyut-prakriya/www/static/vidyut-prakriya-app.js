@@ -1050,6 +1050,30 @@ const App = () => ({
         return hide ? ['hidden'] : this.stepClasses(step);
     },
 
+    // The rows of a part's table in the Advanced tab: each step, whether a blank row goes before
+    // it, and the text of that row. A blank row separates the fragments of a word that were derived
+    // on their own (a krdanta or a taddhitanta). It goes before the first step shown after the
+    // fragment starts or ends, and never at the top of a table. A samasa that was derived on its
+    // own (a member of the word) names itself in the row that follows it.
+    lispStepRows(part) {
+        let shown = false;
+        let pending = false;
+        let label = '';
+        return part.history.map(step => {
+            pending = pending || !!step.fragmentStart || !!step.finishedBase;
+            label = step.finishedBase ? 'Base: ' + this.deva(step.finishedBase) : label;
+            if (this.lispStepClasses(step).includes('hidden')) {
+                return { step, breakBefore: false, breakLabel: '' };
+            }
+            const breakBefore = shown && pending;
+            const breakLabel = breakBefore ? label : '';
+            shown = true;
+            pending = false;
+            label = '';
+            return { step, breakBefore, breakLabel };
+        });
+    },
+
     stepClasses(step) {
         const code = step.rule.code;
         if (code.trim() === "" && this.skipCommonSutras) {

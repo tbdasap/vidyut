@@ -505,19 +505,23 @@
                     <th colspan="2" class="py-2 px-4" x-text="deva('sUtram')"></th>
                   </tr>
                 </thead>
-                <tbody>
-                  <template x-for="step in part.history">
-                    <tr class="hover:bg-sky-50" :class="lispStepClasses(step)">
-                      <td class="py-2 px-4 text-xl border-r" x-html="renderStepResult(step)"></td>
-                      <td class="py-2 px-4 text-lg" x-html="renderStepRule(step.rule)"></td>
+                <template x-for="row in lispStepRows(part)">
+                  <tbody>
+                    <!-- A blank row between the fragments of the word that were derived on their own. -->
+                    <tr x-show="row.breakBefore"><td colspan="3" class="bg-slate-200 h-6 px-4 text-sm font-semibold text-slate-700" x-text="row.breakLabel"></td></tr>
+                    <tr class="hover:bg-sky-50" :class="lispStepClasses(row.step)">
+                      <td class="py-2 px-4 text-xl border-r" x-html="renderStepResult(row.step)"></td>
+                      <td class="py-2 px-4 text-lg" x-html="renderStepRule(row.step.rule)"></td>
                       <td class="text-sm text-right">
                         <a class="text-blue-500 hover:text-blue-900 underline py-2 pr-4 block"
-                            x-text="renderStepRuleLinkText(step.rule)"
+                            x-text="renderStepRuleLinkText(row.step.rule)"
                             target="_blank"
-                            :href="renderStepRuleLink(step)"></a>
+                            :href="renderStepRuleLink(row.step)"></a>
                       </td>
                     </tr>
-                  </template>
+                  </tbody>
+                </template>
+                <tbody>
                   <tr class="border">
                     <td x-text="deva(part.text)" class="py-2 px-4 text-xl font-bold"></td>
                     <td></td>
@@ -584,19 +588,23 @@
                                 <th colspan="2" class="py-2 px-4" x-text="deva('sUtram')"></th>
                               </tr>
                             </thead>
-                            <tbody>
-                              <template x-for="step in part.history">
-                                <tr class="hover:bg-sky-50" :class="lispStepClasses(step)">
-                                  <td class="py-2 px-4 text-xl border-r" x-html="renderStepResult(step)"></td>
-                                  <td class="py-2 px-4 text-lg" x-html="renderStepRule(step.rule)"></td>
+                            <template x-for="row in lispStepRows(part)">
+                              <tbody>
+                                <!-- A blank row between the fragments of the word that were derived on their own. -->
+                                <tr x-show="row.breakBefore"><td colspan="3" class="bg-slate-200 h-6 px-4 text-sm font-semibold text-slate-700" x-text="row.breakLabel"></td></tr>
+                                <tr class="hover:bg-sky-50" :class="lispStepClasses(row.step)">
+                                  <td class="py-2 px-4 text-xl border-r" x-html="renderStepResult(row.step)"></td>
+                                  <td class="py-2 px-4 text-lg" x-html="renderStepRule(row.step.rule)"></td>
                                   <td class="text-sm text-right">
                                     <a class="text-blue-500 hover:text-blue-900 underline py-2 pr-4 block"
-                                        x-text="renderStepRuleLinkText(step.rule)"
+                                        x-text="renderStepRuleLinkText(row.step.rule)"
                                         target="_blank"
-                                        :href="renderStepRuleLink(step)"></a>
+                                        :href="renderStepRuleLink(row.step)"></a>
                                   </td>
                                 </tr>
-                              </template>
+                              </tbody>
+                            </template>
+                            <tbody>
                               <tr class="border">
                                 <td x-text="deva(part.text)" class="py-2 px-4 text-xl font-bold"></td>
                                 <td></td>

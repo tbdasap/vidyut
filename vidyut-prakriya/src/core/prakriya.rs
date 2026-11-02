@@ -261,6 +261,9 @@ pub struct Prakriya {
     /// The indexes in `history` where a base that was derived in isolation ends (see
     /// `mark_base_end`).
     base_ends: Vec<usize>,
+    /// The indexes in `history` where a fragment that was derived on its own (a krdanta or a
+    /// taddhitanta) starts or ends (see `mark_fragment_break`).
+    fragment_ends: Vec<usize>,
 }
 
 /// Public API
@@ -299,6 +302,13 @@ impl Prakriya {
     /// ends. The steps before such an index derive the base, and the steps after it use the base.
     pub fn base_ends(&self) -> &[usize] {
         &self.base_ends
+    }
+
+    /// (unstable) Returns the indexes in `history()` where a fragment that was derived on its own
+    /// (a krdanta or a taddhitanta) starts or ends. The step at such an index starts something
+    /// new, so a caller can show a break before it.
+    pub fn fragment_ends(&self) -> &[usize] {
+        &self.fragment_ends
     }
 
     /// (experimental) Returns the semantic condition (artha) under which this derivation was
@@ -352,6 +362,7 @@ impl Prakriya {
             was_vetoed: false,
             settled_exempt: false,
             base_ends: Vec::new(),
+            fragment_ends: Vec::new(),
         }
     }
 
@@ -754,6 +765,7 @@ impl Prakriya {
             was_vetoed: false,
             settled_exempt: false,
             base_ends: Vec::new(),
+            fragment_ends: Vec::new(),
         }
     }
 
@@ -767,6 +779,16 @@ impl Prakriya {
     pub(crate) fn mark_base_end(&mut self) {
         if !self.history.is_empty() {
             self.base_ends.push(self.history.len());
+        }
+    }
+
+    /// Records that the steps so far are complete, and the next one starts something new.
+    pub(crate) fn mark_fragment_break(&mut self) {
+        let n = self.history.len();
+        // A mark at 0 is no break here, but it is one once this prakriya is absorbed into another
+        // that already has steps.
+        if self.fragment_ends.last() != Some(&n) {
+            self.fragment_ends.push(n);
         }
     }
 
@@ -800,6 +822,8 @@ impl Prakriya {
         let offset = self.history.len();
         self.base_ends
             .extend(base.base_ends.iter().map(|i| i + offset));
+        self.fragment_ends
+            .extend(base.fragment_ends.iter().map(|i| i + offset));
         self.history.extend(base.history);
         // The type of a samasa is a fact about the whole word, so the derivation that completes
         // it must still see it (for example, 1.4.3.1 for `bahuSreyasI`).
