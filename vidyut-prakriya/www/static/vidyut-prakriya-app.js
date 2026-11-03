@@ -630,6 +630,9 @@ const App = () => ({
             this.lispEdit(textarea, 0, textarea.value.length, out);
         }
         this.lispFitRows(textarea.value);
+        // Dragging the resize handle sets an inline height, which wins over `rows`. Drop it so that
+        // Format fits the editor to the text again.
+        textarea.style.height = '';
     },
 
     // Replaces `[start, end)` of the editor with `text`. This goes through the browser's editing

@@ -470,14 +470,27 @@
         </p>
       </div>
     </div>
-    <div class="my-2">
-      <button class="bg-slate-600 text-white rounded px-4 py-2 hover:bg-slate-800 mr-2"
+    <div class="my-2 flex items-center">
+      <button class="bg-sky-700 text-white border border-sky-700 rounded-lg px-4 py-2 hover:bg-sky-800 hover:border-sky-800 focus:outline-none focus:ring-2 focus:ring-sky-300 mr-2"
         @click="evaluateLisp()">Evaluate</button>
-      <button class="bg-white text-slate-700 border border-slate-300 rounded px-4 py-2 hover:bg-slate-50 mr-2"
-        @click="lispFormat()">Format</button>
-      <button class="bg-white text-slate-700 border border-slate-300 rounded px-4 py-2 hover:bg-slate-50"
-        @click="clearLisp()">Clear</button>
+      <button class="bg-white text-sky-700 border border-sky-300 rounded-lg px-4 py-2 hover:bg-sky-50 hover:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-300 mr-2 inline-flex items-center gap-2"
+        title="Format the expression" @click="lispFormat()">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8L19 13M17.8 6.2L19 5M12.2 6.2L11 5"/>
+          <path d="M15 9h.01"/>
+          <path d="M3 21l9-9"/>
+        </svg>
+        Format</button>
       <span class="text-red-600 ml-2" x-show="lispFormatError" x-text="lispFormatError"></span>
+      <button class="bg-white text-red-700 border border-red-300 rounded-lg px-4 py-2 hover:bg-red-50 hover:border-red-400 focus:outline-none focus:ring-2 focus:ring-red-300 ml-auto inline-flex items-center gap-2"
+        title="Clear the expression" @click="clearLisp()">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 20H9L3.6 14.6a2 2 0 0 1 0-2.8l8.2-8.2a2 2 0 0 1 2.8 0l5.8 5.8a2 2 0 0 1 0 2.8L13 19.4"/>
+          <path d="M7 11.6l6.4 6.4"/>
+        </svg>
+        Clear</button>
     </div>
 
     <!-- Results -->
