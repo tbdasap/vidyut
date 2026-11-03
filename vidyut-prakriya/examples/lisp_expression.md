@@ -233,6 +233,8 @@ table, under a button with the form's name and an "x". Click the button to go ba
   Numbers work too: `1`-`3` for praTama, maDyama, uttama in the first slot and `1`-`3` for eka,
   dvi, bahu in the second, so `(la~w kartari 2 3)` is `maDyama bahu`. A lone number is a purusha;
   to ask for one vacana, use its name (`dvi`).
+  **`BAve` takes only praTama puruza and ekavacana**, so `(la~w BAve)` gives 1 form and any other
+  purusha or vacana (`(la~w BAve maDyama)`) is an error.
 - **Result count.** If an expression derives 50 or more results, the tool prints a warning on
   stderr before the output.
 - **Several results.** The output lists every derivation the rules allow. Optional rules and

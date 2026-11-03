@@ -619,7 +619,8 @@ fn is_sup_component(sexp: &Sexp) -> bool {
 /// The optional trailing atoms are classified by value, not by position: an atom that names a
 /// purusha fills the purusha slot, and one that names a vacana fills the vacana slot. If given,
 /// the purusha must come before the vacana. Any slot that is omitted expands to all of its values
-/// (praTama, maDyama, uttama; eka, dvi, bahu) in order.
+/// (praTama, maDyama, uttama; eka, dvi, bahu) in order. In the BAve prayoga, the only values are
+/// praTama and eka: an omitted slot means those, and any other value is an error.
 #[allow(clippy::type_complexity)]
 fn eval_params(sexp: &Sexp) -> Result<(Lakara, Prayoga, Vec<Purusha>, Vec<Vacana>), String> {
     let params = sexp.as_list()?;
@@ -673,12 +674,25 @@ fn eval_params(sexp: &Sexp) -> Result<(Lakara, Prayoga, Vec<Purusha>, Vec<Vacana
         }
     }
 
+    // BAve takes only praTama puruza and ekavacana, so those are what an omitted slot means, and
+    // anything else is an error.
+    let bhave = prayoga == Prayoga::Bhave;
+    if bhave {
+        if purusha.is_some_and(|p| p != Purusha::Prathama) {
+            return Err("BAve takes only praTama puruza".to_string());
+        }
+        if vacana.is_some_and(|v| v != Vacana::Eka) {
+            return Err("BAve takes only ekavacana".to_string());
+        }
+    }
     let purushas = match purusha {
         Some(p) => vec![p],
+        None if bhave => vec![Purusha::Prathama],
         None => Purusha::iter().collect(),
     };
     let vacanas = match vacana {
         Some(v) => vec![v],
+        None if bhave => vec![Vacana::Eka],
         None => Vacana::iter().collect(),
     };
     Ok((lakara, prayoga, purushas, vacanas))
@@ -2056,6 +2070,17 @@ mod tests {
         let (p, v) = params("(la~w kartari)").expect("ok");
         assert_eq!(p, ALL_PURUSHAS);
         assert_eq!(v, ALL_VACANAS);
+    }
+
+    #[test]
+    fn bhave_means_prathama_eka_only() {
+        let (p, v) = params("(la~w BAve)").expect("ok");
+        assert_eq!(p, vec![Purusha::Prathama]);
+        assert_eq!(v, vec![Vacana::Eka]);
+        assert!(params("(la~w BAve Prathama eka)").is_ok());
+        assert!(params("(la~w BAve maDyama)").unwrap_err().contains("praTama"));
+        assert!(params("(la~w BAve Prathama dvi)").unwrap_err().contains("ekavacana"));
+        assert!(params("(la~w BAve bahu)").is_err());
     }
 
     #[test]

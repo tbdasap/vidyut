@@ -1131,6 +1131,11 @@ const App = () => ({
     createTinantaParadigm({dhatu, lakara, prayoga, pada}) {
         let purushas = Object.values(Purusha).filter(Number.isInteger);
         let vacanas = Object.values(Vacana).filter(Number.isInteger);
+        if (+prayoga === Prayoga.Bhave) {
+            // BAve takes only praTama puruza and ekavacana.
+            purushas = purushas.slice(0, 1);
+            vacanas = vacanas.slice(0, 1);
+        }
         let skipAtAgama = this.skipAtAgama;
         let paradigm = [];
         let lakaraAtAgama = [Lakara.Lun, Lakara.Lan].includes(+lakara);
