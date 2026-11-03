@@ -58,15 +58,15 @@
 <div class="max-w-4xl mx-auto my-2 p-2">
   <!-- Tab select -->
   <ul class="flex my-4">
-    <li><a class="py-2 mr-4" href="#" :class="tab('about')" @click.prevent="setTab('about')">About</a></li>
+    <li><a class="py-2 mr-4" href="#" :class="tab('subanta')"
+        @click.prevent="setTab('subanta')" x-text="deva('subantAni')"></a></li>
     <li><a class="py-2 mr-4" href="#" :class="tab('dhatu')"
         @click.prevent="setTab('dhatu')" x-text="deva('DAtavaH')"></a></li>
     <li><a class="py-2 mr-4" href="#" :class="tab('namadhatu')"
            @click.prevent="setTab('namadhatu')" x-text="deva('nAmaDAtavaH')"></a></li>
-    <li><a class="py-2 mr-4" href="#" :class="tab('subanta')"
-        @click.prevent="setTab('subanta')" x-text="deva('subantAni')"></a></li>
     <li><a class="py-2 mr-4" href="#" :class="tab('advanced')"
         @click.prevent="setTab('advanced')">Advanced</a></li>
+    <li><a class="py-2 mr-4" href="#" :class="tab('about')" @click.prevent="setTab('about')">About</a></li>
     <!-- <li><a class="py-2 mr-4" href="#" :class="tab('taddhita')"
         @click.prevent="setTab('taddhita')"
         x-text="deva('tadDitAntAni')"></a></li> -->
