@@ -736,6 +736,12 @@ fn unadi_1_147() {
 }
 
 #[test]
+fn unadi_1_148() {
+    // Testing with masculine.. ङीष्  will make it feminine
+    assert_has_krdanta(&[], &d("praTa~\\", Bhvadi), zivan, &["pfTiva"]);
+}
+
+#[test]
 fn unadi_1_150() {
     assert_has_krdanta(&[], &d("i\\R", Adadi), van, &["eva"]);
     assert_has_krdanta(&[], &d("SIN", Adadi), van, &["Seva"]);

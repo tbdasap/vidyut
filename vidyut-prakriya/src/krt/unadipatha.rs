@@ -954,6 +954,21 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
                 up.add_with(UP("1.147"), set_text("grIz"));
             }
         }
+        U::zivan => {
+            if dhatu.has_text("praT") {
+                up.add_with(UP("1.148"), |p| {
+                    p.set(i, |t| {
+                        t.set_text("pfT");
+                        // Apparently Unadi affixes are Nit or kit unless something else is
+                        // stated. This is to prevent 7.3.86 from acting . However there
+                        // seems to be the usage of the following flag here.. So continuing
+                        // with it instead of marking the affix as Nit
+                        t.add_tag(T::FlagGunaApavada);
+                    });
+                });
+
+            }
+        }
         U::van => {
             if dhatu.has_u_in(&["i\\R", "SIN"]) {
                 // eva, Seva
