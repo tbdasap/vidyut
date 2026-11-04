@@ -669,7 +669,9 @@ const App = () => ({
     },
 
     // Evaluates the expression in the text area and shows the result below it.
-    evaluateLisp() {
+    // If `scroll` is true, moves the page to the results afterwards (for Evaluate, not for the
+    // evaluation that opens a shared link).
+    evaluateLisp(scroll = false) {
         this.lispError = null;
         this.lispResult = null;
         this.lispActiveForm = null;
@@ -690,6 +692,37 @@ const App = () => ({
             }
         }
         this.updateUrlState();
+        if (scroll) {
+            this.lispScrollToResults();
+        }
+    },
+
+    // Scrolls the results (or the error) into view and moves the focus to them, unless their top
+    // is already in the upper part of the window.
+    lispScrollToResults() {
+        this.$nextTick(() => {
+            const el = this.$refs.lispResults;
+            if (!el) {
+                return;
+            }
+            const top = el.getBoundingClientRect().top;
+            if (top < 0 || top > window.innerHeight * 0.6) {
+                el.scrollIntoView({ behavior: this.scrollBehavior(), block: 'start' });
+            }
+            el.focus({ preventScroll: true });
+        });
+    },
+
+    // Goes back to the expression editor from the results.
+    lispBackToTop() {
+        const editor = this.$refs.lispEditor;
+        editor.scrollIntoView({ behavior: this.scrollBehavior(), block: 'start' });
+        editor.focus({ preventScroll: true });
+    },
+
+    // 'smooth', or 'auto' (a jump) for people who prefer reduced motion.
+    scrollBehavior() {
+        return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
     },
 
     // Clears the text area and the result.
@@ -708,7 +741,7 @@ const App = () => ({
             return;
         }
         this.lispActiveForm = derivation;
-        window.scrollTo({ top: 0 });
+        this.lispScrollToResults();
     },
 
     // Goes back from a form's prakriya to the table.
