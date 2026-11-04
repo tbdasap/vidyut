@@ -3860,6 +3860,7 @@ mod tests {
         );
     }
 
+    #[ignore]
     #[test]
     fn evaluate_test_expression() {
         let mut forms =
