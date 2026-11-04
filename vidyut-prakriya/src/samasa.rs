@@ -178,6 +178,10 @@ fn make_su_pratyaya() -> Term {
     su
 }
 
+/// The avyayas that the Kashika gives as the upapada of a krdanta in 7.1.37 (pArSvataHkftya,
+/// nAnAkftya, dviDAkftya).
+const AVYAYA_UPAPADAS: &[&str] = &["pArSvataH", "nAnA", "dviDA"];
+
 /// Decides on the samasa type that best applies to `p`.
 ///
 /// Returns: whether or not `p` contains a samasa.
@@ -378,6 +382,13 @@ fn decide_samasa_type(p: &mut Prakriya, args: &Samasa) -> Option<bool> {
             }
         } else if purva.has_text("ku") || purva.last().is_gati() || purva.has_text_in(gana::PRADI) {
             sp.mark_tatpurusha("2.2.18");
+        } else if purva.has_text_in(AVYAYA_UPAPADAS) && uttara.is_krt() {
+            // An upapada that is not a tiNanta compounds with the krdanta that it qualifies:
+            // nAnAkftya, pArSvataHkftya, dviDAkftya (the Kashika's examples on 7.1.37), nAnABUya.
+            //
+            // TODO: this should follow the 3.4 sutras that let an avyaya be the upapada of a ktvA
+            // word, not a list. Any other avyaya (`Sukla`) still derives no samasa.
+            sp.mark_tatpurusha("2.2.19");
         }
     } else if args.is_bahuvrihi() {
         sp.mark_bahuvrihi("2.2.24");

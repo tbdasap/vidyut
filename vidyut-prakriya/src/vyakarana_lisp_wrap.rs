@@ -3696,6 +3696,89 @@ mod tests {
     }
 
     #[test]
+    #[allow(non_snake_case)]
+    fn ktvA_after_a_samasa_member_becomes_lyap() {
+        // 7.1.37: the base of the first member is a finished base, so the first term of the
+        // prakriya is neither a pratipadika nor an upasarga.
+        let r = lisp()
+            .evaluate_str(
+                "(samAsa tatpuruza (:sup (:tadDitAnta (:kfdanta (:DAtu (qukf\\Y tanAdi) \
+                 (sanAdi Ric)) lyu~w) cvi~)) (:sup (:kfdanta (:DAtu (BU BvAdi)) ktvA)))",
+            )
+            .unwrap();
+        let SectionBody::Derivations(ds) = &r.blocks[0].sections[0].body else {
+            panic!("expected derivations");
+        };
+        assert_eq!(ds[0].text, "kAraRIBUya");
+        assert!(ds[0].steps.iter().any(|s| s.code == "7.1.37"));
+    }
+
+    #[test]
+    fn nan_before_a_kArazI_gati_member_keeps_lyap() {
+        // The pUrvapada of the ktvA word is kAraRI, a gati, and not naY, so 7.1.37 still gives
+        // lyap whether naY joins the finished samasa kAraRIBUya or comes first in a flat samasa.
+        let kaarani = "(:tadDitAnta (:kfdanta (:DAtu (qukf\\Y tanAdi) (sanAdi Ric)) lyu~w) cvi~)";
+        let bhutva = "(:kfdanta (:DAtu (BU BvAdi)) ktvA)";
+        let nested = format!(
+            "(samAsa tatpuruza (:sup (:avyaya naY)) (:sup (:samAsa tatpuruza (:sup {kaarani}) \
+             (:sup {bhutva})) puM praTamA eka))"
+        );
+        assert_eq!(derived_forms(&nested), vec!["akAraRIBUya"]);
+        let flat = format!(
+            "(samAsa tatpuruza (:sup (:avyaya naY)) (:sup {kaarani}) (:sup {bhutva}))"
+        );
+        assert_eq!(derived_forms(&flat), vec!["akAraRIBUya"]);
+    }
+
+    #[test]
+    fn naY_directly_before_a_ktvA_word_blocks_lyap() {
+        // 7.1.37 samAse 'naYpUrve: the Kashika's counter-examples akftvA and ahftvA. A gati or
+        // upasarga that comes between keeps its lyap (aprakftya).
+        let forms = |dhatu: &str| {
+            derived_forms(&format!(
+                "(samAsa tatpuruza (:sup (:avyaya naY)) (:sup (:kfdanta (:DAtu {dhatu}) ktvA)))"
+            ))
+        };
+        assert_eq!(forms("(qukf\\Y tanAdi)"), vec!["akftvA"]);
+        assert_eq!(forms("(hf\\Y BvAdi)"), vec!["ahftvA"]);
+        assert_eq!(forms("(BU BvAdi)"), vec!["aBUtvA"]);
+        assert_eq!(forms("(qukf\\Y tanAdi) (upasarga pra)"), vec!["aprakftya"]);
+    }
+
+    #[test]
+    fn an_avyaya_upapada_compounds_with_a_krdanta_by_2_2_19() {
+        // The Kashika's examples on 7.1.37 (nAnAkftya, pArSvataHkftya, dviDAkftya) are samasas of
+        // an avyaya and a ktvA word, and so is nAnABUya. 2.2.19 makes them tatpuruza samasas.
+        let forms = |avyaya: &str, dhatu: &str| {
+            derived_forms(&format!(
+                "(samAsa tatpuruza (:sup (:avyaya {avyaya})) \
+                 (:sup (:kfdanta (:DAtu {dhatu}) ktvA)))"
+            ))
+        };
+        assert_eq!(forms("nAnA", "(qukf\\Y tanAdi)"), vec!["nAnAkftya"]);
+        assert_eq!(forms("pArSvataH", "(qukf\\Y tanAdi)"), vec!["pArSvataHkftya"]);
+        assert_eq!(forms("dviDA", "(qukf\\Y tanAdi)"), vec!["dviDAkftya"]);
+        assert_eq!(forms("nAnA", "(BU BvAdi)"), vec!["nAnABUya"]);
+        let r = lisp()
+            .evaluate_str(
+                "(samAsa tatpuruza (:sup (:avyaya nAnA)) \
+                 (:sup (:kfdanta (:DAtu (BU BvAdi)) ktvA)))",
+            )
+            .unwrap();
+        let SectionBody::Derivations(ds) = &r.blocks[0].sections[0].body else {
+            panic!("expected derivations");
+        };
+        assert!(ds[0].steps.iter().any(|s| s.code == "2.2.19"));
+        // naY still takes 2.2.6, and keeps ktvA.
+        assert_eq!(
+            derived_forms(
+                "(samAsa tatpuruza (:sup (:avyaya naY)) (:sup (:kfdanta (:DAtu (BU BvAdi)) ktvA)))"
+            ),
+            vec!["aBUtvA"]
+        );
+    }
+
+    #[test]
     fn evaluate_test_expression() {
         let mut forms =
             derived_forms("(tadDita (:prAtipadika (krt (:DAtu (zU tudAdi) (upasarga ud)) kvip)) kan (arTa unmanAH)) ");

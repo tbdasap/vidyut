@@ -168,13 +168,34 @@ fn try_pratyaya_adesha_at_index(p: &mut Prakriya, i_anga: usize) -> Option<()> {
         if anga.is_u(Au::vida_2) && anga.has_gana(Adadi) && n.has_u("Satf~") {
             op::optional_adesha("7.1.36", p, i_n, "vasu~");
         } else if n.is(K::ktvA)
-            && (p.terms().first()?.is_pratipadika() || p.terms().first()?.is_upasarga())
+            && ((p.terms().first()?.is_pratipadika() && !p.terms().first()?.has_u("naY"))
+                || p.terms().first()?.is_upasarga()
+                || follows_samasa_member(p, i_anga))
         {
             op::adesha("7.1.37", p, i_n, "lyap");
         }
     }
 
     Some(())
+}
+
+/// Returns whether the anga at `i_anga` is a member of a samasa that comes after another member
+/// that is not `naY`: the sup of that member is the term just before the anga (kAraRI + BU + ktvA).
+///
+/// This is the condition of 7.1.37 *samAse 'naYpUrve ktvo lyap* for a samasa whose members were
+/// derived on their own, where the first term of the prakriya is a finished base and not a
+/// prAtipadika or an upasarga.
+fn follows_samasa_member(p: &Prakriya, i_anga: usize) -> bool {
+    let Some(i_sup) = i_anga.checked_sub(1) else {
+        return false;
+    };
+    if !p.has(i_sup, |t| t.is_sup()) {
+        return false;
+    }
+    match p.find_prev_where(i_sup, |t| !t.is_empty()) {
+        Some(i_prev) => !p.has(i_prev, |t| t.has_u("naY")),
+        None => false,
+    }
 }
 
 /// Runs rules that change one or more letters in the anga to a 't'.
