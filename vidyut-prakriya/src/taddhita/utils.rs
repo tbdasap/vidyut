@@ -17,6 +17,11 @@ pub struct TaddhitaPrakriya<'a> {
     pub taddhita: Taddhita,
     /// If set, the meaning that the taddhita must have.
     pub i_prati: usize,
+    /// The base as one term: the last term of the base, with the text of every term of the base.
+    ///
+    /// A pratipadika that is a krdanta, a taddhitanta or a samasa is several terms (`Sak` + `ti`),
+    /// but a rule that names a stem (`Sakti`) is about the stem's whole text.
+    prati_term: Term,
     pub rule_artha: Option<TaddhitaArtha>,
     pub had_match: bool,
     pub has_taddhita: bool,
@@ -26,10 +31,15 @@ impl<'a> TaddhitaPrakriya<'a> {
     /// Creates a new `TaddhitaPrakriya` struct.
     pub fn new(p: &'a mut Prakriya, taddhita: Taddhita) -> Self {
         let i_prati = p.terms().len() - 1;
+        let mut prati_term = p.get(i_prati).expect("present").clone();
+        if i_prati > 0 {
+            prati_term.text = p.terms()[..=i_prati].iter().map(|t| t.text.as_str()).collect();
+        }
         TaddhitaPrakriya {
             p,
             taddhita,
             i_prati,
+            prati_term,
             rule_artha: None,
             had_match: false,
             has_taddhita: false,
@@ -37,7 +47,7 @@ impl<'a> TaddhitaPrakriya<'a> {
     }
 
     pub fn prati(&self) -> &Term {
-        self.p.get(self.i_prati).expect("present")
+        &self.prati_term
     }
 
     pub fn nyap_pratipadika(&self) -> TermView {
