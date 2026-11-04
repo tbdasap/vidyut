@@ -119,7 +119,7 @@ let result = lisp.evaluate_str("(sup (:prAtipadika rAma) puM tftIyA eka)")?;
 (tadDita PRATIPADIKA TADDHITA TADDHITA_OPTION*)
 (sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA])
 (sup PRATIPADIKA)                        ; PRATIPADIKA is an avyaya
-(samAsa SAMASA_TYPE SUP SUP+ [(stri true)])
+(samAsa SAMASA_TYPE SUP SUP+ [(strI true)])
 (strI PRATIPADIKA)
 ```
 
@@ -138,7 +138,7 @@ PRATIPADIKA := (:prAtipadika TEXT)
              | (:nyAp TEXT)
              | (:kfdanta DHATU KRT KRT_OPTION*)
              | (:tadDitAnta PRATIPADIKA TADDHITA TADDHITA_OPTION*)
-             | (:samAsa SAMASA_TYPE SUP SUP+ [(stri true)])       ; a samasa as a base
+             | (:samAsa SAMASA_TYPE SUP SUP+ [(strI true)])       ; a samasa as a base
 
 KRT_OPTION      := (arTa KRT_ARTHA)    ; e.g. (arTa kartA)
                  | (lakAra LAKARA)      ; Satf and SAnac only
@@ -464,7 +464,7 @@ A stem derived with `(:strI ...)` is already marked this way.
 ## `samAsa`: compounds
 
 ```text
-(samAsa SAMASA_TYPE SUP SUP+ [(stri true)])
+(samAsa SAMASA_TYPE SUP SUP+ [(strI true)])
 ```
 
 Each pada is a full `(:sup ...)` component. For an avyaya first member (as in an avyayībhāva),
@@ -511,7 +511,7 @@ them and every result is printed:
 | [`(tadDita (:tadDitAnta (:prAtipadika yuvan) izWan) tva)`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AtadDitAnta%20%28%3AprAtipadika%20yuvan%29%20izWan%29%20tva%29) | `yavizWatva`, `kanizWatva` |
 | [`(sup (:tadDitAnta (:prAtipadika yuvan) izWan) puM praTamA eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3AtadDitAnta%20%28%3AprAtipadika%20yuvan%29%20izWan%29%20puM%20praTamA%20eka%29) | `yavizWaH`, `kanizWaH` |
 
-`(:samAsa SAMASA_TYPE SUP SUP+ [(stri true)])` is a samāsa used as a pratipādika, with the same
+`(:samAsa SAMASA_TYPE SUP SUP+ [(strI true)])` is a samāsa used as a pratipādika, with the same
 arguments as `samAsa`. Like `:kfdanta` and `:tadDitAnta`, it is a base that another derivation
 completes, so tripadi runs once, on the final word, rather than on the samāsa alone. The history
 shows the samāsa's own derivation first, then a `base derived` line, then the derivation of the
@@ -613,7 +613,7 @@ The history is only expanded in the printed output, so the stem is matched by it
 - `kft` and `tadDita` take no `sanAdi` or `upasarga` option. Put them on the `(:DAtu ...)` inside.
 - `sup` needs a linga unless the base is an avyaya. In `samAsa` and nested `(:sup ...)`, the
   vibhakti and vacana are required too.
-- A `samAsa` needs at least two padas. `(stri true)` marks the samasa as feminine.
+- A `samAsa` needs at least two padas. `(strI true)` marks the samasa as feminine.
 - `(:DAtu ...)` always needs a gana. `(antargana ...)` is only for `:DAtu`.
 
 ## Compact form

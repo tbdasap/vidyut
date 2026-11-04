@@ -30,7 +30,7 @@
 //! (tadDita PRATIPADIKA TADDHITA TADDHITA_OPTION*)
 //! (sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA])
 //! (sup PRATIPADIKA)                          ; PRATIPADIKA is an avyaya
-//! (samAsa SAMASA_TYPE SUP SUP+ [(stri true)])
+//! (samAsa SAMASA_TYPE SUP SUP+ [(strI true)])
 //! (strI PRATIPADIKA)
 //!
 //! SUP := (:sup PRATIPADIKA LINGA VIBHAKTI VACANA)   ; all slots required
@@ -54,7 +54,7 @@
 //!              | (:nyAp TEXT)                                         ; a stem that ends in a nyAp-pratyaya
 //!              | (:kfdanta DHATU KRT KRT_OPTION*)                    ; a krdanta as a base
 //!              | (:tadDitAnta PRATIPADIKA TADDHITA TADDHITA_OPTION*) ; a taddhitanta as a base
-//!              | (:samAsa SAMASA_TYPE SUP SUP+ [(stri true)])        ; a samasa as a base
+//!              | (:samAsa SAMASA_TYPE SUP SUP+ [(strI true)])        ; a samasa as a base
 //!              | (:strI PRATIPADIKA)                                  ; the feminine stem
 //! KRT_OPTION := (arTa KRT_ARTHA)     ; e.g. (arTa kartA)
 //!             | (lakAra LAKARA)       ; Satf and SAnac only
@@ -1446,7 +1446,7 @@ impl<'a> LispEvaluator<'a> {
         }
     }
 
-    /// Evaluates `(samAsa TYPE (:sup ...) (:sup ...)+ [(stri true)])`.
+    /// Evaluates `(samAsa TYPE (:sup ...) (:sup ...)+ [(strI true)])`.
     ///
     /// Returns one `Samasa` per combination of the forms of its padas.
     pub fn eval_samasa(&self, sexp: &Sexp) -> Result<Vec<Samasa>, String> {
@@ -1483,10 +1483,10 @@ impl<'a> LispEvaluator<'a> {
         let mut stri = false;
         for (name, values) in collect_options(&items[2 + n_padas..])? {
             match (name, values.as_slice()) {
-                ("stri", ["true"]) => stri = true,
-                ("stri", ["false"]) => stri = false,
-                ("stri", _) => {
-                    return Err("`stri` must be `(stri true)` or `(stri false)`".to_string())
+                ("strI", ["true"]) => stri = true,
+                ("strI", ["false"]) => stri = false,
+                ("strI", _) => {
+                    return Err("`strI` must be `(strI true)` or `(strI false)`".to_string())
                 }
                 (other, _) => return Err(format!("unknown samasa option: `{}`", other)),
             }
@@ -2492,7 +2492,7 @@ mod tests {
     fn samasa_with_avyaya_pada_and_stri_option() {
         let s = samasas(
             "(samAsa avyayIBAva (:sup (:avyaya upa)) \
-             (:sup (:prAtipadika agni) puM praTamA eka) (stri true))",
+             (:sup (:prAtipadika agni) puM praTamA eka) (strI true))",
         )
         .expect("ok");
         assert!(s[0].padas()[0].is_avyaya());
@@ -2505,7 +2505,7 @@ mod tests {
         assert!(samasas(&format!("(samAsa Nope {rama} {rama})")).is_err());
         assert!(samasas(&format!("(samAsa dvandva {rama})")).is_err());
         assert!(samasas(&format!("(samAsa dvandva {rama} {rama} bogus(x))")).is_err());
-        assert!(samasas(&format!("(samAsa dvandva {rama} {rama} (stri maybe))")).is_err());
+        assert!(samasas(&format!("(samAsa dvandva {rama} {rama} (strI maybe))")).is_err());
         // A pada needs every slot.
         assert!(samasas(&format!(
             "(samAsa dvandva {rama} (:sup (:prAtipadika kfzRa) puM))"
@@ -2630,7 +2630,7 @@ mod tests {
             ),
             vec!["yogISvaraH"]
         );
-        // `(:samAsa ...)` also takes the `(stri true)` option and nests in a samasa.
+        // `(:samAsa ...)` also takes the `(strI true)` option and nests in a samasa.
         assert!(derived_forms(&format!("(strI {})", samasa)).contains(&"rAjapuruzA".to_string()));
         assert_eq!(
             derived_forms(&format!(
@@ -3074,11 +3074,14 @@ mod tests {
         assert!(samasas(&format!("(:samasa {args})")).is_err());
         let e = lisp().evaluate_str(&format!("(sup (:samasa {args}) puM praTamA eka)")).unwrap_err();
         assert!(e.contains("unknown pratipadika type: `:samasa`"), "{e}");
-        // The `stri` command is `strI`. The `(stri true)` option of a samAsa is unchanged.
+        // The `strI` command and the `(strI true)` option of a samAsa are spelled alike. The old
+        // spelling `stri` is neither.
         assert!(lisp().evaluate_str("(strI (:prAtipadika nara))").is_ok());
         let e = lisp().evaluate_str("(stri (:prAtipadika nara))").unwrap_err();
         assert!(e.contains("unsupported expression type: `stri`"), "{e}");
-        assert!(samasas(&format!("(samAsa {args} (stri true))")).is_ok());
+        assert!(samasas(&format!("(samAsa {args} (strI true))")).is_ok());
+        let e = samasas(&format!("(samAsa {args} (stri true))")).unwrap_err();
+        assert!(e.contains("unknown samasa option: `stri`"), "{e}");
         let e = lisp().evaluate_str(&format!("(samasa {args})")).unwrap_err();
         assert!(e.contains("unsupported expression type: `samasa`"), "{e}");
     }

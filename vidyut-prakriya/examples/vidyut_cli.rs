@@ -348,7 +348,7 @@ const GRAMMARS: &[(&str, &str)] = &[
     ("kft", "(kft DHATU KRT KRT_OPTION*)"),
     ("tadDita", "(tadDita PRATIPADIKA TADDHITA TADDHITA_OPTION*)"),
     ("sup", "(sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA])"),
-    ("samAsa", "(samAsa SAMASA_TYPE SUP SUP+ [(stri true)])"),
+    ("samAsa", "(samAsa SAMASA_TYPE SUP SUP+ [(strI true)])"),
     ("strI", "(strI PRATIPADIKA)"),
 ];
 

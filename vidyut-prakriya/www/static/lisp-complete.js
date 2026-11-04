@@ -161,7 +161,7 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
                 break;
             case 'samAsa':
             case ':samAsa':
-                heads = pi >= 2 ? [':sup', 'stri'] : null;
+                heads = pi >= 2 ? [':sup', 'strI'] : null;
                 break;
             case ':DAtu':
                 heads = pi >= 2 ? DHATU_OPTIONS : null;
@@ -200,20 +200,18 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
             const keys = [null, null, 'lingas', 'vibhaktis', 'vacanas'];
             return keys[i] ? { kind: 'enum', key: keys[i] } : { kind: 'none' };
         }
-        case 'stri':
-            // The `(stri true)` option of a samAsa.
+        case 'strI':
+            // Inside a samAsa, `(strI true)` is an option; elsewhere `strI` is the command.
             if (parentHead === 'samAsa' || parentHead === ':samAsa') {
                 return { kind: 'words', words: ['true', 'false'] };
             }
-            return { kind: 'none' };
-        case 'strI':
             return i === 1 ? { kind: 'prati-expr', heads: PRATI_HEADS } : { kind: 'none' };
         case ':strI':
             return i === 1 ? { kind: 'prati-expr', heads: PRATI_HEADS } : { kind: 'none' };
         case 'samAsa':
         case ':samAsa':
             if (i === 1) return { kind: 'enum', key: 'samasaTypes' };
-            return { kind: 'heads', heads: [':sup', 'stri'], atHead: false };
+            return { kind: 'heads', heads: [':sup', 'strI'], atHead: false };
         case ':DAtu':
             if (i === 1) return { kind: 'dhatu-entry', atHead: false };
             return { kind: 'heads', heads: DHATU_OPTIONS, atHead: false };
@@ -650,10 +648,10 @@ export function matchingParen(text, cursor) {
     return { at, match: -1 };
 }
 
-// The option names, for colouring: `(sanAdi san)`, `(arTa kartA)` and so on. `stri` is the option
-// of `samAsa`, not the command `strI`.
+// The option names, for colouring: `(sanAdi san)`, `(arTa kartA)` and so on. (`strI` is also the
+// option of `samAsa`; `headKind` tells it from the command by its parent.)
 const OPTION_NAMES = new Set([
-    ...KRT_OPTIONS, ...TADDHITA_OPTIONS, ...DHATU_OPTIONS, ...NAMA_OPTIONS, 'stri',
+    ...KRT_OPTIONS, ...TADDHITA_OPTIONS, ...DHATU_OPTIONS, ...NAMA_OPTIONS,
     ...Object.entries(HEAD_ALIASES).filter(([, v]) => !v.startsWith(':') && !COMMANDS.includes(v)).map(([k]) => k),
 ]);
 
@@ -662,8 +660,13 @@ const OPTION_NAMES = new Set([
  * word that starts with a colon, such as `:DAtu`), `'option'` (`sanAdi`, `arTa`, ...) or `''`.
  * `toSlp1` converts the word first, so Devanagari is coloured the same way.
  */
-export function headKind(word, toSlp1 = (w) => w) {
+export function headKind(word, toSlp1 = (w) => w, parentWord = null) {
     const w = canon(toSlp1(word));
+    if (w === 'strI' && parentWord !== null) {
+        // The option `(strI true)` of a samAsa.
+        const parent = canon(toSlp1(parentWord));
+        if (parent === 'samAsa' || parent === ':samAsa') return 'option';
+    }
     if (COMMANDS.includes(w)) return 'command';
     if (w.startsWith(':')) return 'base';
     if (OPTION_NAMES.has(w)) return 'option';
@@ -685,13 +688,24 @@ export function parenSegments(text, cursor, toSlp1 = (w) => w) {
         marks[m.at] = m.match < 0 ? 'unmatched' : 'match';
         if (m.match >= 0) marks[m.match] = 'match';
     }
+    // The first word of each list that is still open, so that a word can be read by its parent.
+    const heads = [];
     for (let i = 0; i < n; i++) {
+        if (text[i] === ')') {
+            heads.pop();
+            continue;
+        }
         if (text[i] !== '(') continue;
         let a = i + 1;
         while (a < n && isSpace(text[a])) a++;
         let b = a;
         while (b < n && !isSpace(text[b]) && text[b] !== '(' && text[b] !== ')') b++;
-        if (b > a) kinds.fill(headKind(text.slice(a, b), toSlp1), a, b);
+        const word = b > a ? text.slice(a, b) : null;
+        if (word !== null) {
+            const parent = heads.length ? heads[heads.length - 1] : null;
+            kinds.fill(headKind(word, toSlp1, parent), a, b);
+        }
+        heads.push(word);
     }
     const out = [];
     let from = 0;

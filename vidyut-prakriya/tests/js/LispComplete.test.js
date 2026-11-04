@@ -131,7 +131,7 @@ describe("dhatu pickers", () => {
 
   it("completes the members of a :samasa base like those of samasa", () => {
     expect(labels(at("(sup (:samAsa "))).toContain("tatpuruza");
-    expect(labels(at("(sup (:samAsa tatpuruza ("))).toEqual([":sup", "stri"]);
+    expect(labels(at("(sup (:samAsa tatpuruza ("))).toEqual([":sup", "strI"]);
   });
 
   it("ranks exact, then prefix, then substring", () => {
@@ -329,9 +329,21 @@ describe("colouring of heads", () => {
       [":dhatu", "base"],
       ["sanadi", "option"],
     ]);
-    expect(coloured("(samAsa tatpuruza (stri true))")).toEqual([
+    expect(coloured("(samAsa tatpuruza (strI true))")).toEqual([
       ["samAsa", "command"],
-      ["stri", "option"],
+      ["strI", "option"],
+    ]);
+    // The command `strI` is still a command, also inside another expression.
+    expect(coloured("(strI (:prAtipadika nara))")).toEqual([
+      ["strI", "command"],
+      [":prAtipadika", "base"],
+    ]);
+    expect(coloured("(samAsa tatpuruza (:sup (strI (:prAtipadika nara))) (strI false))")).toEqual([
+      ["samAsa", "command"],
+      [":sup", "base"],
+      ["strI", "command"],
+      [":prAtipadika", "base"],
+      ["strI", "option"],
     ]);
   });
   it("leaves values and a bare head alone", () => {
