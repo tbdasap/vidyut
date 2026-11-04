@@ -346,7 +346,10 @@ fn prepare_pratipadika(p: &mut Prakriya, pratipadika: &Pratipadika) -> Result<()
 
 fn prepare_pratipadika_inner(p: &mut Prakriya, pratipadika: &Pratipadika) -> Result<()> {
     // A krdanta or taddhitanta is a fragment of its own, so mark where it starts and ends.
-    let is_fragment = matches!(pratipadika, Pratipadika::Krdanta(_) | Pratipadika::Taddhitanta(_));
+    let is_fragment = matches!(
+        pratipadika,
+        Pratipadika::Krdanta(_) | Pratipadika::Taddhitanta(_)
+    );
     if is_fragment {
         p.mark_fragment_break();
     }
@@ -360,7 +363,12 @@ fn prepare_pratipadika_inner(p: &mut Prakriya, pratipadika: &Pratipadika) -> Res
         Pratipadika::Taddhitanta(t) if t.require().is_some() => {
             let mut stack = PrakriyaStack::new(p.log_steps(), false, false, false, vec![]);
             stack.find_all(|p| derive_taddhitanta_base(p, t, false));
-            use_pinned_base(p, stack, t.require().as_ref().map(|s| s.as_str()), "Taddhitanta")?;
+            use_pinned_base(
+                p,
+                stack,
+                t.require().as_ref().map(|s| s.as_str()),
+                "Taddhitanta",
+            )?;
         }
         Pratipadika::Basic(basic) => pratipadika_karya::add_basic(p, basic),
         Pratipadika::Krdanta(krdanta) => derive_base_in_isolation(p, |sub| {
@@ -402,7 +410,6 @@ fn prepare_pratipadika_inner(p: &mut Prakriya, pratipadika: &Pratipadika) -> Res
             })?;
             p.mark_base_end();
         }
-
     }
     if is_fragment {
         p.mark_fragment_break();
@@ -567,8 +574,10 @@ fn run_main_rules(p: &mut Prakriya, dhatu_args: Option<&Dhatu>, args: MainArgs) 
 
     // A dhatu that belongs to a finished base (a krdanta or taddhitanta built in its own
     // sub-prakriya) has already had its own rules applied.
-    let has_open_dhatu =
-        |p: &Prakriya| p.find_first_where(|t| t.is_dhatu() && !t.has_tag(Tag::Siddha)).is_some();
+    let has_open_dhatu = |p: &Prakriya| {
+        p.find_first_where(|t| t.is_dhatu() && !t.has_tag(Tag::Siddha))
+            .is_some()
+    };
 
     let is_tinanta = p.terms().last().map_or(false, |t| t.is_tin());
     let is_lit_or_ashirlin = matches!(lakara, Some(Lakara::Lit) | Some(Lakara::AshirLin));

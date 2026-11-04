@@ -517,7 +517,10 @@ fn run_shatva_rules_at_char_index(sp: &mut ShaPrakriya) -> Option<()> {
             // senaya: the nama-dhatu `senA + Ric`. Its base `sen` and the `Ric` are separate terms.
             let is_senaya = term.is_pratipadika()
                 && term.has_text("sen")
-                && sp.p.next_not_empty(i_term).map_or(false, |j| sp.p.has(j, |t| t.is_nic()));
+                && sp
+                    .p
+                    .next_not_empty(i_term)
+                    .map_or(false, |j| sp.p.has(j, |t| t.is_nic()));
             if inku && (has_dhatu_in(term, SU_ADI) || is_senaya) {
                 let is_stha_adi = !has_dhatu_in(term, SU_TO_STUBH);
                 if no_vyavaya || at_vyavaya || (abhyasa_vyavaya && is_stha_adi) {

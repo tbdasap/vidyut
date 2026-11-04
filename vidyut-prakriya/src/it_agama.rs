@@ -492,7 +492,8 @@ fn run_valadau_ardhadhatuke_before_attva_for_term(ip: &mut ItPrakriya) -> Option
         let anga = ip.anga();
         if anga.has_text("Svi") || anga.has_tag(T::Idit) {
             ip.try_block("7.2.14");
-        } else if is_ever_vet(anga) && !anga.has_u("Sasu~") { // See 7.2.19
+        } else if is_ever_vet(anga) && !anga.has_u("Sasu~") {
+            // See 7.2.19
             ip.try_block("7.2.15");
         } else if anga.has_u_in(&["ruza~", "ama~", "YitvarA~\\", "svana~"])
             || (anga.has_u("Guzi~r") && ip.has_upasarga_in(&[U::sam]))
@@ -509,8 +510,6 @@ fn run_valadau_ardhadhatuke_before_attva_for_term(ip: &mut ItPrakriya) -> Option
             if blocked && ip.anga().has_u("dfhi~") {
                 ip.p.run_at("7.2.20.1", ip.i_anga, op::text("dfh"));
             }
-
-
         } else if anga.has_u_in(&["YiDfzA~", "Sasu~"]) {
             ip.optional_try_block("7.2.19");
         }
@@ -525,7 +524,8 @@ fn run_valadau_ardhadhatuke_before_attva_for_term(ip: &mut ItPrakriya) -> Option
                 // and hence the "!" before the call
                 can_block = !ip.optional_try_add("7.2.17");
             }
-            if can_block && !ip.anga().has_u("YiDfzA~") { // See 7.2.19
+            if can_block && !ip.anga().has_u("YiDfzA~") {
+                // See 7.2.19
                 ip.try_block("7.2.16");
             }
         } else if anga.has_u_in(&["wuvama~", "Svasa~"]) {

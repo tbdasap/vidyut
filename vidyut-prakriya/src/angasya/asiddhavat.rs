@@ -10,7 +10,6 @@
 //! see the `angasya` module.
 
 use crate::ac_sandhi;
-use crate::args::{Agama as A, Upasarga};
 use crate::args::Aupadeshika as Au;
 use crate::args::BaseKrt as K;
 use crate::args::Lakara::*;
@@ -19,6 +18,7 @@ use crate::args::Sup;
 use crate::args::Taddhita as D;
 use crate::args::Unadi as U;
 use crate::args::Vikarana as V;
+use crate::args::{Agama as A, Upasarga};
 use crate::args::{Artha, Gana, TaddhitaArtha};
 use crate::core::operators as op;
 use crate::core::Rule::{Anyatra, Kaumudi, Varttika};
@@ -354,13 +354,16 @@ pub fn try_et_adesha_for_nash_man(p: &mut Prakriya) -> Option<()> {
     let dhatu = p.get(j)?;
     let next_term = p.get(j + 1)?;
     if next_term.is_any_krt(&[K::vun]) && dhatu.has_u("ma\\na~\\") {
-        p.optional_run (Varttika("6.4.120.2"), |p| p.set(j, op::upadha("e")));
+        p.optional_run(Varttika("6.4.120.2"), |p| p.set(j, op::upadha("e")));
         return Some(());
     }
 
-    if p.terms().last()?.has_lakara(Lun) && dhatu.has_u("Ra\\Sa~")
-        && next_term.is_vikarana() && next_term.has_u("aN") {
-        p.optional_run (Varttika("6.4.120.2"), |p| p.set(j, op::upadha("e")));
+    if p.terms().last()?.has_lakara(Lun)
+        && dhatu.has_u("Ra\\Sa~")
+        && next_term.is_vikarana()
+        && next_term.has_u("aN")
+    {
+        p.optional_run(Varttika("6.4.120.2"), |p| p.set(j, op::upadha("e")));
         return Some(());
     }
     None
@@ -959,9 +962,8 @@ pub fn try_ishtha_iman_iyas_rules(p: &mut Prakriya, i: usize, i_next: usize) -> 
 
     let bha = p.get(i)?;
     let next = p.get(i_next)?;
-    let do_tilopa = |p: &mut Prakriya , i: usize , i_next: usize | -> Option<()> {
-        if p.has(i_next, |t| t.is(S::Ric)) &&
-            p.has(i, |t| t.has_antya(AK)) {
+    let do_tilopa = |p: &mut Prakriya, i: usize, i_next: usize| -> Option<()> {
+        if p.has(i_next, |t| t.is(S::Ric)) && p.has(i, |t| t.has_antya(AK)) {
             // Balamanorama on 3.1.21: either vrddhi or ti-lopa may come first. If ti-lopa comes
             // first, an `ak` vowel is deleted, so the anga is aglopin and there is no sanvat
             // (apapraTat). If vrddhi comes first, the deleted vowel is `ai` or `au`, which is not
@@ -1021,12 +1023,9 @@ pub fn try_ishtha_iman_iyas_rules(p: &mut Prakriya, i: usize, i_next: usize) -> 
         if p.has(i_next, |t| t.is(S::Ric)) {
             if sub == "var" {
                 let rule_text = "bAlamanoramA,saMjYApUrvakaviDeranityatvAdupaDAvfdDivikalpa (mADavaH),https://ashtadhyayi.com/balamanorama/57?scroll=balamanorama-31021#:~:text=%E0%A4%B5%E0%A4%B0%E0%A4%AF%E0%A4%A4%E0%A4%BF%20%E0%A4%B5%E0%A4%BE%E0%A4%B0%E0%A4%AF%E0%A4%A4%E0%A5%80%E0%A4%A4%E0%A4%BF%20%E0%A5%A4%20%E0%A4%89%E0%A4%B0%E0%A5%81%E0%A4%B6%E0%A4%AC%E0%A5%8D%E0%A4%A6%E0%A4%B8%E0%A5%8D%E0%A4%AF%20%E0%A4%B5%E0%A4%B0%E0%A5%8D%20%E0%A5%A4%20%E0%A4%B8%E0%A4%82%E0%A4%9C%E0%A5%8D%E0%A4%9E%E0%A4%BE%E0%A4%AA%E0%A5%82%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A4%95%E0%A4%B5%E0%A4%BF%E0%A4%A7%E0%A5%87%E0%A4%B0%E0%A4%A8%E0%A4%BF%E0%A4%A4%E0%A5%8D%E0%A4%AF%E0%A4%A4%E0%A5%8D%E0%A4%B5%E0%A4%BE%E0%A4%A6%E0%A5%81%E0%A4%AA%E0%A4%A7%E0%A4%BE%E0%A4%B5%E0%A5%83%E0%A4%A6%E0%A5%8D%E0%A4%A7%E0%A4%BF%E0%A4%B5%E0%A4%BF%E0%A4%95%E0%A4%B2%E0%A5%8D%E0%A4%AA%20%E0%A4%87%E0%A4%A4%E0%A4%BF%20%E0%A4%AE%E0%A4%BE%E0%A4%A7%E0%A4%B5%E0%A4%83";
-                p.optionally(
-                    Anyatra(rule_text),
-                    |rule, p| {
-                        p.run_at(rule, i, |t| t.add_tag(T::FlagSamjnaPurvaka));
-                    },
-                );
+                p.optionally(Anyatra(rule_text), |rule, p| {
+                    p.run_at(rule, i, |t| t.add_tag(T::FlagSamjnaPurvaka));
+                });
             } else if sub == "gar" || sub == "trap" {
                 p.set(i, |t| t.add_tag(T::FlagSamjnaPurvaka));
             }
@@ -1036,11 +1035,7 @@ pub fn try_ishtha_iman_iyas_rules(p: &mut Prakriya, i: usize, i_next: usize) -> 
             // Kaumudi on 3.1.21: either ti-lopa as for `pawu` (bahayati), or the BU substitution of
             // 6.4.158 without yiw (BAvayati: `bahUn BAvayati`).
             let rule_text = "bAlamanoramA, \"bahorlopo BU ca baho\" - izWasya yiw ceti yiqAgamastu na; aTavA BU AdeSa nizeDa,https://ashtadhyayi.com/balamanorama/57?scroll=balamanorama-31021#:~:text=%E0%A4%AC%E0%A4%B9%E0%A5%82%E0%A4%A8%E0%A4%BF%E0%A4%A4%E0%A4%BF%20%E0%A5%A4%20%E0%A4%AC%E0%A4%B9%E0%A5%81%E0%A4%B6%E0%A4%AC%E0%A5%8D%E0%A4%A6%E0%A4%BE%E0%A4%A3%E0%A5%8D%E0%A4%A3%E0%A4%BF%E0%A4%9A%E0%A4%BF%E0%A4%A3%E0%A4%BE%E0%A4%B5%E0%A4%BF%E0%A4%B7%E0%A5%8D%E0%A4%A0%E0%A4%B5%E0%A5%91%E0%A4%A6%E0%A4%BF%E0%A4%A4%E0%A5%8D%E0%A4%AF%E0%A4%A4%E0%A4%BF%E0%A4%A6%E0%A5%87%E0%A4%B6%E0%A4%BE%E0%A4%A4%E0%A5%8D%E0%A4%AC%E0%A4%B9%E0%A5%8B%E0%A4%B0%E0%A5%8D%E0%A4%B2%E0%A5%8B%E0%A4%AA%E0%A5%8B%20%E0%A4%AD%E0%A5%82%20%E0%A4%9A%20%E0%A4%AC%E0%A4%B9%E0%A5%8B%E0%A5%91%E0%A4%B0%E0%A4%BF%E0%A4%A4%E0%A4%BF%20%E0%A4%AC%E0%A4%B9%E0%A5%8B%E0%A4%B0%E0%A5%8D%E0%A4%AD%E0%A5%82%E0%A4%AD%E0%A4%BE%E0%A4%B5%E0%A4%83%20%E0%A5%A4%E0%A4%87%E0%A4%B7%E0%A5%8D%E0%A4%A0%E0%A4%B8%E0%A5%8D%E0%A4%AF%20%E0%A4%AF%E0%A4%BF%E0%A4%9F%E0%A5%8D%20%E0%A4%9A%E0%A5%87%E0%A5%91%E0%A4%A4%E0%A4%BF%20%E0%A4%AF%E0%A4%BF%E0%A4%A1%E0%A4%BE%E0%A4%97%E0%A4%AE%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%81%20%E0%A4%A8%2C%20%27%E0%A4%A3%E0%A4%BE%E0%A4%B5%E0%A4%BF%E0%A4%B7%E0%A5%8D%E0%A4%A0%E0%A4%B5%27%20%E0%A4%A6%E0%A4%BF%E0%A4%A4%E0%A4%BF%20%E0%A4%B8%E0%A4%AA%E0%A5%8D%E0%A4%A4%E0%A4%AE%E0%A5%8D%E0%A4%AF%E0%A4%BE%20%E0%A4%87%E0%A4%B7%E0%A5%8D%E0%A4%A0%E0%A4%A8%E0%A4%BF%20%E0%A4%AA%E0%A4%B0%E0%A5%87%20%E0%A4%A6%E0%A5%83%E0%A4%B7%E0%A5%8D%E0%A4%9F%E0%A4%B8%E0%A5%8D%E0%A4%AF%E0%A5%88%E0%A4%B5%20%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A5%8D%E0%A4%AF%E0%A4%B8%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%A4%A4%E0%A4%BF%E0%A4%A6%E0%A5%87%E0%A4%B6%E0%A4%BE%E0%A4%A6%E0%A4%BF%E0%A4%A4%E0%A4%BF%20%E0%A4%AD%E0%A4%BE%E0%A4%B5%E0%A4%83%20%E0%A5%A4%20%E0%A4%AC%E0%A4%B9%E0%A4%AF%E0%A4%A4%E0%A5%80%E0%A4%A4%E0%A4%BF%20%E0%A5%A4%20%E0%A4%AF%E0%A4%BF%E0%A4%A1%E0%A4%AD%E0%A4%BE%E0%A4%B5%E0%A5%87%20%E0%A4%A4%E0%A4%A4%E0%A5%8D%E0%A4%B8%E0%A4%82%E0%A4%A8%E0%A4%BF%E0%A4%AF%E0%A5%8B%E0%A4%97%E0%A4%B6%E0%A4%BF%E0%A4%B7%E0%A5%8D%E0%A4%9F%E0%A4%B8%E0%A5%8D%E0%A4%AF%20%E0%A4%AD%E0%A5%82%E0%A4%AD%E0%A4%BE%E0%A4%B5%E0%A4%B8%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%A4%AA%E0%A5%8D%E0%A4%AF%E0%A4%AD%E0%A4%BE%E0%A4%B5%E0%A4%BE%E0%A4%A6%E0%A4%BF%E0%A4%A4%E0%A4%BF%20%E0%A4%AD%E0%A4%BE%E0%A4%B5%E0%A4%83";
-            let is_bhu = p.optional_run_at(
-                Anyatra(rule_text),
-                i,
-                op::text("BU"),
-            );
+            let is_bhu = p.optional_run_at(Anyatra(rule_text), i, op::text("BU"));
             if !is_bhu {
                 do_tilopa(p, i, i_next);
             }

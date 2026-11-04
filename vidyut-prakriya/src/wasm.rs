@@ -183,8 +183,14 @@ pub struct WebCodecResult {
 impl WebCodecResult {
     fn new(result: std::result::Result<String, codec::CodecError>) -> Self {
         match result {
-            Ok(value) => Self { value: Some(value), error: None },
-            Err(e) => Self { value: None, error: Some(e.to_string()) },
+            Ok(value) => Self {
+                value: Some(value),
+                error: None,
+            },
+            Err(e) => Self {
+                value: None,
+                error: Some(e.to_string()),
+            },
         }
     }
 }
@@ -413,7 +419,7 @@ pub type Result<T> = std::result::Result<T, Error>;
 
 impl DhatuArgs {
     fn into_rust(self) -> Result<Dhatu> {
-        let mut dhatu:Dhatu;
+        let mut dhatu: Dhatu;
         if let Some(aupadeshika) = self.aupadeshika {
             let aupadeshika_slp = Slp1String::from(aupadeshika)?;
             if self.gana == None {
@@ -447,7 +453,9 @@ impl DhatuArgs {
                     taddhitanta: None,
                 } => Pratipadika::Krdanta(Box::new(krt.into_rust()?)),
                 _ => {
-                    error(&format!("[vidyut] Error: invalid pratipadika for nama-dhatu"));
+                    error(&format!(
+                        "[vidyut] Error: invalid pratipadika for nama-dhatu"
+                    ));
                     return Err(Error::missing_required_field(
                         "pratipadika (exactly one of basic, nyap, krdanta)",
                     ));
@@ -456,8 +464,12 @@ impl DhatuArgs {
 
             dhatu = Dhatu::nama(pratipadika, self.nama_sanadi);
         } else {
-            error(&format!("[vidyut] Error: pratipadika or aupadeshika required"));
-            return Err(Error::missing_required_field("pratipadika or aupadeshika required"));
+            error(&format!(
+                "[vidyut] Error: pratipadika or aupadeshika required"
+            ));
+            return Err(Error::missing_required_field(
+                "pratipadika or aupadeshika required",
+            ));
         }
         // debug(&format!("[vidyut] Debugging: dhatu --> {:?}", dhatu));
         dhatu = dhatu

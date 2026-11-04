@@ -966,7 +966,6 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
                         t.add_tag(T::FlagGunaApavada);
                     });
                 });
-
             }
         }
         U::van => {

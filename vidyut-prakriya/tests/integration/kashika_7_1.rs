@@ -384,13 +384,11 @@ fn sutra_7_1_37() {
     assert_has_krdanta(&[], &hf, ktvA, &["hftvA"]);
 
     // Test the naY case
-    let krtva = krdanta( &[],&kf, ktvA);
+    let krtva = krdanta(&[], &kf, ktvA);
     assert_has_avyaya_tatpurusha("naY", &krtva, &["akftvA"]);
 
     // samAse case
     assert_has_avyaya_tatpurusha("nAnA", &krtva, &["nAnAkftya"]);
-
-
 }
 
 // 7.1.38 - 7.1.50 are chAndasa.

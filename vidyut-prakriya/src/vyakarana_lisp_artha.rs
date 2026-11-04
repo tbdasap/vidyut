@@ -8,7 +8,10 @@ use TaddhitaArtha::*;
 
 /// The label of each `KrtArtha`. Keep in sync with `KrtArtha::iter`.
 pub const KRT_ARTHA_LABELS: &[(KrtArtha, &str)] = &[
-    (KrtArtha::TacchilaTaddharmaTatsadhukara, "tacCIla-tadDarma-tatsADukAra"),
+    (
+        KrtArtha::TacchilaTaddharmaTatsadhukara,
+        "tacCIla-tadDarma-tatsADukAra",
+    ),
     (KrtArtha::Bhava, "BAva"),
     (KrtArtha::Murti, "mUrti"),
     (KrtArtha::Desha, "deSa"),
@@ -93,7 +96,10 @@ pub const TADDHITA_ARTHA_LABELS: &[(TaddhitaArtha, &str)] = &[
     (TenaKritam, "tena-krItam"),
     (TasyaNimittamSamyogotpattau, "tasya-nimittam-saMyogotpattO"),
     (TasyaVapa, "tasya-vApaH"),
-    (TadAsminVrddhiAyaLabhaSulkaUpada, "tad-asmin-vfdDi-Aya-laBa-Sulka-upadA"),
+    (
+        TadAsminVrddhiAyaLabhaSulkaUpada,
+        "tad-asmin-vfdDi-Aya-laBa-Sulka-upadA",
+    ),
     (TadDharatiVahatiAvahati, "tad-Darati-vahati-Avahati"),
     (SambhavatiAharatiPacati, "saMBavati-Aharati-pacati"),
     (TadAsyaParimanam, "tad-asya-parimAnam"),
@@ -162,22 +168,36 @@ pub const TADDHITA_ARTHA_LABELS: &[(TaddhitaArtha, &str)] = &[
 
 /// Returns the label of `artha`.
 pub fn krt_artha_label(artha: KrtArtha) -> &'static str {
-    KRT_ARTHA_LABELS.iter().find(|(a, _)| *a == artha).map(|(_, l)| *l).unwrap_or("")
+    KRT_ARTHA_LABELS
+        .iter()
+        .find(|(a, _)| *a == artha)
+        .map(|(_, l)| *l)
+        .unwrap_or("")
 }
 
 /// Returns the label of `artha`.
 pub fn taddhita_artha_label(artha: TaddhitaArtha) -> &'static str {
-    TADDHITA_ARTHA_LABELS.iter().find(|(a, _)| *a == artha).map(|(_, l)| *l).unwrap_or("")
+    TADDHITA_ARTHA_LABELS
+        .iter()
+        .find(|(a, _)| *a == artha)
+        .map(|(_, l)| *l)
+        .unwrap_or("")
 }
 
 /// Returns the artha whose label is `s`.
 pub fn krt_artha_from_label(s: &str) -> Option<KrtArtha> {
-    KRT_ARTHA_LABELS.iter().find(|(_, l)| *l == s).map(|(a, _)| *a)
+    KRT_ARTHA_LABELS
+        .iter()
+        .find(|(_, l)| *l == s)
+        .map(|(a, _)| *a)
 }
 
 /// Returns the artha whose label is `s`.
 pub fn taddhita_artha_from_label(s: &str) -> Option<TaddhitaArtha> {
-    TADDHITA_ARTHA_LABELS.iter().find(|(_, l)| *l == s).map(|(a, _)| *a)
+    TADDHITA_ARTHA_LABELS
+        .iter()
+        .find(|(_, l)| *l == s)
+        .map(|(a, _)| *a)
 }
 
 #[cfg(test)]
@@ -221,7 +241,8 @@ mod tests {
                 !l.is_empty()
                     && l.split('-').all(|w| {
                         !w.is_empty() && w.chars().all(|c| c.is_ascii_alphabetic())
-                            || w.chars().all(|c| c.is_ascii_alphabetic() || c == 'M' || c == 'H')
+                            || w.chars()
+                                .all(|c| c.is_ascii_alphabetic() || c == 'M' || c == 'H')
                     }),
                 "{}",
                 l

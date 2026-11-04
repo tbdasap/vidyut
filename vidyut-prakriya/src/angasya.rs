@@ -822,7 +822,7 @@ fn try_ric_agama(p: &mut Prakriya) {
         // Check explicitly that ni-pratyaya is the *last* term so that we don't try applying these
         // rules again after adding a tin/krt pratyaya.
 
-        let is_ni:bool = if p.get(i+1)?.is_empty() {
+        let is_ni: bool = if p.get(i + 1)?.is_empty() {
             p.has(i + 2, |t| t.is_ni_pratyaya())
         } else {
             p.has(i + 1, |t| t.is_ni_pratyaya())
@@ -1133,15 +1133,14 @@ fn try_pu_adi_hrasva(p: &mut Prakriya) {
     });
 }
 
-
 fn try_hrsva_rules_for_kan_kap(p: &mut Prakriya) {
     option_block(p, |p| {
-        let i = p.find_last_where( |t| t.is_any_taddhita(&[D::kan]))?;
+        let i = p.find_last_where(|t| t.is_any_taddhita(&[D::kan]))?;
         let j = p.find_prev_where(i, |t| !t.is_empty())?;
         if p.get(j)?.has_antya(Set::from("AIU")) {
             p.run_at("7.4.13", j, |t| {
                 if t.has_antya('A') {
-                t.set_antya("a");
+                    t.set_antya("a");
                 } else if t.has_antya('I') {
                     t.set_antya("i");
                 } else if t.has_antya('U') {
@@ -1353,7 +1352,9 @@ fn try_cani_before_guna(p: &mut Prakriya, is_lun: bool) {
 /// keep a final `n` on purpose.
 fn try_na_lopa_before_kya(p: &mut Prakriya) {
     for i in 0..p.len() {
-        let is_n_stem = p.has(i, |t| t.is_pratipadika() && t.has_antya('n') && !t.has_tag(T::idit));
+        let is_n_stem = p.has(i, |t| {
+            t.is_pratipadika() && t.has_antya('n') && !t.has_tag(T::idit)
+        });
         let kya_follows = p
             .next_not_empty(i)
             .map_or(false, |j| p.has(j, |t| t.is_kya()));
@@ -1438,14 +1439,14 @@ fn try_anga_changes_for_sarva_krt(p: &mut Prakriya) {
                     // aSanAyati DanAyati ...
                     optional = p.optional_run_at("7.4.34", i, op::antya("A"));
                 } else if anga.has_text_in(&["udaka"]) {
-                    optional = p.optional_run_at("7.4.34", i, | term | {
+                    optional = p.optional_run_at("7.4.34", i, |term| {
                         // Since this is a nipatana, this has to be made to work with the
                         // rest of the Paninian engine. So
                         //  1. Replace "udaka" with "udann" // to allow 8.2.7 to remove one "n"
                         //  2. Mark it as "idit".  // to prevent 6.4.24 from removing "n"
                         term.set_text("udann");
                         term.add_tag(T::idit);
-                    } );
+                    });
                 }
                 if !optional {
                     p.run_at("7.4.33", i, op::antya("I"));
@@ -1761,17 +1762,21 @@ struct StemSubstitution {
 /// - the author's view: pararupa first (tvad, mad), then prakrtibhava (6.4.163) blocks ti-lopa, so
 ///   the upadha takes vrddhi (tvAdayati, mAdayati).
 const YUSMAD_ASMAD: &[StemSubstitution] = &[
-    StemSubstitution { from: "tvam", options: &[("7.2.97", "tva"), ("7.2.98", "tvad")] },
-    StemSubstitution { from: "aham", options: &[("7.2.97", "ma"), ("7.2.98", "mad")] },
+    StemSubstitution {
+        from: "tvam",
+        options: &[("7.2.97", "tva"), ("7.2.98", "tvad")],
+    },
+    StemSubstitution {
+        from: "aham",
+        options: &[("7.2.97", "ma"), ("7.2.98", "mad")],
+    },
 ];
 
 /// Applies the first matching row of `table` to the term at index `i`, if any.
-fn try_stem_substitution(
-    p: &mut Prakriya,
-    i: usize,
-    table: &[StemSubstitution],
-) -> Option<()> {
-    let row = table.iter().find(|row| p.has(i, |t| t.has_text(row.from)))?;
+fn try_stem_substitution(p: &mut Prakriya, i: usize, table: &[StemSubstitution]) -> Option<()> {
+    let row = table
+        .iter()
+        .find(|row| p.has(i, |t| t.has_text(row.from)))?;
     let (last, optional) = row.options.split_last()?;
 
     for (rule, text) in optional {

@@ -1773,13 +1773,21 @@ fn try_add_strilinga_pratyayas(kp: &mut KrtPrakriya) -> Option<bool> {
             "gaRapAWa,krapeH saMprasAraRaM ca,https://ashtadhyayi.com/ganapath?scroll=ganapath-42&search=#:~:text=%E0%A4%95%E0%A5%8D%E0%A4%B0%E0%A4%AA%E0%A5%87%E0%A4%83%20%E0%A4%B8%E0%A4%82%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%B8%E0%A4%BE%E0%A4%B0%E0%A4%A3%E0%A4%82%20%E0%A4%9A%20%E0%A5%A4%20%E0%A4%95%E0%A5%83%E0%A4%AA%E0%A4%BE%20%E0%A5%A5",
         ),
     ];
-    let dhatus_list: Vec<&str> = dhatu_has_modifications.iter().map(|(dhatu, _, _)| *dhatu).collect();
+    let dhatus_list: Vec<&str> = dhatu_has_modifications
+        .iter()
+        .map(|(dhatu, _, _)| *dhatu)
+        .collect();
     let has_dhatu_modifications = kp.dhatu_start().has_u_in(dhatus_list.as_slice());
     if has_dhatu_modifications && kp.krt == aN && !kp.has_krt {
         let i = kp.i_dhatu;
-        let dhatu_modification = dhatu_has_modifications.iter().find(|(dhatu, _, _)| kp.dhatu_start().has_u(dhatu)).unwrap();
+        let dhatu_modification = dhatu_has_modifications
+            .iter()
+            .find(|(dhatu, _, _)| kp.dhatu_start().has_u(dhatu))
+            .unwrap();
         kp.try_add_with("3.3.104", aN, |p| p.add_tag(PT::Stri));
-        kp.p.run_at(Rule::Anyatra(dhatu_modification.2), i, |t| t.set_text(dhatu_modification.1));
+        kp.p.run_at(Rule::Anyatra(dhatu_modification.2), i, |t| {
+            t.set_text(dhatu_modification.1)
+        });
     } else if dhatu.has_tag(T::zit) || dhatu.has_u_in(gana::BHID_ADI) {
         // BidA, CidA, ...
         kp.try_add_with("3.3.104", aN, |p| p.add_tag(PT::Stri));

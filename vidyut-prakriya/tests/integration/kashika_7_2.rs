@@ -528,7 +528,6 @@ fn sutra_7_2_19() {
     assert_has_krdanta(&[], &d("Sasu~", Svadi), Krt::kta, &["Sasta", "Sasita"]);
 }
 
-
 #[test]
 fn sutra_7_2_20() {
     let drh = d("dfha~", Svadi);

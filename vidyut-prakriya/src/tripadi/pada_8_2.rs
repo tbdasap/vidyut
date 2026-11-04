@@ -399,7 +399,7 @@ fn try_ha_adesha(p: &mut Prakriya) -> Option<()> {
                 } else if dhatu.has_text("Ah") {
                     p.run_at("8.2.35", i, op::antya("T"));
                 } else if dhatu.has_adi('d') {
-                    if !(dhatu.has_u_in(&["dfha~", "dfhi~"]) && p.get(maybe_j?)?.is_nistha())  {
+                    if !(dhatu.has_u_in(&["dfha~", "dfhi~"]) && p.get(maybe_j?)?.is_nistha()) {
                         p.run_at("8.2.32", i, op::antya("G"));
                     } else {
                         // 7.2.20 nipatana for "dfha~", "dfhi~" if nistha pratyaya is present
@@ -525,7 +525,13 @@ fn per_term_1b(p: &mut Prakriya) -> Option<()> {
         };
 
         //Exception for draQa (which is nipata by 7.2.20)
-        if x.has_adi(BASH) && x.has_antya(JHAZ) && x.is_ekac() && x.is_dhatu() && !x.has_text("draQ") && if_y {
+        if x.has_adi(BASH)
+            && x.has_antya(JHAZ)
+            && x.is_ekac()
+            && x.is_dhatu()
+            && !x.has_text("draQ")
+            && if_y
+        {
             let sub = BASH_TO_BHAZ
                 .get_or_init(|| map("baS", "Baz"))
                 .get(x.adi()?)?;

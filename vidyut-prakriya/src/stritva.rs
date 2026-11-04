@@ -40,7 +40,8 @@ struct StriPrakriya<'a> {
 
 impl<'a> StriPrakriya<'a> {
     fn new(p: &'a mut Prakriya) -> Option<Self> {
-        let mut i_prati = p.find_last_where(|t| t.is_pratipadika() || t.is_taddhita() || t.is_krt())?;
+        let mut i_prati =
+            p.find_last_where(|t| t.is_pratipadika() || t.is_taddhita() || t.is_krt())?;
         if p.has(i_prati, |t| t.is_krt() && t.is_empty()) {
             // One of kvin or kvip which become empty. So
             // takes the previous term.

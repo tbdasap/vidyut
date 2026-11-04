@@ -254,7 +254,10 @@ fn parse_lakara(s: &str) -> Result<Lakara, String> {
         .or_else(|| Lakara::iter().find(|x| x.as_str() == s))
         .or_else(|| Lakara::iter().find(|x| format!("{:?}", x).eq_ignore_ascii_case(s)))
         .ok_or_else(|| {
-            let all: Vec<_> = LAKARA_LABELS.iter().map(|(_, l)| format!("`{l}`")).collect();
+            let all: Vec<_> = LAKARA_LABELS
+                .iter()
+                .map(|(_, l)| format!("`{l}`"))
+                .collect();
             format!("invalid lakara: `{s}` (expected one of {})", all.join(", "))
         })
 }
@@ -264,9 +267,7 @@ fn parse_prayoga(s: &str) -> Result<Prayoga, String> {
     Prayoga::iter()
         .find(|x| x.as_str() == s)
         .or_else(|| (s.eq_ignore_ascii_case("Bhave")).then_some(Prayoga::Bhave))
-        .ok_or_else(|| {
-            format!("invalid prayoga: `{s}` (expected `kartari`, `karmaRi` or `BAve`)")
-        })
+        .ok_or_else(|| format!("invalid prayoga: `{s}` (expected `kartari`, `karmaRi` or `BAve`)"))
 }
 
 /// Options shared by `:DAtu` and `:nAmaDAtu`.
@@ -460,9 +461,14 @@ pub fn completions() -> Completions {
             Sanadi::iter().filter(|s| s.is_namadhatu() || *s == Sanadi::Ric),
             |x| x.as_str().to_string(),
         ),
-        samasa_types: SAMASA_TYPES.iter().map(|(name, _)| name.to_string()).collect(),
+        samasa_types: SAMASA_TYPES
+            .iter()
+            .map(|(name, _)| name.to_string())
+            .collect(),
         krt_arthas: labels(KrtArtha::iter(), |x| krt_artha_label(*x).to_string()),
-        taddhita_arthas: labels(TaddhitaArtha::iter(), |x| taddhita_artha_label(*x).to_string()),
+        taddhita_arthas: labels(TaddhitaArtha::iter(), |x| {
+            taddhita_artha_label(*x).to_string()
+        }),
     }
 }
 
@@ -763,8 +769,16 @@ impl Table {
         }
         let mut table = Self::from_entries(forms);
         for (r, c, firsts) in kept {
-            let i = table.row_labels.iter().position(|x| *x == r).expect("row exists");
-            let j = table.col_labels.iter().position(|x| *x == c).expect("col exists");
+            let i = table
+                .row_labels
+                .iter()
+                .position(|x| *x == r)
+                .expect("row exists");
+            let j = table
+                .col_labels
+                .iter()
+                .position(|x| *x == c)
+                .expect("col exists");
             table.derivations[i][j] = firsts;
         }
         table
@@ -2078,8 +2092,12 @@ mod tests {
         assert_eq!(p, vec![Purusha::Prathama]);
         assert_eq!(v, vec![Vacana::Eka]);
         assert!(params("(la~w BAve Prathama eka)").is_ok());
-        assert!(params("(la~w BAve maDyama)").unwrap_err().contains("praTama"));
-        assert!(params("(la~w BAve Prathama dvi)").unwrap_err().contains("ekavacana"));
+        assert!(params("(la~w BAve maDyama)")
+            .unwrap_err()
+            .contains("praTama"));
+        assert!(params("(la~w BAve Prathama dvi)")
+            .unwrap_err()
+            .contains("ekavacana"));
         assert!(params("(la~w BAve bahu)").is_err());
     }
 
@@ -2375,8 +2393,8 @@ mod tests {
 
     #[test]
     fn sup_expands_each_form_of_a_nested_base() {
-        let s = subantas("(sup (:tadDitAnta (:prAtipadika yuvan) izWan) puM praTamA eka)")
-            .expect("ok");
+        let s =
+            subantas("(sup (:tadDitAnta (:prAtipadika yuvan) izWan) puM praTamA eka)").expect("ok");
         assert_eq!(s.len(), 2);
         let forms = sup_forms(&s);
         assert!(forms.contains(&"yavizWaH".to_string()));
@@ -2419,7 +2437,11 @@ mod tests {
         )
         .expect("ok");
         let v = Vyakarana::new();
-        let forms: Vec<_> = s.iter().flat_map(|x| v.derive_samasas(x)).map(|p| p.text()).collect();
+        let forms: Vec<_> = s
+            .iter()
+            .flat_map(|x| v.derive_samasas(x))
+            .map(|p| p.text())
+            .collect();
         assert_eq!(forms, vec!["SuklIkftya".to_string()]);
     }
 
@@ -2485,7 +2507,10 @@ mod tests {
         };
         assert_eq!(ds[0].text, "rAjapuruza");
         let steps: Vec<_> = ds[0].steps.iter().map(|s| s.terms.join(" + ")).collect();
-        assert!(steps.contains(&"rAjan + Nas + puruza + su~".to_string()), "{steps:?}");
+        assert!(
+            steps.contains(&"rAjan + Nas + puruza + su~".to_string()),
+            "{steps:?}"
+        );
     }
 
     #[test]
@@ -2570,13 +2595,23 @@ mod tests {
             "(sup (:samAsa tatpuruza (:sup (:prAtipadika rAjan) puM zazWI eka) \
              (:sup (:prAtipadika puruza) puM praTamA eka)) puM praTamA eka)",
         );
-        let d = ds.iter().find(|d| d.text == "rAjapuruzaH").expect("derived");
+        let d = ds
+            .iter()
+            .find(|d| d.text == "rAjapuruzaH")
+            .expect("derived");
         let base = d.bases.first().expect("has a base");
         // The samasa rule is in the base, and the sup of the whole word is after it.
         let codes = |d: &Derivation| d.steps.iter().map(|s| s.code.clone()).collect::<Vec<_>>();
-        assert!(codes(base).contains(&"2.2.8".to_string()), "{:?}", codes(base));
+        assert!(
+            codes(base).contains(&"2.2.8".to_string()),
+            "{:?}",
+            codes(base)
+        );
         assert_eq!(base.text, "rAjan + puruza");
-        assert!(d.steps.iter().any(|s| s.terms.last().map_or(false, |t| t == "su~")));
+        assert!(d
+            .steps
+            .iter()
+            .any(|s| s.terms.last().map_or(false, |t| t == "su~")));
         assert!(!codes(d).contains(&"2.2.8".to_string()));
 
         // A plain samasa has no base.
@@ -3036,11 +3071,29 @@ mod tests {
     #[test]
     fn samasa_types_use_slp1_names_only() {
         let rama = "(:sup (:prAtipadika rAma) puM praTamA eka)";
-        for name in ["tatpuruza", "karmaDAraya", "avyayIBAva", "bahuvrIhi", "dvandva", "dviGu"] {
-            assert!(samasas(&format!("(samAsa {name} {rama} {rama})")).is_ok(), "{name}");
+        for name in [
+            "tatpuruza",
+            "karmaDAraya",
+            "avyayIBAva",
+            "bahuvrIhi",
+            "dvandva",
+            "dviGu",
+        ] {
+            assert!(
+                samasas(&format!("(samAsa {name} {rama} {rama})")).is_ok(),
+                "{name}"
+            );
         }
-        for name in ["Tatpurusha", "tatpurusha", "Karmadharaya", "Avyayibhava", "Bahuvrihi",
-                     "Dvandva", "Dvigu", "dvigu"] {
+        for name in [
+            "Tatpurusha",
+            "tatpurusha",
+            "Karmadharaya",
+            "Avyayibhava",
+            "Bahuvrihi",
+            "Dvandva",
+            "Dvigu",
+            "dvigu",
+        ] {
             let e = samasas(&format!("(samAsa {name} {rama} {rama})")).unwrap_err();
             assert!(e.contains("tatpuruza"), "{name}: {e}");
         }
@@ -3072,17 +3125,23 @@ mod tests {
         assert!(samasas(&format!("(:samAsa {args})")).is_ok());
         assert!(samasas(&format!("(samasa {args})")).is_err());
         assert!(samasas(&format!("(:samasa {args})")).is_err());
-        let e = lisp().evaluate_str(&format!("(sup (:samasa {args}) puM praTamA eka)")).unwrap_err();
+        let e = lisp()
+            .evaluate_str(&format!("(sup (:samasa {args}) puM praTamA eka)"))
+            .unwrap_err();
         assert!(e.contains("unknown pratipadika type: `:samasa`"), "{e}");
         // The `strI` command and the `(strI true)` option of a samAsa are spelled alike. The old
         // spelling `stri` is neither.
         assert!(lisp().evaluate_str("(strI (:prAtipadika nara))").is_ok());
-        let e = lisp().evaluate_str("(stri (:prAtipadika nara))").unwrap_err();
+        let e = lisp()
+            .evaluate_str("(stri (:prAtipadika nara))")
+            .unwrap_err();
         assert!(e.contains("unsupported expression type: `stri`"), "{e}");
         assert!(samasas(&format!("(samAsa {args} (strI true))")).is_ok());
         let e = samasas(&format!("(samAsa {args} (stri true))")).unwrap_err();
         assert!(e.contains("unknown samasa option: `stri`"), "{e}");
-        let e = lisp().evaluate_str(&format!("(samasa {args})")).unwrap_err();
+        let e = lisp()
+            .evaluate_str(&format!("(samasa {args})"))
+            .unwrap_err();
         assert!(e.contains("unsupported expression type: `samasa`"), "{e}");
     }
 
@@ -3102,7 +3161,10 @@ mod tests {
         };
         let want = forms("(sup (:strI (:prAtipadika nara)) strI tftIyA eka)");
         assert_eq!(want, vec!["narayA"]);
-        assert_eq!(forms("(sup (:stri (:prAtipadika nara)) strI tftIyA eka)"), want);
+        assert_eq!(
+            forms("(sup (:stri (:prAtipadika nara)) strI tftIyA eka)"),
+            want
+        );
     }
 
     #[test]
@@ -3190,7 +3252,14 @@ mod tests {
         let SectionBody::Derivations(ds) = &r.blocks[0].sections[0].body else {
             panic!("expected derivations");
         };
-        let step = |code: &str| ds[0].steps.iter().find(|s| s.code == code).expect(code).clone();
+        let step = |code: &str| {
+            ds[0]
+                .steps
+                .iter()
+                .find(|s| s.code == code)
+                .expect(code)
+                .clone()
+        };
         // 6.1.67 elides `v`. The term is not in `terms`, so no flag in `changed` is set.
         let lopa = step("6.1.67");
         assert!(lopa.changed.iter().all(|c| !c), "{:?}", lopa);
@@ -3441,7 +3510,9 @@ mod tests {
                         let codes: Vec<_> = base.steps.iter().map(|s| s.code.as_str()).collect();
                         // The kvasu rules come before the stri rules.
                         let kvasu = codes.iter().position(|c| *c == "3.2.107");
-                        let stri = codes.iter().position(|c| *c == "4.1.6" || c.starts_with("4.1."));
+                        let stri = codes
+                            .iter()
+                            .position(|c| *c == "4.1.6" || c.starts_with("4.1."));
                         assert!(kvasu.is_some(), "{:?}", codes);
                         assert!(kvasu < stri, "{:?}", codes);
                         found = true;
@@ -3527,7 +3598,11 @@ mod tests {
         // The nama-sanadis are exactly what `:nAmaDAtu` accepts.
         for x in &c.nama_sanadis {
             let input = format!("(:nAmaDAtu putra {})", x);
-            assert!(lisp().eval_namadhatu(&parse(&input).unwrap()).is_ok(), "{}", input);
+            assert!(
+                lisp().eval_namadhatu(&parse(&input).unwrap()).is_ok(),
+                "{}",
+                input
+            );
         }
         assert_eq!(c.nama_sanadis.len(), 4, "{:?}", c.nama_sanadis);
     }
@@ -3544,7 +3619,12 @@ mod tests {
                     for d in ds {
                         let base = d.bases.first().expect("stri base is attached");
                         let n = base.steps.iter().filter(|s| s.code == "4.1.6").count();
-                        assert_eq!(n, 1, "{:?}", base.steps.iter().map(|s| &s.code).collect::<Vec<_>>());
+                        assert_eq!(
+                            n,
+                            1,
+                            "{:?}",
+                            base.steps.iter().map(|s| &s.code).collect::<Vec<_>>()
+                        );
                         found = true;
                     }
                 }
@@ -3582,8 +3662,7 @@ mod tests {
     #[test]
     fn a_base_leaves_sandhi_to_the_pratyaya_that_follows() {
         // `ha + at` must not become `h + at` before NIp can add its num (7.1.80).
-        let mut forms =
-            derived_forms("(sup (:kfdanta (:DAtu (han adAdi)) Satf) strI praTamA eka)");
+        let mut forms = derived_forms("(sup (:kfdanta (:DAtu (han adAdi)) Satf) strI praTamA eka)");
         forms.sort();
         assert_eq!(forms, vec!["hantI", "hatI"]);
     }
@@ -3634,7 +3713,10 @@ mod tests {
             .map(|(i, s)| {
                 // The text of the last rule before the break (debug lines are not rules).
                 let before = d.bases[0].steps[..i].iter().rev().find(|x| !x.is_debug);
-                (s.code.as_str(), before.map(|x| x.terms.join(" + ")).unwrap_or_default())
+                (
+                    s.code.as_str(),
+                    before.map(|x| x.terms.join(" + ")).unwrap_or_default(),
+                )
             })
             .collect();
         assert_eq!(starts.len(), 3, "{:?}", starts);
@@ -3672,11 +3754,7 @@ mod tests {
             .iter()
             .chain(std::iter::once(d))
             .flat_map(|x| x.steps.iter())
-            .filter_map(|s| {
-                s.finished_base
-                    .as_deref()
-                    .map(|t| (s.code.as_str(), t))
-            })
+            .filter_map(|s| s.finished_base.as_deref().map(|t| (s.code.as_str(), t)))
             .collect();
         // The first member names itself before its own sup. The last member is the base that is
         // shown apart, and its text names that table.
@@ -3714,6 +3792,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(non_snake_case)]
     fn nan_before_a_kArazI_gati_member_keeps_lyap() {
         // The pUrvapada of the ktvA word is kAraRI, a gati, and not naY, so 7.1.37 still gives
         // lyap whether naY joins the finished samasa kAraRIBUya or comes first in a flat samasa.
@@ -3724,13 +3803,13 @@ mod tests {
              (:sup {bhutva})) puM praTamA eka))"
         );
         assert_eq!(derived_forms(&nested), vec!["akAraRIBUya"]);
-        let flat = format!(
-            "(samAsa tatpuruza (:sup (:avyaya naY)) (:sup {kaarani}) (:sup {bhutva}))"
-        );
+        let flat =
+            format!("(samAsa tatpuruza (:sup (:avyaya naY)) (:sup {kaarani}) (:sup {bhutva}))");
         assert_eq!(derived_forms(&flat), vec!["akAraRIBUya"]);
     }
 
     #[test]
+    #[allow(non_snake_case)]
     fn naY_directly_before_a_ktvA_word_blocks_lyap() {
         // 7.1.37 samAse 'naYpUrve: the Kashika's counter-examples akftvA and ahftvA. A gati or
         // upasarga that comes between keeps its lyap (aprakftya).
@@ -3756,7 +3835,10 @@ mod tests {
             ))
         };
         assert_eq!(forms("nAnA", "(qukf\\Y tanAdi)"), vec!["nAnAkftya"]);
-        assert_eq!(forms("pArSvataH", "(qukf\\Y tanAdi)"), vec!["pArSvataHkftya"]);
+        assert_eq!(
+            forms("pArSvataH", "(qukf\\Y tanAdi)"),
+            vec!["pArSvataHkftya"]
+        );
         assert_eq!(forms("dviDA", "(qukf\\Y tanAdi)"), vec!["dviDAkftya"]);
         assert_eq!(forms("nAnA", "(BU BvAdi)"), vec!["nAnABUya"]);
         let r = lisp()

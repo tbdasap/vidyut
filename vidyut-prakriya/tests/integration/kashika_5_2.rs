@@ -1,5 +1,7 @@
 extern crate test_utils;
 use test_utils::*;
+use vidyut_prakriya::args::BaseKrt as Krt;
+use vidyut_prakriya::args::Gana::Tudadi;
 use vidyut_prakriya::args::Linga::*;
 use vidyut_prakriya::args::Taddhita as T;
 use vidyut_prakriya::args::TaddhitaArtha;
@@ -376,6 +378,13 @@ fn sutra_5_2_72() {
 #[test]
 fn sutra_5_2_75() {
     assert_has_artha_taddhita("pArSva", Anvicchati, T::kan, &["pArSvaka"]);
+}
+
+#[test]
+fn sutra_5_2_80() {
+    let utsu = krdanta(&["ud"], &d("zU", Tudadi), Krt::kvip);
+    assert_has_taddhita(utsu, T::kan, &["utsuka"]);
+    assert_has_artha_taddhita("utsU", Unmanah, T::kan, &["utsuka"]);
 }
 
 #[test]

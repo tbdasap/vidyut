@@ -57,8 +57,8 @@ mod tripadi;
 mod uttarapade;
 mod vikarana;
 mod vyakarana;
-pub mod vyakarana_lisp_codec;
 mod vyakarana_lisp_artha;
+pub mod vyakarana_lisp_codec;
 mod vyakarana_lisp_vocab;
 pub mod vyakarana_lisp_wrap;
 

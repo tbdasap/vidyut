@@ -33,7 +33,10 @@ impl<'a> TaddhitaPrakriya<'a> {
         let i_prati = p.terms().len() - 1;
         let mut prati_term = p.get(i_prati).expect("present").clone();
         if i_prati > 0 {
-            prati_term.text = p.terms()[..=i_prati].iter().map(|t| t.text.as_str()).collect();
+            prati_term.text = p.terms()[..=i_prati]
+                .iter()
+                .map(|t| t.text.as_str())
+                .collect();
         }
         TaddhitaPrakriya {
             p,

@@ -1,19 +1,19 @@
-/// Runs rules that perform `dvitva` (doubling) on the dhAtu.
-///
-/// TODO: the code here is repetitive and can be consolidated with a bit more thought.
-use crate::{ac_sandhi, Rule};
 use crate::angasya::try_cani_rules;
 use crate::args::Agama as A;
 use crate::args::Lakara::*;
 use crate::args::Sanadi as S;
 use crate::args::Vikarana as V;
 use crate::core::operators as op;
+use crate::core::Prakriya;
 use crate::core::PrakriyaTag as PT;
 use crate::core::Rule::{Kashika, Varttika};
 use crate::core::Tag as T;
 use crate::core::Term;
-use crate::core::Prakriya;
 use crate::sounds::{Set, AC, HAL, YAN};
+/// Runs rules that perform `dvitva` (doubling) on the dhAtu.
+///
+/// TODO: the code here is repetitive and can be consolidated with a bit more thought.
+use crate::{ac_sandhi, Rule};
 
 const NDR: Set = Set::from("ndr");
 
@@ -300,9 +300,9 @@ fn run_at_index(p: &mut Prakriya, i: usize) -> Option<()> {
     let dasha_adi = &["dASf~^", "zaha~\\", "mi\\ha~"];
     if dhatu.has_u_in(dasha_adi) && is_kvasu {
         if dhatu.has_u("mi\\ha~") {
-            p.run_at("6.1.12", i,  op::text("mIQ"));
+            p.run_at("6.1.12", i, op::text("mIQ"));
         } else if dhatu.has_u("zaha~\\") {
-            p.run_at("6.1.12", i,  op::text("sAh"));
+            p.run_at("6.1.12", i, op::text("sAh"));
         } else {
             p.step("6.1.12");
         }
