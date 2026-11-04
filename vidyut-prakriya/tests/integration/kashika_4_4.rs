@@ -416,7 +416,7 @@ fn sutra_4_4_58() {
 
 #[test]
 fn sutra_4_4_59() {
-    let shakti = krdanta( &[],&d("Sa\\kx~", Svadi), Krt::ktin);
+    let shakti = krdanta(&[], &d("Sa\\kx~", Svadi), Krt::ktin);
     assert_has_taddhita(shakti, T::Ikak, &["SAktIka"]);
     // Try with bare pratipadika also
     assert_has_artha_taddhita("Sakti", Praharanam, T::Ikak, &["SAktIka"]);
