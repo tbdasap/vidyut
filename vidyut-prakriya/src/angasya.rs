@@ -630,6 +630,11 @@ fn try_shit_pratyaya_rules(p: &mut Prakriya) {
     option_block(p, |p| {
         let i = p.find_last_with_tag(T::Dhatu)?;
         let i_n = p.next_not_empty(i)?;
+        // The dhatu is not the anga of a Sit-pratyaya that follows a krt which was elided (vic,
+        // kvip): the anga is then the whole krdanta (`kIlAlapA`), not `pA`.
+        if p.has(i + 1, |t| t.is_krt() && t.is_empty()) {
+            return None;
+        }
 
         // 7.3.70 (ghor lopo leṭi vā): "for ghu dhātus (dā, dhā), [the antya] is
         // optionally elided under leṬ." This gives both `dadhat` (weak, elided)

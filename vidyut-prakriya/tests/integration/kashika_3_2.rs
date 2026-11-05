@@ -800,6 +800,40 @@ fn sutra_3_2_70() {
 
 // 3.2.71 - 3.2.72 are mAntra.
 // 3.2.73 - 3.2.75 are chAndasa.
+#[test]
+fn sutra_3_2_74() {
+    let t = Tester::with_chaandasa();
+    let kilalapaa = upapada_krdanta("kIlAla", &[], &d("pA\\", Bhvadi), Krt::vic);
+    t.assert_has_sup_1s(kilalapaa, Pum, &["kIlAlapAH"]);
+    let vishvapaa = upapada_krdanta("viSva", &[], &d("pA\\", Adadi), Krt::vic);
+    t.assert_has_sup_1s(vishvapaa, Pum, &["viSvapAH"]);
+
+    // Todo (pfzodarAdi) : aSvatTAman
+    // "aSvatTAman is what the engine generates
+    // t.assert_has_upapada_krdanta("aSva", &[], &d("zWA\\", Bhvadi), Krt::manin, &["aSvasTAman"]);
+    t.assert_has_upapada_krdanta(
+        "su",
+        &[],
+        &d("qudA\\Y", Juhotyadi),
+        Krt::manin,
+        &["sudAman"],
+    );
+    t.assert_has_upapada_krdanta(
+        "su",
+        &[],
+        &d("quDA\\Y", Juhotyadi),
+        Krt::kvanip,
+        &["suDIvan"],
+    );
+    t.assert_has_upapada_krdanta("su", &[], &d("pA\\", Bhvadi), Krt::kvanip, &["supIvan"]);
+    t.assert_has_upapada_krdanta(
+        "BUri",
+        &[],
+        &d("qudA\\Y", Juhotyadi),
+        Krt::vanip,
+        &["BUridAvan"],
+    );
+}
 
 #[ignore]
 #[test]
