@@ -104,7 +104,7 @@ pub(crate) const VOCAB: &[&str] = &[
     "avyayIBAva",
     "tatpuruza",
     "karmaDAraya",
-    "dviGu",
+    "dvigu",
     "ekadeSin",
     "bahuvrIhi",
     "dvandva",

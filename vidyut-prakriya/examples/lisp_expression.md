@@ -152,7 +152,7 @@ SUP         := (:sup PRATIPADIKA LINGA VIBHAKTI VACANA)   ; every slot is requir
 LINGA       := puM | strI | napuMsaka
 VIBHAKTI    := praTamA | dvitIyA | tftIyA | caturTI | paYcamI | zazWI | saptamI | samboDanam
              | 1 | 2 | 3 | 4 | 5 | 6 | 7  ; numeric aliases for praTamA ... saptamI
-SAMASA_TYPE := avyayIBAva | tatpuruza | karmaDAraya | dviGu | ekadeSin | bahuvrIhi
+SAMASA_TYPE := avyayIBAva | tatpuruza | karmaDAraya | dvigu | ekadeSin | bahuvrIhi
              | dvandva | samAhAradvandva
 ```
 

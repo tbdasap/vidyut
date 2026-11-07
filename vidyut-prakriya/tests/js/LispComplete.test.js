@@ -33,7 +33,7 @@ const completions = {
   antaganas: ["GawAdi", "kuwAdi"],
   sanadis: ["kAmyac", "kyaN", "kyac", "Ric", "yaN", "san"],
   namaSanadis: ["kAmyac", "kyaN", "kyac", "Ric"],
-  samasaTypes: ["tatpuruza", "dviGu"],
+  samasaTypes: ["tatpuruza", "dvigu"],
   krtArthas: ["kartA", "BAva"],
   taddhitaArthas: ["tasya-apatyam", "gotram"],
 };

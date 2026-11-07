@@ -39,7 +39,7 @@
 //! VIBHAKTI := praTamA | dvitIyA | tftIyA | caturTI | paYcamI | zazWI | saptamI | samboDanam
 //!            | 1 | 2 | 3 | 4 | 5 | 6 | 7       ; numeric aliases for praTamA ... saptamI
 //! VACANA := eka | dvi | bahu | 1 | 2 | 3       ; a number is a vacana only in the second slot
-//! SAMASA_TYPE := avyayIBAva | tatpuruza | karmaDAraya | dviGu | ekadeSin | bahuvrIhi
+//! SAMASA_TYPE := avyayIBAva | tatpuruza | karmaDAraya | dvigu | ekadeSin | bahuvrIhi
 //!              | dvandva | samAhAradvandva
 //!
 //! DHATU := (:DAtu (UPADESHA GANA) OPTION*)         ; `:dhatu` is an alias of `:DAtu`
@@ -583,12 +583,12 @@ fn eval_vibhakti_vacana(atoms: &[&str]) -> Result<(Option<Vibhakti>, Option<Vaca
 
 /// The samasa types, in the order that the docs list them, with their names in expressions.
 ///
-/// Names are SLP1, so they are matched exactly (`dviGu`, not `dvigu`).
+/// Names are SLP1, so they are matched exactly (`dvigu`, not `Dvigu`).
 const SAMASA_TYPES: [(&str, SamasaType); 8] = [
     ("avyayIBAva", SamasaType::Avyayibhava),
     ("tatpuruza", SamasaType::Tatpurusha),
     ("karmaDAraya", SamasaType::Karmadharaya),
-    ("dviGu", SamasaType::Dvigu),
+    ("dvigu", SamasaType::Dvigu),
     ("ekadeSin", SamasaType::Ekadeshin),
     ("bahuvrIhi", SamasaType::Bahuvrihi),
     ("dvandva", SamasaType::Dvandva),
@@ -3077,7 +3077,7 @@ mod tests {
             "avyayIBAva",
             "bahuvrIhi",
             "dvandva",
-            "dviGu",
+            "dvigu",
         ] {
             assert!(
                 samasas(&format!("(samAsa {name} {rama} {rama})")).is_ok(),
@@ -3092,7 +3092,7 @@ mod tests {
             "Bahuvrihi",
             "Dvandva",
             "Dvigu",
-            "dvigu",
+            "dviGu",
         ] {
             let e = samasas(&format!("(samAsa {name} {rama} {rama})")).unwrap_err();
             assert!(e.contains("tatpuruza"), "{name}: {e}");
