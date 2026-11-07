@@ -742,6 +742,16 @@ fn unadi_1_148() {
 }
 
 #[test]
+fn unadi_1_149() {
+    assert_has_krdanta(&[], &d("aSU~\\", Svadi), kvan, &["aSva"]);
+    assert_has_krdanta(&[], &d("pruza~", Kryadi), kvan, &["pruzva"]);
+    assert_has_krdanta(&[], &d("lawa~", Bhvadi), kvan, &["lawva"]);
+    assert_has_krdanta(&[], &d("kaRa~", Bhvadi), kvan, &["kaRva", "kiRva"]);
+    assert_has_krdanta(&[], &d("Kawa~", Bhvadi), kvan, &["Kawva"]);
+    assert_has_krdanta(&[], &d("vi\\Sa~", Tudadi), kvan, &["viSva"]);
+}
+
+#[test]
 fn unadi_1_150() {
     assert_has_krdanta(&[], &d("i\\R", Adadi), van, &["eva"]);
     assert_has_krdanta(&[], &d("SIN", Adadi), van, &["Seva"]);

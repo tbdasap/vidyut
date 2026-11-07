@@ -2593,6 +2593,16 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
                 });
             }
         }
+        U::kvan => {
+            if dhatu.has_u("kaRa~") {
+                // kiRva, kaRva
+                up.optional_add_with(UP("1.149:2"), set_text("kiR"));
+                up.add(UP("1.149:1"));
+            } else if dhatu.has_u_in(&["aSU~\\", "pruza~", "lawa~", "Kawa~", "vi\\Sa~"]) {
+                // aSva, pruzva, lawva, Kawva, viSva
+                up.add(UP("1.149"));
+            }
+        }
         U::kvanip => {
             if dhatu.has_u("a\\da~") {
                 // aDvan
