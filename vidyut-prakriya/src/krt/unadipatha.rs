@@ -980,7 +980,13 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             }
         }
         U::kanin => {
-            if dhatu.has_u_in(&["zapa~", "aSU~\\"]) {
+            if dhatu.has_u_in(&["yu", "vfzu~", "takzU~", "rAjf~^", "Davi~", "dyu\\"]) {
+                // yuvan, vfzan, takzan, rAjan, Danvan, dyuvan
+                up.add(UP("1.154"));
+            } else if dhatu.has_u("divu~") && has_upasarga_in(&[Up::prati]) {
+                // pratidivan
+                up.add(UP("1.154"));
+            } else if dhatu.has_u_in(&["zapa~", "aSU~\\"]) {
                 // saptan, azwan
                 up.add_with_agama(UP("1.155"), A::tuw);
             } else if dhatu.has_u("o~hA\\k") {
