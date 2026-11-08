@@ -25,11 +25,11 @@ the sutrapatha by grepping over our code.
 */
 use crate::angasya;
 use crate::ardhadhatuka;
-use crate::args::BaseKrt;
 use crate::args::{
     Artha, BasicPratipadika, Dhatu, Krdanta, Krt, Lakara, LetStem, Pada, Pratipadika, Prayoga,
     Samasa, Sanadi, Subanta, Sup, Taddhitanta, Tinanta, Upasarga,
 };
+use crate::args::{BaseKrt, Vacana};
 use crate::atidesha;
 use crate::atmanepada;
 use crate::caching::{calculate_hash, Cache};
@@ -512,6 +512,17 @@ fn prepare_samasa(p: &mut Prakriya, args: &Samasa) -> Result<()> {
         prepare_pratipadika(p, pratipadika)?;
         // A member that is itself a samasa must not decide the type of this samasa.
         p.set_samasa_type_tags(samasa_type);
+
+        // The vacana of a member matters to rules such as 5.4.151, and its sup is later removed or
+        // elided, so keep it on the member's pratipadika.
+        let vacana_tag = match pada.vacana() {
+            Vacana::Eka => T::Ekavacana,
+            Vacana::Dvi => T::Dvivacana,
+            Vacana::Bahu => T::Bahuvacana,
+        };
+        if let Some(i) = p.find_last_where(|t| t.is_pratipadika_or_nyapu()) {
+            p.set(i, |t| t.add_tag(vacana_tag));
+        }
 
         if pada.is_avyaya() {
             let i = p.terms().len() - 1;

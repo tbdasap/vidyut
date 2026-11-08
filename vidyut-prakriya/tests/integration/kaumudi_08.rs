@@ -123,7 +123,7 @@ fn sk_212() {
     assert_has_sup_6s("rAma", Pum, &["rAmasya"]);
 
     let pis = create_krdanta("pis", &[], &d("pisf~", Bhvadi), Krt::kvip);
-    let supis = bahuvrihi("su", pis);
+    let supis = bahuvrihi("su", pis, false);
     assert_has_sup_1s(&supis, Pum, &["supIH"]);
     assert_has_sup_1d(&supis, Pum, &["supisO"]);
     assert_has_sup_1p(&supis, Pum, &["supisaH"]);
@@ -365,7 +365,7 @@ fn sk_255() {
 fn sk_256() {
     assert_has_sup_7s("saKi", Pum, &["saKyO"]);
 
-    let susakhi = bahuvrihi("su", "saKi");
+    let susakhi = bahuvrihi("su", "saKi", false);
     assert_has_sup_1s(&susakhi, Pum, &["susaKA"]);
     assert_has_sup_1d(&susakhi, Pum, &["susaKAyO"]);
     assert_has_sup_1p(&susakhi, Pum, &["susaKAyaH"]);
@@ -374,10 +374,10 @@ fn sk_256() {
     assert_has_sup_5s(&susakhi, Pum, &["susaKeH"]);
     assert_has_sup_7s(&susakhi, Pum, &["susaKO"]);
 
-    let atisakhi = bahuvrihi("ati", "saKi");
+    let atisakhi = bahuvrihi("ati", "saKi", false);
     assert_has_sup_1s(&atisakhi, Pum, &["atisaKA"]);
 
-    let paramasakhi = bahuvrihi("parama", "saKi");
+    let paramasakhi = bahuvrihi("parama", "saKi", false);
     assert_has_sup_1s(&paramasakhi, Pum, &["paramasaKA"]);
     assert_has_sup_1d(&paramasakhi, Pum, &["paramasaKAyO"]);
 }
@@ -486,7 +486,7 @@ fn sk_267() {
         .collect();
     assert_eq!(stems, vec!["SreyasI"]);
 
-    let bahu_shreyasii = bahuvrihi("bahu", nyap(&stems[0]));
+    let bahu_shreyasii = bahuvrihi("bahu", nyap(&stems[0]), false);
     assert_has_sup_ss(&bahu_shreyasii, Pum, &["bahuSreyasi"]);
     assert_has_sup_2p(&bahu_shreyasii, Pum, &["bahuSreyasIn"]);
 }
@@ -496,7 +496,7 @@ fn skip_sk_268() {}
 
 #[test]
 fn sk_269() {
-    let bahu_shreyasii = bahuvrihi("bahu", nyap("SreyasI"));
+    let bahu_shreyasii = bahuvrihi("bahu", nyap("SreyasI"), false);
     assert_has_sup_4s(&bahu_shreyasii, Pum, &["bahuSreyasyE"]);
     assert_has_sup_6s(&bahu_shreyasii, Pum, &["bahuSreyasyAH"]);
     assert_has_sup_6p(&bahu_shreyasii, Pum, &["bahuSreyasInAm"]);
@@ -504,8 +504,8 @@ fn sk_269() {
 
 #[test]
 fn sk_270() {
-    let bahu_shreyasii = bahuvrihi("bahu", nyap("SreyasI"));
-    let ati_lakshmii = bahuvrihi("ati", "lakzmI");
+    let bahu_shreyasii = bahuvrihi("bahu", nyap("SreyasI"), false);
+    let ati_lakshmii = bahuvrihi("ati", "lakzmI", false);
     assert_has_sup_7s(&bahu_shreyasii, Pum, &["bahuSreyasyAm"]);
     assert_has_sup_1s(&ati_lakshmii, Pum, &["atilakzmIH"]);
 
@@ -583,7 +583,7 @@ fn sk_280() {
     assert_has_sup_2d("hUhU", Pum, &["hUhvO"]);
     assert_has_sup_2p("hUhU", Pum, &["hUhUn"]);
 
-    let ati_camuu = bahuvrihi("ati", "camU");
+    let ati_camuu = bahuvrihi("ati", "camU", false);
     assert_has_sup_ss(&ati_camuu, Pum, &["aticamu"]);
     assert_has_sup_4s(&ati_camuu, Pum, &["aticamvE"]);
     assert_has_sup_5s(&ati_camuu, Pum, &["aticamvAH"]);

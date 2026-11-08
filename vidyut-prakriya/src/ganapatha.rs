@@ -6473,7 +6473,7 @@ pub(crate) const URAHPRABHRTAYAH: GanapathaEntry = GanapathaEntry::basic(
     206,
     "5.4.151",
     &[
-        "uras", "sarpiz", "upAnaqa", "pumAn", "anaqvAn", "payaH", "nOH", "lakzmIH", "daDi", "maDu",
+        "uras", "sarpis", "upAnah", "pumAn", "anaqvAn", "payaH", "nOH", "lakzmIH", "daDi", "maDu",
         "SAlI", "SAliH",
     ],
 );

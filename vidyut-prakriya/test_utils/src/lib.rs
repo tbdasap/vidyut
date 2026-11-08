@@ -20,9 +20,12 @@ use vidyut_prakriya::{Decision, Prakriya};
 pub use vidyut_prakriya::{Rule, RuleChoice};
 
 fn pum_s(pratipadika: Pratipadika, vibhakti: Vibhakti) -> Subanta {
-    Subanta::new(pratipadika, Linga::Pum, vibhakti, Vacana::Eka)
+    Subanta::new(pratipadika, Linga::Pum, vibhakti, Eka)
 }
 
+fn pum_b(pratipadika: Pratipadika, vibhakti: Vibhakti) -> Subanta {
+    Subanta::new(pratipadika, Linga::Pum, vibhakti, Bahu)
+}
 /// A wrapper for `Pratipadika` that supports From<&str> (as opposed to TryFrom<&str>).
 #[derive(Clone)]
 pub struct SafePratipadika(pub Pratipadika);
@@ -455,12 +458,12 @@ pub fn avyaya_tatpurusha(x: impl Into<SafePratipadika>, y: impl Into<SafePratipa
         .unwrap()
 }
 
-pub fn bahuvrihi(x: impl Into<SafePratipadika>, y: impl Into<SafePratipadika>) -> Samasa {
+pub fn bahuvrihi(x: impl Into<SafePratipadika>, y: impl Into<SafePratipadika>, eka: bool) -> Samasa {
     use Vibhakti::*;
     Samasa::builder()
         .padas(vec![
-            pum_s(x.into().0, Prathama),
-            pum_s(y.into().0, Prathama),
+            if eka  { pum_s(x.into().0, Prathama)} else { pum_b(x.into().0, Prathama)},
+            if eka  { pum_s(y.into().0, Prathama)} else { pum_b(y.into().0, Prathama)}
         ])
         .samasa_type(SamasaType::Bahuvrihi)
         .build()
@@ -880,7 +883,7 @@ impl Tester {
         b: impl Into<SafePratipadika>,
         expected: &[&str],
     ) {
-        self.assert_has_samasas(&bahuvrihi(a, b), expected);
+        self.assert_has_samasas(&bahuvrihi(a, b, false), expected);
     }
 
     fn assert_has_avyayibhava(
@@ -1101,7 +1104,7 @@ pub fn create_bahuvrihi(
     first: impl Into<SafePratipadika>,
     second: impl Into<SafePratipadika>,
 ) -> Samasa {
-    bahuvrihi(first, second)
+    bahuvrihi(first, second, false)
 }
 
 pub fn assert_has_samasas(args: &Samasa, expected: &[&str]) {

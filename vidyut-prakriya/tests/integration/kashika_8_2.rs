@@ -809,7 +809,7 @@ fn sutra_8_2_66() {
     // TODO: sandhi applied at pada before moving to vakya, which prevents match.
     let jush = krdanta(&[], &d("juzI~\\", Tudadi), Krt::kvip);
     // HACK: technically "saha", but use "sa" for convenience.
-    let sajush = bahuvrihi("sa", jush);
+    let sajush = bahuvrihi("sa", jush, false);
     let sajuh = Subanta::new(&sajush, Stri, Vibhakti::Prathama, Vacana::Eka).into();
     assert_has_vakya(&sajuh, &pada("ftuBis"), &["sajUr ftuBiH"]);
     assert_has_vakya(&sajuh, &pada("deveBiH"), &["sajUr deeBiH"]);

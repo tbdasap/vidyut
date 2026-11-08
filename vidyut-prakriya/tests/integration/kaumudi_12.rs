@@ -119,7 +119,7 @@ fn sk_442() {
 
     let jush = create_krdanta("juz", &[], &d("juzI~\\", Tudadi), Krt::kvip);
     // HACK: technically "saha", but use "sa" for convenience.
-    let sajush = bahuvrihi("sa", jush);
+    let sajush = bahuvrihi("sa", jush, false);
     assert_has_sup_1s(&sajush, Stri, &["sajUH"]);
     assert_has_sup_1d(&sajush, Stri, &["sajuzO"]);
     assert_has_sup_1p(&sajush, Stri, &["sajuzaH"]);

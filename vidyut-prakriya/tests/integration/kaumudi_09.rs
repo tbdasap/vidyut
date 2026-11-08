@@ -73,7 +73,7 @@ fn sk_300() {
     assert_has_sup_7p("tri", Stri, &["tisfzu"]);
 
     // TODO: more priyatri variants
-    let priyatri = bahuvrihi("priya", "tri");
+    let priyatri = bahuvrihi("priya", "tri", false);
     assert_has_sup_1s(&priyatri, Stri, &["priyatisA"]);
     assert_has_sup_1d(&priyatri, Stri, &["priyatisrO"]);
     assert_has_sup_1p(&priyatri, Stri, &["priyatisraH"]);

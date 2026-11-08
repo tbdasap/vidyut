@@ -152,7 +152,7 @@ fn sk_446() {
     assert_has_sup_3s("payas", Napumsaka, &["payasA"]);
     assert_has_sup_3d("payas", Napumsaka, &["payoByAm"]);
 
-    let supums = bahuvrihi("su", "pums");
+    let supums = bahuvrihi("su", "pums", false);
     assert_has_sup_1s(&supums, Napumsaka, &["supum"]);
     assert_has_sup_1d(&supums, Napumsaka, &["supuMsI"]);
     assert_has_sup_1p(&supums, Napumsaka, &["supumAMsi"]);

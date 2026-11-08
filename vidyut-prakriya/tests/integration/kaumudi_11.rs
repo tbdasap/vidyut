@@ -94,7 +94,7 @@ fn sk_334() {
 
 #[test]
 fn sk_336() {
-    let sudiv = bahuvrihi("su", "div");
+    let sudiv = bahuvrihi("su", "div", false);
     assert_has_sup_1s(&sudiv, Pum, &["sudyOH"]);
     assert_has_sup_1d(&sudiv, Pum, &["sudivO"]);
     assert_has_sup_1p(&sudiv, Pum, &["sudivaH"]);
@@ -104,7 +104,7 @@ fn sk_336() {
 
 #[test]
 fn sk_337() {
-    let sudiv = bahuvrihi("su", "div");
+    let sudiv = bahuvrihi("su", "div", false);
     assert_has_sup_3d(&sudiv, Pum, &["sudyuByAm"]);
     assert_has_sup_3p(&sudiv, Pum, &["sudyuBiH"]);
 
@@ -128,7 +128,7 @@ fn skip_sk_339() {}
 fn sk_340() {
     assert_has_sup_7p("catur", Pum, &["caturzu"]);
 
-    let priyacatur = bahuvrihi("priya", "catur");
+    let priyacatur = bahuvrihi("priya", "catur", false);
     assert_has_sup_1s(&priyacatur, Pum, &["priyacatvAH"]);
     assert_has_sup_ss(&priyacatur, Pum, &["priyacatvaH"]);
     assert_has_sup_1d(&priyacatur, Pum, &["priyacatvArO"]);
@@ -322,7 +322,7 @@ fn sk_377() {
 #[test]
 fn sk_378() {
     let yuj = create_krdanta("yuj", &[], &d("yu\\ji~^r", Rudhadi), Krt::kvin);
-    let suyuj = bahuvrihi("su", yuj);
+    let suyuj = bahuvrihi("su", yuj, false);
     assert_has_sup_1s(&suyuj, Pum, &["suyuk"]);
     assert_has_sup_1d(&suyuj, Pum, &["suyujO"]);
     assert_has_sup_1p(&suyuj, Pum, &["suyujaH"]);
@@ -545,7 +545,7 @@ fn sk_434() {
     assert_has_sup_1p(&goraksh, Pum, &["gorakzaH"]);
 
     let pis = create_krdanta("pis", &[], &d("pisf~", Bhvadi), Krt::kvip);
-    let supis = bahuvrihi("su", pis);
+    let supis = bahuvrihi("su", pis, false);
     assert_has_sup_1s(&supis, Pum, &["supIH"]);
     assert_has_sup_1d(&supis, Pum, &["supisO"]);
     assert_has_sup_1p(&supis, Pum, &["supisaH"]);

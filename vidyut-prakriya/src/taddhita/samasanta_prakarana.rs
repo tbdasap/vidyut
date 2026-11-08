@@ -51,6 +51,11 @@ fn optional_add(rule: impl Into<Rule>, p: &mut Prakriya, taddhita: Taddhita) -> 
     })
 }
 
+/// Stems of the *uraḥprabhṛti* entries that the gana lists only in a particular singular form
+/// (pumān, anaḍvān, payaḥ, nauḥ, lakṣmīḥ, śāliḥ). These take *kap* only when the uttarapada is
+/// ekavacana.
+const URAH_EKAVACANA_STEMS: &[&str] = &["pums", "anaquh", "payas", "nO", "lakzmI", "SAli"];
+
 pub fn run(p: &mut Prakriya) -> Option<()> {
     let i_uttara = p.find_last_where(|t| t.is_pratipadika_or_nyapu())?;
     let i_purva = p.find_prev_where(i_uttara, |t| t.is_pratipadika_or_nyapu())?;
@@ -163,7 +168,10 @@ pub fn run(p: &mut Prakriya) -> Option<()> {
         } else if purva.has_text_in(&["su", "dur", "dus"]) && uttara.has_text("hfdaya") {
             // suhfd, durhfd
             p.optional_run_at("5.4.150", i_uttara, |t| t.set_text("hfd"));
-        } else if uttara.has_text_in(gana::URAHPRABHRTAYAH) && uttara.is_ekavacana() {
+        } else if p.nyapu_pratipadika(i_uttara).is_some_and(|base| {
+            base.has_text_in(gana::URAHPRABHRTAYAH)
+                || (base.has_text_in(URAH_EKAVACANA_STEMS) && uttara.is_ekavacana())
+        }) {
             // vyUQoraska, ...
             add("5.4.151", p, kap);
         }

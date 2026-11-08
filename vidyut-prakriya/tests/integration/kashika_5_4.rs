@@ -369,13 +369,19 @@ fn sutra_5_4_150() {
     assert_has_bahuvrihi("su", "hfdaya", &["suhfd", "suhfdaya"]);
 }
 
-#[ignore]
 #[test]
 fn sutra_5_4_151() {
     let sarpis = create_krdanta("sarpis", &[], &d("sf\\px~", Bhvadi), Unadi::isi);
     let upanah = create_krdanta("upAnah", &["upa", "AN"], &d("Ra\\ha~^", Divadi), Krt::kvip);
+    let avamukta = create_krdanta("avamukta", &["ava"], &d("mu\\cx~^", Tudadi), Krt::kta);
 
     assert_has_bahuvrihi("vyUQa", "uras", &["vyUQoraska"]);
     assert_has_bahuvrihi("priya", &sarpis, &["priyasarpizka"]);
-    assert_has_bahuvrihi("avamukta", &upanah, &["avamuktopAnatka"]);
+    assert_has_bahuvrihi(avamukta, &upanah, &["avamuktopAnatka"]);
+
+    // Use ekavacana to trigger the kap pratyaya
+    assert_has_samasas(&bahuvrihi("priya", "payas", true), &["priyapayaska"]);
+    assert_has_samasas(&bahuvrihi("bahu", "lakzmI", true), &["bahulakzmIka"]);
+    assert_has_samasas(&bahuvrihi("priya", "anaquh", true), &["priyAnaqutka"]);
+    assert_has_samasas(&bahuvrihi("eka", "pums", true), &["ekapuMska", "ekapu~ska"]);
 }
