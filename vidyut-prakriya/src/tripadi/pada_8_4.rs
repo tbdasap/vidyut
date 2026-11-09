@@ -10,7 +10,7 @@ use crate::args::{Aupadeshika as Au, Aupadeshika};
 use crate::core::char_view::{CharIndex, IndexPrakriya};
 use crate::core::Rule::Varttika;
 use crate::core::{operators as op, Tag};
-use crate::core::{Prakriya, Rule, Tag as T, Term};
+use crate::core::{Prakriya, Rule, Stage, Tag as T, Term};
 use crate::sounds as al;
 use crate::sounds::{map, s, Map, Set, AC, HAL, JHAL};
 
@@ -264,8 +264,9 @@ fn try_natva_for_span(
                 && i_n.i_char + 1 < t.text.len() // n is within pratipadika and not final
             || t.starts_with("srOGn") // special exception for srOGna from sruGna
         });
-        // The non samAna-pada case
-        if !is_samana_pada && i_x != i_y && ip.p.is_pada(i_x) {
+        // The non samAna-pada case. This is for the members of a samasa. In a vakya, `x` and `y`
+        // belong to different padas that were derived separately, so this does not apply.
+        if !is_samana_pada && i_x != i_y && ip.p.is_pada(i_x) && ip.p.stage != Stage::Vakya {
             if x.has_text_in(&["grAma", "agra"]) && y.has_u("RI\\Y") {
                 // See Kashika on 3.2.61 and SK 2975.
                 ip.run_for_char(Rule::Kaumudi("2975"), i_n, "R");

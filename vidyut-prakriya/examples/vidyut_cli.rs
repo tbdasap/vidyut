@@ -336,6 +336,12 @@ const EXAMPLES: &[Example] = &[
                (:sup (:prAtipadika puruza) puM praTamA eka))",
     },
     Example {
+        head: "vAkya",
+        description: "A sentence of a subanta and a tinanta",
+        expr: "(vAkya (:sup (:prAtipadika rAma) puM praTamA eka) \
+               (:tiN (:DAtu (BU BvAdi)) (la~w kartari praTama eka)))",
+    },
+    Example {
         head: "strI",
         description: "A strI-pratyaya",
         expr: "(strI (:prAtipadika nara))",
@@ -355,9 +361,10 @@ const GRAMMARS: &[(&str, &str)] = &[
     ("sup", "(sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA])"),
     ("samAsa", "(samAsa SAMASA_TYPE SUP SUP+ [(strI true)])"),
     ("strI", "(strI PRATIPADIKA STRI_OPTION*)"),
+    ("vAkya", "(vAkya PADA PADA+)  ; PADA := SUP | (:tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]))"),
 ];
 
-const HEADS: &[&str] = &["tiN", "kft", "tadDita", "sup", "samAsa", "strI"];
+const HEADS: &[&str] = &["tiN", "kft", "tadDita", "sup", "samAsa", "strI", "vAkya"];
 
 fn print_examples(heads: &[&str]) {
     for head in heads {

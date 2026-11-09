@@ -91,6 +91,7 @@ and prints the full <em>prakriyā</em> (step-by-step derivation) for each result
 <li><a href="#sup-subantas"><code>sup</code>: subantas</a></li>
 <li><a href="#samasa-compounds"><code>samAsa</code>: compounds</a></li>
 <li><a href="#stri-feminine-stems"><code>strI</code>: feminine stems</a></li>
+<li><a href="#vakya-sentences"><code>vAkya</code>: sentences</a></li>
 <li><a href="#chaining">Chaining</a></li>
 <li><a href="#errors-and-limits">Errors and limits</a></li>
 <li><a href="#compact-form">Compact form</a></li>
@@ -162,6 +163,7 @@ let result = lisp.evaluate_str(&quot;(sup (:prAtipadika rAma) puM tftIyA eka)&qu
 (sup PRATIPADIKA)                        ; PRATIPADIKA is an avyaya
 (samAsa SAMASA_TYPE SUP SUP+ [(strI true)])
 (strI PRATIPADIKA STRI_OPTION*)
+(vAkya PADA PADA+)
 </code></pre>
 <p>Building blocks:</p>
 <pre><code class="language-text">DHATU       := (:DAtu (UPADESHA GANA) OPTION*)
@@ -753,6 +755,29 @@ a-ending stem gives only the <em>wAp</em> form. <code>artha</code> is an alias o
 <tr>
 <td><a href="index.html?tab=advanced&amp;lisp=%28strI%20%28%3AprAtipadika%20kumAra%29%29"><code>(strI (:prAtipadika kumAra))</code></a></td>
 <td><code>kumArA</code>, <code>kumArI</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="vakya-sentences"><code>vAkya</code>: sentences<a class="headerlink" href="#vakya-sentences" title="Permanent link">¶</a></h2>
+<pre><code class="language-text">(vAkya PADA PADA+)
+
+PADA := SUP                                           ; a full (:sup ...) component
+      | (:tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]))
+</code></pre>
+<p>Derives a sentence from two or more padas (<code>Vyakarana::derive_vakyas</code>) and joins them in order, applying the sandhi rules between them (here 6.1.114: <em>rāmaḥ bhavati</em> → <em>rāmo bhavati</em>). A pada is treated as sentence-internal, so only the last pada gets its pausa form (e.g. a final visarga). The result has a space between the padas. The derivation of each pada on its own is shown first (as <code>bases</code>), followed by the steps that join the padas. A pada with several forms gives one sentence per form. A vowel sandhi that joins two padas writes them without a separator (<em>latā</em> + <em>indraḥ</em> is <code>latendraH</code>, <em>latā</em> + <em>āgamyamānam</em> is <code>latAgamyamAnam</code>); padas that stay apart (a hiatus, as in <em>rāma āgacchati</em>) are separated by a space. When an initial <code>a</code> is dropped after <code>o</code> (6.1.113), an avagraha replaces the space (<em>rāmo 'nugacchati</em> is <code>rAmo'nugacCati</code>). A <code>:sup</code> needs every slot (an avyaya needs none), as in <code>samAsa</code>. A <code>:tiN</code> is the
+same as <code>tiN</code>; if a purusha or vacana is omitted it expands to all of its values, and the result is
+the cross product of the forms of every pada.</p>
+<table>
+<thead>
+<tr>
+<th>Expression</th>
+<th>Forms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>(vAkya (:sup (:prAtipadika rAma) puM praTamA eka) (:tiN (:DAtu (BU BvAdi)) (la~w kartari praTama eka)))</code></td>
+<td><code>rAmo Bavati</code></td>
 </tr>
 </tbody>
 </table>

@@ -1144,49 +1144,119 @@ pub fn derive_samasa(mut prakriya: Prakriya, args: &Samasa) -> Result<Prakriya> 
     Ok(prakriya)
 }
 
-pub fn derive_vakya(mut prakriya: Prakriya, padas: &[Pada]) -> Result<Prakriya> {
+/// A pada of a vakya, derived on its own.
+#[derive(Clone, Debug)]
+pub(crate) struct VakyaPada {
+    /// The terms of the pada.
+    terms: Vec<Term>,
+    /// The prakriya that derived the pada, if it was derived (a text or nipata pada is not).
+    prakriya: Option<Prakriya>,
+}
+
+/// Returns each distinct form of `pada` (by text).
+///
+/// Subantas and tinantas are derived in `nlp_mode` (as `new_stack` should create), which leaves
+/// the final `s` or `r` alone. A pada that is followed by another pada is not in pausa, so its
+/// final `s` or `r` must reach the sandhi rules of the whole vakya (8.2.66, 6.1.113, 8.3.15, etc.)
+/// instead of becoming a visarga on its own. The last pada gets its pausa from those rules.
+pub(crate) fn derive_vakya_pada_forms(
+    pada: &Pada,
+    new_stack: &dyn Fn() -> PrakriyaStack,
+) -> Vec<VakyaPada> {
+    fn distinct(prakriyas: Vec<Prakriya>) -> Vec<VakyaPada> {
+        let mut seen: Vec<String> = Vec::new();
+        let mut ret = Vec::new();
+        for p in prakriyas {
+            let text = p.text();
+            if !seen.contains(&text) {
+                seen.push(text);
+                ret.push(VakyaPada {
+                    terms: p.terms().to_vec(),
+                    prakriya: Some(p),
+                });
+            }
+        }
+        ret
+    }
+
+    match pada {
+        Pada::Subanta(s) => {
+            let mut stack = new_stack();
+            stack.find_all(|p| derive_subanta(p, s));
+            distinct(stack.prakriyas())
+        }
+        Pada::Tinanta(t) => {
+            let mut stack = new_stack();
+            stack.find_all(|p| derive_tinanta(p, t));
+            distinct(stack.prakriyas())
+        }
+        Pada::Unknown(s) => {
+            let mut pada = Term::make_upadesha(s);
+            pada.add_tags(&[Tag::Pada]);
+            vec![VakyaPada {
+                terms: vec![pada],
+                prakriya: None,
+            }]
+        }
+        Pada::Nipata(s) => {
+            let mut pada = match s.parse::<Upasarga>() {
+                Ok(u) => u.into(),
+                _ => Term::make_upadesha(s),
+            };
+            pada.add_tags(&[Tag::Pada, Tag::Avyaya, Tag::Nipata]);
+            if pada.has_antya('N') || pada.has_antya('Y') {
+                pada.set_antya("");
+            }
+            vec![VakyaPada {
+                terms: vec![pada],
+                prakriya: None,
+            }]
+        }
+    }
+}
+
+/// Derives a vakya from padas that have already been derived (see `derive_vakya_pada_forms`).
+pub(crate) fn derive_vakya(mut prakriya: Prakriya, padas: &[VakyaPada]) -> Result<Prakriya> {
     for pada in padas {
-        match pada {
-            Pada::Subanta(s) => {
-                let mut stack = PrakriyaStack::new(false, false, false, false, vec![]);
-                stack.find_all(|p| derive_subanta(p, s));
-
-                if let Some(p) = stack.prakriyas().first() {
-                    prakriya.extend(p.terms());
-                }
-            }
-            Pada::Tinanta(t) => {
-                let mut stack = PrakriyaStack::new(false, false, false, false, vec![]);
-                stack.find_all(|p| derive_tinanta(p, t));
-
-                if let Some(p) = stack.prakriyas().first() {
-                    prakriya.extend(p.terms());
-                }
-            }
-            Pada::Unknown(s) => {
-                let mut pada = Term::make_upadesha(s);
-                pada.add_tags(&[Tag::Pada]);
-                prakriya.push(pada);
-            }
-            Pada::Nipata(s) => {
-                let mut pada = match s.parse::<Upasarga>() {
-                    Ok(u) => u.into(),
-                    _ => Term::make_upadesha(s),
-                };
-                pada.add_tags(&[Tag::Pada, Tag::Avyaya, Tag::Nipata]);
-                if pada.has_antya('N') || pada.has_antya('Y') {
-                    pada.set_antya("");
-                }
-                prakriya.push(pada);
-            }
+        prakriya.extend(&pada.terms);
+        prakriya.mark_pada_end();
+        if let Some(p) = &pada.prakriya {
+            prakriya.add_pada_prakriya(p.clone());
         }
     }
 
     let p = &mut prakriya;
     p.stage = Stage::Vakya;
-    samjna::try_pragrhya_rules(p);
-    run_main_rules(p, None, MainArgs::default());
-    tripadi::run(p);
+    run_vakya_rules(p);
 
     Ok(prakriya)
+}
+
+/// Runs the rules that apply between the padas of a vakya.
+///
+/// Each pada is already complete, so none of the rules that build a pada (vikaraṇa, aṅga, dvitva,
+/// sup, samāsa, strī-pratyaya, etc.) run again. Running them again would change a finished pada,
+/// as when 7.3.102 lengthens the `a` of a neuter nominative `vana + m` before `udaka`.
+///
+/// - `try_pragrhya_rules` marks the pragṛhya padas, which block the sandhi that follows.
+/// - Vowel sandhi runs only at the boundaries between padas.
+/// - `tripadi` handles the final `s` and `r` of a pada (8.2.66, 6.1.113, 8.3.x) and the rest of
+///   8.2 - 8.4.
+fn run_vakya_rules(p: &mut Prakriya) {
+    samjna::try_pragrhya_rules(p);
+
+    // The padas were derived without their final sandhi, so the boundaries are the last
+    // non-empty term of each pada and the first non-empty term of the next.
+    let pada_ends: Vec<usize> = p.pada_ends().to_vec();
+    p.allowing_settled_changes(|p| {
+        for i_end in pada_ends {
+            let i_start = (0..=i_end).rev().find(|&i| p.has(i, |t| !t.is_empty()));
+            let i_next = (i_end + 1..p.terms().len()).find(|&i| p.has(i, |t| !t.is_empty()));
+            if let (Some(i_start), Some(i_next)) = (i_start, i_next) {
+                ac_sandhi::apply_general_ac_sandhi(p, i_start, i_next);
+            }
+        }
+    });
+
+    tripadi::run(p);
 }

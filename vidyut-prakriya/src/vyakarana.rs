@@ -501,9 +501,43 @@ impl Vyakarana {
     /// let v = Vyakarana::new();
     /// # Ok::<(), Error>(())
     pub fn derive_vakyas(&self, padas: &[Pada]) -> Vec<Prakriya> {
-        let mut stack = self.create_prakriya_stack();
-        stack.find_all(|p| ashtadhyayi::derive_vakya(p, padas));
-        stack.prakriyas()
+        // Derive the forms of each pada on its own. A pada with several forms (because of an
+        // optional rule) gives one vakya per form.
+        let new_stack = || {
+            PrakriyaStack::new(
+                self.log_steps,
+                self.is_chandasi,
+                self.use_svaras,
+                true,
+                Vec::new(),
+            )
+        };
+        let forms: Vec<_> = padas
+            .iter()
+            .map(|pada| ashtadhyayi::derive_vakya_pada_forms(pada, &new_stack))
+            .collect();
+
+        let mut combinations = vec![Vec::new()];
+        for pada_forms in &forms {
+            combinations = combinations
+                .into_iter()
+                .flat_map(|prefix| {
+                    pada_forms.iter().map(move |form| {
+                        let mut next = prefix.clone();
+                        next.push(form.clone());
+                        next
+                    })
+                })
+                .collect();
+        }
+
+        let mut ret = Vec::new();
+        for combination in &combinations {
+            let mut stack = self.create_prakriya_stack();
+            stack.find_all(|p| ashtadhyayi::derive_vakya(p, combination));
+            ret.extend(stack.prakriyas());
+        }
+        ret
     }
 
     /// Creates a prakriya stack that generates prakriyas according to our derivation options.

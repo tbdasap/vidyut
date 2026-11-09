@@ -28,9 +28,10 @@ Debug builds also print debug information. Use `--release` to leave it out.
 10. [`sup`: subantas](#sup-subantas)
 11. [`samAsa`: compounds](#samasa-compounds)
 12. [`strI`: feminine stems](#stri-feminine-stems)
-13. [Chaining](#chaining)
-14. [Errors and limits](#errors-and-limits)
-15. [Compact form](#compact-form)
+13. [`vAkya`: sentences](#vakya-sentences)
+14. [Chaining](#chaining)
+15. [Errors and limits](#errors-and-limits)
+16. [Compact form](#compact-form)
 
 ## Interactive mode
 
@@ -121,6 +122,7 @@ let result = lisp.evaluate_str("(sup (:prAtipadika rAma) puM tftIyA eka)")?;
 (sup PRATIPADIKA)                        ; PRATIPADIKA is an avyaya
 (samAsa SAMASA_TYPE SUP SUP+ [(strI true)])
 (strI PRATIPADIKA STRI_OPTION*)
+(vAkya PADA PADA+)
 ```
 
 Building blocks:
@@ -502,6 +504,23 @@ a-ending stem gives only the *wAp* form. `artha` is an alias of `arTa`, and the 
 | [`(strI (:prAtipadika bahu))`](index.html?tab=advanced&lisp=%28strI%20%28%3AprAtipadika%20bahu%29%29) | `bahvI`, `bahu` |
 | [`(strI (:prAtipadika kumAra) (arTa vayasi-praTame))`](index.html?tab=advanced&lisp=%28strI%20%28%3AprAtipadika%20kumAra%29%20%28arTa%20vayasi-praTame%29%29) | `kumArI` |
 | [`(strI (:prAtipadika kumAra))`](index.html?tab=advanced&lisp=%28strI%20%28%3AprAtipadika%20kumAra%29%29) | `kumArA`, `kumArI` |
+
+## `vAkya`: sentences
+
+```text
+(vAkya PADA PADA+)
+
+PADA := SUP                                           ; a full (:sup ...) component
+      | (:tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]))
+```
+
+Derives a sentence from two or more padas (`Vyakarana::derive_vakyas`) and joins them in order, applying the sandhi rules between them (here 6.1.114: *rāmaḥ bhavati* → *rāmo bhavati*). A pada is treated as sentence-internal, so only the last pada gets its pausa form (e.g. a final visarga). The result has a space between the padas. The derivation of each pada on its own is shown first (as `bases`), followed by the steps that join the padas. A pada with several forms gives one sentence per form. A vowel sandhi that joins two padas writes them without a separator (*latā* + *indraḥ* is `latendraH`, *latā* + *āgamyamānam* is `latAgamyamAnam`); padas that stay apart (a hiatus, as in *rāma āgacchati*) are separated by a space. When an initial `a` is dropped after `o` (6.1.113), an avagraha replaces the space (*rāmo 'nugacchati* is `rAmo'nugacCati`). A `:sup` needs every slot (an avyaya needs none), as in `samAsa`. A `:tiN` is the
+same as `tiN`; if a purusha or vacana is omitted it expands to all of its values, and the result is
+the cross product of the forms of every pada.
+
+| Expression | Forms |
+|---|---|
+| `(vAkya (:sup (:prAtipadika rAma) puM praTamA eka) (:tiN (:DAtu (BU BvAdi)) (la~w kartari praTama eka)))` | `rAmo Bavati` |
 
 ## Chaining
 

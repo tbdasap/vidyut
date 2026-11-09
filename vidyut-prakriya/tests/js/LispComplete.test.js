@@ -135,6 +135,13 @@ describe("dhatu pickers", () => {
     expect(labels(at("(sup (:samAsa tatpuruza ("))).toEqual([":sup", "strI"]);
   });
 
+  it("completes the padas of a vAkya", () => {
+    expect(labels(at("(vAkya ("))).toEqual([":sup", ":tiN"]);
+    expect(labels(at("(vAkya (:sup (:prAtipadika rAma) puM praTamA eka) ("))).toEqual([":sup", ":tiN"]);
+    expect(labels(at("(vAkya (:tiN ("))).toEqual([":DAtu", ":nAmaDAtu"]);
+    expect(labels(at("(v"))).toEqual(["vAkya"]);
+  });
+
   it("ranks exact, then prefix, then substring", () => {
     const list = [
       { code: "1", aupadeshikaNoSvaras: "aBU", normalDhatu: "", artha: "" },

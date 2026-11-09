@@ -23,7 +23,8 @@ const HEAD_ALIASES = {
     'lakara': 'lakAra',
 };
 
-const COMMANDS = ['tiN', 'kft', 'tadDita', 'sup', 'samAsa', 'strI'];
+const COMMANDS = ['tiN', 'kft', 'tadDita', 'sup', 'samAsa', 'strI', 'vAkya'];
+const VAKYA_PADAS = [':sup', ':tiN'];
 const DHATU_HEADS = [':DAtu', ':nAmaDAtu'];
 const PRATI_HEADS = [':prAtipadika', ':avyaya', ':nyAp', ':kfdanta', ':tadDitAnta', ':samAsa', ':strI'];
 const KRT_OPTIONS = ['arTa', 'lakAra', 'prayoga', 'upapada'];
@@ -126,7 +127,7 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
     const ph = parent ? headOf(parent) : null;
 
     // A list whose first word is not a head.
-    if (ph === 'tiN' && pi === 2) {
+    if ((ph === 'tiN' || ph === ':tiN') && pi === 2) {
         // (LAKARA PRAYOGA [PURUSHA] [VACANA])
         const keys = ['lakaras', 'prayogas', 'purushas', 'vacanas'];
         return i < keys.length ? { kind: 'enum', key: keys[i] } : { kind: 'none' };
@@ -144,7 +145,11 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
         let heads = null;
         switch (ph) {
             case 'tiN':
+            case ':tiN':
                 heads = pi === 1 ? DHATU_HEADS : null;
+                break;
+            case 'vAkya':
+                heads = pi >= 1 ? VAKYA_PADAS : null;
                 break;
             case 'kft':
             case ':kfdanta':
@@ -186,7 +191,10 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
     const parentHead = ph;
     switch (h) {
         case 'tiN':
+        case ':tiN':
             return i === 1 ? { kind: 'dhatu-expr', heads: DHATU_HEADS } : { kind: 'none' };
+        case 'vAkya':
+            return { kind: 'heads', heads: VAKYA_PADAS, atHead: false };
         case 'kft':
         case ':kfdanta':
             if (i === 1) return { kind: 'dhatu-expr', heads: DHATU_HEADS };

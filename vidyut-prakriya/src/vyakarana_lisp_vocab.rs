@@ -970,4 +970,7 @@ pub(crate) const VOCAB: &[&str] = &[
     "aBUta-tadBAve",
     // stri_arthas
     "vayasi-praTame",
+    // vakya
+    "vAkya",
+    ":tiN",
 ];

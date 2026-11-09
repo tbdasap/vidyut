@@ -7,7 +7,7 @@ use crate::args::Aupadeshika as Au;
 use crate::args::Sup;
 use crate::args::Unadi;
 use crate::args::Upasarga as U;
-use crate::core::char_view::IndexPrakriya;
+use crate::core::char_view::{CharIndex, IndexPrakriya};
 use crate::core::operators as op;
 use crate::core::Prakriya;
 use crate::core::PrakriyaTag::Stri;
@@ -85,7 +85,7 @@ pub fn try_vera_apruktasya(p: &mut Prakriya) {
 pub fn apply_general_ac_sandhi(p: &mut Prakriya, i_start: usize, i_end: usize) {
     let mut ip = IndexPrakriya::new(p);
 
-    ip.iter(|ip, i_x| {
+    let apply = |ip: &mut IndexPrakriya, i_x: &CharIndex| -> Option<CharIndex> {
         let i_y = ip.next(i_x)?;
 
         // Quick HACK to skip indices out of range.
@@ -213,6 +213,30 @@ pub fn apply_general_ac_sandhi(p: &mut Prakriya, i_start: usize, i_end: usize) {
             }
             ip.update(i_x)
         }
+    };
+
+    ip.iter(|ip, i_x| {
+        // Remember whether a rule changed the sounds on both sides of a boundary between terms.
+        // (If it did and the terms are two padas of a vakya, the padas are written without a
+        // separator.)
+        let boundary = ip.next(i_x).filter(|i_y| i_y.i_term != i_x.i_term).map(|i_y| {
+            let before = (
+                ip.p.terms()[i_x.i_term].text.to_string(),
+                ip.p.terms()[i_y.i_term].text.to_string(),
+            );
+            (i_y.i_term, before)
+        });
+        let next = apply(ip, i_x);
+        if let Some((i_y, before)) = boundary {
+            let after = (
+                ip.p.terms()[i_x.i_term].text.to_string(),
+                ip.p.terms()[i_y].text.to_string(),
+            );
+            if before != after {
+                ip.p.mark_joined(i_y);
+            }
+        }
+        next
     });
 }
 

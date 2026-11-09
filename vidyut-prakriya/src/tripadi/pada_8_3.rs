@@ -70,6 +70,12 @@ fn try_na_adesha(p: &mut Prakriya) -> Option<()> {
     Some(())
 }
 
+/// Returns whether the term before `i` (skipping empty terms) ends in an `a`-varna.
+fn i_prev_has_a(p: &Prakriya, i: usize) -> bool {
+    p.find_prev_where(i, |t| !t.is_empty())
+        .map_or(false, |k| p.has(k, |t| t.has_antya(AA)))
+}
+
 fn try_ra_lopa(p: &mut Prakriya) -> Option<()> {
     for i in 0..p.terms().len() {
         let j = p.next_not_empty(i);
@@ -134,25 +140,32 @@ fn try_ra_lopa(p: &mut Prakriya) -> Option<()> {
         }
     }
 
-    xy_rule(
-        p,
-        |x, y| {
-            x.has_antya('r')
-                && x.has_tag(T::Ru)
-                && (x.has_u_in(&["Bos", "Bagos", "aGos"]) || x.has_upadha(AA))
-                && y.has_adi(ASH)
-        },
-        |p, i, j| {
-            p.run_at("8.3.17", i, |t| t.set_antya("y"));
-            if p.has(j, |t| t.has_adi(AC)) {
-                // Though technically optional, avoid including other rules to prevent creating
-                // noisy output.
-                p.run_at("8.3.19", i, |t| t.set_antya(""));
-            } else {
-                p.run_at("8.3.22", i, |t| t.set_antya(""));
-            }
-        },
-    );
+    // `ru` can also be a term of its own, with the `a` in the previous term (rAma + ru~).
+    for i in 0..p.terms().len() {
+        let j = match p.next_not_empty(i) {
+            Some(j) => j,
+            None => break,
+        };
+        let is_match = p.has(i, |t| {
+            t.has_antya('r')
+                && t.has_tag(T::Ru)
+                && (t.has_u_in(&["Bos", "Bagos", "aGos"])
+                    || t.has_upadha(AA)
+                    || (t.has_text("r") && i_prev_has_a(p, i)))
+        }) && p.has(j, |t| t.has_adi(ASH));
+        if !is_match {
+            continue;
+        }
+
+        p.run_at("8.3.17", i, |t| t.set_antya("y"));
+        if p.has(j, |t| t.has_adi(AC)) {
+            // Though technically optional, avoid including other rules to prevent creating
+            // noisy output.
+            p.run_at("8.3.19", i, |t| t.set_antya(""));
+        } else {
+            p.run_at("8.3.22", i, |t| t.set_antya(""));
+        }
+    }
 
     Some(())
 }

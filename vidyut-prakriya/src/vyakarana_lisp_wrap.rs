@@ -32,7 +32,10 @@
 //! (sup PRATIPADIKA)                          ; PRATIPADIKA is an avyaya
 //! (samAsa SAMASA_TYPE SUP SUP+ [(strI true)])
 //! (strI PRATIPADIKA)
+//! (vAkya PADA PADA+)
 //!
+//! PADA := SUP
+//!       | (:tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]))
 //! SUP := (:sup PRATIPADIKA LINGA VIBHAKTI VACANA)   ; all slots required
 //!      | (:sup PRATIPADIKA)                         ; PRATIPADIKA is an avyaya
 //! LINGA := puM | strI | napuMsaka
@@ -1504,6 +1507,60 @@ impl<'a> LispEvaluator<'a> {
             .collect()
     }
 
+    /// Evaluates `(vAkya PADA PADA+)`, where each PADA is a `(:sup ...)` or a `(:tiN ...)`.
+    ///
+    /// Returns the cross product of the forms of each pada, in order. A `:sup` needs a linga,
+    /// vibhakti and vacana (an avyaya needs none), and a `:tiN` has the same form as `tiN`.
+    pub fn eval_vakya(&self, sexp: &Sexp) -> Result<Vec<Vec<Pada>>, String> {
+        const USAGE: &str = "expected `(vAkya PADA PADA+)`, where PADA is `(:sup ...)` or \
+                             `(:tiN ...)`";
+        let items = sexp.as_list()?;
+        if items.len() < 3 || items[0].as_atom()? != "vAkya" {
+            return Err(USAGE.to_string());
+        }
+
+        // The cross product of the forms of each pada, in order.
+        let mut combinations: Vec<Vec<Pada>> = vec![Vec::new()];
+        for item in &items[1..] {
+            let head = item
+                .as_list()
+                .ok()
+                .and_then(|x| x.first())
+                .and_then(|x| x.as_atom().ok())
+                .ok_or_else(|| USAGE.to_string())?;
+            let forms: Vec<Pada> = match head {
+                ":sup" => self
+                    .eval_sup(item, true)?
+                    .into_iter()
+                    .map(Pada::from)
+                    .collect(),
+                ":tiN" => {
+                    let tinantas = self.eval_tinanta(item, None).map_err(|e| {
+                        if e.starts_with("expected `(tiN") {
+                            "expected `(:tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]))`"
+                                .to_string()
+                        } else {
+                            e
+                        }
+                    })?;
+                    tinantas.into_iter().map(Pada::from).collect()
+                }
+                _ => return Err(USAGE.to_string()),
+            };
+            combinations = combinations
+                .into_iter()
+                .flat_map(|prefix| {
+                    forms.iter().map(move |form| {
+                        let mut next = prefix.clone();
+                        next.push(form.clone());
+                        next
+                    })
+                })
+                .collect();
+        }
+        Ok(combinations)
+    }
+
     /// Evaluates `(strI PRATIPADIKA STRI_OPTION*)`.
     pub fn eval_stri(&self, sexp: &Sexp) -> Result<Vec<Stryanta>, String> {
         let items = sexp.as_list()?;
@@ -1590,6 +1647,53 @@ impl<'a> LispEvaluator<'a> {
         {
             if !ret.iter().any(|x| x == text) {
                 ret.push(text.to_string());
+            }
+        }
+        ret
+    }
+
+    /// Returns the text of `p` with a space between the padas of a vakya.
+    ///
+    /// - If a vowel sandhi changed the sounds on both sides of the boundary between two padas
+    ///   (as in `latA` + `AgamyamAnam` -> `latAgamyamAnam`), they are written without a
+    ///   separator. If the result still has a vowel on both sides (a hiatus, as when 8.3.19 drops
+    ///   the `y` of `ay`), they are kept apart by a space.
+    /// - If the initial `a` of a pada was dropped after `o` (6.1.113), an avagraha is written in
+    ///   place of the space: `rAmo'nugacCati`.
+    fn spaced_text(p: &Prakriya) -> String {
+        use crate::sounds::AC;
+
+        let mut ret = String::new();
+        let mut pending_space = false;
+        let mut pending_avagraha = false;
+        let mut pending_join = false;
+        for (i, t) in p.terms().iter().enumerate() {
+            if pending_space && p.avagraha_at().contains(&i) {
+                pending_avagraha = true;
+            }
+            if pending_space && p.joined_at().contains(&i) {
+                pending_join = true;
+            }
+            if !t.is_empty() {
+                if pending_space && !ret.is_empty() {
+                    let is_hiatus = || {
+                        let last = ret.chars().last();
+                        let first = t.text.chars().next();
+                        matches!((last, first), (Some(x), Some(y)) if AC.contains(x) && AC.contains(y))
+                    };
+                    if pending_avagraha {
+                        ret.push('\'');
+                    } else if !pending_join || is_hiatus() {
+                        ret.push(' ');
+                    }
+                }
+                pending_space = false;
+                pending_avagraha = false;
+                pending_join = false;
+                ret.push_str(&t.text);
+            }
+            if p.pada_ends().contains(&i) {
+                pending_space = true;
             }
         }
         ret
@@ -1840,7 +1944,7 @@ impl<'a> LispEvaluator<'a> {
     ///
     /// - `tiN` and `sup` return tables unless every slot is given (see `Table`). A `tiN` is
     ///   derived per pada, so parasmaipada and Atmanepada forms are in separate sections.
-    /// - `kft`, `tadDita`, `samAsa` and `strI` return full derivations.
+    /// - `kft`, `tadDita`, `samAsa`, `strI` and `vAkya` return full derivations.
     pub fn evaluate(&self, sexp: &Sexp) -> Result<Evaluation, String> {
         self.bases.borrow_mut().clear();
         let v = self.v;
@@ -1922,10 +2026,59 @@ impl<'a> LispEvaluator<'a> {
                     .flat_map(|pratipadika| v.derive_stryantas(pratipadika))
                     .collect(),
             ),
+            "vAkya" => {
+                // The text of a prakriya joins the padas with no space. A sentence is written
+                // with a space between the padas, so show it that way. Keep the first
+                // derivation of each text: the sandhi pass runs the rules of the whole vakya
+                // again, so an optional rule inside a pada (such as 6.4.134 for `yakft`) can
+                // branch a second time and give the same text again.
+                let mut texts: Vec<String> = Vec::new();
+                let mut prakriyas: Vec<Prakriya> = Vec::new();
+                for p in self
+                    .eval_vakya(sexp)?
+                    .iter()
+                    .flat_map(|padas| v.derive_vakyas(padas))
+                {
+                    let text = Self::spaced_text(&p);
+                    if !texts.contains(&text) {
+                        texts.push(text);
+                        prakriyas.push(p);
+                    }
+                }
+                // Each pada was derived on its own first. Show those derivations before the
+                // steps that join the padas.
+                let pada_derivations: Vec<Vec<Derivation>> = prakriyas
+                    .iter()
+                    .map(|p| {
+                        p.pada_prakriyas()
+                            .iter()
+                            .map(|pada| self.derivation(pada, &mut Vec::new()))
+                            .collect()
+                    })
+                    .collect();
+                let mut result = self.flat(prakriyas);
+                let derivations = result
+                    .blocks
+                    .iter_mut()
+                    .flat_map(|b| b.sections.iter_mut())
+                    .filter_map(|s| match &mut s.body {
+                        SectionBody::Derivations(ds) => Some(ds),
+                        _ => None,
+                    })
+                    .flatten();
+                for ((derivation, text), bases) in derivations.zip(texts).zip(pada_derivations) {
+                    derivation.text = text;
+                    // Keep any bases that `derivation` found itself, after those of the padas.
+                    let mut all = bases;
+                    all.append(&mut derivation.bases);
+                    derivation.bases = all;
+                }
+                result
+            }
             other => {
                 return Err(format!(
                     "unsupported expression type: `{}` (try `tiN`, `kft`, `tadDita`, `sup`, \
-                     `samAsa` or `strI`)",
+                     `samAsa`, `strI` or `vAkya`)",
                     other
                 ))
             }
@@ -3924,6 +4077,197 @@ mod tests {
                 "(samAsa tatpuruza (:sup (:avyaya naY)) (:sup (:kfdanta (:DAtu (BU BvAdi)) ktvA)))"
             ),
             vec!["aBUtvA"]
+        );
+    }
+
+    #[test]
+    fn vakya_derives_a_sentence_from_sup_and_tin_padas() {
+        let forms = derived_forms(
+            "(vAkya (:sup (:prAtipadika rAma) puM praTamA eka) \
+                    (:tiN (:DAtu (BU BvAdi)) (la~w kartari praTama eka)))",
+        );
+        // rAmaH + Bavati -> rAmo Bavati (6.1.114).
+        assert_eq!(forms, vec!["rAmo Bavati"]);
+    }
+
+    #[test]
+    fn vakya_applies_sandhi_between_a_subanta_and_a_tinanta() {
+        let rama = "(:sup (:prAtipadika rAma) puM praTamA eka)";
+        let tin = |dhatu: &str| format!("(:tiN {} (la~w kartari praTama eka))", dhatu);
+        let gam = "(:DAtu (ga\\mx~ BvAdi))";
+        let a_gam = "(:DAtu (ga\\mx~ BvAdi) (upasarga A))";
+        let anu_gam = "(:DAtu (ga\\mx~ BvAdi) (upasarga anu))";
+
+        // 6.1.114: rAmaH gacCati -> rAmo gacCati
+        assert_eq!(
+            derived_forms(&format!("(vAkya {} {})", rama, tin(gam))),
+            vec!["rAmo gacCati"]
+        );
+        // 8.3.17, 8.3.19: rAmaH Agacchati -> rAma Agacchati
+        assert_eq!(
+            derived_forms(&format!("(vAkya {} {})", rama, tin(a_gam))),
+            vec!["rAma AgacCati"]
+        );
+        // 6.1.113: rAmaH anugacchati -> rAmo'nugacchati (the avagraha replaces the space)
+        assert_eq!(
+            derived_forms(&format!("(vAkya {} {})", rama, tin(anu_gam))),
+            vec!["rAmo'nugacCati"]
+        );
+        // 8.2.66: a pada-final `s` before a voiced sound becomes `r`, not a visarga.
+        assert_eq!(
+            derived_forms(
+                "(vAkya (:sup (:prAtipadika dvi) puM zazWI dvi) \
+                        (:sup (:kfdanta (:DAtu (ga\\mx~ BvAdi)) SAnac (prayoga karmaRi)) \
+                         puM praTamA dvi))"
+            ),
+            vec!["dvayor gamyamAnO"]
+        );
+        // A vowel sandhi between padas joins them: 6.1.101, 6.1.87 (no separator).
+        let lata = "(:sup (:nyAp latA) strI praTamA eka)";
+        assert_eq!(
+            derived_forms(&format!(
+                "(vAkya {} {})",
+                lata,
+                tin("(:DAtu (BU BvAdi) (upasarga anu))")
+            )),
+            vec!["latAnuBavati"]
+        );
+        assert_eq!(
+            derived_forms(&format!(
+                "(vAkya {} {})",
+                lata, "(:sup (:prAtipadika indra) puM praTamA eka)"
+            )),
+            vec!["latendraH"]
+        );
+        assert_eq!(
+            derived_forms(&format!(
+                "(vAkya {} (:sup (:kfdanta (:DAtu (ga\\mx~ BvAdi) (upasarga A)) SAnac \
+                         (prayoga BAve)) napuMsaka praTamA eka))",
+                lata
+            )),
+            vec!["latAgamyamAnam"]
+        );
+        // The last pada is in pausa (8.3.15).
+        assert_eq!(
+            derived_forms(&format!("(vAkya {} {})", tin(gam), rama)),
+            vec!["gacCati rAmaH"]
+        );
+    }
+
+    #[test]
+    fn vakya_matches_derive_vakyas() {
+        let v = lisp().vyakarana();
+        let sexp = parse(
+            "(vAkya (:sup (:prAtipadika rAma) puM praTamA eka) \
+                    (:tiN (:DAtu (BU BvAdi)) (la~w kartari praTama eka)))",
+        )
+        .unwrap();
+        let combos = lisp().eval_vakya(&sexp).unwrap();
+        assert!(!combos.is_empty());
+        let mut expected: Vec<String> = combos
+            .iter()
+            .flat_map(|padas| v.derive_vakyas(padas))
+            .map(|p| p.text())
+            .collect();
+        let mut actual = derived_forms(
+            "(vAkya (:sup (:prAtipadika rAma) puM praTamA eka) \
+                    (:tiN (:DAtu (BU BvAdi)) (la~w kartari praTama eka)))",
+        );
+        // The lisp output separates the padas with a space.
+        let mut actual: Vec<String> = actual.iter().map(|x| x.replace(' ', "")).collect();
+        expected.sort();
+        actual.sort();
+        assert_eq!(actual, expected);
+    }
+
+    #[test]
+    fn vakya_takes_the_cross_product_of_the_padas() {
+        // 3 vacanas of the tiN pada.
+        let sexp = parse(
+            "(vAkya (:sup (:prAtipadika rAma) puM praTamA eka) \
+                    (:tiN (:DAtu (BU BvAdi)) (la~w kartari praTama)))",
+        )
+        .unwrap();
+        assert_eq!(lisp().eval_vakya(&sexp).unwrap().len(), 3);
+    }
+
+    #[test]
+    fn vakya_accepts_an_avyaya_sup() {
+        let sexp = parse(
+            "(vAkya (:sup (:avyaya iti)) (:sup (:prAtipadika rAma) puM praTamA eka))",
+        )
+        .unwrap();
+        let combos = lisp().eval_vakya(&sexp).unwrap();
+        assert_eq!(combos.len(), 1);
+        assert_eq!(combos[0].len(), 2);
+    }
+
+    #[test]
+    fn vakya_uses_every_form_of_a_pada() {
+        // `yakft` has two forms in the tftIyA, so the sentence has two forms too.
+        let mut forms = derived_forms(
+            "(vAkya (:sup (:prAtipadika yakft) napuMsaka tftIyA eka) \
+                    (:tiN (:DAtu (BU BvAdi)) (la~w kartari praTama eka)))",
+        );
+        forms.sort();
+        assert_eq!(forms, vec!["yakftA Bavati", "yaknA Bavati"]);
+    }
+
+    #[test]
+    fn vakya_shows_the_derivation_of_each_pada() {
+        let r = lisp()
+            .evaluate_str(
+                "(vAkya (:sup (:prAtipadika rAma) puM praTamA eka) \
+                        (:tiN (:DAtu (BU BvAdi)) (la~w kartari praTama eka)))",
+            )
+            .unwrap();
+        let SectionBody::Derivations(ds) = &r.blocks[0].sections[0].body else {
+            panic!("expected derivations");
+        };
+        assert_eq!(ds.len(), 1);
+        // One base per pada, in order: the subanta, then the tinanta.
+        let bases: Vec<&str> = ds[0].bases.iter().map(|b| b.text.as_str()).collect();
+        assert_eq!(bases, vec!["rAmas", "Bavati"]);
+        assert!(ds[0].bases[0].steps.iter().any(|s| s.code == "4.1.2"));
+        // The sentence's own steps are those that join the padas.
+        assert!(ds[0].steps.iter().any(|s| s.code == "6.1.114"));
+    }
+
+    #[test]
+    fn vakya_does_not_change_a_finished_pada() {
+        // 7.3.102 must not run again on `vana + m` (the pada is already complete).
+        assert_eq!(
+            derived_forms(
+                "(vAkya (:sup (:prAtipadika vana) napuMsaka praTamA eka) \
+                        (:sup (:prAtipadika udaka) napuMsaka praTamA eka))"
+            ),
+            vec!["vanam udakam"]
+        );
+        // The vakya steps are only the sandhi steps: no angasya rule of a pada runs again.
+        let r = lisp()
+            .evaluate_str(
+                "(vAkya (:sup (:prAtipadika vana) napuMsaka praTamA eka) \
+                        (:sup (:prAtipadika udaka) napuMsaka praTamA eka))",
+            )
+            .unwrap();
+        let SectionBody::Derivations(ds) = &r.blocks[0].sections[0].body else {
+            panic!("expected derivations");
+        };
+        assert!(!ds[0].steps.iter().any(|s| s.code == "7.3.102"));
+    }
+
+    #[test]
+    fn vakya_rejects_bad_input() {
+        let eval = |s: &str| lisp().eval_vakya(&parse(s).unwrap());
+        // Too few padas.
+        assert!(eval("(vAkya (:sup (:prAtipadika rAma) puM praTamA eka))").is_err());
+        // Padas must be lists with a known head.
+        assert!(eval("(vAkya rAma gacCati)").is_err());
+        assert!(eval("(vAkya (:kft x) (:sup (:prAtipadika rAma) puM praTamA eka))").is_err());
+        // A `:sup` pada needs every slot.
+        assert!(
+            eval("(vAkya (:sup (:prAtipadika rAma) puM) (:sup (:prAtipadika rAma) puM praTamA eka))")
+                .is_err()
         );
     }
 

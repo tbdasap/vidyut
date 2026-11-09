@@ -808,6 +808,22 @@ fn try_change_final_s_and_others(p: &mut Prakriya) -> Option<()> {
     Some(())
 }
 
+/// If the term at `i` is a lone `ru` and the previous term ends in `a`, returns the index of the
+/// previous term.
+///
+/// Example: `rAma + ru~ + gacCati` (after 8.2.66).
+pub(crate) fn i_prev_a_before_ru(p: &Prakriya, i: usize) -> Option<usize> {
+    if !p.has(i, |t| t.has_text("r") && t.has_tag(T::Ru)) {
+        return None;
+    }
+    let i_prev = p.find_prev_where(i, |t| !t.is_empty())?;
+    if p.has(i_prev, |t| t.has_antya('a')) {
+        Some(i_prev)
+    } else {
+        None
+    }
+}
+
 fn try_change_final_r(p: &mut Prakriya) -> Option<()> {
     // 6.1.113 and 6.1.114 are not part of the tripAdi, but they have no scope to apply otherwise.
     let mut ip = IndexPrakriya::new(p);
@@ -822,6 +838,22 @@ fn try_change_final_r(p: &mut Prakriya) -> Option<()> {
                 });
                 p.set(i_y, |t| t.set_adi(""));
             });
+            ip.p.mark_avagraha(i_y);
+        } else if let Some(i_prev) = i_prev_a_before_ru(ip.p, i_x) {
+            // `ru` is a term of its own (rAmaH -> rAma + ru~), so the `a` is in the previous term.
+            if y.has_adi('a') {
+                ip.p.run("6.1.113", |p| {
+                    p.set(i_prev, |t| t.set_antya("o"));
+                    p.set(i_x, |t| t.set_antya(""));
+                    p.set(i_y, |t| t.set_adi(""));
+                });
+                ip.p.mark_avagraha(i_y);
+            } else if y.has_adi(HASH) {
+                ip.p.run("6.1.114", |p| {
+                    p.set(i_prev, |t| t.set_antya("o"));
+                    p.set(i_x, |t| t.set_antya(""));
+                });
+            }
         }
 
         Some(i_y)

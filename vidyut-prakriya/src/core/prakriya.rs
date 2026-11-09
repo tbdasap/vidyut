@@ -264,6 +264,15 @@ pub struct Prakriya {
     /// The indexes in `history` where a fragment that was derived on its own (a krdanta or a
     /// taddhitanta) starts or ends (see `mark_fragment_break`).
     fragment_ends: Vec<usize>,
+    /// The indexes in `terms` of the last term of each pada of a vakya (see `mark_pada_end`).
+    pada_ends: Vec<usize>,
+    /// The indexes in `terms` of the terms whose initial `a` was dropped (see `mark_avagraha`).
+    avagraha_at: Vec<usize>,
+    /// The indexes in `terms` of the terms that a vowel sandhi changed together with the term
+    /// before them (see `mark_joined`).
+    joined_at: Vec<usize>,
+    /// The prakriyas of the padas of a vakya, each derived on its own (see `add_pada_prakriya`).
+    pada_prakriyas: Vec<Prakriya>,
 }
 
 /// Public API
@@ -363,6 +372,10 @@ impl Prakriya {
             settled_exempt: false,
             base_ends: Vec::new(),
             fragment_ends: Vec::new(),
+            pada_ends: Vec::new(),
+            avagraha_at: Vec::new(),
+            joined_at: Vec::new(),
+            pada_prakriyas: Vec::new(),
         }
     }
 
@@ -766,6 +779,10 @@ impl Prakriya {
             settled_exempt: false,
             base_ends: Vec::new(),
             fragment_ends: Vec::new(),
+            pada_ends: Vec::new(),
+            avagraha_at: Vec::new(),
+            joined_at: Vec::new(),
+            pada_prakriyas: Vec::new(),
         }
     }
 
@@ -780,6 +797,56 @@ impl Prakriya {
         if !self.history.is_empty() {
             self.base_ends.push(self.history.len());
         }
+    }
+
+    /// Records that the terms so far end a pada of a vakya.
+    pub(crate) fn mark_pada_end(&mut self) {
+        if let Some(i) = self.terms.len().checked_sub(1) {
+            if self.pada_ends.last() != Some(&i) {
+                self.pada_ends.push(i);
+            }
+        }
+    }
+
+    /// Records the prakriya of a pada of a vakya that was derived on its own.
+    pub(crate) fn add_pada_prakriya(&mut self, p: Prakriya) {
+        self.pada_prakriyas.push(p);
+    }
+
+    /// (unstable) Returns the prakriyas of the padas of a vakya, each derived on its own, in
+    /// order. A pada without a prakriya (a plain text or nipata pada) is not included.
+    pub fn pada_prakriyas(&self) -> &[Prakriya] {
+        &self.pada_prakriyas
+    }
+
+    /// Records that a vowel sandhi between the term at `i` and the term before it changed them
+    /// together, so that a caller can write them without a separator.
+    pub(crate) fn mark_joined(&mut self, i: usize) {
+        if !self.joined_at.contains(&i) {
+            self.joined_at.push(i);
+        }
+    }
+
+    /// The indexes in `terms()` of the terms that a vowel sandhi changed together with the term
+    /// before them.
+    pub(crate) fn joined_at(&self) -> &[usize] {
+        &self.joined_at
+    }
+
+    /// Records that the initial `a` of the term at `i` was dropped after `o` (6.1.113), which is
+    /// written with an avagraha.
+    pub(crate) fn mark_avagraha(&mut self, i: usize) {
+        self.avagraha_at.push(i);
+    }
+
+    /// The indexes in `terms()` of the terms whose initial `a` was dropped after `o`.
+    pub(crate) fn avagraha_at(&self) -> &[usize] {
+        &self.avagraha_at
+    }
+
+    /// The indexes in `terms()` of the last term of each pada of a vakya.
+    pub(crate) fn pada_ends(&self) -> &[usize] {
+        &self.pada_ends
     }
 
     /// Records that the steps so far are complete, and the next one starts something new.
