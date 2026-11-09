@@ -2186,6 +2186,14 @@ fn sutra_6_4_144_v1() {
 }
 
 #[test]
+fn sutra_6_4_144_v5() {
+    assert_has_taddhita("sAyaMprAtar", T::Wak, &["sAyamprAtika"]);
+    assert_has_taddhita("punaHpunar", T::Wak, &["pOnaHpunika"]);
+    assert_has_taddhita("kutaskutas", T::aR, &["kOtaskuta"]);
+    // TODO: bahis
+}
+
+#[test]
 fn sutra_6_4_146() {
     assert_has_taddhita("baBru", T::yaY, &["bABravya"]);
     assert_has_taddhita("maRqu", T::yaY, &["mARqavya"]);

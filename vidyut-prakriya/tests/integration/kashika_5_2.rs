@@ -388,6 +388,11 @@ fn sutra_5_2_80() {
 }
 
 #[test]
+fn sutra_5_2_91() {
+    assert_has_artha_taddhita("sAkzAt", Drashtari, T::ini, &["sAkzin"]);
+}
+
+#[test]
 fn sutra_5_2_94() {
     assert_has_taddhita("go", T::matup, &["gomat"]);
     assert_has_taddhita("vfkza", T::matup, &["vfkzavat"]);

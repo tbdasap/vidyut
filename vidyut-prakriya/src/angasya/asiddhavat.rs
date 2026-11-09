@@ -1146,6 +1146,11 @@ fn try_bhasya_for_index(p: &mut Prakriya, i: usize) -> Option<()> {
         if p.has(i_start, |t| t.is_any_upasarga(&[Upasarga::ud])) {
             p.run_at("6.4.139", i_end, |t| t.set_text("Ic"));
         }
+    } else if taddhita
+        && bha.has_u_in(&["sAkzAt", "sAyaMprAtar", "punaHpunar", "bahis", "kutaskutas"])
+    {
+        // sAkzin, sAyaMprAtika, ...
+        p.run_at(Varttika("6.4.144.5"), i, op::ti(""));
     } else if bha.has_antya('n') {
         let mut block_lopa = false;
         if taddhita {

@@ -861,6 +861,8 @@ pub enum TaddhitaArtha {
     Anvicchati,
     /// Whose mind is longing after, yearning (5.2.80)
     Unmanah,
+    /// A witness; one who sees, in a name. (5.2.91)
+    Drashtari,
     /// What one has or is in. (5.2.94)
     TadAsyaAstiAsmin,
     /// Words meaning direction, location, or time. (5.3.27)
@@ -1032,6 +1034,7 @@ impl TaddhitaArtha {
             TaddhitaArtha::Karin,
             TaddhitaArtha::Anvicchati,
             TaddhitaArtha::Unmanah,
+            TaddhitaArtha::Drashtari,
             TaddhitaArtha::TadAsyaAstiAsmin,
             TaddhitaArtha::DigDeshaKala,
             TaddhitaArtha::Ajnate,

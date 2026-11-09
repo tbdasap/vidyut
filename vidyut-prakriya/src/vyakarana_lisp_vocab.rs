@@ -973,4 +973,6 @@ pub(crate) const VOCAB: &[&str] = &[
     // vakya
     "vAkya",
     ":tiN",
+    // taddhita arthas (appended later)
+    "draSwari",
 ];
