@@ -126,6 +126,16 @@ fn sutra_8_3_17() {
 }
 
 #[test]
+fn sutra_8_3_19() {
+    // The `y` or `v` of 6.1.78 (ecoyavAyAvaH) is optionally deleted at the end of a pada.
+    assert_has_sandhi("vane", "udakam", &["vanayudakam", "vana udakam"]);
+    assert_has_sandhi("vizRo", "iha", &["vizRaviha", "vizRa iha"]);
+    assert_has_sandhi("nE", "eva", &["nAyeva", "nA eva"]);
+    // A `v` or `y` that does not come from 6.1.78 is not deleted.
+    assert_has_sandhi("tava", "idam", &["tavedam"]);
+}
+
+#[test]
 fn sutra_8_3_22() {
     assert_has_sandhi("Bos", "hasati", &["Bo hasati"]);
     assert_has_sandhi("Bagos", "hasati", &["Bago hasati"]);

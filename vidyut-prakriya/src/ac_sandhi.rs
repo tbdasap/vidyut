@@ -140,6 +140,7 @@ pub fn apply_general_ac_sandhi(p: &mut Prakriya, i_start: usize, i_end: usize) {
                 _ => panic!("Unexpected sub"),
             };
             ip.run_for_char("6.1.78", i_x, sub);
+            ip.p.set(i_x.i_term, |t| t.add_tag(T::FlagEcYavayav));
             Some(i_y)
         } else if IK.contains(x) {
             let res = match x {

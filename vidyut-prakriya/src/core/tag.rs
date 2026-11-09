@@ -249,6 +249,9 @@ pub enum Tag {
     /// 6.4.48.
     FlagAkLopa,
     FlagAntyaAcSandhi,
+    /// Marks a term whose final sound is the `ay`, `av`, `Ay` or `Av` of 6.1.78 (ecoyavAyAvaH).
+    /// 8.3.19 can delete the `y` or `v` of such a term at the end of a pada.
+    FlagEcYavayav,
     /// Optionally blocks Ric-pratyaya.
     FlagNoNic,
     /// Indicates deletion of a term's final "n" in the asiddhavat section.

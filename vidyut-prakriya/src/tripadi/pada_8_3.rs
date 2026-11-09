@@ -11,6 +11,7 @@ use crate::core::operators as op;
 use crate::core::Prakriya;
 use crate::core::Rule;
 use crate::core::Rule::Varttika;
+use crate::core::Stage;
 use crate::core::Tag as T;
 use crate::core::Term;
 use crate::it_samjna;
@@ -847,6 +848,37 @@ fn try_murdhanya_for_dha_in_tinanta(p: &mut Prakriya) -> Option<()> {
     Some(())
 }
 
+/// Optionally deletes the pada-final `y` or `v` that follows an `a`-varna (8.3.19).
+///
+/// This is the `y` or `v` of 6.1.78: vane udakam -> vanay udakam -> vana udakam. The other option
+/// keeps the `y` or `v`. (The `y` of 8.3.17 is handled in `try_ra_lopa`.)
+fn try_lopa_shakalyasya(p: &mut Prakriya) -> Option<()> {
+    // Only for the padas of a vakya. Inside a pada, the `y` or `v` is followed by other terms of
+    // the same pada.
+    if p.stage != Stage::Vakya {
+        return Some(());
+    }
+    for i in 0..p.terms().len() {
+        let j = match p.next_not_empty(i) {
+            Some(j) => j,
+            None => break,
+        };
+        let is_match = p.is_pada(i)
+            && p.has(i, |t| {
+                t.has_tag(T::FlagEcYavayav)
+                    && !t.is_empty()
+                    && (t.has_antya('y') || t.has_antya('v'))
+                    && (t.has_upadha(AA) || (t.text.len() == 1 && i_prev_has_a(p, i)))
+            })
+            && p.has(j, |t| t.has_adi(ASH));
+        if is_match {
+            p.optional_run_at("8.3.19", i, |t| t.set_antya(""));
+        }
+    }
+
+    Some(())
+}
+
 pub fn run(p: &mut Prakriya) {
     // Use `set` for performance to avoid running useless rules.
     let mut set = p.sound_set();
@@ -858,6 +890,11 @@ pub fn run(p: &mut Prakriya) {
 
     if set.contains('r') {
         try_ra_lopa(p);
+    }
+
+    if set.contains('y') || set.contains('v') {
+        try_lopa_shakalyasya(p);
+        set = p.sound_set();
     }
 
     if set.contains_any("mn") {

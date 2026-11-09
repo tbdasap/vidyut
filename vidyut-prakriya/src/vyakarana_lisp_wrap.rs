@@ -4256,6 +4256,17 @@ mod tests {
     }
 
     #[test]
+    fn vakya_has_the_optional_lopa_of_shakalya() {
+        // 6.1.78, then the optional 8.3.19: vane udakam -> vanay udakam -> vana udakam.
+        let mut forms = derived_forms(
+            "(vAkya (:sup (:prAtipadika vana) napuMsaka saptamI eka) \
+                    (:sup (:prAtipadika udaka) napuMsaka praTamA eka))",
+        );
+        forms.sort();
+        assert_eq!(forms, vec!["vana udakam", "vanayudakam"]);
+    }
+
+    #[test]
     fn vakya_rejects_bad_input() {
         let eval = |s: &str| lisp().eval_vakya(&parse(s).unwrap());
         // Too few padas.
