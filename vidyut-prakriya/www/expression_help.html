@@ -160,8 +160,8 @@ let result = lisp.evaluate_str(&quot;(sup (:prAtipadika rAma) puM tftIyA eka)&qu
 (tadDita PRATIPADIKA TADDHITA TADDHITA_OPTION*)
 (sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA])
 (sup PRATIPADIKA)                        ; PRATIPADIKA is an avyaya
-(samAsa SAMASA_TYPE SUP SUP+ [(stri true)])
-(strI PRATIPADIKA)
+(samAsa SAMASA_TYPE SUP SUP+ [(strI true)])
+(strI PRATIPADIKA STRI_OPTION*)
 </code></pre>
 <p>Building blocks:</p>
 <pre><code class="language-text">DHATU       := (:DAtu (UPADESHA GANA) OPTION*)
@@ -176,7 +176,8 @@ PRATIPADIKA := (:prAtipadika TEXT)
              | (:nyAp TEXT)
              | (:kfdanta DHATU KRT KRT_OPTION*)
              | (:tadDitAnta PRATIPADIKA TADDHITA TADDHITA_OPTION*)
-             | (:samAsa SAMASA_TYPE SUP SUP+ [(stri true)])       ; a samasa as a base
+             | (:samAsa SAMASA_TYPE SUP SUP+ [(strI true)])       ; a samasa as a base
+             | (:strI PRATIPADIKA STRI_OPTION*)                   ; a stem with a strI-pratyaya
 
 KRT_OPTION      := (arTa KRT_ARTHA)    ; e.g. (arTa kartA)
                  | (lakAra LAKARA)      ; Satf and SAnac only
@@ -184,6 +185,7 @@ KRT_OPTION      := (arTa KRT_ARTHA)    ; e.g. (arTa kartA)
                  | (upapada TEXT)       ; a basic pratipadika used as puM prathama ekavacana
                  | (upapada SUP)        ; a full (:sup ...) component
 TADDHITA_OPTION := (arTa TADDHITA_ARTHA)   ; e.g. (arTa tasya-apatyam)
+STRI_OPTION     := (arTa STRI_ARTHA)       ; e.g. (arTa vayasi-praTame)
 
 SUP         := (:sup PRATIPADIKA LINGA VIBHAKTI VACANA)   ; every slot is required
              | (:sup PRATIPADIKA)                         ; PRATIPADIKA is an avyaya
@@ -213,8 +215,8 @@ aupadeśika form of a dhātu or the spelling of a pratyaya.</p>
   same list and inserts a whole <code>(:DAtu (aSa~ kryAdi))</code>.</li>
 <li><strong>The grammar.</strong> Each position offers only what the grammar accepts there: the heads of a list
   (after <code>(:nAmaDAtu</code>, only the pratipādika heads), krt and taddhita pratyayas, linga, vibhakti,
-  vacana, lakāra and prayoga, sanādis, ganas, upasargas and the <code>(arTa ...)</code> values of the krt or
-  taddhita that was chosen.</li>
+  vacana, lakāra and prayoga, sanādis, ganas, upasargas and the <code>(arTa ...)</code> values of the krt, taddhita or <code>strI</code>
+  that was chosen.</li>
 <li><strong>Free text.</strong> The text of <code>(:prAtipadika TEXT)</code>, <code>(:avyaya TEXT)</code> and <code>(upapada TEXT)</code>, and a
   stem written straight after <code>:nAmaDAtu</code>, have no list to pick from.</li>
 </ul>
@@ -260,7 +262,9 @@ table, under a button with the form's name and an "x". Click the button to go ba
   the dual in every purusha, and <code>(la~w kartari)</code> gives 9.
   Numbers work too: <code>1</code>-<code>3</code> for praTama, maDyama, uttama in the first slot and <code>1</code>-<code>3</code> for eka,
   dvi, bahu in the second, so <code>(la~w kartari 2 3)</code> is <code>maDyama bahu</code>. A lone number is a purusha;
-  to ask for one vacana, use its name (<code>dvi</code>).</li>
+  to ask for one vacana, use its name (<code>dvi</code>).
+  <strong><code>BAve</code> takes only praTama puruza and ekavacana</strong>, so <code>(la~w BAve)</code> gives 1 form and any other
+  purusha or vacana (<code>(la~w BAve maDyama)</code>) is an error.</li>
 <li><strong>Result count.</strong> If an expression derives 50 or more results, the tool prints a warning on
   stderr before the output.</li>
 <li><strong>Several results.</strong> The output lists every derivation the rules allow. Optional rules and
@@ -684,7 +688,7 @@ that ends in one. This is the <code>nyap(...)</code> helper in the Kaumudi tests
 </table>
 <p>A stem derived with <code>(:strI ...)</code> is already marked this way.</p>
 <h2 id="samasa-compounds"><code>samAsa</code>: compounds<a class="headerlink" href="#samasa-compounds" title="Permanent link">¶</a></h2>
-<pre><code class="language-text">(samAsa SAMASA_TYPE SUP SUP+ [(stri true)])
+<pre><code class="language-text">(samAsa SAMASA_TYPE SUP SUP+ [(strI true)])
 </code></pre>
 <p>Each pada is a full <code>(:sup ...)</code> component. For an avyaya first member (as in an avyayībhāva),
 use <code>(:sup (:avyaya TEXT))</code>. The type is a Rust variant name, matched case-insensitively.
@@ -716,9 +720,16 @@ use <code>(:sup (:avyaya TEXT))</code>. The type is a Rust variant name, matched
 </tbody>
 </table>
 <h2 id="stri-feminine-stems"><code>strI</code>: feminine stems<a class="headerlink" href="#stri-feminine-stems" title="Permanent link">¶</a></h2>
-<pre><code class="language-text">(strI PRATIPADIKA)
+<pre><code class="language-text">(strI PRATIPADIKA STRI_OPTION*)
+
+STRI_OPTION := (arTa STRI_ARTHA)   ; e.g. (arTa vayasi-praTame)
 </code></pre>
 <p>Derives the feminine stem (the strī-pratyaya step). (Tests: <code>kashika_4_1.rs</code>.)</p>
+<p><code>(arTa vayasi-praTame)</code> (<code>StriArtha::VayasiPrathame</code>) selects 4.1.20 <em>vayasi prathame</em>, which adds
+<em>NIp</em> to an a-ending stem that denotes the first stage of life, as in <em>kumārī</em> and <em>kiśorī</em>. Without
+an artha, the words <code>kumAra</code> and <code>kizora</code> give both the <em>NIp</em> and the <em>wAp</em> form; every other
+a-ending stem gives only the <em>wAp</em> form. <code>artha</code> is an alias of <code>arTa</code>, and the Rust name
+<code>VayasiPrathame</code> is accepted as an alias of <code>vayasi-praTame</code>.</p>
 <table>
 <thead>
 <tr>
@@ -734,6 +745,14 @@ use <code>(:sup (:avyaya TEXT))</code>. The type is a Rust variant name, matched
 <tr>
 <td><a href="index.html?tab=advanced&amp;lisp=%28strI%20%28%3AprAtipadika%20bahu%29%29"><code>(strI (:prAtipadika bahu))</code></a></td>
 <td><code>bahvI</code>, <code>bahu</code></td>
+</tr>
+<tr>
+<td><a href="index.html?tab=advanced&amp;lisp=%28strI%20%28%3AprAtipadika%20kumAra%29%20%28arTa%20vayasi-praTame%29%29"><code>(strI (:prAtipadika kumAra) (arTa vayasi-praTame))</code></a></td>
+<td><code>kumArI</code></td>
+</tr>
+<tr>
+<td><a href="index.html?tab=advanced&amp;lisp=%28strI%20%28%3AprAtipadika%20kumAra%29%29"><code>(strI (:prAtipadika kumAra))</code></a></td>
+<td><code>kumArA</code>, <code>kumArI</code></td>
 </tr>
 </tbody>
 </table>
@@ -783,7 +802,7 @@ them and every result is printed:</p>
 </tr>
 </tbody>
 </table>
-<p><code>(:samAsa SAMASA_TYPE SUP SUP+ [(stri true)])</code> is a samāsa used as a pratipādika, with the same
+<p><code>(:samAsa SAMASA_TYPE SUP SUP+ [(strI true)])</code> is a samāsa used as a pratipādika, with the same
 arguments as <code>samAsa</code>. Like <code>:kfdanta</code> and <code>:tadDitAnta</code>, it is a base that another derivation
 completes, so tripadi runs once, on the final word, rather than on the samāsa alone. The history
 shows the samāsa's own derivation first, then a <code>base derived</code> line, then the derivation of the
@@ -810,10 +829,11 @@ final word:</p>
 </tr>
 </tbody>
 </table>
-<p><code>(:strI PRATIPADIKA)</code> is the feminine stem derived by <code>strI</code>, usable where a pratipādika is
-expected (<code>PRATIPADIKA := ... | (:strI PRATIPADIKA)</code>). The library has no stryanta pratipādika, so
-the example derives the feminine form and passes its text as a stem that already ends in a
-nyāp-pratyaya. Each distinct feminine form becomes one base:</p>
+<p><code>(:strI PRATIPADIKA STRI_OPTION*)</code> is the feminine stem derived by <code>strI</code>, usable where a
+pratipādika is expected (<code>PRATIPADIKA := ... | (:strI PRATIPADIKA STRI_OPTION*)</code>). It is a
+<em>stryanta</em> pratipādika (<code>Pratipadika::Stryanta</code>): the derivation of the base and of its
+strī-pratyaya is carried into the samasa or subanta, so later rules can see it (for example, 5.4.153
+and 5.4.156 in a bahuvrīhi). Each distinct base becomes one base:</p>
 <table>
 <thead>
 <tr>
@@ -825,6 +845,10 @@ nyāp-pratyaya. Each distinct feminine form becomes one base:</p>
 <tr>
 <td><a href="index.html?tab=advanced&amp;lisp=%28sup%20%28%3AstrI%20%28%3AprAtipadika%20nara%29%29%20strI%20tftIyA%20eka%29"><code>(sup (:strI (:prAtipadika nara)) strI tftIyA eka)</code></a></td>
 <td><code>narayA</code></td>
+</tr>
+<tr>
+<td><a href="index.html?tab=advanced&amp;lisp=%28sup%20%28%3AstrI%20%28%3AprAtipadika%20kumAra%29%20%28arTa%20vayasi-praTame%29%29%20strI%20tftIyA%20eka%29"><code>(sup (:strI (:prAtipadika kumAra) (arTa vayasi-praTame)) strI tftIyA eka)</code></a></td>
+<td><code>kumAryA</code></td>
 </tr>
 <tr>
 <td><a href="index.html?tab=advanced&amp;lisp=%28sup%20%28%3AstrI%20%28%3AprAtipadika%20deva%29%29%20strI%20saptamI%20eka%29"><code>(sup (:strI (:prAtipadika deva)) strI saptamI eka)</code></a></td>
@@ -935,7 +959,7 @@ line, then the derivation built on it:</p>
 <li><code>kft</code> and <code>tadDita</code> take no <code>sanAdi</code> or <code>upasarga</code> option. Put them on the <code>(:DAtu ...)</code> inside.</li>
 <li><code>sup</code> needs a linga unless the base is an avyaya. In <code>samAsa</code> and nested <code>(:sup ...)</code>, the
   vibhakti and vacana are required too.</li>
-<li>A <code>samAsa</code> needs at least two padas. <code>(stri true)</code> marks the samasa as feminine.</li>
+<li>A <code>samAsa</code> needs at least two padas. <code>(strI true)</code> marks the samasa as feminine.</li>
 <li><code>(:DAtu ...)</code> always needs a gana. <code>(antargana ...)</code> is only for <code>:DAtu</code>.</li>
 </ul>
 <h2 id="compact-form">Compact form<a class="headerlink" href="#compact-form" title="Permanent link">¶</a></h2>

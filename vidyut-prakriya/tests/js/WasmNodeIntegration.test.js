@@ -180,6 +180,13 @@ describe("Lisp expressions", () => {
     expect(d.bases[0].history.some((x) => x.rule.code === "3.2.102")).toBe(true);
   });
 
+  it("derives a strI with the vayasi-praTame artha", () => {
+    const forms = (t) => section(vidyut.evaluateLisp(t)).derivations.map((d) => d.text).sort();
+    expect(forms("(strI (:prAtipadika kumAra) (arTa vayasi-praTame))")).toEqual(["kumArI"]);
+    expect(forms("(strI (:prAtipadika kumAra))")).toEqual(["kumArA", "kumArI"]);
+    expect(vidyut.lispCompletions().striArthas).toContain("vayasi-praTame");
+  });
+
   it("splits a tinanta by pada", () => {
     const r = vidyut.evaluateLisp("(tiN (:DAtu (ci\\Y svAdi)) (la~w kartari))");
     const sections = r.blocks[0].sections;

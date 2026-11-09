@@ -66,6 +66,18 @@ impl From<Samasa> for SafePratipadika {
     }
 }
 
+impl From<Stryanta> for SafePratipadika {
+    fn from(val: Stryanta) -> Self {
+        Self(val.into())
+    }
+}
+
+impl From<&Stryanta> for SafePratipadika {
+    fn from(val: &Stryanta) -> Self {
+        Self(val.into())
+    }
+}
+
 impl From<&Samasa> for SafePratipadika {
     fn from(val: &Samasa) -> Self {
         Self(val.into())
@@ -814,6 +826,11 @@ pub fn create_taddhitanta(
     taddhita: Taddhita,
 ) -> Taddhitanta {
     taddhitanta(base, taddhita).with_require(text)
+}
+
+/// Creates a stryanta (a pratipadika plus a strI-pratyaya) whose final text must be `text`.
+pub fn create_stryanta(text: &str, base: impl Into<SafePratipadika>) -> Stryanta {
+    Stryanta::new(base.into().0).with_require(text)
 }
 
 /// Creates a krdanta as a pratipadika.

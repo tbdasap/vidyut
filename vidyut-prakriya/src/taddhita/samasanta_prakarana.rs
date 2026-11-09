@@ -5,9 +5,10 @@ Implements the taddhita rules in the "samAsAntAH" section of pada 5.4.
 */
 use crate::args::Taddhita;
 use crate::args::Taddhita::*;
-use crate::core::PrakriyaTag as PT;
 use crate::core::Rule::Varttika;
 use crate::core::{Prakriya, Rule};
+use crate::core::{PrakriyaTag as PT, PrakriyaTag};
+use crate::core::Tag::Nadi;
 use crate::ganapatha as gana;
 use crate::it_samjna;
 use crate::sounds::{s, Set};
@@ -174,6 +175,26 @@ pub fn run(p: &mut Prakriya) -> Option<()> {
         }) {
             // vyUQoraska, ...
             add("5.4.151", p, kap);
+        } else if p.has_tag(PrakriyaTag::Stri)
+            && p.nyapu_pratipadika(i_uttara)
+                .is_some_and(|base| base.text().ends_with("in"))
+        {
+            // Note: This bahuvrihi samasa has a Stri prakriya because the anya pada is Strilinga
+            add("5.4.152", p, kap);
+        } else if p.nyapu_pratipadika(i_uttara).is_some_and(|base| {
+            base.has_tag(Nadi) && base.slice().iter().any(|t| t.is(Iyasun))
+        }) {
+            // A base that has `Iyasun` (SreyasI, ...) is an exception: it does not get kap.
+            // Log the rule in the prakriya though
+            p.step("5.4.156");
+        } else if p.nyapu_pratipadika(i_uttara).is_some_and(|base| {
+            base.has_tag(Nadi) || base.text().ends_with("f")
+        }) {
+            // Note: The anuvritti is intention-only i.e. a Stri Prakriya is not intended.
+            // Here uttarapada is नदी-संज्ञक or word ending in ऋ
+            add("5.4.153", p, kap);
+        } else {
+            // optional_add("5.4.154", p, kap);
         }
     }
 

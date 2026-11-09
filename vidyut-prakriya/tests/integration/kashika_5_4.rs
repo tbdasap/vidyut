@@ -3,6 +3,7 @@ use test_utils::*;
 use vidyut_prakriya::args::BaseKrt as Krt;
 use vidyut_prakriya::args::Gana::*;
 use vidyut_prakriya::args::Taddhita as T;
+use vidyut_prakriya::args::Taddhita::ini;
 use vidyut_prakriya::args::TaddhitaArtha::*;
 use vidyut_prakriya::args::Unadi;
 
@@ -384,4 +385,23 @@ fn sutra_5_4_151() {
     assert_has_samasas(&bahuvrihi("bahu", "lakzmI", true), &["bahulakzmIka"]);
     assert_has_samasas(&bahuvrihi("priya", "anaquh", true), &["priyAnaqutka"]);
     assert_has_samasas(&bahuvrihi("eka", "pums", true), &["ekapuMska", "ekapu~ska"]);
+}
+
+#[test]
+fn sutra_5_4_152() {
+    let dandin = create_taddhitanta("daRqin", "daRqa", ini);
+    let x = bahuvrihi("bahu", dandin, false).with_stri(true);
+    assert_has_samasas(&x, &["bahudaRqikA"]);
+}
+
+#[test]
+fn sutra_5_4_153() {
+    use vidyut_prakriya::args::StriArtha;
+    let kumari = create_stryanta("kumArI", "kumAra").with_artha(StriArtha::VayasiPrathame);
+    let bahukumarika = bahuvrihi("bahu", &kumari, false);
+    assert_has_samasas(&bahukumarika, &["bahukumArIka"]);
+    let kartf = create_krdanta("kartf", &[], &d("qukf\\Y", Tanadi), Krt::tfc);
+    let bahukartruka = bahuvrihi("bahu", &kartf, false);
+    assert_has_samasas(&bahukartruka, &["bahukartfka"]);
+
 }

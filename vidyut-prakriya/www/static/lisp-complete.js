@@ -28,6 +28,7 @@ const DHATU_HEADS = [':DAtu', ':nAmaDAtu'];
 const PRATI_HEADS = [':prAtipadika', ':avyaya', ':nyAp', ':kfdanta', ':tadDitAnta', ':samAsa', ':strI'];
 const KRT_OPTIONS = ['arTa', 'lakAra', 'prayoga', 'upapada'];
 const TADDHITA_OPTIONS = ['arTa'];
+const STRI_OPTIONS = ['arTa'];
 const DHATU_OPTIONS = ['sanAdi', 'upasarga', 'antargana'];
 const NAMA_OPTIONS = ['sanAdi', 'upasarga'];
 
@@ -155,9 +156,11 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
                 break;
             case 'sup':
             case ':sup':
+                heads = pi === 1 ? PRATI_HEADS : null;
+                break;
             case 'strI':
             case ':strI':
-                heads = pi === 1 ? PRATI_HEADS : null;
+                heads = pi === 1 ? PRATI_HEADS : pi >= 2 ? STRI_OPTIONS : null;
                 break;
             case 'samAsa':
             case ':samAsa':
@@ -205,9 +208,11 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
             if (parentHead === 'samAsa' || parentHead === ':samAsa') {
                 return { kind: 'words', words: ['true', 'false'] };
             }
-            return i === 1 ? { kind: 'prati-expr', heads: PRATI_HEADS } : { kind: 'none' };
+            if (i === 1) return { kind: 'prati-expr', heads: PRATI_HEADS };
+            return { kind: 'heads', heads: STRI_OPTIONS, atHead: false };
         case ':strI':
-            return i === 1 ? { kind: 'prati-expr', heads: PRATI_HEADS } : { kind: 'none' };
+            if (i === 1) return { kind: 'prati-expr', heads: PRATI_HEADS };
+            return { kind: 'heads', heads: STRI_OPTIONS, atHead: false };
         case 'samAsa':
         case ':samAsa':
             if (i === 1) return { kind: 'enum', key: 'samasaTypes' };
@@ -237,6 +242,9 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
             }
             if (parentHead === 'tadDita' || parentHead === ':tadDitAnta') {
                 return { kind: 'enum', key: 'taddhitaArthas' };
+            }
+            if (parentHead === 'strI' || parentHead === ':strI') {
+                return { kind: 'enum', key: 'striArthas' };
             }
             return { kind: 'none' };
         default:

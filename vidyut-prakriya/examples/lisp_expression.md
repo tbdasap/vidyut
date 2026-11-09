@@ -120,7 +120,7 @@ let result = lisp.evaluate_str("(sup (:prAtipadika rAma) puM tftIyA eka)")?;
 (sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA])
 (sup PRATIPADIKA)                        ; PRATIPADIKA is an avyaya
 (samAsa SAMASA_TYPE SUP SUP+ [(strI true)])
-(strI PRATIPADIKA)
+(strI PRATIPADIKA STRI_OPTION*)
 ```
 
 Building blocks:
@@ -139,6 +139,7 @@ PRATIPADIKA := (:prAtipadika TEXT)
              | (:kfdanta DHATU KRT KRT_OPTION*)
              | (:tadDitAnta PRATIPADIKA TADDHITA TADDHITA_OPTION*)
              | (:samAsa SAMASA_TYPE SUP SUP+ [(strI true)])       ; a samasa as a base
+             | (:strI PRATIPADIKA STRI_OPTION*)                   ; a stem with a strI-pratyaya
 
 KRT_OPTION      := (arTa KRT_ARTHA)    ; e.g. (arTa kartA)
                  | (lakAra LAKARA)      ; Satf and SAnac only
@@ -146,6 +147,7 @@ KRT_OPTION      := (arTa KRT_ARTHA)    ; e.g. (arTa kartA)
                  | (upapada TEXT)       ; a basic pratipadika used as puM prathama ekavacana
                  | (upapada SUP)        ; a full (:sup ...) component
 TADDHITA_OPTION := (arTa TADDHITA_ARTHA)   ; e.g. (arTa tasya-apatyam)
+STRI_OPTION     := (arTa STRI_ARTHA)       ; e.g. (arTa vayasi-praTame)
 
 SUP         := (:sup PRATIPADIKA LINGA VIBHAKTI VACANA)   ; every slot is required
              | (:sup PRATIPADIKA)                         ; PRATIPADIKA is an avyaya
@@ -179,8 +181,8 @@ aupadeśika form of a dhātu or the spelling of a pratyaya.
   same list and inserts a whole `(:DAtu (aSa~ kryAdi))`.
 - **The grammar.** Each position offers only what the grammar accepts there: the heads of a list
   (after `(:nAmaDAtu `, only the pratipādika heads), krt and taddhita pratyayas, linga, vibhakti,
-  vacana, lakāra and prayoga, sanādis, ganas, upasargas and the `(arTa ...)` values of the krt or
-  taddhita that was chosen.
+  vacana, lakāra and prayoga, sanādis, ganas, upasargas and the `(arTa ...)` values of the krt, taddhita or `strI`
+  that was chosen.
 - **Free text.** The text of `(:prAtipadika TEXT)`, `(:avyaya TEXT)` and `(upapada TEXT)`, and a
   stem written straight after `:nAmaDAtu`, have no list to pick from.
 
@@ -481,15 +483,25 @@ use `(:sup (:avyaya TEXT))`. The type is a Rust variant name, matched case-insen
 ## `strI`: feminine stems
 
 ```text
-(strI PRATIPADIKA)
+(strI PRATIPADIKA STRI_OPTION*)
+
+STRI_OPTION := (arTa STRI_ARTHA)   ; e.g. (arTa vayasi-praTame)
 ```
 
 Derives the feminine stem (the strī-pratyaya step). (Tests: `kashika_4_1.rs`.)
+
+`(arTa vayasi-praTame)` (`StriArtha::VayasiPrathame`) selects 4.1.20 *vayasi prathame*, which adds
+*NIp* to an a-ending stem that denotes the first stage of life, as in *kumārī* and *kiśorī*. Without
+an artha, the words `kumAra` and `kizora` give both the *NIp* and the *wAp* form; every other
+a-ending stem gives only the *wAp* form. `artha` is an alias of `arTa`, and the Rust name
+`VayasiPrathame` is accepted as an alias of `vayasi-praTame`.
 
 | Expression | Forms |
 |---|---|
 | [`(strI (:prAtipadika nara))`](index.html?tab=advanced&lisp=%28strI%20%28%3AprAtipadika%20nara%29%29) | `narA` |
 | [`(strI (:prAtipadika bahu))`](index.html?tab=advanced&lisp=%28strI%20%28%3AprAtipadika%20bahu%29%29) | `bahvI`, `bahu` |
+| [`(strI (:prAtipadika kumAra) (arTa vayasi-praTame))`](index.html?tab=advanced&lisp=%28strI%20%28%3AprAtipadika%20kumAra%29%20%28arTa%20vayasi-praTame%29%29) | `kumArI` |
+| [`(strI (:prAtipadika kumAra))`](index.html?tab=advanced&lisp=%28strI%20%28%3AprAtipadika%20kumAra%29%29) | `kumArA`, `kumArI` |
 
 ## Chaining
 
@@ -523,14 +535,16 @@ final word:
 | [`(sup (:samAsa tatpuruza (:sup (:prAtipadika yogin) puM zazWI eka) (:sup (:prAtipadika ISvara) puM praTamA eka)) puM praTamA eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3AsamAsa%20tatpuruza%20%28%3Asup%20%28%3AprAtipadika%20yogin%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20ISvara%29%20puM%20praTamA%20eka%29%29%20puM%20praTamA%20eka%29) | `yogISvaraH` |
 | [`(samAsa tatpuruza (:sup (:samAsa tatpuruza (:sup (:prAtipadika rAjan) puM zazWI eka) (:sup (:prAtipadika puruza) puM praTamA eka)) puM zazWI eka) (:sup (:prAtipadika putra) puM praTamA eka))`](index.html?tab=advanced&lisp=%28samAsa%20tatpuruza%20%28%3Asup%20%28%3AsamAsa%20tatpuruza%20%28%3Asup%20%28%3AprAtipadika%20rAjan%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20puruza%29%20puM%20praTamA%20eka%29%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20putra%29%20puM%20praTamA%20eka%29%29) | `rAjapuruzaputra` |
 
-`(:strI PRATIPADIKA)` is the feminine stem derived by `strI`, usable where a pratipādika is
-expected (`PRATIPADIKA := ... | (:strI PRATIPADIKA)`). The library has no stryanta pratipādika, so
-the example derives the feminine form and passes its text as a stem that already ends in a
-nyāp-pratyaya. Each distinct feminine form becomes one base:
+`(:strI PRATIPADIKA STRI_OPTION*)` is the feminine stem derived by `strI`, usable where a
+pratipādika is expected (`PRATIPADIKA := ... | (:strI PRATIPADIKA STRI_OPTION*)`). It is a
+*stryanta* pratipādika (`Pratipadika::Stryanta`): the derivation of the base and of its
+strī-pratyaya is carried into the samasa or subanta, so later rules can see it (for example, 5.4.153
+and 5.4.156 in a bahuvrīhi). Each distinct base becomes one base:
 
 | Expression | Forms |
 |---|---|
 | [`(sup (:strI (:prAtipadika nara)) strI tftIyA eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3AstrI%20%28%3AprAtipadika%20nara%29%29%20strI%20tftIyA%20eka%29) | `narayA` |
+| [`(sup (:strI (:prAtipadika kumAra) (arTa vayasi-praTame)) strI tftIyA eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3AstrI%20%28%3AprAtipadika%20kumAra%29%20%28arTa%20vayasi-praTame%29%29%20strI%20tftIyA%20eka%29) | `kumAryA` |
 | [`(sup (:strI (:prAtipadika deva)) strI saptamI eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3AstrI%20%28%3AprAtipadika%20deva%29%29%20strI%20saptamI%20eka%29) | `devAyAm` |
 | [`(sup (:strI (:kfdanta (:DAtu (BU BvAdi)) tavya)) strI zazWI eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3AstrI%20%28%3Akfdanta%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20tavya%29%29%20strI%20zazWI%20eka%29) | `BavitavyAyAH` |
 | [`(samAsa karmaDAraya (:sup (:prAtipadika mahat) strI praTamA eka) (:sup (:strI (:prAtipadika nara)) strI praTamA eka))`](index.html?tab=advanced&lisp=%28samAsa%20karmaDAraya%20%28%3Asup%20%28%3AprAtipadika%20mahat%29%20strI%20praTamA%20eka%29%20%28%3Asup%20%28%3AstrI%20%28%3AprAtipadika%20nara%29%29%20strI%20praTamA%20eka%29%29) | `mahAnarA` |

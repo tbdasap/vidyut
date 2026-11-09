@@ -237,6 +237,7 @@ pub struct WebCompletions {
     samasa_types: Vec<String>,
     krt_arthas: Vec<String>,
     taddhita_arthas: Vec<String>,
+    stri_arthas: Vec<String>,
 }
 
 /// The result of evaluating a Lisp expression.
@@ -662,6 +663,7 @@ impl Vidyut {
             samasa_types: c.samasa_types,
             krt_arthas: c.krt_arthas,
             taddhita_arthas: c.taddhita_arthas,
+            stri_arthas: c.stri_arthas,
         };
         serde_wasm_bindgen::to_value(&web).expect("wasm")
     }

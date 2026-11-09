@@ -375,6 +375,15 @@ fn parse_taddhita_artha(name: &str, value: &str) -> Result<TaddhitaArtha, String
     }
 }
 
+/// Parses a `StriArtha` from its SLP1 label (`vayasi-praTame`) or its Rust variant name
+/// (`VayasiPrathame`).
+fn parse_stri_artha(name: &str, value: &str) -> Result<StriArtha, String> {
+    match stri_artha_from_label(value) {
+        Some(artha) => Ok(artha),
+        None => parse_artha(name, value),
+    }
+}
+
 /// Parses an `Artha` enum from its Rust variant name (e.g. `TasyaApatyam`), through serde.
 fn parse_artha<'a, T: serde::Deserialize<'a>>(name: &str, value: &'a str) -> Result<T, String> {
     use serde::de::IntoDeserializer;
@@ -431,6 +440,8 @@ pub struct Completions {
     pub krt_arthas: Vec<String>,
     /// Values of `(arTa ...)` on a taddhitānta.
     pub taddhita_arthas: Vec<String>,
+    /// Values of `(arTa ...)` on a strī-pratyaya (`strI`).
+    pub stri_arthas: Vec<String>,
 }
 
 /// Returns the values that the expression grammar accepts in its enum-valued slots.
@@ -469,6 +480,10 @@ pub fn completions() -> Completions {
         taddhita_arthas: labels(TaddhitaArtha::iter(), |x| {
             taddhita_artha_label(*x).to_string()
         }),
+        stri_arthas: STRI_ARTHA_LABELS
+            .iter()
+            .map(|(_, l)| l.to_string())
+            .collect(),
     }
 }
 
@@ -1252,42 +1267,12 @@ impl<'a> LispEvaluator<'a> {
                 .map(|s| Pratipadika::Samasa(Box::new(s)))
                 .collect()),
             ":strI" => match items {
-                [_, base] => {
-                    // The library has no pratipadika for a stryanta, so we derive each feminine form
-                    // and use its text as a stem that is marked as already ending in a nyAp-pratyaya.
-                    let v = self.v;
-                    let mut forms: Vec<String> = Vec::new();
-                    let mut stems: Vec<Pratipadika> = Vec::new();
-                    for base in self.eval_pratipadika(base)? {
-                        // A krdanta that gets no strI-pratyaya (e.g. `uKAsras`) is already a
-                        // feminine stem. Keep it as a krdanta: its dhatu is still needed by later
-                        // rules, such as 8.2.72 in `uKAsrat`.
-                        let own_texts: Vec<String> = match &base {
-                            Pratipadika::Krdanta(k) => {
-                                v.derive_krdantas(k).iter().map(|p| p.text()).collect()
-                            }
-                            _ => Vec::new(),
-                        };
-                        let mut keeps_base = false;
-                        for p in v.derive_stryantas(&base) {
-                            let text = p.text();
-                            if own_texts.contains(&text) {
-                                keeps_base = true;
-                            } else if !forms.contains(&text) {
-                                forms.push(text.clone());
-                                // Keep the whole derivation (the base's and the stri-pratyaya's)
-                                // so that it is shown as this stem's base.
-                                self.bases.borrow_mut().push((text.clone(), p));
-                                stems.push(Pratipadika::nyap(slp1(&text)?));
-                            }
-                        }
-                        if keeps_base {
-                            stems.push(base);
-                        }
-                    }
-                    Ok(stems)
-                }
-                _ => Err("expected `(:strI PRATIPADIKA)`".to_string()),
+                [_, base, options @ ..] => Ok(self
+                    .stryantas(base, options)?
+                    .into_iter()
+                    .map(Pratipadika::from)
+                    .collect()),
+                _ => Err("expected `(:strI PRATIPADIKA STRI_OPTION*)`".to_string()),
             },
             other => Err(format!(
                 "unknown pratipadika type: `{}` (expected `:prAtipadika`, `:avyaya`, `:nyAp`, \
@@ -1519,13 +1504,38 @@ impl<'a> LispEvaluator<'a> {
             .collect()
     }
 
-    /// Evaluates `(strI PRATIPADIKA)`.
-    pub fn eval_stri(&self, sexp: &Sexp) -> Result<Vec<Pratipadika>, String> {
+    /// Evaluates `(strI PRATIPADIKA STRI_OPTION*)`.
+    pub fn eval_stri(&self, sexp: &Sexp) -> Result<Vec<Stryanta>, String> {
         let items = sexp.as_list()?;
         match items {
-            [head, pratipadika] if head.as_atom()? == "strI" => self.eval_pratipadika(pratipadika),
-            _ => Err("expected `(strI PRATIPADIKA)`".to_string()),
+            [head, pratipadika, options @ ..] if head.as_atom()? == "strI" => {
+                self.stryantas(pratipadika, options)
+            }
+            _ => Err("expected `(strI PRATIPADIKA STRI_OPTION*)`".to_string()),
         }
+    }
+
+    /// Builds one `Stryanta` per variant of `base`, with the given options (`(arTa STRI_ARTHA)`).
+    fn stryantas(&self, base: &Sexp, options: &[Sexp]) -> Result<Vec<Stryanta>, String> {
+        let mut artha = None;
+        for (name, values) in collect_options(options)? {
+            let v = single_value(name, &values)?;
+            match name {
+                "arTa" | "artha" => artha = Some(parse_stri_artha(name, v)?),
+                other => return Err(format!("unknown strI option: `{}`", other)),
+            }
+        }
+        Ok(self
+            .eval_pratipadika(base)?
+            .into_iter()
+            .map(|p| {
+                let s = Stryanta::new(p);
+                match artha {
+                    Some(a) => s.with_artha(a),
+                    None => s,
+                }
+            })
+            .collect())
     }
 
     /// Evaluates `(tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]))`.
@@ -3383,6 +3393,59 @@ mod tests {
     }
 
     #[test]
+    fn stri_takes_the_vayasi_prathame_artha() {
+        let forms = |input: &str| -> Vec<String> {
+            let r = lisp().evaluate_str(input).unwrap();
+            let mut ret = Vec::new();
+            for block in &r.blocks {
+                for section in &block.sections {
+                    if let SectionBody::Derivations(ds) = &section.body {
+                        ret.extend(ds.iter().map(|d| d.text.clone()));
+                    }
+                }
+            }
+            ret.sort();
+            ret
+        };
+        // 4.1.20 with the artha, 4.1.4 and 4.1.20 without it.
+        assert_eq!(
+            forms("(strI (:prAtipadika kumAra) (arTa vayasi-praTame))"),
+            vec!["kumArI"]
+        );
+        assert_eq!(
+            forms("(strI (:prAtipadika kumAra) (artha vayasi-praTame))"),
+            vec!["kumArI"]
+        );
+        assert_eq!(
+            forms("(strI (:prAtipadika kumAra))"),
+            vec!["kumArA", "kumArI"]
+        );
+        assert_eq!(forms("(strI (:prAtipadika rAma))"), vec!["rAmA"]);
+        // As a base.
+        assert_eq!(
+            forms("(sup (:strI (:prAtipadika kumAra) (arTa vayasi-praTame)) strI tftIyA eka)"),
+            vec!["kumAryA"]
+        );
+        // Rust names are accepted as aliases, and bad values and options are errors.
+        assert_eq!(
+            forms("(strI (:prAtipadika kumAra) (arTa VayasiPrathame))"),
+            vec!["kumArI"]
+        );
+        assert!(lisp()
+            .evaluate_str("(strI (:prAtipadika kumAra) (arTa bogus))")
+            .is_err());
+        assert!(lisp()
+            .evaluate_str("(strI (:prAtipadika kumAra) (bogus x))")
+            .is_err());
+        for (a, l) in STRI_ARTHA_LABELS {
+            assert_eq!(parse_stri_artha("arTa", l), Ok(*a));
+        }
+        assert!(completions()
+            .stri_arthas
+            .contains(&"vayasi-praTame".to_string()));
+    }
+
+    #[test]
     fn nyap_stems_get_the_nyap_rules() {
         let forms = |input: &str| -> Vec<String> {
             let r = lisp().evaluate_str(input).unwrap();
@@ -3610,7 +3673,7 @@ mod tests {
     #[test]
     fn a_stri_pratyaya_is_added_once_to_a_stri_base() {
         let r = lisp()
-            .evaluate_str("(sup (:strI (:kfdanta (:DAtu (pac BvAdi)) Satf)) strI praTamA eka)")
+            .evaluate_str("(sup (:strI (:kfdanta (:DAtu (qupa\\ca~^z BvAdi)) Satf)) strI praTamA eka)")
             .unwrap();
         let mut found = false;
         for block in &r.blocks {
@@ -3632,8 +3695,8 @@ mod tests {
         }
         assert!(found);
         assert_eq!(
-            derived_forms("(sup (:strI (:kfdanta (:DAtu (pac BvAdi)) Satf)) strI praTamA eka)"),
-            vec!["patI"]
+            derived_forms("(sup (:strI (:kfdanta (:DAtu (qupa\\ca~^z BvAdi)) Satf)) strI praTamA eka)"),
+            vec!["pacantI"]
         );
     }
 

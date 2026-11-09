@@ -15,6 +15,7 @@ Generally, these pratyayas are of two types:
 */
 
 use crate::args::Agama;
+use crate::args::{Artha, StriArtha};
 use crate::args::Aupadeshika as Au;
 use crate::args::BaseKrt as K;
 use crate::args::Stri;
@@ -244,6 +245,10 @@ pub(crate) fn try_ittva_before_aap(p: &mut Prakriya) -> Option<()> {
     Some(())
 }
 
+/// Words that denote the first stage of life. Without an explicit artha, these may take *NIp* by
+/// 4.1.20 (*vayasi prathame*).
+const VAYASI_PRATHAME: &[&str] = &["kumAra", "kizora"];
+
 fn run_stri_pratyaya(p: &mut Prakriya) -> Option<()> {
     use Stri::*;
 
@@ -255,6 +260,14 @@ fn run_stri_pratyaya(p: &mut Prakriya) -> Option<()> {
     let i_prati = sp.i_prati;
     let last = sp.last();
 
+    // The base already has a strI-pratyaya, e.g. because it is a stryanta that is used as a base.
+    if sp
+        .p
+        .has(i_prati + 1, |t| matches!(t.morph, crate::core::Morph::Stri(_)))
+    {
+        return None;
+    }
+
     // Not sure how to handle avyayas, but all of these seem out of scope.
     if last.is_avyaya() {
         return None;
@@ -265,6 +278,17 @@ fn run_stri_pratyaya(p: &mut Prakriya) -> Option<()> {
         return None;
     }
 
+    if last.has_antya('a') {
+        if sp.p.has_artha(Artha::Stri(StriArtha::VayasiPrathame)) {
+            // kumArI, kizorI, ...
+            sp.try_add("4.1.20", NIp);
+        } else if sp.p.artha().is_none() && last.has_text_in(VAYASI_PRATHAME) {
+            // kumArI/kumArA, kizorI/kizorA, ...
+            sp.optional_try_add("4.1.20", NIp);
+        }
+    }
+
+    let last = sp.last();
     if !last.has_tag(T::Upasarjana) {
         if (last.has_tag(T::wit) && last.has_antya('a') && !last.lakara.is_some())
             // The rule has "Qa" which indicates the class of Qa-pratyayas. For simplicity,

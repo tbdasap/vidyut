@@ -533,6 +533,36 @@ fn sutra_4_1_99() {
 }
 
 #[test]
+fn sutra_4_1_20() {
+    let v = vidyut_prakriya::Vyakarana::new();
+    let texts = |s: Stryanta| -> Vec<String> {
+        v.derive_pratipadikas(&Pratipadika::from(s))
+            .iter()
+            .map(|p| p.text())
+            .collect()
+    };
+    let stryanta = |base: &str| Stryanta::new(base.try_into().expect("ok"));
+
+    // With the artha "vayasi prathame", the strI-pratyaya is NIp.
+    let kumara = stryanta("kumAra").with_artha(StriArtha::VayasiPrathame);
+    assert_eq!(texts(kumara), vec!["kumArI"]);
+    let kizora = stryanta("kizora").with_artha(StriArtha::VayasiPrathame);
+    assert_eq!(texts(kizora), vec!["kizorI"]);
+
+    // Without an artha, both the NIp and the wAp forms are possible.
+    let mut all = texts(stryanta("kumAra"));
+    all.sort();
+    assert_eq!(all, vec!["kumArA", "kumArI"]);
+    // ... but only for words that denote the first stage of life.
+    assert_eq!(texts(stryanta("rAma")), vec!["rAmA"]);
+
+    // The derivation can be pinned and carried into a samasa.
+    let kumari = create_stryanta("kumArI", "kumAra").with_artha(StriArtha::VayasiPrathame);
+    let bahu_kumari = bahuvrihi("bahu", kumari, false);
+    assert_has_samasas(&bahu_kumari, &["bahukumArIka"]);
+}
+
+#[test]
 fn sutra_4_1_102() {
     assert_has_artha_taddhita("Saradvat", Gotra, T::Pak, &["SAradvatAyana"]);
     assert_has_artha_taddhita("Saradvat", Gotra, T::aY, &["SAradvata"]);

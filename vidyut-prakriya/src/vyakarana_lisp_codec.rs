@@ -519,6 +519,7 @@ mod tests {
             &c.samasa_types,
             &c.krt_arthas,
             &c.taddhita_arthas,
+            &c.stri_arthas,
         ] {
             for w in list {
                 assert!(

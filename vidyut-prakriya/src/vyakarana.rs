@@ -4,7 +4,7 @@
 //! how words are derived in the system.
 //!
 //! For more detailed control over in constructing `Vyakarana`, see `VyakaranaBuilder`.
-use crate::args::{Dhatu, Krdanta, Pada, Pratipadika, Samasa, Subanta, Taddhitanta, Tinanta};
+use crate::args::{Dhatu, Krdanta, Pada, Pratipadika, Samasa, Stryanta, Subanta, Taddhitanta, Tinanta};
 use crate::ashtadhyayi;
 use crate::core::prakriya_stack::PrakriyaStack;
 use crate::core::PrakriyaTag as PT;
@@ -429,6 +429,7 @@ impl Vyakarana {
             Pratipadika::Krdanta(k) => ashtadhyayi::derive_krdanta(p, k),
             Pratipadika::Taddhitanta(t) => ashtadhyayi::derive_taddhitanta(p, t),
             Pratipadika::Samasa(s) => ashtadhyayi::derive_samasa(p, s),
+            Pratipadika::Stryanta(b) => ashtadhyayi::derive_stryanta(p, b),
         });
         stack.prakriyas()
     }
@@ -447,9 +448,10 @@ impl Vyakarana {
     /// let prakriyas = v.derive_stryantas(&pratipadika);
     /// # Ok::<(), Error>(())
     /// ```
-    pub fn derive_stryantas(&self, pratipadika: &Pratipadika) -> Vec<Prakriya> {
+    pub fn derive_stryantas(&self, spec: impl Into<Stryanta>) -> Vec<Prakriya> {
         let mut stack = self.create_prakriya_stack();
-        stack.find_all(|p| ashtadhyayi::derive_stryanta(p, pratipadika));
+        let stryanta: Stryanta = spec.into();
+        stack.find_all(|p| ashtadhyayi::derive_stryanta(p, &stryanta));
         stack.prakriyas()
     }
 

@@ -340,6 +340,11 @@ const EXAMPLES: &[Example] = &[
         description: "A strI-pratyaya",
         expr: "(strI (:prAtipadika nara))",
     },
+    Example {
+        head: "strI",
+        description: "A strI-pratyaya with an artha (4.1.20)",
+        expr: "(strI (:prAtipadika kumAra) (arTa vayasi-praTame))",
+    },
 ];
 
 /// Grammar summary per head, shown by `help <head>`.
@@ -349,7 +354,7 @@ const GRAMMARS: &[(&str, &str)] = &[
     ("tadDita", "(tadDita PRATIPADIKA TADDHITA TADDHITA_OPTION*)"),
     ("sup", "(sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA])"),
     ("samAsa", "(samAsa SAMASA_TYPE SUP SUP+ [(strI true)])"),
-    ("strI", "(strI PRATIPADIKA)"),
+    ("strI", "(strI PRATIPADIKA STRI_OPTION*)"),
 ];
 
 const HEADS: &[&str] = &["tiN", "kft", "tadDita", "sup", "samAsa", "strI"];

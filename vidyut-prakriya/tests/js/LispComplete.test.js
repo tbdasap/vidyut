@@ -36,6 +36,7 @@ const completions = {
   samasaTypes: ["tatpuruza", "dvigu"],
   krtArthas: ["kartA", "BAva"],
   taddhitaArthas: ["tasya-apatyam", "gotram"],
+  striArthas: ["vayasi-praTame"],
 };
 const data = { dhatus, completions };
 
@@ -171,6 +172,9 @@ describe("grammar slots", () => {
     expect(labels(at("(tadDita (:prAtipadika upagu) "))).toEqual(["aR", "izWan", "tva"]);
     expect(labels(at("(kft (:DAtu (BU BvAdi)) kta (arTa "))).toEqual(["kartA", "BAva"]);
     expect(labels(at("(tadDita (:prAtipadika upagu) aR (arTa ta"))).toEqual(["tasya-apatyam"]);
+    expect(labels(at("(strI (:prAtipadika kumAra) (arTa "))).toEqual(["vayasi-praTame"]);
+    expect(labels(at("(sup (:strI (:prAtipadika kumAra) (arTa va"))).toEqual(["vayasi-praTame"]);
+    expect(labels(at("(strI (:prAtipadika kumAra) ("))).toEqual(["arTa"]);
   });
 
   it("walks through the slots of (sup ...)", () => {

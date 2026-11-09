@@ -29,7 +29,7 @@ use crate::args::{
     Artha, BasicPratipadika, Dhatu, Krdanta, Krt, Lakara, LetStem, Pada, Pratipadika, Prayoga,
     Samasa, Sanadi, Subanta, Sup, Taddhitanta, Tinanta, Upasarga,
 };
-use crate::args::{BaseKrt, Vacana};
+use crate::args::{BaseKrt, Stryanta, Vacana};
 use crate::atidesha;
 use crate::atmanepada;
 use crate::caching::{calculate_hash, Cache};
@@ -370,6 +370,11 @@ fn prepare_pratipadika_inner(p: &mut Prakriya, pratipadika: &Pratipadika) -> Res
                 "Taddhitanta",
             )?;
         }
+        Pratipadika::Stryanta(s) if s.require().is_some() => {
+            let mut stack = PrakriyaStack::new(p.log_steps(), false, false, false, vec![]);
+            stack.find_all(|mut p| prepare_stri(&mut p, s).map(|_| p));
+            use_pinned_base(p, stack, s.require().as_ref().map(|s| s.as_str()), "Stryanta")?;
+        }
         Pratipadika::Basic(basic) => pratipadika_karya::add_basic(p, basic),
         Pratipadika::Krdanta(krdanta) => derive_base_in_isolation(p, |sub| {
             prepare_krdanta(sub, krdanta)?;
@@ -410,6 +415,10 @@ fn prepare_pratipadika_inner(p: &mut Prakriya, pratipadika: &Pratipadika) -> Res
             })?;
             p.mark_base_end();
         }
+        Pratipadika::Stryanta(s) => {
+            derive_base_in_isolation(p, |sub| prepare_stri(sub, s))?;
+            p.mark_base_end();
+        }
     }
     if is_fragment {
         p.mark_fragment_break();
@@ -417,6 +426,49 @@ fn prepare_pratipadika_inner(p: &mut Prakriya, pratipadika: &Pratipadika) -> Res
 
     samjna::try_decide_pratipadika(p);
 
+    Ok(())
+}
+
+/// Derives `base` and adds a strI-pratyaya to it, so that the result can be used as a pratipadika
+/// (for example, as a member of a samasa).
+///
+/// Unlike `derive_stryanta`, this runs neither tripadi nor sandhi: the derivation that uses this
+/// base completes it.
+fn prepare_stri(p: &mut Prakriya, stryanta: &Stryanta) -> Result<()> {
+    use crate::core::Tag as T;
+
+    prepare_pratipadika(p, stryanta.pratipadika())?;
+    // Set `artha` *after* `prepare_pratipadika` to avoid clobbering the artha of the base.
+    if let Some(artha) = stryanta.artha() {
+        p.set_artha(Artha::Stri(artha));
+    }
+    p.add_tag(PT::Stri);
+    // `run_main_rules` skips the strI-pratyayas for a base, so add them here.
+    angasya::run_before_stritva(p);
+    linganushasanam::run(p);
+    stritva::run(p);
+    samjna::run(p);
+    run_base_rules(
+        p,
+        MainArgs {
+            is_base: true,
+            defer_sandhi: true,
+            ..MainArgs::default()
+        },
+    );
+
+    // 1.4.3 yU strI-Akhyau nadI. There is no sup yet, so `samjna` cannot assign this.
+    if let Some(i) = p.find_last_where(|t| t.is_pratipadika_or_nyapu()) {
+        let is_nadi = p
+            .nyapu_pratipadika(i)
+            .map_or(false, |v| {
+                let text = v.text();
+                (text.ends_with('I') || text.ends_with('U')) && !text.ends_with("strI")
+            });
+        if is_nadi {
+            p.add_tag_at("1.4.3", i, T::Nadi);
+        }
+    }
     Ok(())
 }
 
@@ -541,7 +593,9 @@ fn prepare_samasa(p: &mut Prakriya, args: &Samasa) -> Result<()> {
     });
 
     samjna::run(p);
-
+    if args.stri() {
+        p.add_tag(PT::Stri);
+    }
     let added = samasa::run(p, args);
     if !added {
         return Err(Error::Abort(p.rule_choices().to_vec()));
@@ -551,7 +605,6 @@ fn prepare_samasa(p: &mut Prakriya, args: &Samasa) -> Result<()> {
     taddhita::run_for_samasas(p);
 
     if args.stri() {
-        p.add_tag(PT::Stri);
         stritva::run(p);
         p.remove_tag(PT::Stri);
     }
@@ -1016,9 +1069,12 @@ pub fn derive_taddhitanta(mut prakriya: Prakriya, args: &Taddhitanta) -> Result<
     Ok(prakriya)
 }
 
-pub fn derive_stryanta(mut prakriya: Prakriya, pratipadika: &Pratipadika) -> Result<Prakriya> {
+pub fn derive_stryanta(mut prakriya: Prakriya, stryanta: &Stryanta) -> Result<Prakriya> {
     let p = &mut prakriya;
-    prepare_pratipadika(p, pratipadika)?;
+    prepare_pratipadika(p, stryanta.pratipadika())?;
+    if let Some(artha) = stryanta.artha() {
+        p.set_artha(Artha::Stri(artha));
+    }
 
     p.add_tag(PT::Stri);
 
