@@ -637,6 +637,7 @@ pub(crate) const KRTADI: GanapathaEntry = GanapathaEntry::basic(
 /// *śākapārthivādi-gaṇa* (13), first used in the following *sūtra*:
 ///
 /// > 2.1.60 *ktēna nañviśiṣṭēnānañ*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *SAkapArTivAdInAmupasaNKyAnam*
@@ -918,6 +919,7 @@ pub(crate) const KADARADI: GanapathaEntry = GanapathaEntry::basic(
 /// *nāvādi-gaṇa* (20), first used in the following *sūtra*:
 ///
 /// > 2.3.17 *manyakarmaṇyanādarē vibhāṣā'prāṇiṣu*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *nOkAkAnnaSukaSfgAlavarjezu*
@@ -944,6 +946,7 @@ pub(crate) const PRAKRTYADI: GanapathaEntry = GanapathaEntry::basic(
 /// *pratyādi-gaṇa* (22), first used in the following *sūtra*:
 ///
 /// > 2.3.43 *sādhunipuṇābhyāmarcāyāṁ saptamyapratēḥ*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *apratyAdiBiriti vaktavyam*
@@ -1691,6 +1694,7 @@ pub(crate) const PACADI: GanapathaEntry = GanapathaEntry::akrti(
 /// *mūlavibhujādi-gaṇa* (39), first used in the following *sūtra*:
 ///
 /// > 3.2.5 *tundaśōkayōḥ parimr̥jāpanudōḥ*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *kaprakaraRe mUlaviBujAdiBya upasaMKyAnam*
@@ -1713,6 +1717,7 @@ pub(crate) const MULAVIBHUJADI: GanapathaEntry = GanapathaEntry::akrti(
 /// *pārśvādi-gaṇa* (40), first used in the following *sūtra*:
 ///
 /// > 3.2.15 *adhikaraṇē śētēḥ*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *pArSvAdizUpasaNKyAnam*
@@ -1767,6 +1772,7 @@ pub(crate) const BHIDADI: GanapathaEntry = GanapathaEntry::basic(
 /// *saṁpadādi-gaṇa* (43), first used in the following *sūtra*:
 ///
 /// > 3.3.108 *rōgākhyāyāṁ ṇvul bahulam*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *saMpadAdiByaH kvip*
@@ -3167,6 +3173,7 @@ pub(crate) const PASHADI: GanapathaEntry = GanapathaEntry::basic(
 /// *khalādi-gaṇa* (75), first used in the following *sūtra*:
 ///
 /// > 4.2.51 *initrakaṭyacaśca*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *KalAdiBya inirvaktavyaH*
@@ -4388,6 +4395,7 @@ pub(crate) const DIGADI: GanapathaEntry = GanapathaEntry::basic(
 /// *parimukhādi-gaṇa* (114), first used in the following *sūtra*:
 ///
 /// > 4.3.59 *avyayībhāvācca*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *parimuKAdiByaSca*
@@ -4422,6 +4430,7 @@ pub(crate) const PARIMUKHADI: GanapathaEntry = GanapathaEntry::basic(
 /// *adhyātmādi-gaṇa* (115), first used in the following *sūtra*:
 ///
 /// > 4.3.60 *antaḥpūrvapadāṭṭhañ*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *aDyAtmAdiByaSca*
@@ -4742,6 +4751,7 @@ pub(crate) const HARITAKYADI: GanapathaEntry = GanapathaEntry::basic(
 /// *māśabdādi-gaṇa* (131), first used in the following *sūtra*:
 ///
 /// > 4.4.1 *prāgvahatēṣṭhak*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *mASabdAdiBya upasaMKyAnam*
@@ -4756,6 +4766,7 @@ pub(crate) const MASHABDADI: GanapathaEntry = GanapathaEntry::basic(
 /// *prabhr̥tādi-gaṇa* (132), first used in the following *sūtra*:
 ///
 /// > 4.4.1 *prāgvahatēṣṭhak*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *AhO praBUtAdiByaH*
@@ -4766,6 +4777,7 @@ pub(crate) const PRABHRTADI: GanapathaEntry =
 /// *susnātādi-gaṇa* (133), first used in the following *sūtra*:
 ///
 /// > 4.4.1 *prāgvahatēṣṭhak*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *pfcCatO susnAtAdiByaH*
@@ -4780,6 +4792,7 @@ pub(crate) const SUSNATADI: GanapathaEntry = GanapathaEntry::basic(
 /// *paradārādi-gaṇa* (134), first used in the following *sūtra*:
 ///
 /// > 4.4.1 *prāgvahatēṣṭhak*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *gacCatO paradArAdiByaH*
@@ -5168,6 +5181,7 @@ pub(crate) const DANDADI: GanapathaEntry = GanapathaEntry::basic(
 /// *mahānāmnyādi-gaṇa* (153), first used in the following *sūtra*:
 ///
 /// > 5.1.94 *tadasya brahmacaryam*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *mahAnAmnyAdiByaH zazWayanteBya upasaMKyAnam*
@@ -5182,6 +5196,7 @@ pub(crate) const MAHANAMNYADI: GanapathaEntry = GanapathaEntry::basic(
 /// *avāntaradīkṣādi-gaṇa* (154), first used in the following *sūtra*:
 ///
 /// > 5.1.94 *tadasya brahmacaryam*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *avAntaradIkzAdiByo qernirvaktavyaH*
@@ -5257,6 +5272,7 @@ pub(crate) const SAMTAPADI: GanapathaEntry = GanapathaEntry::basic(
 /// *upavastrādi-gaṇa* (158), first used in the following *sūtra*:
 ///
 /// > 5.1.105 *r̥tōraṇ*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *ftoraR prakaraRe upavastrAdiBya upasaMKyAnam*
@@ -5295,6 +5311,7 @@ pub(crate) const ANUPRAVACANADI: GanapathaEntry = GanapathaEntry::basic(
 /// *svargādi-gaṇa* (160), first used in the following *sūtra*:
 ///
 /// > 5.1.111 *anupravacanādibhyaśchaḥ*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *svargAdiByo yadvaktavyaH*
@@ -5309,6 +5326,7 @@ pub(crate) const SVARGADI: GanapathaEntry = GanapathaEntry::basic(
 /// *puṇyāhavācanādi-gaṇa* (161), first used in the following *sūtra*:
 ///
 /// > 5.1.111 *anupravacanādibhyaśchaḥ*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *puRyAhavAcanAdiByo lugvaktavyaH*
@@ -5411,6 +5429,7 @@ pub(crate) const BRAHMANADI: GanapathaEntry = GanapathaEntry::akrti(
 /// *caturvēdādi-gaṇa* (165), first used in the following *sūtra*:
 ///
 /// > 5.1.124 *guṇavacanabrāhmaṇādibhyaḥ karmaṇi ca*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *caturvedAdiBya uBayapadavfdDiSca*
@@ -5934,6 +5953,7 @@ pub(crate) const PICCHADI: GanapathaEntry = GanapathaEntry::basic(
 /// *jyōtsnādi-gaṇa* (182), first used in the following *sūtra*:
 ///
 /// > 5.2.103 *aṇ ca*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *jyotsnAdiBya upasaMKyAnam*
@@ -6034,6 +6054,7 @@ pub(crate) const BALADI_5: GanapathaEntry = GanapathaEntry::basic(
 /// *bhavadādi-gaṇa* (189), first used in the following *sūtra*:
 ///
 /// > 5.3.14 *itarābhyō'pi dr̥śyantē*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *dfSigrahaRAdBavadAdiyoga eva*
@@ -6331,6 +6352,7 @@ pub(crate) const PRAJNADI: GanapathaEntry = GanapathaEntry::basic(
 /// *ādyādi-gaṇa* (201), first used in the following *sūtra*:
 ///
 /// > 5.4.44 *pratiyōgē pañcamyāstasiḥ*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *AdyAdiBya upasaMKyAnam*
@@ -6481,6 +6503,7 @@ pub(crate) const URAHPRABHRTAYAH: GanapathaEntry = GanapathaEntry::basic(
 /// *śakandhvādi-gaṇa* (207), first used in the following *sūtra*:
 ///
 /// > 6.1.94 *ēṅi pararūpam*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *SakanDvAdizu pararUpaM vAcyam*
@@ -6924,6 +6947,7 @@ pub(crate) const GAURADI_6: GanapathaEntry = GanapathaEntry::basic(
 /// *tricakrād-gaṇa* (232), first used in the following *sūtra*:
 ///
 /// > 6.2.129 *kūlasūdasthalakarṣāḥ saṁjñāyām*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *tricakrAdInAM CandasyupasaMKyAnam*
@@ -6964,6 +6988,7 @@ pub(crate) const TASILADI: GanapathaEntry = GanapathaEntry::basic(
 /// *kukkuṭyādi-gaṇa* (235), first used in the following *sūtra*:
 ///
 /// > 6.3.42 *puṁvat karmadhārayajātīyadēśīyēṣu*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *kukkuwyAdInAmaRqAdizu*
@@ -7059,6 +7084,7 @@ pub(crate) const SHARADI_6: GanapathaEntry = GanapathaEntry::basic(
 /// *pīlvādi-gaṇa* (241), first used in the following *sūtra*:
 ///
 /// > 6.3.121 *ikaḥ vahē'pīlōḥ*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *apIlvAdInAmiti vaktavyam*
@@ -7165,6 +7191,7 @@ pub(crate) const ANUSHATIKADI: GanapathaEntry = GanapathaEntry::akrti(
 /// *kṣipakādi-gaṇa* (247), first used in the following *sūtra*:
 ///
 /// > 7.3.45 *na yāsayōḥ*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *kzipakAdInAM copasaMKyAnam*
@@ -7220,6 +7247,7 @@ pub(crate) const NYANKVADI: GanapathaEntry = GanapathaEntry::basic(
 /// *kaṇādi-gaṇa* (249), first used in the following *sūtra*:
 ///
 /// > 7.4.3 *bhrājabhāsabhāṣadīpajīvamīlapīḍāmanyatarasyām*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *kARAdInAM ceti vaktavyam*
@@ -7305,6 +7333,7 @@ pub(crate) const YAVADI_8: GanapathaEntry = GanapathaEntry::akrti(
 /// *kapilakādi-gaṇa* (253), first used in the following *sūtra*:
 ///
 /// > 8.2.18 *kr̥pō rō laḥ*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *kapilakAdInAM saMjYACandasorveti vAcyam*
@@ -7329,6 +7358,7 @@ pub(crate) const KAPILAKADI: GanapathaEntry = GanapathaEntry::akrti(
 /// *aharādi-gaṇa* (254), first used in the following *sūtra*:
 ///
 /// > 8.2.70 *amnarūdharavarityubhayathā chandasi*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *aharAdInAM patyAdizu vA rePaH*
@@ -7339,6 +7369,7 @@ pub(crate) const AHARADI: GanapathaEntry =
 /// *patyādi-gaṇa* (255), first used in the following *sūtra*:
 ///
 /// > 8.2.70 *amnarūdharavarityubhayathā chandasi*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *aharAdInAM patyAdizu vA rePaH*
@@ -7443,6 +7474,7 @@ pub(crate) const SAVANADI: GanapathaEntry = GanapathaEntry::basic(
 /// *irikādi-gaṇa* (259), first used in the following *sūtra*:
 ///
 /// > 8.4.6 *vibhāṣauṣadhivanaspatibhyaḥ*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *irikAdiByaH pratizeGo vaktavyaH*
@@ -7453,6 +7485,7 @@ pub(crate) const IRIKADI: GanapathaEntry =
 /// *girinadyādi-gaṇa* (260), first used in the following *sūtra*:
 ///
 /// > 8.4.10 *vā bhāvakaraṇayōḥ*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *vAprakaraRegirinadyAdInAM copasaMKyAnam*
@@ -7477,6 +7510,7 @@ pub(crate) const GIRINADYADI: GanapathaEntry = GanapathaEntry::akrti(
 /// *yuvādi-gaṇa* (261), first used in the following *sūtra*:
 ///
 /// > 8.4.11 *prātipadikāntanumvibhaktiṣu ca*
+///
 /// The *sūtra* has the following *vārttika*:
 ///
 /// > *yuvAderna*

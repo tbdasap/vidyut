@@ -878,14 +878,14 @@ pub fn run_for_ni_at_index(p: &mut Prakriya, i_ni: usize) -> Option<()> {
         } else if let Some(_last) = dhatu.last_vowel() {
             // Gawayati, ...
             p.run_at("6.4.92", i_dhatu, |t| {
-                t.mutate_last_vowel(|c| al::to_hrasva(c).unwrap())
+                t.mutate_last_vowel(|c| al::to_hrasva(c).unwrap_or(c))
             });
 
             // Must use shortened vowel, as opposed to keeping the original long vowel.
             if is_cin_namuloh {
                 // aSami, aSAmi
                 p.optional_run_at("6.4.93", i_dhatu, |t| {
-                    t.mutate_last_vowel(|c| al::to_dirgha(c).unwrap())
+                    t.mutate_last_vowel(|c| al::to_dirgha(c).unwrap_or(c))
                 });
             }
         }

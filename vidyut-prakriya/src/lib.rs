@@ -1,6 +1,8 @@
 #![doc = include_str!("../README.md")]
 #![deny(missing_docs)]
 #![deny(clippy::unwrap_used)]
+// Tests may panic on failure.
+#![cfg_attr(test, allow(clippy::unwrap_used))]
 #![deny(unsafe_code)]
 
 pub use crate::core::{Decision, Error, Prakriya, Rule, RuleChoice, Step};

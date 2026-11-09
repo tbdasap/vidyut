@@ -280,7 +280,7 @@ fn try_add_various_pratyayas(kp: &mut KrtPrakriya) {
             // "ju" is sOthra only
             kp.try_add("3.2.177", kvip);
             kp.p.run_at("3.2.177", i_dhatu, |t| {
-                let _result = t.mutate_last_vowel(|c| sounds::to_dirgha(c).unwrap());
+                let _result = t.mutate_last_vowel(|c| sounds::to_dirgha(c).unwrap_or(c));
             });
         } else if has_upasarga_and_u(U::vi, "dyuta~\\") {
             kp.try_add("3.2.177", kvip);
@@ -644,7 +644,7 @@ fn try_add_upapada_krt(kp: &mut KrtPrakriya) -> Option<bool> {
             } else if upapada.has_text_in(&["stamba", "karRa"])
                 && dhatu.has_u_in(&["ra\\ma~\\", "japa~"])
             {
-                let i_upapada = kp.i_upapada().unwrap();
+                let i_upapada = kp.i_upapada()?;
                 kp.try_add_with("3.2.13", ac, |p| {
                     p.set(i_upapada, |t| {
                         t.set_antya("e");
@@ -931,7 +931,7 @@ fn try_add_upapada_krt(kp: &mut KrtPrakriya) -> Option<bool> {
             {
                 // Note: स्तुत् is used for अग्निष्टुत् ग्रावस्तुत् etc. but आयतस्तू
                 kp.p.run_at(Varttika("3.2.178.1"), i_dhatu, |t| {
-                    t.mutate_last_vowel(|c| sounds::to_dirgha(c).unwrap())
+                    t.mutate_last_vowel(|c| sounds::to_dirgha(c).unwrap_or(c))
                 });
             } else if dhatu.has_u_in(&["va\\ca~", "pra\\Ca~", "SriY", "brUY"]) {
                 if dhatu.has_u("brUY") {
@@ -942,7 +942,7 @@ fn try_add_upapada_krt(kp: &mut KrtPrakriya) -> Option<bool> {
                     op::adesha("2.4.53", kp.p, i_dhatu, "va\\ci~");
                 }
                 kp.p.run_at(Varttika("3.2.178.1"), i_dhatu, |t| {
-                    let _result = t.mutate_last_vowel(|c| sounds::to_dirgha(c).unwrap());
+                    let _result = t.mutate_last_vowel(|c| sounds::to_dirgha(c).unwrap_or(c));
                     t.add_tag(T::FlagNoSamprasarana)
                 });
             } else if dhatu.has_u_in(&["dyuta~\\"]) && kp.has_upasarga(U::vi) {
@@ -956,7 +956,7 @@ fn try_add_upapada_krt(kp: &mut KrtPrakriya) -> Option<bool> {
                 });
             } else if dhatu.has_u_in(&["dF"]) {
                 kp.p.run_at(Varttika("3.2.178.5"), i_dhatu, |t| {
-                    let _result = t.mutate_last_vowel(|c| sounds::to_hrasva(c).unwrap());
+                    let _result = t.mutate_last_vowel(|c| sounds::to_hrasva(c).unwrap_or(c));
                     t.add_tags(&[T::FlagIttva, T::FlagForceDvittva])
                 });
             } else if dhatu.has_u_in(&["DyE\\"]) {
@@ -997,7 +997,7 @@ fn try_add_upapada_krt(kp: &mut KrtPrakriya) -> Option<bool> {
         let dhatu = kp.dhatu_end();
         if dhatu.has_u("hu\\") {
             kp.p.run_at(Varttika("3.2.178.3"), i_dhatu, |t| {
-                t.mutate_last_vowel(|c| sounds::to_dirgha(c).unwrap())
+                t.mutate_last_vowel(|c| sounds::to_dirgha(c).unwrap_or(c))
             });
         }
     }
@@ -1782,8 +1782,7 @@ fn try_add_strilinga_pratyayas(kp: &mut KrtPrakriya) -> Option<bool> {
         let i = kp.i_dhatu;
         let dhatu_modification = dhatu_has_modifications
             .iter()
-            .find(|(dhatu, _, _)| kp.dhatu_start().has_u(dhatu))
-            .unwrap();
+            .find(|(dhatu, _, _)| kp.dhatu_start().has_u(dhatu))?;
         kp.try_add_with("3.3.104", aN, |p| p.add_tag(PT::Stri));
         kp.p.run_at(Rule::Anyatra(dhatu_modification.2), i, |t| {
             t.set_text(dhatu_modification.1)

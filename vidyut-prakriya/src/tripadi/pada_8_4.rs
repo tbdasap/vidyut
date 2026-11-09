@@ -684,7 +684,9 @@ pub fn run(p: &mut Prakriya) {
     let p = ip.into_p();
 
     // This is an indicator of a 1.4.14 Pada samjna
-    let last_term = p.terms().last().unwrap();
+    let Some(last_term) = p.terms().last() else {
+        return;
+    };
     if last_term.has_all_tags(&[Tag::Pada, Tag::Tin])
         || last_term.has_all_tags(&[Tag::Pada, Tag::Sup])
     {

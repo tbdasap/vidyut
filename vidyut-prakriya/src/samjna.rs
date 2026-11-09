@@ -250,7 +250,7 @@ pub fn try_run_for_pada_or_bha(p: &mut Prakriya) -> Option<()> {
                 });
             } else {
                 // Trigger 1.4.14 processing by adding Pada tag but display it in prakriya end
-                p.get_mut(i).unwrap().add_tag(T::Pada);
+                p.get_mut(i)?.add_tag(T::Pada);
             }
         } else {
             // For `han`-ending dhatus followed by an empty krt pratyaya (e.g. kvip),

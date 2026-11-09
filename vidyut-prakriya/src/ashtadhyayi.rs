@@ -229,8 +229,7 @@ fn prepare_dhatu_inner(p: &mut Prakriya, dhatu: &Dhatu, args: MainArgs) -> Resul
 
     if p.terms()
         .last()
-        .unwrap()
-        .has_all_tags(&[Tag::Dhatu, Tag::Pratyaya])
+        .map_or(false, |t| t.has_all_tags(&[Tag::Dhatu, Tag::Pratyaya]))
     {
         // This is an indicator of a 3.1.32 dhatu samjna
         p.step("3.1.32");

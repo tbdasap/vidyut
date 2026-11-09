@@ -423,11 +423,10 @@ impl DhatuArgs {
         let mut dhatu: Dhatu;
         if let Some(aupadeshika) = self.aupadeshika {
             let aupadeshika_slp = Slp1String::from(aupadeshika)?;
-            if self.gana == None {
+            let Some(gana) = self.gana else {
                 error(&format!("[vidyut] Missing gana"));
                 return Err(Error::missing_required_field("gana"));
-            }
-            let gana = self.gana.unwrap();
+            };
             dhatu = match self.antargana {
                 Some(antargana) => Dhatu::mula_with_antargana(aupadeshika_slp, gana, antargana),
                 None => Dhatu::mula(aupadeshika_slp, gana),
@@ -499,19 +498,19 @@ impl KrdantaArgs {
         }
         if let Some(upapada) = self.upapada {
             if let Some(stem_val) = upapada.stem {
+                let (Some(linga), Some(vibhakti), Some(vacana)) =
+                    (upapada.linga, upapada.vibhakti, upapada.vacana)
+                else {
+                    error(&format!("[vidyut] Missing upapada linga, vibhakti or vacana"));
+                    return Err(Error::missing_required_field("upapada"));
+                };
                 debug(&format!(
                     "[vidyut debug] upapada:v={}, l={}",
-                    upapada.vibhakti.unwrap(),
-                    upapada.linga.unwrap()
+                    vibhakti, linga
                 ));
                 let pratipadika = Pratipadika::basic(Slp1String::from(stem_val)?);
 
-                let subanta = Subanta::new(
-                    pratipadika,
-                    upapada.linga.unwrap(),
-                    upapada.vibhakti.unwrap(),
-                    upapada.vacana.unwrap(),
-                );
+                let subanta = Subanta::new(pratipadika, linga, vibhakti, vacana);
                 builder = builder.upapada(subanta);
             }
         }
@@ -710,7 +709,7 @@ impl Vidyut {
     /// Wrapper for `Vyakarana::derive_krdantas`.
     #[allow(non_snake_case)]
     pub fn deriveKrdantas(&self, val: JsValue) -> JsValue {
-        let js_args: KrdantaArgs = serde_wasm_bindgen::from_value(val).unwrap();
+        let js_args: KrdantaArgs = serde_wasm_bindgen::from_value(val).expect("invalid arguments");
 
         match js_args.into_rust() {
             Ok(args) => {
@@ -733,7 +732,7 @@ impl Vidyut {
     #[allow(non_snake_case)]
     pub fn deriveDhatus(&self, val: JsValue) -> JsValue {
         let v = Vyakarana::new();
-        let js_args: DhatuArgs = serde_wasm_bindgen::from_value(val).unwrap();
+        let js_args: DhatuArgs = serde_wasm_bindgen::from_value(val).expect("invalid arguments");
 
         match js_args.into_rust() {
             Ok(args) => {
@@ -752,7 +751,7 @@ impl Vidyut {
     #[allow(non_snake_case)]
     pub fn deriveSubantas(&self, val: JsValue) -> JsValue {
         let v = Vyakarana::new();
-        let js_args: SubantaArgs = serde_wasm_bindgen::from_value(val).unwrap();
+        let js_args: SubantaArgs = serde_wasm_bindgen::from_value(val).expect("invalid arguments");
 
         match js_args.into_rust() {
             Ok(args) => {
@@ -773,7 +772,7 @@ impl Vidyut {
     #[allow(non_snake_case)]
     pub fn deriveTinantas(&self, val: JsValue) -> JsValue {
         let v = Vyakarana::new();
-        let js_args: TinantaArgs = serde_wasm_bindgen::from_value(val).unwrap();
+        let js_args: TinantaArgs = serde_wasm_bindgen::from_value(val).expect("invalid arguments");
 
         match js_args.into_rust() {
             Ok(args) => {
@@ -792,7 +791,7 @@ impl Vidyut {
     #[allow(non_snake_case)]
     pub fn deriveTaddhitantas(&self, val: JsValue) -> JsValue {
         let v = Vyakarana::new();
-        let js_args: TaddhitantaArgs = serde_wasm_bindgen::from_value(val).unwrap();
+        let js_args: TaddhitantaArgs = serde_wasm_bindgen::from_value(val).expect("invalid arguments");
 
         match js_args.into_rust() {
             Ok(args) => {

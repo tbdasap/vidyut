@@ -43,7 +43,7 @@ pub fn add_basic(p: &mut Prakriya, basic: &BasicPratipadika) {
 }
 
 pub fn add_krdanta(p0: &mut Prakriya, p1: &Box<Krdanta>) {
-    let result = ashtadhyayi::derive_krdanta(p0.clone(), p1).unwrap();
+    let result = ashtadhyayi::derive_krdanta(p0.clone(), p1).expect("krdanta should derive");
     p0.push(Term::make_pratipadika(result.text().as_str()));
     p0.history_extend(result.history());
     p0.debug("=== Use derived Krdanta as Pratipadika (prakriya merge) ----")

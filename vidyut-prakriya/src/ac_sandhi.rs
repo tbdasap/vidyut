@@ -435,9 +435,7 @@ pub fn run_common(p: &mut Prakriya) -> Option<()> {
         // Compute from which index ac_sandhi rules must be done for dhatu-prepare stage
         // Typically we want to apply rules pertaining to dhatu + pratyaya
         // Upasarga sandhi rules to be deferred to tinnsiddhi time
-        index = p
-            .find_first_where(|t| t.is_abhyasta() || t.is_dhatu())
-            .unwrap();
+        index = p.find_first_where(|t| t.is_abhyasta() || t.is_dhatu())?;
         if index == p.len() - 1 {
             // No dhatu or abhyasa in "dhatu prep" ?
             index = 0; // Probably namadhatu..so fallback.
