@@ -11,6 +11,7 @@ use crate::core::char_view::{CharIndex, IndexPrakriya};
 use crate::core::operators as op;
 use crate::core::Prakriya;
 use crate::core::PrakriyaTag::Stri;
+use crate::core::Stage;
 use crate::core::Stage::DhatuPrep;
 use crate::core::{PrakriyaTag as PT, Tag as T};
 use crate::sounds::{s, Set, AC, AK, HAL, IK, VAL};
@@ -130,6 +131,19 @@ pub fn apply_general_ac_sandhi(p: &mut Prakriya, i_start: usize, i_end: usize) {
                     ip.term_at_mut(i_x).add_tag(T::FlagAntyaAcSandhi);
                 }
             });
+            ip.update(i_x)
+        } else if EN.contains(x)
+            && y == 'a'
+            && i_x.i_term != i_y.i_term
+            && ip.is_term_end(i_x)
+            && ip.p.is_pada(i_x.i_term)
+            && ip.p.stage == Stage::Vakya
+        {
+            // agne 'tra, ...
+            ip.run("6.1.109", |ip| {
+                ip.set_char_at(&i_y, "");
+            });
+            ip.p.mark_avagraha(i_y.i_term);
             ip.update(i_x)
         } else if EC.contains(x) {
             let sub = match x {

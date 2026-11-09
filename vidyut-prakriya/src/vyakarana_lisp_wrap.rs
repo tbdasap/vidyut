@@ -67,7 +67,8 @@
 //! TADDHITA_OPTION := (arTa TADDHITA_ARTHA)  ; e.g. (arTa tasya-apatyam)
 //! ```
 //!
-//! `KRT` is an SLP1 label or variant name of a kRt pratyaya. `BaseKrt` is tried before `Unadi`.
+//! `KRT` is an SLP1 label or variant name of a kRt pratyaya. `BaseKrt` is tried before `Unadi`; the
+//! prefix `unAdi:` selects an `Unadi` only (`unAdi:Ru`, since `Ru` alone is the `BaseKrt` `ru`).
 //! `TADDHITA` is the same for taddhita pratyayas. `KRT_ARTHA` and `TADDHITA_ARTHA` are SLP1
 //! labels in the words of the sutra, with a hyphen between words (`kartA`, `tasya-apatyam`). The
 //! Rust variant names (`Karta`, `TasyaApatyam`) are accepted as aliases, matched exactly.
@@ -395,10 +396,19 @@ fn parse_artha<'a, T: serde::Deserialize<'a>>(name: &str, value: &'a str) -> Res
     T::deserialize(de).map_err(|_| format!("invalid value for `{}`: `{}`", name, value))
 }
 
+/// The prefix that selects an `Unadi` in a krt slot (`unAdi:Ru`).
+const UNADI_PREFIX: &str = "unAdi:";
+
 /// Parses a krt-pratyaya from its SLP1 label or variant name.
 ///
 /// `BaseKrt` is tried first, then `Unadi`. A few labels are in both, and `BaseKrt` wins.
 pub fn parse_krt(s: &str) -> Result<Krt, String> {
+    // `unAdi:Ru` selects the Unadi even when a BaseKrt matches the label.
+    if let Some(label) = s.strip_prefix(UNADI_PREFIX) {
+        return parse_enum!(Unadi, label)
+            .map(Krt::from)
+            .map_err(|_| format!("invalid unAdi value: `{}`", label));
+    }
     if let Ok(k) = parse_enum!(BaseKrt, s) {
         return Ok(Krt::from(k));
     }
@@ -457,6 +467,13 @@ pub fn completions() -> Completions {
     krts.dedup();
     let mut seen = std::collections::HashSet::new();
     krts.retain(|k| seen.insert(k.clone()));
+    // An uṇādi that a base kṛt shadows (`Ru` is read as `ru`) is reached with the `unAdi:` prefix.
+    for unadi in Unadi::iter() {
+        let label = unadi.as_str();
+        if parse_krt(label).ok() != Some(Krt::from(unadi)) {
+            krts.push(format!("{}{}", UNADI_PREFIX, label));
+        }
+    }
 
     Completions {
         krts,
@@ -2392,6 +2409,26 @@ mod tests {
     }
 
     #[test]
+    fn unadi_prefix_selects_the_unadi() {
+        for unadi in Unadi::iter() {
+            let label = format!("{}{}", UNADI_PREFIX, unadi.as_str());
+            assert_eq!(parse_krt(&label).unwrap(), Krt::from(unadi), "{}", label);
+        }
+        // `Ru` alone is the base krt `ru`.
+        assert_eq!(parse_krt("Ru").unwrap(), Krt::from(BaseKrt::ru));
+        assert_eq!(parse_krt("unAdi:Ru").unwrap(), Krt::from(Unadi::Ru));
+        assert!(parse_krt("unAdi:nosuch").is_err());
+        assert!(parse_krt("unAdi:").is_err());
+    }
+
+    #[test]
+    fn unadi_prefix_derives_stha_nu() {
+        // 3.37 sTARu (the label `Ru` alone is the base krt `ru`).
+        let forms = derived_forms("(kft (:DAtu (zWA\\ BvAdi)) unAdi:Ru)");
+        assert_eq!(forms, vec!["sTARu"]);
+    }
+
+    #[test]
     fn rejects_bad_krdanta() {
         assert!(krdanta("(kft (:DAtu (BU BvAdi)) nosuch)").is_err());
         assert!(krdanta("(kft (:DAtu (BU BvAdi)))").is_err());
@@ -4264,6 +4301,26 @@ mod tests {
         );
         forms.sort();
         assert_eq!(forms, vec!["vana udakam", "vanayudakam"]);
+    }
+
+    #[test]
+    fn vakya_has_purvarupa_of_e_and_o_before_a() {
+        // 6.1.109: an avagraha replaces the `a`.
+        let forms = derived_forms(
+            "(vAkya (:sup (:prAtipadika hari) puM samboDanam eka) (:sup (:avyaya atra)))",
+        );
+        assert_eq!(forms, vec!["hare'tra"]);
+        let forms = derived_forms(
+            "(vAkya (:sup (:prAtipadika viSRu) puM samboDanam eka) (:sup (:avyaya atra)))",
+        );
+        assert_eq!(forms, vec!["viSRo'tra"]);
+        let forms = derived_forms(
+            "(vAkya (:sup (:kfdanta (:DAtu (quDA\\Y juhotyAdi) (upasarga ni)) ki) puM caturTI eka) \
+                    (:sup (:samAsa tatpuruza (:sup (:avyaya naY)) \
+                           (:sup (:kfdanta (:DAtu (i\\R adAdi) (upasarga vi)) ac) puM praTamA eka)) \
+                          puM caturTI eka))",
+        );
+        assert_eq!(forms, vec!["niDaye'vyayAya"]);
     }
 
     #[test]

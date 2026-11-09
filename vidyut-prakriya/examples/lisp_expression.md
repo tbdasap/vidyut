@@ -328,10 +328,12 @@ from `regressions.rs` (`test_nama_dhatu_Ric`, `kaumudi_2677__test`) and `kaumudi
 
 An uṇādi pratyaya is written in the same slot as any other `KRT`. There is no separate head. Base
 kṛts are tried first, so a label that is both a base kṛt and an uṇādi pratyaya always means the
-base kṛt.
+base kṛt. To select the uṇādi pratyaya in such a case, put `unAdi:` before its label: `Ru` is the
+base kṛt `ru`, and `unAdi:Ru` is the uṇādi `Ru` (the editor suggests these spellings).
 
 | Expression | Forms |
 |---|---|
+| [`(kft (:DAtu (zWA\ BvAdi)) unAdi:Ru)`](index.html?tab=advanced&lisp=%28kft%20%28%3ADAtu%20%28zWA%5C%20BvAdi%29%29%20unAdi%3ARu%29) | `sTARu` |
 | [`(kft (:DAtu (qukf\Y tanAdi)) uR)`](index.html?tab=advanced&lisp=%28kft%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20uR%29) | `kAru` |
 | [`(kft (:DAtu (jIva~ BvAdi)) radAnuk)`](index.html?tab=advanced&lisp=%28kft%20%28%3ADAtu%20%28jIva~%20BvAdi%29%29%20radAnuk%29) | `jIradAnu` |
 | [`(kft (:DAtu (ava~ BvAdi)) wizac)`](index.html?tab=advanced&lisp=%28kft%20%28%3ADAtu%20%28ava~%20BvAdi%29%29%20wizac%29) | `aviza` |
@@ -514,7 +516,7 @@ PADA := SUP                                           ; a full (:sup ...) compon
       | (:tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]))
 ```
 
-Derives a sentence from two or more padas (`Vyakarana::derive_vakyas`) and joins them in order, applying the sandhi rules between them (here 6.1.114: *rāmaḥ bhavati* → *rāmo bhavati*). A pada is treated as sentence-internal, so only the last pada gets its pausa form (e.g. a final visarga). The result has a space between the padas. The derivation of each pada on its own is shown first (as `bases`), followed by the steps that join the padas. A pada with several forms gives one sentence per form. A vowel sandhi that joins two padas writes them without a separator (*latā* + *indraḥ* is `latendraH`, *latā* + *āgamyamānam* is `latAgamyamAnam`); padas that stay apart (a hiatus, as in *rāma āgacchati*) are separated by a space. When an initial `a` is dropped after `o` (6.1.113), an avagraha replaces the space (*rāmo 'nugacchati* is `rAmo'nugacCati`). A `:sup` needs every slot (an avyaya needs none), as in `samAsa`. A `:tiN` is the
+Derives a sentence from two or more padas (`Vyakarana::derive_vakyas`) and joins them in order, applying the sandhi rules between them (here 6.1.114: *rāmaḥ bhavati* → *rāmo bhavati*). A pada is treated as sentence-internal, so only the last pada gets its pausa form (e.g. a final visarga). The result has a space between the padas. The derivation of each pada on its own is shown first (as `bases`), followed by the steps that join the padas. A pada with several forms gives one sentence per form. A vowel sandhi that joins two padas writes them without a separator (*latā* + *indraḥ* is `latendraH`, *latā* + *āgamyamānam* is `latAgamyamAnam`); padas that stay apart (a hiatus, as in *rāma āgacchati*) are separated by a space. When an initial `a` is dropped after `o` (6.1.113), an avagraha replaces the space (*rāmo 'nugacchati* is `rAmo'nugacCati`). The same happens for a final `e` or `o` before `a` (6.1.109: *hare 'tra* is `hare'tra`). A `:sup` needs every slot (an avyaya needs none), as in `samAsa`. A `:tiN` is the
 same as `tiN`; if a purusha or vacana is omitted it expands to all of its values, and the result is
 the cross product of the forms of every pada.
 
