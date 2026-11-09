@@ -373,7 +373,12 @@ fn prepare_pratipadika_inner(p: &mut Prakriya, pratipadika: &Pratipadika) -> Res
         Pratipadika::Stryanta(s) if s.require().is_some() => {
             let mut stack = PrakriyaStack::new(p.log_steps(), false, false, false, vec![]);
             stack.find_all(|mut p| prepare_stri(&mut p, s).map(|_| p));
-            use_pinned_base(p, stack, s.require().as_ref().map(|s| s.as_str()), "Stryanta")?;
+            use_pinned_base(
+                p,
+                stack,
+                s.require().as_ref().map(|s| s.as_str()),
+                "Stryanta",
+            )?;
         }
         Pratipadika::Basic(basic) => pratipadika_karya::add_basic(p, basic),
         Pratipadika::Krdanta(krdanta) => derive_base_in_isolation(p, |sub| {
@@ -459,12 +464,10 @@ fn prepare_stri(p: &mut Prakriya, stryanta: &Stryanta) -> Result<()> {
 
     // 1.4.3 yU strI-Akhyau nadI. There is no sup yet, so `samjna` cannot assign this.
     if let Some(i) = p.find_last_where(|t| t.is_pratipadika_or_nyapu()) {
-        let is_nadi = p
-            .nyapu_pratipadika(i)
-            .map_or(false, |v| {
-                let text = v.text();
-                (text.ends_with('I') || text.ends_with('U')) && !text.ends_with("strI")
-            });
+        let is_nadi = p.nyapu_pratipadika(i).map_or(false, |v| {
+            let text = v.text();
+            (text.ends_with('I') || text.ends_with('U')) && !text.ends_with("strI")
+        });
         if is_nadi {
             p.add_tag_at("1.4.3", i, T::Nadi);
         }
@@ -574,6 +577,20 @@ fn prepare_samasa(p: &mut Prakriya, args: &Samasa) -> Result<()> {
         };
         if let Some(i) = p.find_last_where(|t| t.is_pratipadika_or_nyapu()) {
             p.set(i, |t| t.add_tag(vacana_tag));
+        }
+
+        if pada.linga() == crate::args::Linga::Stri {
+            if let Some(i) = p.find_last_where(|t| t.is_pratipadika_or_nyapu()) {
+                let is_nadi = p
+                    .get(i)
+                    .is_some_and(|t| t.has_antya('I') || t.has_antya('U'))
+                    && !p
+                        .get(i)
+                        .is_some_and(|t| t.has_text_in(&["strI", "BrU"]) || t.is_dhatu());
+                if is_nadi {
+                    p.add_tag_at("1.4.3", i, T::Nadi);
+                }
+            }
         }
 
         if pada.is_avyaya() {

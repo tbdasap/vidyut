@@ -793,14 +793,19 @@ fn run_for_final_i_or_u(p: &mut Prakriya, i_anga: usize) -> Option<()> {
         && is_asamyogapurva
     {
         if anga.has_text("BU") {
-            p.step("6.4.85");
+            if p.has_prev_non_empty(i_anga, |t| t.has_text_in(&["dfn", "kara", "kAra", "punar"])) {
+                // punarBvO, kAraBvO, ...
+                p.run_at(Varttika("6.4.84.1"), i_anga, op::antya("v"));
+            } else {
+                p.step("6.4.85");
+            }
         } else {
             p.run_at("6.4.83", i_anga, op::antya("v"));
         }
     } else if anga.has_text("varzABU") {
         p.run_at("6.4.84", i_anga, op::antya("v"));
     } else if anga.has_text("BU")
-        && p.has_prev_non_empty(i_anga, |t| t.has_text_in(&["dfn", "kara", "punar"]))
+        && p.has_prev_non_empty(i_anga, |t| t.has_text_in(&["dfn", "kara", "kAra", "punar"]))
     {
         p.run_at(Varttika("6.4.84.1"), i_anga, op::antya("v"));
     }

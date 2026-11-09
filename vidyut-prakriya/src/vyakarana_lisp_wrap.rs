@@ -3673,7 +3673,9 @@ mod tests {
     #[test]
     fn a_stri_pratyaya_is_added_once_to_a_stri_base() {
         let r = lisp()
-            .evaluate_str("(sup (:strI (:kfdanta (:DAtu (qupa\\ca~^z BvAdi)) Satf)) strI praTamA eka)")
+            .evaluate_str(
+                "(sup (:strI (:kfdanta (:DAtu (qupa\\ca~^z BvAdi)) Satf)) strI praTamA eka)",
+            )
             .unwrap();
         let mut found = false;
         for block in &r.blocks {
@@ -3695,7 +3697,9 @@ mod tests {
         }
         assert!(found);
         assert_eq!(
-            derived_forms("(sup (:strI (:kfdanta (:DAtu (qupa\\ca~^z BvAdi)) Satf)) strI praTamA eka)"),
+            derived_forms(
+                "(sup (:strI (:kfdanta (:DAtu (qupa\\ca~^z BvAdi)) Satf)) strI praTamA eka)"
+            ),
             vec!["pacantI"]
         );
     }

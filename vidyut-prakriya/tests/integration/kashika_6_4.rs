@@ -133,21 +133,32 @@ fn sutra_6_4_11() {
     assert_has_sup_1p(&bahvap, Napumsaka, &["bahvAmpi"]);
 }
 
+/// Creates a karmadharaya of `bahu` and `uttara`.
+fn karmadharaya_bahu(uttara: impl Into<SafePratipadika>) -> Samasa {
+    samasa(
+        SamasaType::Karmadharaya,
+        vec![
+            pada("bahu", Pum, Vibhakti::Prathama, Vacana::Eka),
+            pada(uttara, Pum, Vibhakti::Prathama, Vacana::Eka),
+        ],
+    )
+}
+
 #[test]
 fn sutra_6_4_12() {
-    let bahudandin = create_bahuvrihi("bahudaRqin", "bahu", "daRqin");
+    let bahudandin = karmadharaya_bahu("daRqin");
     assert_has_sup_1p(&bahudandin, Napumsaka, &["bahudaRqIni"]);
     assert_has_sup_2p(&bahudandin, Napumsaka, &["bahudaRqIni"]);
 
-    let bahucchatrin = create_bahuvrihi("bahucCatrin", "bahu", "Catrin");
+    let bahucchatrin = karmadharaya_bahu("Catrin");
     assert_has_sup_1p(&bahucchatrin, Napumsaka, &["bahucCatrIRi"]);
     assert_has_sup_2p(&bahucchatrin, Napumsaka, &["bahucCatrIRi"]);
 
-    let bahupuzan = create_bahuvrihi("bahupUzan", "bahu", "pUzan");
+    let bahupuzan = karmadharaya_bahu("pUzan");
     assert_has_sup_1p(&bahupuzan, Napumsaka, &["bahupUzARi"]);
     assert_has_sup_2p(&bahupuzan, Napumsaka, &["bahupUzARi"]);
 
-    let bahvaryaman = create_bahuvrihi("bahvaryaman", "bahu", "aryaman");
+    let bahvaryaman = karmadharaya_bahu("aryaman");
     assert_has_sup_1p(&bahvaryaman, Napumsaka, &["bahvaryamARi"]);
     assert_has_sup_2p(&bahvaryaman, Napumsaka, &["bahvaryamARi"]);
 
@@ -164,10 +175,10 @@ fn sutra_6_4_12() {
     assert_has_sup_7s(&bahu_puzan, Napumsaka, &["bahupUzaRi", "bahupUzRi"]);
 
     let vftrahan = upapada_krdanta("vftra", &[], &d("ha\\na~", Adadi), Krt::kvip);
-    let bahuvftrahan = create_bahuvrihi("bahuvftrahan", "bahu", &vftrahan);
+    let bahuvftrahan = karmadharaya_bahu(&vftrahan);
     assert_has_sup_1p(&bahuvftrahan, Napumsaka, &["bahuvftrahARi"]);
 
-    let bahvaryaman = create_bahuvrihi("bahvaryaman", "bahu", &aryaman);
+    let bahvaryaman = karmadharaya_bahu(&aryaman);
     assert_has_sup_1p(&bahvaryaman, Napumsaka, &["bahvaryamARi"]);
 }
 
@@ -1289,11 +1300,11 @@ fn sutra_6_4_84() {
 
 #[test]
 fn sutra_6_4_84_v1() {
-    let punarbhu = create_bahuvrihi("punarBU", "punar", "BU");
+    let punarbhu = create_upapada_krdanta("punarBU", "punar", &[], &d("BU", Bhvadi), Krt::kvip);
     assert_has_sup_1d(&punarbhu, Stri, &["punarBvO"]);
     assert_has_sup_1p(&punarbhu, Stri, &["punarBvaH"]);
 
-    let karabhu = create_bahuvrihi("kAraBU", "kAra", "BU");
+    let karabhu = create_upapada_krdanta("kAraBU", "kAra", &[], &d("BU", Bhvadi), Krt::kvip);
     assert_has_sup_1d(&karabhu, Stri, &["kAraBvO"]);
     assert_has_sup_1p(&karabhu, Stri, &["kAraBvaH"]);
 }

@@ -15,11 +15,11 @@ Generally, these pratyayas are of two types:
 */
 
 use crate::args::Agama;
-use crate::args::{Artha, StriArtha};
 use crate::args::Aupadeshika as Au;
 use crate::args::BaseKrt as K;
 use crate::args::Stri;
 use crate::args::Taddhita as D;
+use crate::args::{Artha, StriArtha};
 use crate::core::Rule::Varttika;
 use crate::core::Term;
 use crate::core::{Decision, Prakriya, Rule};
@@ -261,10 +261,9 @@ fn run_stri_pratyaya(p: &mut Prakriya) -> Option<()> {
     let last = sp.last();
 
     // The base already has a strI-pratyaya, e.g. because it is a stryanta that is used as a base.
-    if sp
-        .p
-        .has(i_prati + 1, |t| matches!(t.morph, crate::core::Morph::Stri(_)))
-    {
+    if sp.p.has(i_prati + 1, |t| {
+        matches!(t.morph, crate::core::Morph::Stri(_))
+    }) {
         return None;
     }
 

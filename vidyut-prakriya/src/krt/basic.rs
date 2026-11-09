@@ -876,19 +876,19 @@ fn try_add_upapada_krt(kp: &mut KrtPrakriya) -> Option<bool> {
                     if upapada.has_text("ftu") && dhatu.has_u("ya\\ja~^") {
                         kp.do_nipatana(code, "ftvij");
                     } else if dhatu.has_u("YiDfzA~") {
-                        kp.do_nipatana(code, "daDfz");
+                        kp.do_nipatana_dhatu(code, "daDfz");
                     } else if dhatu.has_u("sf\\ja~") {
-                        kp.do_nipatana(code, "sraj");
+                        kp.do_nipatana_dhatu(code, "sraj");
                     } else if dhatu.has_u("di\\Sa~^") {
-                        kp.do_nipatana(code, "diS");
+                        kp.do_nipatana_dhatu(code, "diS");
                     } else if kp.has_upasarga(U::ud) && dhatu.has_u("zRi\\ha~") {
                         kp.do_nipatana(code, "uzRih");
                     } else if dhatu.has_u("ancu~") {
                         kp.try_add(code, kvin);
                     } else if dhatu.has_u("yu\\ji~^r") {
-                        kp.do_nipatana(code, "yuj");
+                        kp.do_nipatana_dhatu(code, "yuj");
                     } else if dhatu.has_u("krunca~") {
-                        kp.do_nipatana(code, "kruYc");
+                        kp.do_nipatana_dhatu(code, "kruYc");
                     }
                 }
             }

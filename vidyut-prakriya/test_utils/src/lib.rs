@@ -19,12 +19,39 @@ use vidyut_prakriya::Vyakarana;
 use vidyut_prakriya::{Decision, Prakriya};
 pub use vidyut_prakriya::{Rule, RuleChoice};
 
+/// Creates a pada (a subanta) for use as a member of a samasa.
+///
+/// `pratipadika` can be anything that converts to a `SafePratipadika`: a `&str`, a `Krdanta`, a
+/// `Taddhitanta`, `nyap(..)`, and so on.
+pub fn pada(
+    pratipadika: impl Into<SafePratipadika>,
+    linga: Linga,
+    vibhakti: Vibhakti,
+    vacana: Vacana,
+) -> Subanta {
+    Subanta::new(pratipadika.into().0, linga, vibhakti, vacana)
+}
+
+/// Creates an avyaya pada for use as a member of a samasa.
+pub fn pada_avyaya(pratipadika: impl Into<SafePratipadika>) -> Subanta {
+    Subanta::avyaya(pratipadika.into().0)
+}
+
+/// Creates a samasa of the given type from its padas.
+pub fn samasa(samasa_type: SamasaType, padas: Vec<Subanta>) -> Samasa {
+    Samasa::builder()
+        .padas(padas)
+        .samasa_type(samasa_type)
+        .build()
+        .unwrap()
+}
+
 fn pum_s(pratipadika: Pratipadika, vibhakti: Vibhakti) -> Subanta {
-    Subanta::new(pratipadika, Linga::Pum, vibhakti, Eka)
+    pada(pratipadika, Linga::Pum, vibhakti, Eka)
 }
 
 fn pum_b(pratipadika: Pratipadika, vibhakti: Vibhakti) -> Subanta {
-    Subanta::new(pratipadika, Linga::Pum, vibhakti, Bahu)
+    pada(pratipadika, Linga::Pum, vibhakti, Bahu)
 }
 /// A wrapper for `Pratipadika` that supports From<&str> (as opposed to TryFrom<&str>).
 #[derive(Clone)]

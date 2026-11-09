@@ -20,7 +20,8 @@ pub const KRT_ARTHA_LABELS: &[(KrtArtha, &str)] = &[
 ];
 
 /// The label of each `StriArtha`. Keep in sync with `StriArtha`.
-pub const STRI_ARTHA_LABELS: &[(StriArtha, &str)] = &[(StriArtha::VayasiPrathame, "vayasi-praTame")];
+pub const STRI_ARTHA_LABELS: &[(StriArtha, &str)] =
+    &[(StriArtha::VayasiPrathame, "vayasi-praTame")];
 
 /// The label of each `TaddhitaArtha`. Keep in sync with `TaddhitaArtha::iter`.
 pub const TADDHITA_ARTHA_LABELS: &[(TaddhitaArtha, &str)] = &[

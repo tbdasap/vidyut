@@ -2,7 +2,7 @@ extern crate test_utils;
 use test_utils::*;
 use vidyut_prakriya::args::Gana::*;
 use vidyut_prakriya::args::Linga::*;
-use vidyut_prakriya::args::{BaseKrt as Krt, Unadi};
+use vidyut_prakriya::args::{BaseKrt as Krt, SamasaType, Unadi, Vacana, Vibhakti};
 
 #[test]
 fn sk_443() {
@@ -152,7 +152,14 @@ fn sk_446() {
     assert_has_sup_3s("payas", Napumsaka, &["payasA"]);
     assert_has_sup_3d("payas", Napumsaka, &["payoByAm"]);
 
-    let supums = bahuvrihi("su", "pums", false);
+    // su (pUjAyAm) is a prAdi
+    let supums = samasa(
+        SamasaType::Tatpurusha,
+        vec![
+            pada_avyaya("su"),
+            pada("pums", Pum, Vibhakti::Prathama, Vacana::Eka),
+        ],
+    );
     assert_has_sup_1s(&supums, Napumsaka, &["supum"]);
     assert_has_sup_1d(&supums, Napumsaka, &["supuMsI"]);
     assert_has_sup_1p(&supums, Napumsaka, &["supumAMsi"]);

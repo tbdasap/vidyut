@@ -86,8 +86,10 @@ fn sutra_6_3_43() {
 fn sutra_6_3_46() {
     assert_has_karmadharaya("mahat", "deva", &["mahAdeva"]);
     assert_has_karmadharaya("mahat", "brAhmaRa", &["mahAbrAhmaRa"]);
-    assert_has_bahuvrihi("mahat", "bAhu", &["mahAbAhu"]);
-    assert_has_bahuvrihi("mahat", "bala", &["mahAbala"]);
+    // The "-ka" forms (e.g. "mahAbAhuka") are derived by the optional 5.4.154 but are not seen in
+    // literature.
+    assert_has_bahuvrihi("mahat", "bAhu", &["mahAbAhu", "mahAbAhuka"]);
+    assert_has_bahuvrihi("mahat", "bala", &["mahAbala", "mahAbalaka"]);
     assert_has_taddhita("mahat", T::jAtIyar, &["mahAjAtIya"]);
 
     // samAnAdhikaraNa?
@@ -144,18 +146,20 @@ fn sutra_6_3_74() {
 
 #[test]
 fn sutra_6_3_85() {
-    assert_has_bahuvrihi("samAna", "jyotis", &["sajyotis"]);
-    assert_has_bahuvrihi("samAna", "janapada", &["sajanapada"]);
-    assert_has_bahuvrihi("samAna", "rAtri", &["sarAtri"]);
-    assert_has_bahuvrihi("samAna", "nABi", &["sanABi"]);
-    assert_has_bahuvrihi("samAna", "nAman", &["sanAman"]);
-    assert_has_bahuvrihi("samAna", "gotra", &["sagotra"]);
-    assert_has_bahuvrihi("samAna", "rUpa", &["sarUpa"]);
-    assert_has_bahuvrihi("samAna", "sTAna", &["sasTAna"]);
-    assert_has_bahuvrihi("samAna", "varRa", &["savarRa"]);
-    assert_has_bahuvrihi("samAna", "vayas", &["savayas"]);
-    assert_has_bahuvrihi("samAna", "vacana", &["savacana"]);
-    assert_has_bahuvrihi("samAna", "banDu", &["sabanDu"]);
+    // The extra "ka" forms (e.g. "sajyotizka") are derived by the optional 5.4.154 but are not
+    // actually seen in literature.
+    assert_has_bahuvrihi("samAna", "jyotis", &["sajyotis", "sajyotizka"]);
+    assert_has_bahuvrihi("samAna", "janapada", &["sajanapada", "sajanapadaka"]);
+    assert_has_bahuvrihi("samAna", "rAtri", &["sarAtri", "sarAtrika"]);
+    assert_has_bahuvrihi("samAna", "nABi", &["sanABi", "sanABika"]);
+    assert_has_bahuvrihi("samAna", "nAman", &["sanAman", "sanAmaka"]);
+    assert_has_bahuvrihi("samAna", "gotra", &["sagotra", "sagotraka"]);
+    assert_has_bahuvrihi("samAna", "rUpa", &["sarUpa", "sarUpaka"]);
+    assert_has_bahuvrihi("samAna", "sTAna", &["sasTAna", "sasTAnaka"]);
+    assert_has_bahuvrihi("samAna", "varRa", &["savarRa", "savarRaka"]);
+    assert_has_bahuvrihi("samAna", "vayas", &["savayas", "savayaska"]);
+    assert_has_bahuvrihi("samAna", "vacana", &["savacana", "savacanaka"]);
+    assert_has_bahuvrihi("samAna", "banDu", &["sabanDu", "sabanDuka"]);
 }
 
 #[test]
@@ -197,7 +201,8 @@ fn sutra_6_3_101() {
     assert_has_avyaya_tatpurusha("ku", "anna", &["kadanna"]);
 
     // tatpuruze?
-    assert_has_bahuvrihi("ku", "uzwra", &["kUzwra"]);
+    // The "kUzwraka" form is derived by the optional 5.4.154 but is not seen in literature.
+    assert_has_bahuvrihi("ku", "uzwra", &["kUzwra", "kUzwraka"]);
 
     // aci?
     assert_has_avyaya_tatpurusha("ku", "brAhmaRa", &["kubrAhmaRa"]);

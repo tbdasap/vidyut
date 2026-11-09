@@ -977,24 +977,28 @@ fn sutra_7_1_98() {
     assert_has_sup_2s("anaquh", Pum, &["anaqvAham"]);
 
     // tadantaviDiratra izyate
+    // The "kap" forms (priyacatuzka..., priyAnaqutka...) are derived by the optional 5.4.154, but
+    // they are not seen in literature.
     let priyacatur = create_bahuvrihi("priyacatur", "priya", "catur");
-    assert_has_sup_1s(&priyacatur, Pum, &["priyacatvAH"]);
-    assert_has_sup_1d(&priyacatur, Pum, &["priyacatvArO"]);
-    assert_has_sup_1p(&priyacatur, Pum, &["priyacatvAraH"]);
+    assert_has_sup_1s(&priyacatur, Pum, &["priyacatvAH", "priyacatuzkaH"]);
+    assert_has_sup_1d(&priyacatur, Pum, &["priyacatvArO", "priyacatuzkO"]);
+    assert_has_sup_1p(&priyacatur, Pum, &["priyacatvAraH", "priyacatuzkAH"]);
 
     let priyanaduh = create_bahuvrihi("priyAnaquh", "priya", "anaquh");
-    assert_has_sup_1s(&priyanaduh, Pum, &["priyAnaqvAn"]);
-    assert_has_sup_1d(&priyanaduh, Pum, &["priyAnaqvAhO"]);
-    assert_has_sup_1p(&priyanaduh, Pum, &["priyAnaqvAhaH"]);
+    assert_has_sup_1s(&priyanaduh, Pum, &["priyAnaqvAn", "priyAnaqutkaH"]);
+    assert_has_sup_1d(&priyanaduh, Pum, &["priyAnaqvAhO", "priyAnaqutkO"]);
+    assert_has_sup_1p(&priyanaduh, Pum, &["priyAnaqvAhaH", "priyAnaqutkAH"]);
 }
 
 #[test]
 fn sutra_7_1_99() {
+    // The "kap" forms (priyacatuzka..., priyAnaqutka...) are derived by the optional 5.4.154, but
+    // they are not seen in literature.
     let priyacatur = create_bahuvrihi("priyacatur", "priya", "catur");
-    assert_has_sup_ss(&priyacatur, Pum, &["priyacatvaH"]);
+    assert_has_sup_ss(&priyacatur, Pum, &["priyacatvaH", "priyacatuzka"]);
 
     let priyanaduh = create_bahuvrihi("priyAnaquh", "priya", "anaquh");
-    assert_has_sup_ss(&priyanaduh, Pum, &["priyAnaqvan"]);
+    assert_has_sup_ss(&priyanaduh, Pum, &["priyAnaqvan", "priyAnaqutka"]);
 }
 
 #[test]

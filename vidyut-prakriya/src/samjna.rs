@@ -167,8 +167,12 @@ fn try_run_for_pratipadika_at_index(p: &mut Prakriya, i: usize) -> Option<()> {
         let sup = p.get(i_sup)?;
 
         // iyan-uvan are defined in 6.4.77 (Snu-dhAtu-bhruvAm) -- only dhAtu and bhrU apply here.
-        let iyan_uvan_astri =
-            (prati.has_text("BrU") || prati.is_dhatu()) && !prati.has_text("strI");
+        //
+        // A samasa (or an upapada-samasa krdanta) that ends in such a word is not iyan-uvan-sthana
+        // by itself (for example, `punarBU` is nadI by 1.4.3.1, and so `punarBu` in the sambuddhi).
+        let iyan_uvan_astri = (prati.has_text("BrU") || prati.is_dhatu())
+            && !prati.has_text("strI")
+            && !(prati.is_dhatu() && p.terms().iter().any(|t| t.is_samasa()));
         let stri_linga = p.has_tag(PT::Stri);
 
         // default: nadI

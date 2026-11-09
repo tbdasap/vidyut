@@ -239,6 +239,21 @@ impl<'a> KrtPrakriya<'a> {
         self.has_krt = true
     }
 
+    /// Like `do_nipatana`, but replaces only the dhatu and keeps the upapada and upasargas.
+    pub fn do_nipatana_dhatu(&mut self, rule: impl Into<Rule>, sub: &str) {
+        self.p.run(rule, |p| {
+            op::nipatana_dhatu(sub)(p);
+
+            // For later rules, also push an empty version of the pratyaya.
+            // (Example: 8.2.62 kvin-pratyayasya kuH)
+            let mut t = Krt::Base(self.krt).to_term();
+            t.set_text("");
+            p.push(t);
+        });
+        self.had_match = true;
+        self.has_krt = true
+    }
+
     pub fn optional_do_nipatana(&mut self, rule: impl Into<Rule>, sub: &str) -> bool {
         self.had_match = true;
         if self.p.optional_run(rule, op::nipatana(sub)) {

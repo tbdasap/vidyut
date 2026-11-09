@@ -4,7 +4,9 @@
 //! how words are derived in the system.
 //!
 //! For more detailed control over in constructing `Vyakarana`, see `VyakaranaBuilder`.
-use crate::args::{Dhatu, Krdanta, Pada, Pratipadika, Samasa, Stryanta, Subanta, Taddhitanta, Tinanta};
+use crate::args::{
+    Dhatu, Krdanta, Pada, Pratipadika, Samasa, Stryanta, Subanta, Taddhitanta, Tinanta,
+};
 use crate::ashtadhyayi;
 use crate::core::prakriya_stack::PrakriyaStack;
 use crate::core::PrakriyaTag as PT;

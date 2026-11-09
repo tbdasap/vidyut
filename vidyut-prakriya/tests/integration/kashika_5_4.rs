@@ -310,7 +310,9 @@ fn sutra_5_4_125() {
     assert_has_bahuvrihi("soma", "jamBa", &["somajamBan"]);
 
     // others?
-    assert_has_bahuvrihi("patita", "jamBa", &["patitajamBa"]);
+    // The "patitajamBaka" form is derived by the optional 5.4.154 but is not actually seen in
+    // literature.
+    assert_has_bahuvrihi("patita", "jamBa", &["patitajamBa", "patitajamBaka"]);
 }
 
 #[test]
@@ -344,7 +346,9 @@ fn sutra_5_4_135() {
     assert_has_bahuvrihi("su", "ganDa", &["suganDi"]);
     assert_has_bahuvrihi("suraBi", "ganDa", &["suraBiganDi"]);
 
-    assert_has_bahuvrihi("tIvra", "ganDa", &["tIvraganDa"]);
+    // The "tIvraganDaka" form is derived by the optional 5.4.154 but is not actually seen in
+    // literature.
+    assert_has_bahuvrihi("tIvra", "ganDa", &["tIvraganDa", "tIvraganDaka"]);
     // TODO: suganDa in other sense
 }
 
@@ -403,5 +407,4 @@ fn sutra_5_4_153() {
     let kartf = create_krdanta("kartf", &[], &d("qukf\\Y", Tanadi), Krt::tfc);
     let bahukartruka = bahuvrihi("bahu", &kartf, false);
     assert_has_samasas(&bahukartruka, &["bahukartfka"]);
-
 }
