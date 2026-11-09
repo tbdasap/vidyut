@@ -46,7 +46,7 @@ impl<'a> StriPrakriya<'a> {
         if p.has(i_prati, |t| t.is_krt() && t.is_empty()) {
             // One of kvin or kvip which become empty. So
             // takes the previous term.
-            i_prati = i_prati - 1;
+            i_prati -= 1;
         }
         Some(Self {
             p,
@@ -289,7 +289,7 @@ fn run_stri_pratyaya(p: &mut Prakriya) -> Option<()> {
 
     let last = sp.last();
     if !last.has_tag(T::Upasarjana) {
-        if (last.has_tag(T::wit) && last.has_antya('a') && !last.lakara.is_some())
+        if (last.has_tag(T::wit) && last.has_antya('a') && last.lakara.is_none())
             // The rule has "Qa" which indicates the class of Qa-pratyayas. For simplicity,
             // we enumerate them manually. But, we ignore the literal "Qa"-pratyaya because it's
             // always napumsaka.
@@ -385,13 +385,11 @@ fn run_stri_pratyaya(p: &mut Prakriya) -> Option<()> {
     } else if last.has_tag_in(&[T::udit, T::fdit, T::xdit]) {
         if last.is_dhatu() && !last.has_u("ancu~") {
             sp.block(Varttika("4.1.6.1"));
+        } else if last.has_u("ancu~") {
+            sp.try_add(Varttika("4.1.6.1"), NIp);
         } else {
-            if last.has_u("ancu~") {
-                sp.try_add(Varttika("4.1.6.1"), NIp);
-            } else {
-                // BavatI, pacantI, ...
-                sp.try_add("4.1.6", NIp);
-            }
+            // BavatI, pacantI, ...
+            sp.try_add("4.1.6", NIp);
         }
     }
 

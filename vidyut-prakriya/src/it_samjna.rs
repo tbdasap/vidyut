@@ -145,7 +145,7 @@ pub fn run(p: &mut Prakriya, i_term: usize) -> Result<()> {
     // Varttika: `i~r` is its own it.
     let mut irit = false;
     if p.has(i_term, |t| t.has_suffix_in(&["i~r", "i~^r", "i~\\r"])) {
-        let ir_slice = t.text.rfind(|c| c == 'i').expect("present");
+        let ir_slice = t.text.rfind('i').expect("present");
         i_end = ir_slice;
 
         p.run_at(Varttika("1.3.3.1"), i_term, |t| {
@@ -313,7 +313,7 @@ pub fn run(p: &mut Prakriya, i_term: usize) -> Result<()> {
 
 /// Helper function for public APIs that return anubandhas set on a dhatu, krt, etc.
 pub(crate) fn drshya_for_term(term: &Term) -> (usize, usize) {
-    let text = get_aupadeshika(&term).expect("ok");
+    let text = get_aupadeshika(term).expect("ok");
 
     let mut start = 0;
     let mut end = text.len();
@@ -329,10 +329,10 @@ pub(crate) fn drshya_for_term(term: &Term) -> (usize, usize) {
         if adi == 'z' {
             // 1.3.6
             start += 1;
-        } else if CU_TU.contains(adi) && !is_exempt_from_cutu(&term) {
+        } else if CU_TU.contains(adi) && !is_exempt_from_cutu(term) {
             // 1.3.7
             start += 1;
-        } else if !term.is_taddhita() && LA_SHA_KU.contains(adi) && !is_exempt_from_lakshaku(&term)
+        } else if !term.is_taddhita() && LA_SHA_KU.contains(adi) && !is_exempt_from_lakshaku(term)
         {
             // 1.3.8
             start += 1;
@@ -341,7 +341,7 @@ pub(crate) fn drshya_for_term(term: &Term) -> (usize, usize) {
 
     // 1.3.3
     if HAL.contains(antya) {
-        if TUSMA.contains(antya) && term.is_vibhakti() && !is_exempt_from_vibhaktau(&term) {
+        if TUSMA.contains(antya) && term.is_vibhakti() && !is_exempt_from_vibhaktau(term) {
             // 1.3.4
         } else {
             end -= 1;

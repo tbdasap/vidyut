@@ -267,7 +267,7 @@ pub fn run_before_vikarana(
         Some(Dhatu::Nama(d)) => d.other_sanadi().iter().any(|s| *s == Sanadi::san),
         None => false,
     };
-    let is_cani = is_lun && p.terms().last().map_or(false, |t| t.is_ni_pratyaya());
+    let is_cani = is_lun && p.terms().last().is_some_and(|t| t.is_ni_pratyaya());
     let is_sani_or_cani = is_sani || is_cani;
 
     // These rules run both if the following prakriya is ArdhadhAtuka and if we must anticipate

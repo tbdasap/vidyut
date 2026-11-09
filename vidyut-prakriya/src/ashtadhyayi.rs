@@ -130,7 +130,7 @@ fn is_sani_or_cani(p: &mut Prakriya, dhatu: Option<&Dhatu>, is_lun: bool) -> boo
         Some(Dhatu::Nama(d)) => d.other_sanadi().iter().any(|s| *s == Sanadi::san),
         None => false,
     };
-    let is_cani = is_lun && p.terms().last().map_or(false, |t| t.is_ni_pratyaya());
+    let is_cani = is_lun && p.terms().last().is_some_and(|t| t.is_ni_pratyaya());
 
     is_sani || is_cani
 }
@@ -228,8 +228,7 @@ fn prepare_dhatu_inner(p: &mut Prakriya, dhatu: &Dhatu, args: MainArgs) -> Resul
     }
 
     if p.terms()
-        .last()
-        .map_or(false, |t| t.has_all_tags(&[Tag::Dhatu, Tag::Pratyaya]))
+        .last().is_some_and(|t| t.has_all_tags(&[Tag::Dhatu, Tag::Pratyaya]))
     {
         // This is an indicator of a 3.1.32 dhatu samjna
         p.step("3.1.32");
@@ -463,7 +462,7 @@ fn prepare_stri(p: &mut Prakriya, stryanta: &Stryanta) -> Result<()> {
 
     // 1.4.3 yU strI-Akhyau nadI. There is no sup yet, so `samjna` cannot assign this.
     if let Some(i) = p.find_last_where(|t| t.is_pratipadika_or_nyapu()) {
-        let is_nadi = p.nyapu_pratipadika(i).map_or(false, |v| {
+        let is_nadi = p.nyapu_pratipadika(i).is_some_and(|v| {
             let text = v.text();
             (text.ends_with('I') || text.ends_with('U')) && !text.ends_with("strI")
         });
@@ -659,7 +658,7 @@ fn run_main_rules(p: &mut Prakriya, dhatu_args: Option<&Dhatu>, args: MainArgs) 
             .is_some()
     };
 
-    let is_tinanta = p.terms().last().map_or(false, |t| t.is_tin());
+    let is_tinanta = p.terms().last().is_some_and(|t| t.is_tin());
     let is_lit_or_ashirlin = matches!(lakara, Some(Lakara::Lit) | Some(Lakara::AshirLin));
     let is_lun = lakara == Some(Lakara::Lun);
 
@@ -1012,7 +1011,7 @@ pub fn derive_basic_pratipadika(
 }
 
 fn krdanta_main_args(p: &Prakriya, is_base: bool, defer_sandhi: bool) -> MainArgs {
-    let is_ardhadhatuka = p.terms().last().map_or(false, |t| t.is_ardhadhatuka());
+    let is_ardhadhatuka = p.terms().last().is_some_and(|t| t.is_ardhadhatuka());
     MainArgs {
         lakara: None,
         is_ardhadhatuka,

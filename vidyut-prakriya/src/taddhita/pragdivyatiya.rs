@@ -400,12 +400,10 @@ pub fn run(tp: &mut TaddhitaPrakriya) {
     tp.with_context(Jatau, |tp| {
         let i_prati = tp.i_prati;
         let prati = tp.prati();
-        if prati.has_text("manu") {
-            if matches!(tp.taddhita, aY | P::yat) {
-                tp.try_add_with("4.1.161", tp.taddhita, |p| {
-                    p.set(i_prati, |t| t.text += "z");
-                });
-            }
+        if prati.has_text("manu") && matches!(tp.taddhita, aY | P::yat) {
+            tp.try_add_with("4.1.161", tp.taddhita, |p| {
+                p.set(i_prati, |t| t.text += "z");
+            });
         }
     });
 

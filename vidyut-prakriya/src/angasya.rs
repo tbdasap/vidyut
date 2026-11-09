@@ -832,7 +832,7 @@ fn try_ric_agama(p: &mut Prakriya) {
         } else {
             p.has(i + 1, |t| t.is_ni_pratyaya())
         };
-        let is_dhatu = p.terms().last().map_or(false, |t| t.is_dhatu());
+        let is_dhatu = p.terms().last().is_some_and(|t| t.is_dhatu());
 
         if !is_ni || !is_dhatu {
             return None;
@@ -1361,8 +1361,7 @@ fn try_na_lopa_before_kya(p: &mut Prakriya) {
             t.is_pratipadika() && t.has_antya('n') && !t.has_tag(T::idit)
         });
         let kya_follows = p
-            .next_not_empty(i)
-            .map_or(false, |j| p.has(j, |t| t.is_kya()));
+            .next_not_empty(i).is_some_and(|j| p.has(j, |t| t.is_kya()));
         if is_n_stem && kya_follows {
             p.run_at("8.2.7", i, op::antya(""));
         }

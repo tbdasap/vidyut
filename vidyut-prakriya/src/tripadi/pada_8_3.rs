@@ -72,15 +72,14 @@ fn try_na_adesha(p: &mut Prakriya) -> Option<()> {
 
 /// Returns whether the term before `i` (skipping empty terms) ends in an `a`-varna.
 fn i_prev_has_a(p: &Prakriya, i: usize) -> bool {
-    p.find_prev_where(i, |t| !t.is_empty())
-        .map_or(false, |k| p.has(k, |t| t.has_antya(AA)))
+    p.find_prev_where(i, |t| !t.is_empty()).is_some_and(|k| p.has(k, |t| t.has_antya(AA)))
 }
 
 fn try_ra_lopa(p: &mut Prakriya) -> Option<()> {
     for i in 0..p.terms().len() {
         let j = p.next_not_empty(i);
         let is_avasane = j.is_none();
-        let is_khari = j.map_or(false, |j| p.has(j, |t| t.has_adi(KHAR)));
+        let is_khari = j.is_some_and(|j| p.has(j, |t| t.has_adi(KHAR)));
 
         // 8.3.15
         // TODO: next pada
@@ -90,7 +89,7 @@ fn try_ra_lopa(p: &mut Prakriya) -> Option<()> {
             continue;
         }
 
-        if j.map_or(false, |j| p.has(j, |t| t.has_adi('r'))) {
+        if j.is_some_and(|j| p.has(j, |t| t.has_adi('r'))) {
             p.run_at("8.3.14", i, op::antya(""));
             let mut j = i;
             let mut c = p.get(j)?;
@@ -124,7 +123,7 @@ fn try_ra_lopa(p: &mut Prakriya) -> Option<()> {
         }
 
         if p.is_pada(i) && (is_avasane || is_khari) {
-            if j.map_or(false, |j| p.has(j, |t| t.is_sup())) {
+            if j.is_some_and(|j| p.has(j, |t| t.is_sup())) {
                 if p.has(i, |t| t.has_tag(T::Ru)) {
                     // payaHsu, ...
                     p.run_at("8.3.16", i, |t| t.set_antya("H"));
@@ -532,8 +531,7 @@ fn run_shatva_rules_at_char_index(sp: &mut ShaPrakriya) -> Option<()> {
                 && term.has_text("sen")
                 && sp
                     .p
-                    .next_not_empty(i_term)
-                    .map_or(false, |j| sp.p.has(j, |t| t.is_nic()));
+                    .next_not_empty(i_term).is_some_and(|j| sp.p.has(j, |t| t.is_nic()));
             if inku && (has_dhatu_in(term, SU_ADI) || is_senaya) {
                 let is_stha_adi = !has_dhatu_in(term, SU_TO_STUBH);
                 if no_vyavaya || at_vyavaya || (abhyasa_vyavaya && is_stha_adi) {
@@ -712,11 +710,7 @@ fn run_shatva_rules_at_char_index(sp: &mut ShaPrakriya) -> Option<()> {
         Some(i_y) => {
             let y = sp.p.char_at_index(&i_y)?;
             if IN_KU.contains(y) {
-                if sp.index.i_term != i_y.i_term || adesha_pratyaya {
-                    true
-                } else {
-                    false
-                }
+                sp.index.i_term != i_y.i_term || adesha_pratyaya
             } else {
                 let is_num = y == 'M' && sp.p.has(i_y.i_term, |t| t.has_tag(T::FlagNum));
                 is_num_visarjaniya_shar = is_num || y == 'H' || SHAR.contains(y);

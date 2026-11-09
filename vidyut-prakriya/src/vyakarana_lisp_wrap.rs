@@ -1225,8 +1225,7 @@ impl<'a> LispEvaluator<'a> {
                 [_, expr @ Sexp::List(inner)]
                     if inner
                         .first()
-                        .and_then(|h| h.as_atom().ok())
-                        .map_or(false, |h| canonical_head(h) == "samAsa") =>
+                        .and_then(|h| h.as_atom().ok()).is_some_and(|h| canonical_head(h) == "samAsa") =>
                 {
                     Ok(self
                         .eval_samasa(expr)?

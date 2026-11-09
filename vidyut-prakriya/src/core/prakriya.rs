@@ -516,8 +516,7 @@ impl Prakriya {
                             // check what follows.
                             let nic_follows = self.terms[i + 1 + k + 1..]
                                 .iter()
-                                .find(|t| !t.is_agama() && (!t.is_empty() || t.is_nic()))
-                                .map_or(false, |t| t.is_nic());
+                                .find(|t| !t.is_agama() && (!t.is_empty() || t.is_nic())).is_some_and(|t| t.is_nic());
                             return !nic_follows;
                         }
                     } else {
@@ -962,8 +961,7 @@ impl Prakriya {
         }
         self.terms[i + 1..]
             .iter()
-            .find(|t| !t.is_empty())
-            .map_or(false, |t| t.is_settled())
+            .find(|t| !t.is_empty()).is_some_and(|t| t.is_settled())
     }
 
     /// Adds the given term to the end of the term list.

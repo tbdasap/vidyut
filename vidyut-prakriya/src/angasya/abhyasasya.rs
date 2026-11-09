@@ -190,11 +190,9 @@ fn run_for_sani_or_cani_at_index(p: &mut Prakriya, i: usize) -> Option<()> {
                 p.optional_run_at("7.4.97", i, op::antya("I"));
             } else if dhatu.has_text_in(&["vezw", "cezw"]) {
                 p.optional_run_at("7.4.96", i, op::antya("a"));
-            } else if is_laghu_cani {
-                if !dhatu.is_samyogadi() {
-                    if let Some(sub) = al::to_dirgha(abhyasa.antya()?) {
-                        p.run_at("7.4.94", i, op::antya_char(&sub));
-                    }
+            } else if is_laghu_cani && !dhatu.is_samyogadi() {
+                if let Some(sub) = al::to_dirgha(abhyasa.antya()?) {
+                    p.run_at("7.4.94", i, op::antya_char(&sub));
                 }
             }
         }

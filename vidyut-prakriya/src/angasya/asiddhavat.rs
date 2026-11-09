@@ -100,7 +100,7 @@ fn is_upadesha_ac_anta(t: &Term) -> bool {
     let mut x = chars.next();
 
     // Skip a final consonant by "hal antyam".
-    if x.map_or(false, |c| HAL.contains(c)) {
+    if x.is_some_and(|c| HAL.contains(c)) {
         x = chars.next();
     }
 
@@ -111,7 +111,7 @@ fn is_upadesha_ac_anta(t: &Term) -> bool {
     }
 
     // Skip accent marks.
-    if x.map_or(false, |c| c == '\\' || c == '^') {
+    if x.is_some_and(|c| c == '\\' || c == '^') {
         x = chars.next();
     }
 

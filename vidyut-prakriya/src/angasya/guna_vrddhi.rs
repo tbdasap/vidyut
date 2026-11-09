@@ -175,7 +175,7 @@ fn try_taddhita_vrddhi(p: &mut Prakriya, i_anga: usize, i_n: usize) -> Option<()
     } else if anga.is_any_phit(DVARA_ADI) {
         // dvAra -> dOvArika, ...
         p.run_at("7.3.4", i_anga, |t| {
-            let i_yan = t.text.rfind(|c| c == 'y' || c == 'v').expect("ok");
+            let i_yan = t.text.rfind(['y', 'v']).expect("ok");
             if t.get(i_yan) == Some('y') {
                 t.text.insert(i_yan, 'E');
             } else {

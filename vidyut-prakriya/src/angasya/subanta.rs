@@ -152,11 +152,9 @@ fn try_dirgha_adesha_before_num_agama(p: &mut Prakriya) -> Option<()> {
     let sau = sup.is(Sup::su);
     let is_atu = anga.has_tag(T::udit) && anga.ends_with("at");
 
-    if sup.is_sarvanamasthana() && !sup.is_sambuddhi() {
-        if (is_atu || anga.ends_with("as")) && sau && !anga.is_dhatu() {
-            let sub = al::to_dirgha(anga.upadha()?)?;
-            p.run_at("6.4.14", i_anga, |t| t.set_upadha_char(sub));
-        }
+    if sup.is_sarvanamasthana() && !sup.is_sambuddhi() && (is_atu || anga.ends_with("as")) && sau && !anga.is_dhatu() {
+        let sub = al::to_dirgha(anga.upadha()?)?;
+        p.run_at("6.4.14", i_anga, |t| t.set_upadha_char(sub));
     }
 
     Some(())

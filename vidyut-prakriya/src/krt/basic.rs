@@ -280,7 +280,7 @@ fn try_add_various_pratyayas(kp: &mut KrtPrakriya) {
             // "ju" is sOthra only
             kp.try_add("3.2.177", kvip);
             kp.p.run_at("3.2.177", i_dhatu, |t| {
-                let _result = t.mutate_last_vowel(|c| sounds::to_dirgha(c).unwrap_or(c));
+                t.mutate_last_vowel(|c| sounds::to_dirgha(c).unwrap_or(c));
             });
         } else if has_upasarga_and_u(U::vi, "dyuta~\\") {
             kp.try_add("3.2.177", kvip);
@@ -473,10 +473,8 @@ fn try_add_various_pratyayas(kp: &mut KrtPrakriya) {
                 // hava
                 kp.try_add_with("3.3.75", ap, |p| p.set(i_dhatu, op::text("hu")));
             }
-        } else if dhatu.is_u(Au::hana) {
-            if !upasarge {
-                kp.try_add_with("3.3.76", ap, |p| p.set(i_dhatu, op::text("vaD")));
-            }
+        } else if dhatu.is_u(Au::hana) && !upasarge {
+            kp.try_add_with("3.3.76", ap, |p| p.set(i_dhatu, op::text("vaD")));
         }
 
         // Base cases
@@ -578,7 +576,7 @@ fn try_add_upapada_krt(kp: &mut KrtPrakriya) -> Option<bool> {
 
     let upapada = match kp.p.get_if(0, |t| t.has_tag(T::Pratipadika)) {
         Some(t) => t,
-        None => &EMPTY_TERM.get_or_init(|| Term::make_text("")),
+        None => EMPTY_TERM.get_or_init(|| Term::make_text("")),
     };
     let upapade = kp.p.has(0, |t| t.has_tag(T::Pratipadika));
 
@@ -942,7 +940,7 @@ fn try_add_upapada_krt(kp: &mut KrtPrakriya) -> Option<bool> {
                     op::adesha("2.4.53", kp.p, i_dhatu, "va\\ci~");
                 }
                 kp.p.run_at(Varttika("3.2.178.1"), i_dhatu, |t| {
-                    let _result = t.mutate_last_vowel(|c| sounds::to_dirgha(c).unwrap_or(c));
+                    t.mutate_last_vowel(|c| sounds::to_dirgha(c).unwrap_or(c));
                     t.add_tag(T::FlagNoSamprasarana)
                 });
             } else if dhatu.has_u_in(&["dyuta~\\"]) && kp.has_upasarga(U::vi) {
@@ -956,7 +954,7 @@ fn try_add_upapada_krt(kp: &mut KrtPrakriya) -> Option<bool> {
                 });
             } else if dhatu.has_u_in(&["dF"]) {
                 kp.p.run_at(Varttika("3.2.178.5"), i_dhatu, |t| {
-                    let _result = t.mutate_last_vowel(|c| sounds::to_hrasva(c).unwrap_or(c));
+                    t.mutate_last_vowel(|c| sounds::to_hrasva(c).unwrap_or(c));
                     t.add_tags(&[T::FlagIttva, T::FlagForceDvittva])
                 });
             } else if dhatu.has_u_in(&["DyE\\"]) {
@@ -1554,14 +1552,12 @@ fn try_add_krt(kp: &mut KrtPrakriya) -> Option<bool> {
         }
 
         K::ktri => {
-            if dhatu.has_tag(T::qvit) {
-                if kp.try_add("3.3.88", krt) {
-                    // TODO: put this somewhere else?
-                    kp.p.run("4.4.20", |p| {
-                        p.push(Taddhita::map.into());
-                    });
-                    it_samjna::run(kp.p, i_end + 2).expect("should never fail");
-                }
+            if dhatu.has_tag(T::qvit) && kp.try_add("3.3.88", krt) {
+                // TODO: put this somewhere else?
+                kp.p.run("4.4.20", |p| {
+                    p.push(Taddhita::map.into());
+                });
+                it_samjna::run(kp.p, i_end + 2).expect("should never fail");
             }
         }
 

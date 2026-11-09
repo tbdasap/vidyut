@@ -27,7 +27,7 @@ impl<'a> SamasaPrakriya<'a> {
     }
 }
 
-impl<'a> SamasaPrakriya<'a> {
+impl SamasaPrakriya<'_> {
     fn mark_as_type(&mut self, rule: Rule, samasa_tag: PT) {
         self.p.run(rule, |p| {
             p.add_tag(samasa_tag);

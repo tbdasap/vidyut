@@ -561,7 +561,7 @@ pub const fn savarna(c: Sound) -> Set {
 pub(crate) fn map(keys: &str, values: &str) -> Map {
     let keys = s_old(keys);
     let values = s_old(values);
-    let sound_props = SOUND_PROPS.get_or_init(|| create_sound_props());
+    let sound_props = SOUND_PROPS.get_or_init(create_sound_props);
 
     let mut map = Map::new();
     for key in keys.to_string().chars() {

@@ -328,17 +328,15 @@ fn try_lopa_of_samyoganta_and_s(p: &mut Prakriya) {
                 let has_yan_or_yan_luk = p.terms()[..=i]
                     .iter()
                     .any(|t| t.is(S::yaN) || t.is_yan_luk());
-                if p.has_tag(PT::Sambodhana) && p.has_tag(PT::Ekavacana) && !has_yan_or_yan_luk {
-                    if ends_with_mat || ends_with_hat {
-                        // mAmat -> mAman, mAmahat -> mAmahan (vocative singular)
-                        p.run_at("8.2.23", i, |t| {
-                            if t.has_text("at") {
-                                t.set_text("an");
-                            } else if ends_with_mat {
-                                t.find_and_replace_text("mat", "man");
-                            }
-                        });
-                    }
+                if p.has_tag(PT::Sambodhana) && p.has_tag(PT::Ekavacana) && !has_yan_or_yan_luk && (ends_with_mat || ends_with_hat) {
+                    // mAmat -> mAman, mAmahat -> mAmahan (vocative singular)
+                    p.run_at("8.2.23", i, |t| {
+                        if t.has_text("at") {
+                            t.set_text("an");
+                        } else if ends_with_mat {
+                            t.find_and_replace_text("mat", "man");
+                        }
+                    });
                 }
                 let view = p.view(0, i)?;
                 if view
@@ -768,7 +766,7 @@ fn try_change_final_s_and_others(p: &mut Prakriya) -> Option<()> {
         let t = p.get(i)?;
 
         let is_pada = p.is_pada(i);
-        let is_tinanta = p.terms().last().map_or(false, |t| t.is_tin());
+        let is_tinanta = p.terms().last().is_some_and(|t| t.is_tin());
         if is_pada && t.is_dhatu() && is_tinanta {
             let dhatu = t;
             let tin = p.terms().last()?;

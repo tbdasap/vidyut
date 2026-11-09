@@ -285,7 +285,7 @@ impl Term {
 
     /// Returns the sound at index `i` if it exists.
     pub fn get(&self, i: usize) -> Option<char> {
-        self.text.bytes().nth(i).map(|x| x as char)
+        self.text.as_bytes().get(i).copied().map(|x| x as char)
     }
 
     pub fn get_rev(&self, i: usize) -> Option<char> {
@@ -344,10 +344,8 @@ impl Term {
 
     /// Returns whether the term begins with a conjunct consonant.
     pub fn is_samyogadi(&self) -> bool {
-        if self.get(0).map_or(false, sounds::is_hal) {
-            if self.get(1).map_or(false, sounds::is_hal) {
-                return true;
-            }
+        if self.get(0).is_some_and(sounds::is_hal) && self.get(1).is_some_and(sounds::is_hal) {
+            return true;
         }
         false
     }
@@ -360,7 +358,7 @@ impl Term {
             if x == 'C' {
                 return true;
             }
-            sounds::is_hal(x) && self.get_rev(1).map_or(false, sounds::is_hal)
+            sounds::is_hal(x) && self.get_rev(1).is_some_and(sounds::is_hal)
         } else {
             false
         }
@@ -474,8 +472,7 @@ impl Term {
     pub(crate) fn is_any_phit(&self, items: impl Strings) -> bool {
         if matches!(self.morph, Morph::BasicPratipadika) {
             self.u
-                .as_ref()
-                .map_or(false, |u| items.as_strings().contains(&u.as_str()))
+                .as_ref().is_some_and(|u| items.as_strings().contains(&u.as_str()))
         } else {
             false
         }

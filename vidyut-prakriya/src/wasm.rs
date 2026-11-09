@@ -424,7 +424,7 @@ impl DhatuArgs {
         if let Some(aupadeshika) = self.aupadeshika {
             let aupadeshika_slp = Slp1String::from(aupadeshika)?;
             let Some(gana) = self.gana else {
-                error(&format!("[vidyut] Missing gana"));
+                error("[vidyut] Missing gana");
                 return Err(Error::missing_required_field("gana"));
             };
             dhatu = match self.antargana {
@@ -453,9 +453,7 @@ impl DhatuArgs {
                     taddhitanta: None,
                 } => Pratipadika::Krdanta(Box::new(krt.into_rust()?)),
                 _ => {
-                    error(&format!(
-                        "[vidyut] Error: invalid pratipadika for nama-dhatu"
-                    ));
+                    error("[vidyut] Error: invalid pratipadika for nama-dhatu");
                     return Err(Error::missing_required_field(
                         "pratipadika (exactly one of basic, nyap, krdanta)",
                     ));
@@ -464,9 +462,7 @@ impl DhatuArgs {
 
             dhatu = Dhatu::nama(pratipadika, self.nama_sanadi);
         } else {
-            error(&format!(
-                "[vidyut] Error: pratipadika or aupadeshika required"
-            ));
+            error("[vidyut] Error: pratipadika or aupadeshika required");
             return Err(Error::missing_required_field(
                 "pratipadika or aupadeshika required",
             ));
@@ -501,7 +497,7 @@ impl KrdantaArgs {
                 let (Some(linga), Some(vibhakti), Some(vacana)) =
                     (upapada.linga, upapada.vibhakti, upapada.vacana)
                 else {
-                    error(&format!("[vidyut] Missing upapada linga, vibhakti or vacana"));
+                    error("[vidyut] Missing upapada linga, vibhakti or vacana");
                     return Err(Error::missing_required_field("upapada"));
                 };
                 debug(&format!(
@@ -722,7 +718,7 @@ impl Vidyut {
                 serde_wasm_bindgen::to_value(&web_prakriyas).expect("wasm")
             }
             Err(_) => {
-                error(&format!("[vidyut] Derivation error"));
+                error("[vidyut] Derivation error");
                 serde_wasm_bindgen::to_value(&Vec::<WebPrakriya>::new()).expect("wasm")
             }
         }
@@ -741,7 +737,7 @@ impl Vidyut {
                 serde_wasm_bindgen::to_value(&web_prakriyas).expect("wasm")
             }
             Err(_) => {
-                error(&format!("[vidyut] Derivation error"));
+                error("[vidyut] Derivation error");
                 serde_wasm_bindgen::to_value(&Vec::<WebPrakriya>::new()).expect("wasm")
             }
         }
@@ -760,7 +756,7 @@ impl Vidyut {
                 serde_wasm_bindgen::to_value(&web_prakriyas).expect("wasm")
             }
             Err(_) => {
-                error(&format!("[vidyut] Derivation error"));
+                error("[vidyut] Derivation error");
                 serde_wasm_bindgen::to_value(&Vec::<WebPrakriya>::new()).expect("wasm")
             }
         }
@@ -781,7 +777,7 @@ impl Vidyut {
                 serde_wasm_bindgen::to_value(&web_prakriyas).expect("wasm")
             }
             Err(_) => {
-                error(&format!("[vidyut] Derivation error"));
+                error("[vidyut] Derivation error");
                 serde_wasm_bindgen::to_value(&Vec::<WebPrakriya>::new()).expect("wasm")
             }
         }
@@ -800,7 +796,7 @@ impl Vidyut {
                 serde_wasm_bindgen::to_value(&web_prakriyas).expect("wasm")
             }
             Err(_) => {
-                error(&format!("[vidyut] Derivation error"));
+                error("[vidyut] Derivation error");
                 serde_wasm_bindgen::to_value(&Vec::<WebPrakriya>::new()).expect("wasm")
             }
         }
@@ -839,9 +835,7 @@ impl Vidyut {
                 taddhitanta: None,
             } => match krt.into_rust() {
                 Ok(k) => {
-                    debug(&format!(
-                        "[vidyut] deriveStryantas krdanta conversion successful"
-                    ));
+                    debug("[vidyut] deriveStryantas krdanta conversion successful");
                     Pratipadika::Krdanta(Box::new(k))
                 }
                 Err(e) => {

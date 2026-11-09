@@ -386,7 +386,7 @@ pub fn try_dvirvacane_aci(p: &mut Prakriya) -> Option<()> {
                 num_loops,
                 p.get(i)?.text
             ));
-            if !(p.get(i)?.text == "BU") {
+            if p.get(i)?.text != "BU" {
                 run_at_index(p, i);
             } else {
                 // Impl. HACK: Don't try for regular "BU" on the first loop as it results

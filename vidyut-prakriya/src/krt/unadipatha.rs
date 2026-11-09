@@ -2502,15 +2502,13 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             if dhatu.has_u("zWA\\") {
                 // stamba, stabaka
                 up.add_with(UP("4.95"), set_text("sta"));
-            } else if krt == U::ambac {
-                if dhatu.has_text_in(&["kf", "kad", "kaq", "kaw"]) {
-                    if dhatu.has_text("kad") {
-                        // kAdamba
-                        up.optional_add_with(UP("4.83"), mark_as(T::Rit));
-                    }
-                    // karamba, kadamba, ...
-                    up.add(UP("4.82"));
+            } else if krt == U::ambac && dhatu.has_text_in(&["kf", "kad", "kaq", "kaw"]) {
+                if dhatu.has_text("kad") {
+                    // kAdamba
+                    up.optional_add_with(UP("4.83"), mark_as(T::Rit));
                 }
+                // karamba, kadamba, ...
+                up.add(UP("4.82"));
             }
         }
         U::ama => {

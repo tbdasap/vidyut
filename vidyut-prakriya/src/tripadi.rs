@@ -31,8 +31,8 @@ pub fn run_before_dvitva(p: &mut Prakriya) {
             let z = p.get_if(i_y + 1, |t| !t.is_empty());
 
             if x.is_any_upasarga(&[U::su, U::vi, U::nir, U::dur])
-                && ((y.has_u(&"Yizva\\pa~") && y.has_text("sup"))
-                    || (y.has_text("sU") && z.map_or(false, |t| t.is(K::ktin)))
+                && ((y.has_u("Yizva\\pa~") && y.has_text("sup"))
+                    || (y.has_text("sU") && z.is_some_and(|t| t.is(K::ktin)))
                     || (y.has_text("sama") && y.is_pratipadika()))
             {
                 // suzuzupatuH, ...

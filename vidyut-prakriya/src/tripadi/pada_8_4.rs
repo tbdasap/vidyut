@@ -206,7 +206,7 @@ fn try_natva_for_span(
         } else if y.is_krt() {
             // SC Vasu: the change takes place, even where the कृत् affix does not follow directly after the affix णि
             // So check if there is a णिच् after the dhatu in some position. This takes care of पुक् Agama also
-            let dhatu_pratayaya_is_nic = !ip.p.find_next_where(i_dhatu, |t| t.is_nic()).is_none();
+            let dhatu_pratayaya_is_nic = ip.p.find_next_where(i_dhatu, |t| t.is_nic()).is_some();
             let prev_is_ac = if let Some(i) = ip.prev(i_n) {
                 AC.contains(ip.char_at(&i))
             } else {
@@ -533,10 +533,8 @@ fn try_jhal_adesha(ip: &mut IndexPrakriya) -> Option<()> {
         let sub = JHAL_TO_CAR.get_or_init(|| map("Jal", "car")).get(x);
 
         if let Some(sub) = sub {
-            if KHAR.contains(y) {
-                if x != sub {
-                    ip.run_for_char("8.4.55", &i_x, &sub.to_string());
-                }
+            if KHAR.contains(y) && x != sub {
+                ip.run_for_char("8.4.55", &i_x, &sub.to_string());
             }
         }
         Some(i_x)
@@ -548,10 +546,8 @@ fn try_jhal_adesha(ip: &mut IndexPrakriya) -> Option<()> {
 
         if let Some(sub) = sub {
             let last = ip.p.terms().last()?;
-            if x != sub {
-                if ip.next(i_x).is_none() && last.is_pada() {
-                    ip.optional_run_for_char("8.4.56", i_x, &sub.to_string());
-                }
+            if x != sub && ip.next(i_x).is_none() && last.is_pada() {
+                ip.optional_run_for_char("8.4.56", i_x, &sub.to_string());
             }
         }
         ip.next(i_x)
