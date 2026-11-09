@@ -1609,6 +1609,9 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             } else if dhatu.has_u("o~hA\\k") {
                 // jahnu
                 up.add_with(UP("3.36"), set_text("jah"));
+            } else if dhatu.has_u("vi\\zx~^") {
+                // vizRu
+                up.add_with(UP("3.39"), mark_as(T::kit));
             }
         }
         U::Ru => {
@@ -1618,9 +1621,6 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             } else if dhatu.has_text_in(&["aj", "vf", "rI"]) {
                 // veRu, varRu, reRu
                 up.add(UP("3.38"));
-            } else if dhatu.has_text("viz") {
-                // vizRu
-                up.add_with(UP("3.39"), mark_as(T::kit));
             }
         }
         U::kan => {

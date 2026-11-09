@@ -1444,7 +1444,8 @@ fn unadi_3_38() {
 
 #[test]
 fn unadi_3_39() {
-    assert_has_krdanta(&[], &d("vi\\zx~^", Juhotyadi), Ru, &["vizRu"]);
+    // `nu` is a kit-pratyaya, so there is no guna of the dhatu.
+    assert_has_krdanta(&[], &d("vi\\zx~^", Juhotyadi), nu, &["vizRu"]);
 }
 
 #[test]
