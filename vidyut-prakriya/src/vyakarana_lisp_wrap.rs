@@ -3373,6 +3373,16 @@ mod tests {
     }
 
     #[test]
+    fn jhal_before_a_that_merged_into_next_member_is_not_pada_final() {
+        // `vfz + a + udara` -> `vfzodara`, not `vfqodara` (8.2.39 must not see `vfz` as a pada).
+        let forms = derived_forms(
+            "(sup (:samAsa bahuvrIhi (:sup (:kfdanta (:DAtu (vfzu~ BvAdi)) ka) puM praTamA eka) \
+             (:sup (:prAtipadika udara) napuMsaka praTamA eka) (arTa saMjYAyAm)) puM caturTI eka)",
+        );
+        assert_eq!(forms, ["vfzodarAya"]);
+    }
+
+    #[test]
     fn plain_dvigu_of_ratra_is_always_neuter() {
         // 4.1.21.2 applies to any numeral + rAtra, not just samahara dvigu.
         for linga in ["puM", "strI", "napuMsaka"] {

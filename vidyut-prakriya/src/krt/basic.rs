@@ -845,13 +845,21 @@ fn try_add_upapada_krt(kp: &mut KrtPrakriya) -> Option<bool> {
                     // 3.2.101 anyezvapi dfSyate. Attested use: brAhmaRaja (3.2.98 excludes jAti).
                     kp.try_add("3.2.101", krt);
                 } else if upapada.has_text_in(UPASARGAS) {
-                    // TODO: saMjYAyAm
-                    kp.try_add("3.2.99", krt);
+                    kp.with_context(Samjna, |kp| {
+                        kp.try_add("3.2.99", krt);
+                    });
                 } else if upapada.has_text_in(&["na", "dvi"]) || upapada.has_u("naY") {
                     // 3.2.101 anyezvapi dfSyate. Attested uses: aja, dvija.
                     kp.try_add("3.2.101", krt);
                 }
             }
+        }
+
+        // 3.2.99 upasarge ca saMjYAyAm, with the upasarga as a prefix of the dhatu (`pra` + `jan`).
+        qa if !upapade && upasarge && dhatu.has_u("janI~\\") => {
+            kp.with_context(Samjna, |kp| {
+                kp.try_add("3.2.99", krt);
+            });
         }
 
         Rini if upapade => {
@@ -1570,8 +1578,13 @@ fn try_add_krt(kp: &mut KrtPrakriya) -> Option<bool> {
             if dhatu.has_text_in(&["f", "lU", "DU", "sU", "Kan", "sah", "car"]) {
                 kp.try_add("3.2.184", krt);
             } else if dhatu.has_text("pU") {
-                // Also allowed by 3.2.186.
-                kp.try_add("3.2.185", krt);
+                kp.with_context(Samjna, |kp| {
+                    kp.try_add("3.2.185", krt);
+                });
+                // TODO: also require that the agent is a rishi or a devata.
+                kp.with_context(Karta, |kp| {
+                    kp.try_add("3.2.186", krt);
+                });
             }
         }
 

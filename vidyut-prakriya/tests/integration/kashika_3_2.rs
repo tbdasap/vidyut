@@ -5,7 +5,7 @@ use vidyut_prakriya::args::Gana::*;
 use vidyut_prakriya::args::Lakara::*;
 use vidyut_prakriya::args::Linga::*;
 use vidyut_prakriya::args::*;
-use vidyut_prakriya::Vyakarana;
+use vidyut_prakriya::{Rule, Vyakarana};
 
 fn assert_has_lrt_sat(dhatu: &Dhatu, krt: BaseKrt, expected: &[&str]) {
     let v = Vyakarana::new();
@@ -1069,6 +1069,10 @@ fn sutra_3_2_98() {
 fn sutra_3_2_99() {
     let jan = d("janI~\\", Divadi);
     assert_has_vibhakti_upapada_krdanta("pra", Vibhakti::Prathama, &[], &jan, Krt::qa, &["praja"]);
+
+    // The upasarga is a prefix of the dhatu, and the word must be a name.
+    assert_has_artha_krdanta(&["pra"], &jan, KrtArtha::Samjna, Krt::qa, &["praja"]);
+    assert_has_artha_krdanta(&["pra"], &jan, KrtArtha::Karta, Krt::qa, &[]);
 }
 
 #[test]
@@ -1634,6 +1638,27 @@ fn sutra_3_2_184() {
 fn sutra_3_2_185() {
     assert_has_krdanta(&[], &d("pUN", Bhvadi), Krt::itra, &["pavitra"]);
     assert_has_krdanta(&[], &d("pUY", Kryadi), Krt::itra, &["pavitra"]);
+}
+
+#[test]
+fn sutra_3_2_186() {
+    // `pavitra` in the sense of an agent is derived by 3.2.186, not by 3.2.185.
+    let derive = |artha: Option<KrtArtha>| -> Vec<&'static str> {
+        let mut b = Krdanta::builder().dhatu(d("pUY", Kryadi)).krt(Krt::itra);
+        if let Some(a) = artha {
+            b = b.artha(a);
+        }
+        let k = b.build().unwrap();
+        let v = Vyakarana::new();
+        let ps = v.derive_krdantas(&k);
+        let p = ps.iter().find(|p| p.text() == "pavitra").expect("pavitra");
+        ["3.2.185", "3.2.186"]
+            .into_iter()
+            .filter(|c| p.history().iter().any(|s| s.rule() == Rule::Ashtadhyayi(c)))
+            .collect()
+    };
+    assert_eq!(derive(Some(KrtArtha::Karta)), ["3.2.186"]);
+    assert_eq!(derive(Some(KrtArtha::Samjna)), ["3.2.185"]);
 }
 
 #[test]

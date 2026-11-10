@@ -556,7 +556,15 @@ fn per_term_1b(p: &mut Prakriya) -> Option<()> {
 
         // HACK to exclude erroneous sandhi on (upa -> up -> ub)
         let is_pada = p.is_pada(i) && !(t.is_upasarga() && !t.is(U::ud));
-        let has_exception = t.has_antya(JHAL_TO_JASH_EXCEPTIONS) || is_sa_sajush(p, i);
+        // The term is not pada-final if the vowel term after it merged into the next member by
+        // ac-sandhi (`vfz + a + udara` -> `vfz + odara`).
+        let is_before_merged_vowel = p.terms()[i + 1..]
+            .iter()
+            .take_while(|t| t.is_empty())
+            .any(|t| t.has_tag(T::FlagAntyaAcSandhi));
+        let has_exception = t.has_antya(JHAL_TO_JASH_EXCEPTIONS)
+            || is_sa_sajush(p, i)
+            || is_before_merged_vowel;
 
         if t.has_antya(JHAL)
             && !has_exception
