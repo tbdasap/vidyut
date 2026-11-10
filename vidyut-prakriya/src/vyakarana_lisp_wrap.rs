@@ -3404,6 +3404,18 @@ mod tests {
     }
 
     #[test]
+    fn kvin_word_before_vini_is_not_changed_again_by_8_2_62() {
+        // 8.2.30 makes the `j` of `sraj + vin` a `g`, so 8.2.62 must not turn it into `k`.
+        let vini = derived_forms(
+            "(sup (:tadDitAnta (:kfdanta (:DAtu (sfja~ tudAdi)) kvin) vini) puM caturTI eka)",
+        );
+        assert_eq!(vini, ["sragviRe"]);
+        // On its own, the kvin word still takes 8.2.62.
+        let alone = derived_forms("(sup (:kfdanta (:DAtu (sfja~ tudAdi)) kvin) puM praTamA eka)");
+        assert_eq!(alone, ["srak"]);
+    }
+
+    #[test]
     fn plain_dvigu_of_ratra_is_always_neuter() {
         // 4.1.21.2 applies to any numeral + rAtra, not just samahara dvigu.
         for linga in ["puM", "strI", "napuMsaka"] {

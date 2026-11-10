@@ -21,6 +21,7 @@ use crate::sounds::{map, s, Map, Set, AC, HAL, IK, JHAL};
 
 const YAN: Set = s(&["yaR"]);
 const CU: Set = s(&["cu~"]);
+const KU: Set = s(&["ku~"]);
 const JHAZ: Set = s(&["Jaz"]);
 const BASH: Set = s(&["baS"]);
 const JHAL_TO_JASH_EXCEPTIONS: Set = Set::from("cSsh");
@@ -739,6 +740,11 @@ fn run_misc_rules_2(p: &mut Prakriya) -> Option<()> {
         let t = p.get(i)?;
         if p.is_pada(i) && t.is_dhatu() {
             if p.has(i + 1, |t| t.is(K::kvin)) {
+                // The final sound might already be a ku by an earlier rule. For example, 8.2.30
+                // makes the `j` of `sraj + vin` a `g`, so 8.2.62 has nothing left to replace.
+                if t.has_antya(KU) {
+                    continue;
+                }
                 // Gftaspfk, ...
                 let sub = if t.has_antya('n') || t.has_antya('Y') {
                     "N"
