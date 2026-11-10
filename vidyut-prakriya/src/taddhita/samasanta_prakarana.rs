@@ -4,6 +4,7 @@ Implements the taddhita rules in the "samAsAntAH" section of pada 5.4.
 (5.4.68 - 5.4.160)
 */
 use crate::args::Taddhita;
+use crate::args::{Artha, SamasaArtha};
 use crate::args::Taddhita::*;
 use crate::core::Rule::Varttika;
 use crate::core::Tag::Nadi;
@@ -50,6 +51,18 @@ fn optional_add(rule: impl Into<Rule>, p: &mut Prakriya, taddhita: Taddhita) -> 
     p.optionally(rule.into(), |rule, p| {
         add(rule, p, taddhita);
     })
+}
+
+/// Adds `kap` by one of the rules 5.4.151 - 5.4.154, unless 5.4.155 *na saṃjñāyām* blocks it.
+fn add_kap(rule: &'static str, p: &mut Prakriya, optional: bool) {
+    if p.has_artha(Artha::Samasa(SamasaArtha::Samjnayam)) {
+        // vyUQoraska, padmanABa, ...: the samasa is a name.
+        p.step("5.4.155");
+    } else if optional {
+        optional_add(rule, p, kap);
+    } else {
+        add(rule, p, kap);
+    }
 }
 
 /// Stems of the *uraḥprabhṛti* entries that the gana lists only in a particular singular form
@@ -229,13 +242,13 @@ pub fn run(p: &mut Prakriya) -> Option<()> {
                 || (base.has_text_in(URAH_EKAVACANA_STEMS) && uttara.is_ekavacana())
         }) {
             // vyUQoraska, ...
-            add("5.4.151", p, kap);
+            add_kap("5.4.151", p, false);
         } else if p.has_tag(PrakriyaTag::Stri)
             && p.nyapu_pratipadika(i_uttara)
                 .is_some_and(|base| base.text().ends_with("in"))
         {
             // Note: This bahuvrihi samasa has a Stri prakriya because the anya pada is Strilinga
-            add("5.4.152", p, kap);
+            add_kap("5.4.152", p, false);
         } else if p
             .nyapu_pratipadika(i_uttara)
             .is_some_and(|base| base.has_tag(Nadi) && base.slice().iter().any(|t| t.is(Iyasun)))
@@ -249,9 +262,9 @@ pub fn run(p: &mut Prakriya) -> Option<()> {
         {
             // Note: The anuvritti is intention-only i.e. a Stri Prakriya is not intended.
             // Here uttarapada is नदी-संज्ञक or word ending in ऋ
-            add("5.4.153", p, kap);
+            add_kap("5.4.153", p, false);
         } else {
-            optional_add("5.4.154", p, kap);
+            add_kap("5.4.154", p, true);
         }
     }
 

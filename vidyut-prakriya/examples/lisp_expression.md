@@ -120,7 +120,7 @@ let result = lisp.evaluate_str("(sup (:prAtipadika rAma) puM tftIyA eka)")?;
 (tadDita PRATIPADIKA TADDHITA TADDHITA_OPTION*)
 (sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA])
 (sup PRATIPADIKA)                        ; PRATIPADIKA is an avyaya
-(samAsa SAMASA_TYPE SUP SUP+ [(strI true)])
+(samAsa SAMASA_TYPE SUP SUP+ SAMASA_OPTION*)
 (strI PRATIPADIKA STRI_OPTION*)
 (vAkya PADA PADA+)
 ```
@@ -140,7 +140,7 @@ PRATIPADIKA := (:prAtipadika TEXT)
              | (:nyAp TEXT)
              | (:kfdanta DHATU KRT KRT_OPTION*)
              | (:tadDitAnta PRATIPADIKA TADDHITA TADDHITA_OPTION*)
-             | (:samAsa SAMASA_TYPE SUP SUP+ [(strI true)])       ; a samasa as a base
+             | (:samAsa SAMASA_TYPE SUP SUP+ SAMASA_OPTION*)       ; a samasa as a base
              | (:strI PRATIPADIKA STRI_OPTION*)                   ; a stem with a strI-pratyaya
 
 KRT_OPTION      := (arTa KRT_ARTHA)    ; e.g. (arTa kartA)
@@ -150,6 +150,7 @@ KRT_OPTION      := (arTa KRT_ARTHA)    ; e.g. (arTa kartA)
                  | (upapada SUP)        ; a full (:sup ...) component
 TADDHITA_OPTION := (arTa TADDHITA_ARTHA)   ; e.g. (arTa tasya-apatyam)
 STRI_OPTION     := (arTa STRI_ARTHA)       ; e.g. (arTa vayasi-praTame)
+SAMASA_OPTION   := (strI true) | (arTa SAMASA_ARTHA)   ; e.g. (arTa saMjYAyAm)
 
 SUP         := (:sup PRATIPADIKA LINGA VIBHAKTI VACANA)   ; every slot is required
              | (:sup PRATIPADIKA)                         ; PRATIPADIKA is an avyaya
@@ -470,17 +471,24 @@ A stem derived with `(:strI ...)` is already marked this way.
 ## `samAsa`: compounds
 
 ```text
-(samAsa SAMASA_TYPE SUP SUP+ [(strI true)])
+(samAsa SAMASA_TYPE SUP SUP+ SAMASA_OPTION*)
 ```
 
 Each pada is a full `(:sup ...)` component. For an avyaya first member (as in an avyayībhāva),
 use `(:sup (:avyaya TEXT))`. The type is a Rust variant name, matched case-insensitively.
 (Tests: `kashika_1_1.rs`, `kashika_2_2.rs`.)
 
+`(arTa saMjYAyAm)` (`SamasaArtha::Samjnayam`) says that the samāsa is used as a name. Rule 5.4.155
+*na saṃjñāyām* then blocks *kap* (5.4.151 - 5.4.154), so the optional *kap* of 5.4.154 gives only the
+plain form. Without an artha, the optional *kap* gives both forms. `artha` is an alias of `arTa`,
+and the Rust name `Samjnayam` is accepted as an alias of `saMjYAyAm`.
+
 | Expression | Forms |
 |---|---|
 | [`(samAsa tatpuruza (:sup (:prAtipadika rAjan) puM zazWI eka) (:sup (:prAtipadika puruza) puM praTamA eka))`](index.html?tab=advanced&lisp=%28samAsa%20tatpuruza%20%28%3Asup%20%28%3AprAtipadika%20rAjan%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20puruza%29%20puM%20praTamA%20eka%29%29) | `rAjapuruza` |
 | [`(samAsa tatpuruza (:sup (:tadDitAnta (:prAtipadika Sukla) cvi~)) (:sup (:kfdanta (:DAtu (qukf\Y tanAdi)) ktvA)))`](index.html?tab=advanced&lisp=%28samAsa%20tatpuruza%20%28%3Asup%20%28%3AtadDitAnta%20%28%3AprAtipadika%20Sukla%29%20cvi~%29%29%20%28%3Asup%20%28%3Akfdanta%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20ktvA%29%29%29) | `SuklIkftya` |
+| [`(samAsa bahuvrIhi (:sup (:prAtipadika padma) napuMsaka praTamA eka) (:sup (:prAtipadika nABa) puM praTamA eka))`](index.html?tab=advanced&lisp=%28samAsa%20bahuvrIhi%20%28%3Asup%20%28%3AprAtipadika%20padma%29%20napuMsaka%20praTamA%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20nABa%29%20puM%20praTamA%20eka%29%29) | `padmanABa`, `padmanABaka` |
+| [`(samAsa bahuvrIhi (:sup (:prAtipadika padma) napuMsaka praTamA eka) (:sup (:prAtipadika nABa) puM praTamA eka) (arTa saMjYAyAm))`](index.html?tab=advanced&lisp=%28samAsa%20bahuvrIhi%20%28%3Asup%20%28%3AprAtipadika%20padma%29%20napuMsaka%20praTamA%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20nABa%29%20puM%20praTamA%20eka%29%20%28arTa%20saMjYAyAm%29%29) | `padmanABa` |
 | [`(samAsa avyayIBAva (:sup (:avyaya upa)) (:sup (:prAtipadika agni) puM praTamA eka))`](index.html?tab=advanced&lisp=%28samAsa%20avyayIBAva%20%28%3Asup%20%28%3Aavyaya%20upa%29%29%20%28%3Asup%20%28%3AprAtipadika%20agni%29%20puM%20praTamA%20eka%29%29) | `upAgni` |
 | [`(samAsa bahuvrIhi (:sup (:prAtipadika UQa) puM praTamA eka) (:sup (:prAtipadika raTa) puM praTamA eka))`](index.html?tab=advanced&lisp=%28samAsa%20bahuvrIhi%20%28%3Asup%20%28%3AprAtipadika%20UQa%29%20puM%20praTamA%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20raTa%29%20puM%20praTamA%20eka%29%29) | `UQaraTa` |
 
@@ -522,7 +530,7 @@ the cross product of the forms of every pada.
 
 | Expression | Forms |
 |---|---|
-| `(vAkya (:sup (:prAtipadika rAma) puM praTamA eka) (:tiN (:DAtu (BU BvAdi)) (la~w kartari praTama eka)))` | `rAmo Bavati` |
+| [`(vAkya (:sup (:prAtipadika rAma) puM praTamA eka) (:tiN (:DAtu (BU BvAdi)) (la~w kartari praTama eka)))`](index.html?tab=advanced&lisp=%28vAkya%20%28%3Asup%20%28%3AprAtipadika%20rAma%29%20puM%20praTamA%20eka%29%20%28%3AtiN%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20%28la~w%20kartari%20praTama%20eka%29%29%29) | `rAmo Bavati` |
 
 ## Chaining
 
@@ -544,7 +552,7 @@ them and every result is printed:
 | [`(tadDita (:tadDitAnta (:prAtipadika yuvan) izWan) tva)`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AtadDitAnta%20%28%3AprAtipadika%20yuvan%29%20izWan%29%20tva%29) | `yavizWatva`, `kanizWatva` |
 | [`(sup (:tadDitAnta (:prAtipadika yuvan) izWan) puM praTamA eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3AtadDitAnta%20%28%3AprAtipadika%20yuvan%29%20izWan%29%20puM%20praTamA%20eka%29) | `yavizWaH`, `kanizWaH` |
 
-`(:samAsa SAMASA_TYPE SUP SUP+ [(strI true)])` is a samāsa used as a pratipādika, with the same
+`(:samAsa SAMASA_TYPE SUP SUP+ SAMASA_OPTION*)` is a samāsa used as a pratipādika, with the same
 arguments as `samAsa`. Like `:kfdanta` and `:tadDitAnta`, it is a base that another derivation
 completes, so tripadi runs once, on the final word, rather than on the samāsa alone. The history
 shows the samāsa's own derivation first, then a `base derived` line, then the derivation of the

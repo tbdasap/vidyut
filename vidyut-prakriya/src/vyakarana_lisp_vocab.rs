@@ -982,6 +982,8 @@ pub(crate) const VOCAB: &[&str] = &[
     "tasya-karma",
     "guRavacana-BAvaH",
     "guRavacana-karma",
+    "Samjnayam",
+    "saMjYAyAm",
     // unAdi: prefix (a uṇādi that a base kṛt shadows)
     "unAdi:a",
     "unAdi:ac",

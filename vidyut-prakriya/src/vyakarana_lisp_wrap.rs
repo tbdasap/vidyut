@@ -30,7 +30,7 @@
 //! (tadDita PRATIPADIKA TADDHITA TADDHITA_OPTION*)
 //! (sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA])
 //! (sup PRATIPADIKA)                          ; PRATIPADIKA is an avyaya
-//! (samAsa SAMASA_TYPE SUP SUP+ [(strI true)])
+//! (samAsa SAMASA_TYPE SUP SUP+ SAMASA_OPTION*)
 //! (strI PRATIPADIKA)
 //! (vAkya PADA PADA+)
 //!
@@ -57,7 +57,7 @@
 //!              | (:nyAp TEXT)                                         ; a stem that ends in a nyAp-pratyaya
 //!              | (:kfdanta DHATU KRT KRT_OPTION*)                    ; a krdanta as a base
 //!              | (:tadDitAnta PRATIPADIKA TADDHITA TADDHITA_OPTION*) ; a taddhitanta as a base
-//!              | (:samAsa SAMASA_TYPE SUP SUP+ [(strI true)])        ; a samasa as a base
+//!              | (:samAsa SAMASA_TYPE SUP SUP+ SAMASA_OPTION*)        ; a samasa as a base
 //!              | (:strI PRATIPADIKA)                                  ; the feminine stem
 //! KRT_OPTION := (arTa KRT_ARTHA)     ; e.g. (arTa kartA)
 //!             | (lakAra LAKARA)       ; Satf and SAnac only
@@ -65,6 +65,7 @@
 //!             | (upapada TEXT)        ; a basic pratipadika, used as puM prathama ekavacana
 //!             | (upapada SUP)         ; a full (:sup ...) component
 //! TADDHITA_OPTION := (arTa TADDHITA_ARTHA)  ; e.g. (arTa tasya-apatyam)
+//! SAMASA_OPTION := (strI true) | (arTa SAMASA_ARTHA)  ; e.g. (arTa saMjYAyAm)
 //! ```
 //!
 //! `KRT` is an SLP1 label or variant name of a kRt pratyaya. `BaseKrt` is tried before `Unadi`; the
@@ -374,6 +375,15 @@ fn parse_krt_artha(name: &str, value: &str) -> Result<KrtArtha, String> {
 /// (`TasyaApatyam`).
 fn parse_taddhita_artha(name: &str, value: &str) -> Result<TaddhitaArtha, String> {
     match taddhita_artha_from_label(value) {
+        Some(artha) => Ok(artha),
+        None => parse_artha(name, value),
+    }
+}
+
+/// Parses a `SamasaArtha` from its SLP1 label (`saMjYAyAm`) or its Rust variant name
+/// (`Samjnayam`).
+fn parse_samasa_artha(name: &str, value: &str) -> Result<SamasaArtha, String> {
+    match samasa_artha_from_label(value) {
         Some(artha) => Ok(artha),
         None => parse_artha(name, value),
     }
@@ -1499,8 +1509,11 @@ impl<'a> LispEvaluator<'a> {
         }
 
         let mut stri = false;
+        let mut artha = None;
         for (name, values) in collect_options(&items[2 + n_padas..])? {
             match (name, values.as_slice()) {
+                ("arTa" | "artha", [v]) => artha = Some(parse_samasa_artha(name, v)?),
+                ("arTa" | "artha", _) => return Err("`arTa` takes exactly one value".to_string()),
                 ("strI", ["true"]) => stri = true,
                 ("strI", ["false"]) => stri = false,
                 ("strI", _) => {
@@ -1518,6 +1531,10 @@ impl<'a> LispEvaluator<'a> {
                     .samasa_type(samasa_type)
                     .build()
                     .map(|s| s.with_stri(stri))
+                    .map(|s| match artha {
+                        Some(a) => s.with_artha(a),
+                        None => s,
+                    })
                     .map_err(|e| format!("{:?}", e))
             })
             .collect()
@@ -3632,6 +3649,40 @@ mod tests {
         assert!(completions()
             .stri_arthas
             .contains(&"vayasi-praTame".to_string()));
+    }
+
+    #[test]
+    fn samasa_takes_the_samjnayam_artha() {
+        let forms = |input: &str| -> Vec<String> {
+            let r = lisp().evaluate_str(input).unwrap();
+            let mut ret = Vec::new();
+            for block in &r.blocks {
+                for section in &block.sections {
+                    if let SectionBody::Derivations(ds) = &section.body {
+                        ret.extend(ds.iter().map(|d| d.text.clone()));
+                    }
+                }
+            }
+            ret.sort();
+            ret
+        };
+        let samasa = |option: &str| {
+            format!(
+                "(samAsa bahuvrIhi (:sup (:prAtipadika padma) napuMsaka praTamA eka) \
+                 (:sup (:prAtipadika nABa) puM praTamA eka){})",
+                option
+            )
+        };
+        // 5.4.154 makes kap optional, and 5.4.155 blocks it in a name.
+        assert_eq!(forms(&samasa("")), vec!["padmanABa", "padmanABaka"]);
+        assert_eq!(forms(&samasa(" (arTa saMjYAyAm)")), vec!["padmanABa"]);
+        assert_eq!(forms(&samasa(" (artha saMjYAyAm)")), vec!["padmanABa"]);
+        // Rust names are accepted as aliases, and bad values are errors.
+        assert_eq!(forms(&samasa(" (arTa Samjnayam)")), vec!["padmanABa"]);
+        assert!(lisp().evaluate_str(&samasa(" (arTa bogus)")).is_err());
+        for (a, l) in SAMASA_ARTHA_LABELS {
+            assert_eq!(parse_samasa_artha("arTa", l), Ok(*a));
+        }
     }
 
     #[test]

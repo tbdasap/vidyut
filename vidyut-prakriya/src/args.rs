@@ -51,4 +51,6 @@ pub enum Artha {
     Taddhita(TaddhitaArtha),
     /// A semantic condition for a *strī-pratyaya* (*stryanta*) derivation.
     Stri(StriArtha),
+    /// A semantic condition for a *samāsa* derivation.
+    Samasa(SamasaArtha),
 }

@@ -611,6 +611,10 @@ fn prepare_samasa(p: &mut Prakriya, args: &Samasa) -> Result<()> {
     if args.stri() {
         p.add_tag(PT::Stri);
     }
+    // Set `artha` *after* preparing the members to avoid clobbering the artha of a member.
+    if let Some(artha) = args.artha() {
+        p.set_artha(Artha::Samasa(artha));
+    }
     let added = samasa::run(p, args);
     if !added {
         return Err(Error::Abort(p.rule_choices().to_vec()));

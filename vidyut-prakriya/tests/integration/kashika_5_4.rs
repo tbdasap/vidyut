@@ -458,3 +458,27 @@ fn sutra_5_4_153() {
     let bahukartruka = bahuvrihi("bahu", &kartf, false);
     assert_has_samasas(&bahukartruka, &["bahukartfka"]);
 }
+
+#[test]
+fn sutra_5_4_155() {
+    use vidyut_prakriya::args::SamasaArtha::Samjnayam;
+
+    // Without the artha, kap is optional (5.4.154) and the other kap rules still apply.
+    assert_has_bahuvrihi("padma", "nABa", &["padmanABa", "padmanABaka"]);
+    assert_has_bahuvrihi("viSva", "karman", &["viSvakarman", "viSvakarmaka"]);
+
+    // As a name, kap is blocked.
+    assert_has_artha_bahuvrihi("padma", "nABa", Samjnayam, &["padmanABa"]);
+    assert_has_artha_bahuvrihi("viSva", "karman", Samjnayam, &["viSvakarman"]);
+
+    // 5.4.151 uraHprabhfti
+    assert_has_bahuvrihi("vyUQa", "uras", &["vyUQoraska"]);
+    assert_has_artha_bahuvrihi("vyUQa", "uras", Samjnayam, &["vyUQoras"]);
+    // 5.4.153 nadI and words in f
+    assert_has_bahuvrihi("bahu", "kartf", &["bahukartfka"]);
+    assert_has_artha_bahuvrihi("bahu", "kartf", Samjnayam, &["bahukartf"]);
+
+    // Other samasanta pratyayas are not affected.
+    assert_has_artha_bahuvrihi("sa", "rajas", Samjnayam, &["sarajasa"]);
+}
+

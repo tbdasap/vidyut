@@ -161,7 +161,7 @@ let result = lisp.evaluate_str(&quot;(sup (:prAtipadika rAma) puM tftIyA eka)&qu
 (tadDita PRATIPADIKA TADDHITA TADDHITA_OPTION*)
 (sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA])
 (sup PRATIPADIKA)                        ; PRATIPADIKA is an avyaya
-(samAsa SAMASA_TYPE SUP SUP+ [(strI true)])
+(samAsa SAMASA_TYPE SUP SUP+ SAMASA_OPTION*)
 (strI PRATIPADIKA STRI_OPTION*)
 (vAkya PADA PADA+)
 </code></pre>
@@ -178,7 +178,7 @@ PRATIPADIKA := (:prAtipadika TEXT)
              | (:nyAp TEXT)
              | (:kfdanta DHATU KRT KRT_OPTION*)
              | (:tadDitAnta PRATIPADIKA TADDHITA TADDHITA_OPTION*)
-             | (:samAsa SAMASA_TYPE SUP SUP+ [(strI true)])       ; a samasa as a base
+             | (:samAsa SAMASA_TYPE SUP SUP+ SAMASA_OPTION*)       ; a samasa as a base
              | (:strI PRATIPADIKA STRI_OPTION*)                   ; a stem with a strI-pratyaya
 
 KRT_OPTION      := (arTa KRT_ARTHA)    ; e.g. (arTa kartA)
@@ -188,6 +188,7 @@ KRT_OPTION      := (arTa KRT_ARTHA)    ; e.g. (arTa kartA)
                  | (upapada SUP)        ; a full (:sup ...) component
 TADDHITA_OPTION := (arTa TADDHITA_ARTHA)   ; e.g. (arTa tasya-apatyam)
 STRI_OPTION     := (arTa STRI_ARTHA)       ; e.g. (arTa vayasi-praTame)
+SAMASA_OPTION   := (strI true) | (arTa SAMASA_ARTHA)   ; e.g. (arTa saMjYAyAm)
 
 SUP         := (:sup PRATIPADIKA LINGA VIBHAKTI VACANA)   ; every slot is required
              | (:sup PRATIPADIKA)                         ; PRATIPADIKA is an avyaya
@@ -695,11 +696,15 @@ that ends in one. This is the <code>nyap(...)</code> helper in the Kaumudi tests
 </table>
 <p>A stem derived with <code>(:strI ...)</code> is already marked this way.</p>
 <h2 id="samasa-compounds"><code>samAsa</code>: compounds<a class="headerlink" href="#samasa-compounds" title="Permanent link">¶</a></h2>
-<pre><code class="language-text">(samAsa SAMASA_TYPE SUP SUP+ [(strI true)])
+<pre><code class="language-text">(samAsa SAMASA_TYPE SUP SUP+ SAMASA_OPTION*)
 </code></pre>
 <p>Each pada is a full <code>(:sup ...)</code> component. For an avyaya first member (as in an avyayībhāva),
 use <code>(:sup (:avyaya TEXT))</code>. The type is a Rust variant name, matched case-insensitively.
 (Tests: <code>kashika_1_1.rs</code>, <code>kashika_2_2.rs</code>.)</p>
+<p><code>(arTa saMjYAyAm)</code> (<code>SamasaArtha::Samjnayam</code>) says that the samāsa is used as a name. Rule 5.4.155
+<em>na saṃjñāyām</em> then blocks <em>kap</em> (5.4.151 - 5.4.154), so the optional <em>kap</em> of 5.4.154 gives only the
+plain form. Without an artha, the optional <em>kap</em> gives both forms. <code>artha</code> is an alias of <code>arTa</code>,
+and the Rust name <code>Samjnayam</code> is accepted as an alias of <code>saMjYAyAm</code>.</p>
 <table>
 <thead>
 <tr>
@@ -715,6 +720,14 @@ use <code>(:sup (:avyaya TEXT))</code>. The type is a Rust variant name, matched
 <tr>
 <td><a href="index.html?tab=advanced&amp;lisp=%28samAsa%20tatpuruza%20%28%3Asup%20%28%3AtadDitAnta%20%28%3AprAtipadika%20Sukla%29%20cvi~%29%29%20%28%3Asup%20%28%3Akfdanta%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20ktvA%29%29%29"><code>(samAsa tatpuruza (:sup (:tadDitAnta (:prAtipadika Sukla) cvi~)) (:sup (:kfdanta (:DAtu (qukf\Y tanAdi)) ktvA)))</code></a></td>
 <td><code>SuklIkftya</code></td>
+</tr>
+<tr>
+<td><a href="index.html?tab=advanced&amp;lisp=%28samAsa%20bahuvrIhi%20%28%3Asup%20%28%3AprAtipadika%20padma%29%20napuMsaka%20praTamA%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20nABa%29%20puM%20praTamA%20eka%29%29"><code>(samAsa bahuvrIhi (:sup (:prAtipadika padma) napuMsaka praTamA eka) (:sup (:prAtipadika nABa) puM praTamA eka))</code></a></td>
+<td><code>padmanABa</code>, <code>padmanABaka</code></td>
+</tr>
+<tr>
+<td><a href="index.html?tab=advanced&amp;lisp=%28samAsa%20bahuvrIhi%20%28%3Asup%20%28%3AprAtipadika%20padma%29%20napuMsaka%20praTamA%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20nABa%29%20puM%20praTamA%20eka%29%20%28arTa%20saMjYAyAm%29%29"><code>(samAsa bahuvrIhi (:sup (:prAtipadika padma) napuMsaka praTamA eka) (:sup (:prAtipadika nABa) puM praTamA eka) (arTa saMjYAyAm))</code></a></td>
+<td><code>padmanABa</code></td>
 </tr>
 <tr>
 <td><a href="index.html?tab=advanced&amp;lisp=%28samAsa%20avyayIBAva%20%28%3Asup%20%28%3Aavyaya%20upa%29%29%20%28%3Asup%20%28%3AprAtipadika%20agni%29%20puM%20praTamA%20eka%29%29"><code>(samAsa avyayIBAva (:sup (:avyaya upa)) (:sup (:prAtipadika agni) puM praTamA eka))</code></a></td>
@@ -832,7 +845,7 @@ them and every result is printed:</p>
 </tr>
 </tbody>
 </table>
-<p><code>(:samAsa SAMASA_TYPE SUP SUP+ [(strI true)])</code> is a samāsa used as a pratipādika, with the same
+<p><code>(:samAsa SAMASA_TYPE SUP SUP+ SAMASA_OPTION*)</code> is a samāsa used as a pratipādika, with the same
 arguments as <code>samAsa</code>. Like <code>:kfdanta</code> and <code>:tadDitAnta</code>, it is a base that another derivation
 completes, so tripadi runs once, on the final word, rather than on the samāsa alone. The history
 shows the samāsa's own derivation first, then a <code>base derived</code> line, then the derivation of the

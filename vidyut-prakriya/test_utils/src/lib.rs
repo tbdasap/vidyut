@@ -1151,6 +1151,17 @@ pub fn create_bahuvrihi(
     bahuvrihi(first, second, false)
 }
 
+/// Checks a bahuvrihi of `first` and `second` that has the given samasa artha.
+pub fn assert_has_artha_bahuvrihi(
+    first: impl Into<SafePratipadika>,
+    second: impl Into<SafePratipadika>,
+    artha: SamasaArtha,
+    expected: &[&str],
+) {
+    let args = bahuvrihi(first, second, false).with_artha(artha);
+    assert_has_samasas(&args, expected);
+}
+
 pub fn assert_has_samasas(args: &Samasa, expected: &[&str]) {
     let t = Tester::default();
     t.assert_has_samasas(&args, expected);

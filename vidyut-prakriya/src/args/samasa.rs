@@ -26,6 +26,15 @@ pub enum SamasaType {
     SamaharaDvandva,
 }
 
+/// A semantic condition that applies to a *samāsa*.
+#[derive(Copy, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
+pub enum SamasaArtha {
+    /// The samasa is used as a name (*saṃjñā*). For example, this blocks *kap* in a bahuvrihi.
+    /// (5.4.155)
+    Samjnayam,
+}
+
 /// The information required to derive a *samāsa*.
 #[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
@@ -36,6 +45,8 @@ pub struct Samasa {
     samasa_type: SamasaType,
     /// Whether to add a stri-pratyaya.
     stri: bool,
+    /// The semantic condition to use in the derivation. If not set, any artha is allowed.
+    artha: Option<SamasaArtha>,
 }
 
 impl Samasa {
@@ -62,6 +73,17 @@ impl Samasa {
     /// TODO
     pub fn with_stri(mut self, val: bool) -> Self {
         self.stri = val;
+        self
+    }
+
+    /// The artha condition to use in the derivation. If not set, any artha is allowed.
+    pub fn artha(&self) -> Option<SamasaArtha> {
+        self.artha
+    }
+
+    /// Sets the artha condition for this *samāsa*.
+    pub fn with_artha(mut self, artha: SamasaArtha) -> Self {
+        self.artha = Some(artha);
         self
     }
 }
@@ -101,6 +123,7 @@ impl SamasaBuilder {
                 _ => return Err(Error::missing_required_field("samasa_type")),
             },
             stri: false,
+            artha: None,
         })
     }
 }
