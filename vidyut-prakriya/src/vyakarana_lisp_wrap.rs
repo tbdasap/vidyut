@@ -3337,28 +3337,53 @@ mod tests {
     #[test]
     fn samahara_dvigu_is_neuter_and_singular() {
         // 2.4.1 and 2.4.17
-        let forms = |samasa_type: &str, linga: &str, vacana: &str| -> Vec<String> {
+        let forms = |samasa_type: &str, uttara: &str, linga: &str, vacana: &str| -> Vec<String> {
             derived_forms(&format!(
-                "(sup (:samAsa {samasa_type} (:sup (:prAtipadika tri) puM praTamA eka) \
-                 (:sup (:prAtipadika loka) puM praTamA eka)) {linga} praTamA {vacana})"
+                "(sup (:samAsa {samasa_type} (:sup (:prAtipadika paYcan) puM praTamA eka) \
+                 (:sup (:prAtipadika {uttara}) puM praTamA eka)) {linga} praTamA {vacana})"
             ))
         };
-        assert_eq!(forms("samAhAradvigu", "napuMsaka", "eka"), ["trilokam"]);
+        // `pAtra` is in the pAtrAdi gana, which keeps the group neuter.
+        assert_eq!(
+            forms("samAhAradvigu", "pAtra", "napuMsaka", "eka"),
+            ["paYcapAtram"]
+        );
         // The gender of the group is fixed.
-        assert_eq!(forms("samAhAradvigu", "puM", "eka"), ["trilokam"]);
-        // A samahara dvigu with `(strI true)` takes NIp (4.1.21) and is feminine.
-        let stri = |vacana: &str| {
+        assert_eq!(
+            forms("samAhAradvigu", "pAtra", "puM", "eka"),
+            ["paYcapAtram"]
+        );
+        // A samahara dvigu has no plural.
+        assert!(forms("samAhAradvigu", "pAtra", "napuMsaka", "bahu").is_empty());
+        // A plain dvigu follows the gender that is asked for.
+        assert_eq!(forms("dvigu", "pAtra", "puM", "eka"), ["paYcapAtraH"]);
+    }
+
+    #[test]
+    fn samahara_dvigu_of_ratra_is_always_neuter() {
+        // 4.1.21.2
+        let forms = |extra: &str| -> Vec<String> {
+            derived_forms(&format!(
+                "(sup (:samAsa samAhAradvigu (:sup (:prAtipadika navan) puM praTamA eka) \
+                 (:sup (:prAtipadika rAtra) puM praTamA eka){extra}) puM praTamA eka)"
+            ))
+        };
+        assert_eq!(forms(""), ["navarAtram"]);
+        assert_eq!(forms(" (strI true)"), ["navarAtram"]);
+    }
+
+    #[test]
+    fn samahara_dvigu_that_ends_in_a_is_always_feminine() {
+        // 4.1.21 with 4.1.21.1, with or without `(strI true)`.
+        let forms = |extra: &str, vacana: &str| -> Vec<String> {
             derived_forms(&format!(
                 "(sup (:samAsa samAhAradvigu (:sup (:prAtipadika paYcan) puM praTamA eka) \
-                 (:sup (:prAtipadika vawa) puM praTamA eka) (strI true)) puM caturTI {vacana})"
+                 (:sup (:prAtipadika vawa) puM praTamA eka){extra}) puM caturTI {vacana})"
             ))
         };
-        assert_eq!(stri("eka"), ["paYcavawyE"]);
-        assert!(stri("bahu").is_empty());
-        // A samahara dvigu has no plural.
-        assert!(forms("samAhAradvigu", "napuMsaka", "bahu").is_empty());
-        // A plain dvigu follows the gender that is asked for.
-        assert_eq!(forms("dvigu", "puM", "eka"), ["trilokaH"]);
+        assert_eq!(forms("", "eka"), ["paYcavawyE"]);
+        assert_eq!(forms(" (strI true)", "eka"), ["paYcavawyE"]);
+        assert!(forms("", "bahu").is_empty());
     }
 
     #[test]

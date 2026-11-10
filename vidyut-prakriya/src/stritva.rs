@@ -281,7 +281,7 @@ fn run_stri_pratyaya(p: &mut Prakriya) -> Option<()> {
         // paYcavawI, trilokI, paYcamUlI, ...
         //
         // TODO: the rest of the pAtrAdi gana, which blocks this rule (paYcapAtram), and 4.1.22.
-        if last.has_antya('a') && !last.has_text_in(&["pAtra", "yuga"]) {
+        if last.has_antya('a') && !last.has_text_in(crate::samasa::PATRADI) {
             sp.try_add("4.1.21", NIp);
         }
     } else if last.has_antya('a') {

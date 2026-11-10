@@ -4,6 +4,7 @@ use vidyut_prakriya::args::BaseKrt as Krt;
 use vidyut_prakriya::args::Gana::*;
 use vidyut_prakriya::args::Lakara::*;
 use vidyut_prakriya::args::Linga::*;
+use vidyut_prakriya::args::SamasaArtha;
 use vidyut_prakriya::args::Taddhita as T;
 use vidyut_prakriya::args::TaddhitaArtha::*;
 
@@ -94,6 +95,19 @@ fn sutra_6_3_46() {
 
     // samAnAdhikaraNa?
     assert_has_sasthi_tatpurusha("mahat", "putra", &["mahatputra"]);
+}
+
+#[test]
+fn sutra_6_3_47() {
+    assert_has_samasas(&dvigu("dvi", "daSan", false), &["dvAdaSan"]);
+    assert_has_samasas(&dvigu("azwan", "daSan", false), &["azwAdaSan"]);
+    assert_has_samasas(&dvigu("dvi", "viMSati", false), &["dvAviMSati"]);
+    assert_has_samasas(&dvigu("azwan", "viMSati", false), &["azwAviMSati"]);
+
+    // abahuvrIhi?
+    assert_has_bahuvrihi("dvi", "daSan", &["dvidaSan", "dvidaSaka"]);
+    // aSItyoH?
+    assert_has_samasas(&dvigu("dvi", "aSIti", false), &["dvyaSIti"]);
 }
 
 #[test]
@@ -273,6 +287,13 @@ fn sutra_6_3_118_v1() {
     assert_has_artha_taddhita("utsAha", artha, T::valac, &["utsAhavala"]);
     assert_has_artha_taddhita("BrAtf", artha, T::valac, &["BrAtfvala"]);
     assert_has_artha_taddhita("pitf", artha, T::valac, &["pitfvala"]);
+}
+
+#[test]
+fn sutra_6_3_125() {
+    assert_has_artha_bahuvrihi("azwan", "pAda", SamasaArtha::Samjnayam, &["azwApAd"]);
+    // saMjYAyAm?
+    assert_has_bahuvrihi("azwan", "pAda", &["azwapAd"]);
 }
 
 #[test]

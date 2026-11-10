@@ -288,9 +288,9 @@ fn sutra_2_1_47() {
 
 #[test]
 fn sutra_2_1_51() {
-    // A samahara dvigu is neuter, so its final vowel is shortened (1.2.47).
-    assert_has_samasas(&dvigu("tri", "loka", true), &["triloka"]);
+    // A samahara dvigu is neuter (2.4.17) unless it ends in `a` (4.1.21.1).
     assert_has_samasas(&dvigu("paYcan", "pAtra", true), &["paYcapAtra"]);
+    assert_has_samasas(&dvigu("tri", "loka", true), &["trilokI"]);
 }
 
 #[test]

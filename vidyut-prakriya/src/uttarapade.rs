@@ -3,6 +3,7 @@
 
 use crate::args::Artha;
 use crate::args::BaseKrt as K;
+use crate::args::SamasaArtha;
 use crate::args::Sup;
 use crate::args::Taddhita as D;
 use crate::args::TaddhitaArtha;
@@ -80,6 +81,17 @@ pub fn run(p: &mut Prakriya) -> Option<()> {
         && (p.has_tag_in(&[PT::Karmadharaya, PT::Bahuvrihi]) || uttara.has_text("jAtIya"))
     {
         p.run_at("6.3.46", i_purva, |t| t.set_antya("A"));
+    } else if purva.has_text_in(&["dvi", "azwan"])
+        && uttara.has_tag(T::Sankhya)
+        && !p.has_tag(PT::Bahuvrihi)
+        && !uttara.has_text("aSIti")
+    {
+        // dvAdaSan, azwAdaSan, dvAviMSati, ...
+        let sub = if purva.has_text("dvi") { "dvA" } else { "azwA" };
+        p.run_at("6.3.47", i_purva, |t| t.set_text(sub));
+    } else if purva.has_text("azwan") && p.has_artha(Artha::Samasa(SamasaArtha::Samjnayam)) {
+        // azwADyAyI, azwApada, ...
+        p.run_at("6.3.125", i_purva, |t| t.set_text("azwA"));
     } else if purva.has_text("hfdaya")
         && (uttara.is(D::yat) || uttara.is(D::aR) || uttara.has_text_in(&["leKa", "lAsa"]))
     {

@@ -542,8 +542,10 @@ fn sutra_4_1_21() {
     assert_has_samasas(&stri("daSan", "mUla"), &["daSamUlI"]);
     // TODO: azwADyAyI needs 6.3.47.
 
-    // Without a strI-pratyaya, it is neuter.
-    assert_has_samasas(&dvigu("paYcan", "vawa", true), &["paYcavawa"]);
+    // 4.1.21.1: a samahara dvigu that ends in `a` is always feminine, so `(strI true)` is not
+    // needed.
+    assert_has_samasas(&dvigu("paYcan", "vawa", true), &["paYcavawI"]);
+    assert_has_samasas(&dvigu("tri", "loka", true), &["trilokI"]);
 
     // A dvigu that is not a samahara does not take NIp.
     assert_has_samasas(
@@ -551,8 +553,30 @@ fn sutra_4_1_21() {
         &["paYcavawA"],
     );
 
+    // pAtrAdi words keep the group neuter: paYcapAtram, triBuvanam, ...
+    assert_has_samasas(&dvigu("tri", "Buvana", true), &["triBuvana"]);
+    assert_has_samasas(
+        &dvigu("tri", "Buvana", true).with_stri(true),
+        &["triBuvanA"],
+    );
+
     // TODO: the rest of the pAtrAdi gana, which blocks this rule.
     assert_has_samasas(&stri("paYcan", "pAtra"), &["paYcapAtrA"]);
+}
+
+#[test]
+fn varttika_4_1_21_2() {
+    // A numeral before `rAtra` always gives a neuter word, even though `rAtra` ends in `a`
+    // (4.1.21.1) and even if a strI-pratyaya is asked for.
+    assert_has_samasas(&dvigu("navan", "rAtra", true), &["navarAtra"]);
+    assert_has_samasas(&dvigu("paYcan", "rAtra", true), &["paYcarAtra"]);
+    assert_has_samasas(
+        &dvigu("navan", "rAtra", true).with_stri(true),
+        &["navarAtra"],
+    );
+
+    // Other words that end in `a` are feminine.
+    assert_has_samasas(&dvigu("navan", "vawa", true), &["navavawI"]);
 }
 
 #[test]

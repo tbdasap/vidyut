@@ -57,9 +57,11 @@ impl SamasaPrakriya<'_> {
 
     /// Marks a dvigu (2.1.52), a kind of tatpurusha (2.1.23).
     ///
+    /// If `is_klibam` is true (a numeral before `rAtra`), the samasa is always neuter.
+    ///
     /// If `stri` is true, a samahara dvigu is a feminine word that ends in `NIp` by 4.1.21 (see
     /// `stritva`). Otherwise, it is neuter (2.4.17).
-    fn mark_dvigu(&mut self, samahara: bool, stri: bool) {
+    fn mark_dvigu(&mut self, samahara: bool, stri: bool, nitya_stri: bool, is_klibam: bool) {
         if samahara {
             self.p.step("2.1.51");
         }
@@ -71,7 +73,15 @@ impl SamasaPrakriya<'_> {
         if samahara {
             // 2.4.1 dvigurekavacanam (checked when the sup is added)
             self.p.run("2.4.1", |p| p.add_tag(PT::Samahara));
-            if !stri {
+            if is_klibam {
+                // navarAtram, paYcarAtram, ... Always neuter, even if a strI-pratyaya is asked for.
+                self.p.run(Varttika("4.1.21.2"), |p| {
+                    p.remove_tag(PT::Stri);
+                    p.add_tag(PT::Napumsaka);
+                });
+            } else if nitya_stri {
+                self.p.run(Varttika("4.1.21.1"), |p| p.add_tag(PT::Stri));
+            } else if !stri {
                 self.p.run("2.4.17", |p| p.add_tag(PT::Napumsaka));
             }
         }
@@ -219,6 +229,11 @@ fn make_su_pratyaya() -> Term {
     su.add_tags(&[T::Vibhakti, T::Pada, T::V1]);
     su
 }
+
+/// Words of the pAtrAdi gana (partial), which keep a samahara dvigu neuter (paYcapAtram).
+///
+/// TODO: the rest of the gana.
+pub(crate) const PATRADI: &[&str] = &["pAtra", "yuga", "Buvana"];
 
 /// The avyayas that the Kashika gives as the upapada of a krdanta in 7.1.37 (pArSvataHkftya,
 /// nAnAkftya, dviDAkftya).
@@ -435,7 +450,14 @@ fn decide_samasa_type(p: &mut Prakriya, args: &Samasa) -> Option<bool> {
     } else if args.is_dvigu() {
         // trilokI, paYcapAtram, ...
         if purva.first().is_sankhya() {
-            sp.mark_dvigu(args.is_samahara_dvigu(), args.stri());
+            // 4.1.21.2 saMKyApUrvaM rAtraM is_klibamm
+            let is_klibam = args.is_samahara_dvigu() && uttara.has_text("rAtra");
+            // 4.1.21.1 akArAntottarapado dviguH striyAM BAzyate
+            let nitya_stri = args.is_samahara_dvigu()
+                && !is_klibam
+                && uttara.last().has_antya('a')
+                && !uttara.has_text_in(PATRADI);
+            sp.mark_dvigu(args.is_samahara_dvigu(), args.stri(), nitya_stri, is_klibam);
         }
     } else if args.is_bahuvrihi() {
         sp.mark_bahuvrihi("2.2.24");

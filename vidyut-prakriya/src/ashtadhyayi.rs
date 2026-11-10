@@ -625,7 +625,8 @@ fn prepare_samasa(p: &mut Prakriya, args: &Samasa) -> Result<()> {
     pratipadika_karya::run_napumsaka_rules(p);
     taddhita::run_for_samasas(p);
 
-    if args.stri() {
+    // The tag is also set by a samasa that is always feminine (4.1.21.1).
+    if p.has_tag(PT::Stri) {
         stritva::run(p);
         p.remove_tag(PT::Stri);
     }
