@@ -1504,6 +1504,15 @@ fn sutra_3_2_180() {
 }
 
 #[test]
+fn sutra_3_2_180_v1() {
+    let bhu = d("BU", Bhvadi);
+    let dru = d("dru\\", Bhvadi);
+    assert_has_upapada_krdanta("Sam", &[], &bhu, Krt::qu, &["SamBu"]);
+    assert_has_upapada_krdanta("mita", &[], &dru, Krt::qu, &["mitadru"]);
+    assert_has_upapada_krdanta("Sata", &[], &dru, Krt::qu, &["Satadru"]);
+}
+
+#[test]
 fn sutra_3_2_181() {
     assert_has_krdanta(&[], &d("De\\w", Bhvadi), Krt::zwran, &["DAtra"]);
     // TODO: stri

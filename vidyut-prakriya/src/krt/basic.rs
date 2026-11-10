@@ -1509,6 +1509,11 @@ fn try_add_krt(kp: &mut KrtPrakriya) -> Option<bool> {
         K::qu => {
             if kp.has_upasarga_in(&[U::vi, U::pra, U::sam]) && dhatu.has_text("BU") {
                 kp.try_add("3.2.180", krt);
+            } else if (kp.has_upapada("Sam") && dhatu.has_text("BU"))
+                || (kp.has_upapada_in(&["mita", "Sata"]) && dhatu.has_u("dru\\"))
+            {
+                // SamBu, mitadru, Satadru
+                kp.try_add(Varttika("3.2.180.1"), krt);
             }
         }
 
