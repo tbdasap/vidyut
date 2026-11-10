@@ -3739,6 +3739,26 @@ mod tests {
     }
 
     #[test]
+    fn num_agama_is_not_added_twice_to_a_derived_base() {
+        // 7.1.59 ran once for the krdanta and again for the sup, which gave `govinnda`.
+        let r = lisp()
+            .evaluate_str(
+                "(sup (:kfdanta (:DAtu (vi\\dx~^ tudAdi)) Sa (upapada go)) puM caturTI eka)",
+            )
+            .unwrap();
+        let mut forms = Vec::new();
+        for block in &r.blocks {
+            for section in &block.sections {
+                if let SectionBody::Derivations(ds) = &section.body {
+                    forms.extend(ds.iter().map(|d| d.text.clone()));
+                }
+            }
+        }
+        forms.dedup();
+        assert_eq!(forms, vec!["govindAya"]);
+    }
+
+    #[test]
     fn nyap_stems_get_the_nyap_rules() {
         let forms = |input: &str| -> Vec<String> {
             let r = lisp().evaluate_str(input).unwrap();

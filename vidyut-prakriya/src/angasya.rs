@@ -1173,7 +1173,10 @@ fn try_num_agama_after_na_lopa(p: &mut Prakriya) {
         // 7.1.58 (idito nuM dhAtoH) is in `dhatu_karya`, so we skip it here.
 
         let n = p.pratyaya(i + 1)?;
-        if n.last().is(V::Sa) && dhatu.has_u_in(gana::MUC_ADI) {
+        if dhatu.has_tag(T::FlagNum) {
+            // The num-Agama was already added (for example, when the dhatu is part of a base
+            // that is derived on its own, like `go` + `vid` + `Sa`).
+        } else if n.last().is(V::Sa) && dhatu.has_u_in(gana::MUC_ADI) {
             // muYcati
             p.run_at("7.1.59", i, add_num);
         } else if n.last().is(V::Sa) && dhatu.has_u_in(gana::TRMPH_ADI) {
