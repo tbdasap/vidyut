@@ -22,6 +22,14 @@ fn sutra_8_2_7() {
 }
 
 #[test]
+fn na_left_over_by_ac_sandhi_is_not_deleted_by_8_2_7() {
+    // na + ekaH -> nEkaH, not EkaH: the `n` is no longer the final `n` of a prAtipadika.
+    let na = Pada::from_text("na");
+    let eka = sup_1s("ekaH", "eka", Pum);
+    assert_has_vakya(&na, &eka, &["nEkaH"]);
+}
+
+#[test]
 fn sutra_8_2_8() {
     assert_has_sup_ss("rAjan", Pum, &["rAjan"]);
     assert_has_sup_ss("takzan", Pum, &["takzan"]);

@@ -52,7 +52,14 @@ pub(crate) fn try_na_lopa(p: &mut Prakriya) -> Option<()> {
         let is_pada = || p.is_pada(i_prati);
 
         let is_kvip_prati = prati.is_dhatu() && p.has(i_prati + 1, |t| t.is_krt() && t.is_empty());
-        if (prati.is_pratipadika() || is_kvip_prati) && prati.has_antya('n') && is_pada() {
+        // A final `n` that is left over after an ac-sandhi with the next pada (na + eka -> nEka)
+        // is not the final `n` of a prAtipadika.
+        let after_ac_sandhi = prati.has_tag(T::FlagAntyaAcSandhi);
+        if (prati.is_pratipadika() || is_kvip_prati)
+            && prati.has_antya('n')
+            && !after_ac_sandhi
+            && is_pada()
+        {
             if prati.has_u("ahan") {
                 // Special exception for ahan
                 if p.has(i_prati + 1, |t| t.is_empty()) {
