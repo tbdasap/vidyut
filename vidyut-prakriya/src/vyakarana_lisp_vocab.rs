@@ -1031,4 +1031,7 @@ pub(crate) const VOCAB: &[&str] = &[
     "unAdi:sa",
     // samasa_types (appended later)
     "samAhAradvigu",
+    // taddhita artha (appended later)
+    "TasyaAvayava",
+    "tasya-avayavaH-prARyozaDivfkzeByaH",
 ];

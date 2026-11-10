@@ -678,6 +678,8 @@ pub enum TaddhitaArtha {
     TasyaIdam,
     /// Modification of this. (4.3.134)
     TasyaVikara,
+    /// A part of this animal, plant or tree. (4.3.135)
+    TasyaAvayava,
     /// One who gambles, conquers, or is conquered with this. (4.4.2)
     TenaDivyatiJayatiJitam,
     /// Cultured or processed. (4.4.3)
@@ -952,6 +954,7 @@ impl TaddhitaArtha {
             TaddhitaArtha::TenaKrte,
             TaddhitaArtha::TasyaIdam,
             TaddhitaArtha::TasyaVikara,
+            TaddhitaArtha::TasyaAvayava,
             TaddhitaArtha::TenaDivyatiJayatiJitam,
             TaddhitaArtha::TenaSamskrtam,
             TaddhitaArtha::TenaTarati,

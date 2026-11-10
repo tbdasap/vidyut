@@ -856,6 +856,12 @@ pub fn run(tp: &mut TaddhitaPrakriya) {
         }
     });
 
+    // 4.3.135 avayave ca prARyozaDivfkzeByaH
+    // TODO: restrict the base to a prANin, an oSaDi or a vfkza.
+    tp.with_context(TasyaAvayava, |tp| {
+        try_base_cases(tp, "4.3.135");
+    });
+
     tp.with_context(TasyaVikara, |tp| {
         let prati = tp.prati();
         if prati.has_tag(T::Vrddha)

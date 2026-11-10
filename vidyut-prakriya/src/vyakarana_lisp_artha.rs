@@ -52,6 +52,7 @@ pub const TADDHITA_ARTHA_LABELS: &[(TaddhitaArtha, &str)] = &[
     (TenaKrte, "tena-kfte"),
     (TasyaIdam, "tasya-idam"),
     (TasyaVikara, "tasya-vikAraH"),
+    (TasyaAvayava, "tasya-avayavaH-prARyozaDivfkzeByaH"),
     (TenaDivyatiJayatiJitam, "tena-dIvyati-jayati-jitam"),
     (TenaSamskrtam, "tena-saMskftam"),
     (TenaTarati, "tena-tarati"),

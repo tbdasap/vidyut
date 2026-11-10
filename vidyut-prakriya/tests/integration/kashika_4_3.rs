@@ -427,6 +427,11 @@ fn sutra_4_3_135() {
     assert_has_artha_taddhita("tittiri", TasyaVikara, T::aR, &["tEttira"]);
     assert_has_artha_taddhita("murva", TasyaVikara, T::aR, &["mOrva"]);
     assert_has_artha_taddhita("karIra", TasyaVikara, T::aR, &["kArIra"]);
+
+    // The avayava sense (no restriction on the base yet).
+    assert_has_artha_taddhita("kapota", TasyaAvayava, T::aR, &["kApota"]);
+    assert_has_artha_taddhita("mayUra", TasyaAvayava, T::aR, &["mAyUra"]);
+    assert_has_artha_taddhita("karIra", TasyaAvayava, T::aR, &["kArIra"]);
 }
 
 #[test]
