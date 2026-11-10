@@ -211,7 +211,11 @@ const LISP_MIN_ROWS = 6;
 const LISP_MAX_ROWS = 60;
 
 // Sutras that the Advanced tab shows even when they change nothing.
-const ALWAYS_SHOWN_SUTRAS = new Set(["1.3.72", "1.2.46", "1.4.14", "5.4.156"]);
+const ALWAYS_SHOWN_SUTRAS = new Set([
+    "1.3.72", "1.2.46", "1.4.14", "5.4.156",
+    // dvigu: these only add tags
+    "2.1.51", "2.4.1", "2.4.17", "4.1.21.1", "4.1.21.2",
+]);
 
 function codeToNumber(code) {
     const [major, minor] = code.split('.').map(Number);
