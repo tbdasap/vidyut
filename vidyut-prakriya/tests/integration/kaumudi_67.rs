@@ -2551,6 +2551,16 @@ fn unadi_4_117() {
 }
 
 #[test]
+fn unadi_4_118() {
+    assert_has_krdanta(&[], &d("hf\\Y", Bhvadi), in_, &["hari"]);
+    assert_has_krdanta(&[], &d("pi\\zx~", Rudhadi), in_, &["pezi"]);
+    assert_has_krdanta(&[], &d("ru\\ha~", Bhvadi), in_, &["rohi"]);
+    assert_has_krdanta(&[], &d("vftu~\\", Bhvadi), in_, &["varti"]);
+    assert_has_krdanta(&[], &d("vida~", Adadi), in_, &["vedi"]);
+    assert_has_krdanta(&[], &d("Ci\\di~^r", Rudhadi), in_, &["Cedi"]);
+}
+
+#[test]
 fn unadi_4_119() {
     assert_has_krdanta(&[], &d("kf\\za~", Bhvadi), in_, &["kfzi"]);
     assert_has_krdanta(&[], &d("fzI~", Tudadi), in_, &["fzi"]);
@@ -2562,6 +2572,14 @@ fn unadi_4_119() {
 #[test]
 fn unadi_4_120() {
     assert_has_krdanta(&[], &d("Bramu~", Bhvadi), in_, &["Bfmi", "Brami"]);
+}
+
+#[test]
+fn unadi_4_121() {
+    assert_has_krdanta(&[], &d("kramu~", Bhvadi), in_, &["krimi"]);
+    assert_has_krdanta(&[], &d("tamu~", Divadi), in_, &["timi"]);
+    assert_has_krdanta(&[], &d("stanBu~", Kryadi), in_, &["stimBi"]);
+    // TODO: the other dhatus in the sutra.
 }
 
 #[test]

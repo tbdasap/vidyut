@@ -2627,9 +2627,22 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
                 // Bfmi, Brami
                 up.optional_add(UP("4.120:1"));
                 up.add_with(UP("4.120"), set_text_no_guna("Bfm"));
+            } else if dhatu.has_text_in(&["kram", "tam"]) || dhatu.has_u("stanBu~") {
+                // krimi, timi, stimBi
+                // TODO: other dhatus in the list (kramitamiSati...).
+                let sub = match dhatu.text.as_str() {
+                    "kram" => "krim",
+                    "tam" => "tim",
+                    _ => "stinB",
+                };
+                up.add_with(UP("4.121"), set_text_no_guna(sub));
             } else if dhatu.has_u("ma\\na~\\") {
                 // muni
                 up.add_with(UP("4.122"), set_text_no_guna("mun"));
+            } else if dhatu.has_text_in(&["hf", "piz", "ruh", "vft", "vid", "Cid", "kIrt"]) {
+                // hari, pezi, rohi, varti, vedi, Cedi, kIrti
+                // These are not kit even if their upadha is an ik letter (cf. 4.119).
+                up.add(UP("4.118"));
             } else if dhatu.has_upadha(IK) && !dhatu.has_text_in(&["kuw", "hil", "buD"]) {
                 // libi
                 if dhatu.has_text("lip") {
