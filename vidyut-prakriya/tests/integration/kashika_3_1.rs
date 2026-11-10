@@ -906,8 +906,22 @@ fn sutra_3_1_92() {
 
     // example: 3.2.97
     let jan = d("janI~\\", Divadi);
-    assert_has_upapada_krdanta("upasara", &[], &jan, Krt::qa, &["upasaraja"]);
-    assert_has_upapada_krdanta("mandura", &[], &jan, Krt::qa, &["manduraja"]);
+    assert_has_vibhakti_upapada_krdanta(
+        "upasara",
+        Vibhakti::Saptami,
+        &[],
+        &jan,
+        Krt::qa,
+        &["upasaraja"],
+    );
+    assert_has_vibhakti_upapada_krdanta(
+        "mandura",
+        Vibhakti::Saptami,
+        &[],
+        &jan,
+        Krt::qa,
+        &["manduraja"],
+    );
 }
 
 #[test]

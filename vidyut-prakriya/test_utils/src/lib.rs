@@ -417,12 +417,18 @@ pub fn upapada_krdanta(
     d: &Dhatu,
     krt: impl Into<Krt>,
 ) -> Krdanta {
-    let upapada = Subanta::new(
-        upapada.into().0,
-        Linga::Pum,
-        Vibhakti::Prathama,
-        Vacana::Eka,
-    );
+    upapada_krdanta_with_vibhakti(upapada, Vibhakti::Prathama, prefixes, d, krt)
+}
+
+/// Like `upapada_krdanta`, but with an explicit *vibhakti* on the upapada.
+pub fn upapada_krdanta_with_vibhakti(
+    upapada: impl Into<SafePratipadika>,
+    vibhakti: Vibhakti,
+    prefixes: &[&str],
+    d: &Dhatu,
+    krt: impl Into<Krt>,
+) -> Krdanta {
+    let upapada = Subanta::new(upapada.into().0, Linga::Pum, vibhakti, Vacana::Eka);
     Krdanta::builder()
         .dhatu(d.clone().with_prefixes(prefixes))
         .krt(krt)
@@ -801,6 +807,20 @@ pub fn assert_has_artha_krdanta(
     });
 
     actual.retain(|p| !uses_va_padantasya(p) && !is_noisy_pada(p));
+    assert_has_results(actual, expected);
+}
+
+pub fn assert_has_vibhakti_upapada_krdanta(
+    upapada: impl Into<SafePratipadika>,
+    vibhakti: Vibhakti,
+    prefixes: &[&str],
+    dhatu: &Dhatu,
+    krt: impl Into<Krt>,
+    expected: &[&str],
+) {
+    let t = Tester::default();
+    let args = upapada_krdanta_with_vibhakti(upapada, vibhakti, prefixes, dhatu, krt);
+    let actual = t.derive_krdantas(&args);
     assert_has_results(actual, expected);
 }
 

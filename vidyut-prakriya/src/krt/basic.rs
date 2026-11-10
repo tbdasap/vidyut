@@ -567,6 +567,12 @@ fn try_add_upapada_krt(kp: &mut KrtPrakriya) -> Option<bool> {
         "kim", "lipi", "libi", "bali", "Bakti", "kartf", "citra", "kzetra", "jaNGA", "bAhu",
         "ahas", "yat", "tat", "Danus", "arus",
     ];
+    // Words for a jAti, which 3.2.98 (a-jAtau) excludes.
+    const JATI: &[&str] = &["brAhmaRa", "kzatriya", "vEzya"];
+    const UPASARGAS: &[&str] = &[
+        "pra", "parA", "apa", "sam", "anu", "ava", "nis", "nir", "dus", "dur", "vi", "ni", "A",
+        "ati", "api", "su", "ut", "aBi", "prati", "pari", "upa",
+    ];
     const ADHYA_ADI: &[&str] = &[
         "AQya", "suBaga", "sTUla", "palita", "nagna", "anDa", "priya",
     ];
@@ -826,8 +832,25 @@ fn try_add_upapada_krt(kp: &mut KrtPrakriya) -> Option<bool> {
                     kp.try_add("3.2.49", krt);
                 }
             } else if dhatu.has_u("janI~\\") {
-                // TODO: upapada
-                kp.try_add("3.2.97", krt);
+                // The upapada is followed by its (empty) sup, which carries the vibhakti.
+                let has_vibhakti = |kp: &KrtPrakriya, tag| kp.p.has(1, |t| t.has_tag(tag));
+                if kp.p.has_prev_non_empty(i_dhatu, |t| t.has_text("anu")) {
+                    // TODO: restrict the upapada to a karman such as `pums` or `strI`.
+                    kp.try_add("3.2.100", krt);
+                } else if has_vibhakti(kp, T::V7) {
+                    kp.try_add("3.2.97", krt);
+                } else if has_vibhakti(kp, T::V5) && !upapada.has_text_in(JATI) {
+                    kp.try_add("3.2.98", krt);
+                } else if upapada.has_text_in(JATI) {
+                    // 3.2.101 anyezvapi dfSyate. Attested use: brAhmaRaja (3.2.98 excludes jAti).
+                    kp.try_add("3.2.101", krt);
+                } else if upapada.has_text_in(UPASARGAS) {
+                    // TODO: saMjYAyAm
+                    kp.try_add("3.2.99", krt);
+                } else if upapada.has_text_in(&["na", "dvi"]) || upapada.has_u("naY") {
+                    // 3.2.101 anyezvapi dfSyate. Attested uses: aja, dvija.
+                    kp.try_add("3.2.101", krt);
+                }
             }
         }
 

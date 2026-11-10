@@ -251,6 +251,8 @@ fn prepare_krdanta(p: &mut Prakriya, args: &Krdanta) -> Result<()> {
 
         let mut su = Term::make_text("");
         su.add_tags(&[Tag::Pratyaya, Tag::Vibhakti, Tag::Sup]);
+        // Record the vibhakti so that krt rules can check it (e.g. 3.2.97 saptamyAM janerqaH).
+        su.add_tag(upapada.vibhakti().as_tag());
         p.push(su);
         samjna::run(p);
     }
