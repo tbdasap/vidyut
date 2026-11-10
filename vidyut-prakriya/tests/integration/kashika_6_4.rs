@@ -211,8 +211,8 @@ fn sutra_6_4_14() {
 #[test]
 fn sutra_6_4_15() {
     let sham = d("Samu~", Divadi);
-    assert_has_krdanta(&[], &sham, Krt::kta, &["SAnta"]);
-    assert_has_krdanta(&[], &sham, Krt::ktavatu, &["SAntavat"]);
+    assert_has_krdanta(&[], &sham, Krt::kta, &["SAnta", "Samita"]);
+    assert_has_krdanta(&[], &sham, Krt::ktavatu, &["SAntavat", "Samitavat"]);
     assert_has_krdanta(&[], &sham, Krt::ktvA, &["SAntvA", "SamitvA"]);
     assert_has_krdanta(&[], &sham, Krt::ktin, &["SAnti"]);
 }
@@ -547,16 +547,16 @@ fn sutra_6_4_37() {
     // anudAttopadeSavanatitanotyAdInAm ?
 
     let sham = d("Samu~", Divadi);
-    assert_has_krdanta(&[], &sham, Krt::kta, &["SAnta"]);
-    assert_has_krdanta(&[], &sham, Krt::ktavatu, &["SAntavat"]);
+    assert_has_krdanta(&[], &sham, Krt::kta, &["SAnta", "Samita"]);
+    assert_has_krdanta(&[], &sham, Krt::ktavatu, &["SAntavat", "Samitavat"]);
 
     let tam = d("tamu~", Divadi);
     assert_has_krdanta(&[], &tam, Krt::kta, &["tAnta"]);
     assert_has_krdanta(&[], &tam, Krt::ktavatu, &["tAntavat"]);
 
     let dam = d("damu~", Divadi);
-    assert_has_krdanta(&[], &dam, Krt::kta, &["dAnta"]);
-    assert_has_krdanta(&[], &dam, Krt::ktavatu, &["dAntavat"]);
+    assert_has_krdanta(&[], &dam, Krt::kta, &["dAnta", "damita"]);
+    assert_has_krdanta(&[], &dam, Krt::ktavatu, &["dAntavat", "damitavat"]);
     // anunAsikasya
 
     let pac = d("qupa\\ca~^z", Bhvadi);

@@ -484,6 +484,25 @@ fn run_valadau_ardhadhatuke_before_attva_for_term(ip: &mut ItPrakriya) -> Option
         // jiGfkzati, juGukzati, lulUzati, ...
         ip.try_block("7.2.12");
     } else if n.is_nistha() {
+        // 7.2.27 vA dAntaSAntapUrRadastaspazwacCannajYaptAH
+        // The dhatu is the term before an optional Ric (`Cada~`, `jYapa~`).
+        let is_dantadi = {
+            let dhatu = if anga.is_nic() && ip.i_anga > 0 {
+                ip.p.get(ip.i_anga - 1)
+            } else {
+                Some(anga)
+            };
+            dhatu.is_some_and(|t| {
+                // TODO: `cCanna` (Cada~), which also needs a nipatana for its vrddhi and tuk.
+                t.has_u_in(&["damu~", "Samu~", "pUrI~\\", "dasu~", "spaSa~^", "jYapa~"])
+            })
+        };
+        if is_dantadi && !ip.optional_try_block("7.2.27") {
+            // damita, Samita, pUrita, dasita, spaSita, cCAdita, jYapita
+            ip.try_add("7.2.27");
+        }
+
+        let anga = ip.anga();
         if anga.has_u("Guzi~r") {
             // By default, set. So, 7.2.23 allows anit optionally.
             ip.optional_try_block("7.2.23");

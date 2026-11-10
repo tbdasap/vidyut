@@ -569,6 +569,18 @@ fn sutra_7_2_25() {
 }
 
 #[test]
+fn sutra_7_2_27() {
+    // The nipatana forms and the usual iw forms are both allowed.
+    assert_has_krdanta(&[], &d("damu~", Divadi), Krt::kta, &["dAnta", "damita"]);
+    assert_has_krdanta(&[], &d("Samu~", Divadi), Krt::kta, &["SAnta", "Samita"]);
+    assert_has_krdanta(&[], &d("pUrI~\\", Divadi), Krt::kta, &["pUrRa", "pUrita"]);
+    assert_has_krdanta(&[], &d("dasu~", Divadi), Krt::kta, &["dasta", "dasita"]);
+    assert_has_krdanta(&[], &d("spaSa~^", Bhvadi), Krt::kta, &["spazwa", "spaSita"]);
+    assert_has_krdanta(&[], &d("jYapa~", Curadi), Krt::kta, &["jYapta", "jYapita"]);
+    // TODO: cCanna (Cada~)
+}
+
+#[test]
 fn sutra_7_2_28() {
     let assert_has_kta = |w, x, y| assert_has_krdanta(w, &x, Krt::kta, y);
     assert_has_kta(&[], d("ruza~", Bhvadi), &["ruzwa", "ruzita"]);
