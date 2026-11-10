@@ -394,6 +394,9 @@ pub fn run_before_vikarana(
             blocked = true;
         } else if n.last().is(K::lyuw) {
             blocked = p.optional_run("2.4.57", |_| {});
+        } else if n.last().is(Unadi::kirac) {
+            // ajira: the form is listed in unadi 1.53, so `vI` does not replace `aj`.
+            blocked = true;
         }
 
         // vArttika: valAdAvArdhadhAtuke veSyate

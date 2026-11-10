@@ -486,6 +486,9 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
                 up.optional_add_with(UP("1.42:2"), mark_as(T::Rit));
                 // asura
                 up.add(UP("1.42:1"));
+            } else if dhatu.has_u("masI~") {
+                // masura
+                up.add(UP("1.43"));
             }
         }
         U::wizac => {
@@ -507,7 +510,19 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             if dhatu.has_text("aS") {
                 // ASira
                 up.add_with(UP("1.52"), mark_as(T::Rit));
+            } else if dhatu.has_u("zWA\\") {
+                // sTavira
+                up.optional_add_with(UP("1.53:2"), set_text("sTav"));
+                // sTira
+                up.add(UP("1.53:1"));
+            } else if dhatu.has_u_in(&["aja~", "Kada~"]) {
+                // ajira, Kadira
+                up.add(UP("1.53"));
+            } else if dhatu.has_u("sPAyI~\\") {
+                // sPira
+                up.add_with(UP("1.53"), set_text("sP"));
             }
+            // TODO: SiSira, SiTila
         }
         U::ilac => {
             if dhatu.has_u("kamu~\\") {
