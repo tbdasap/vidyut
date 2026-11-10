@@ -478,6 +478,8 @@ fn sutra_3_2_39() {
 fn sutra_3_2_40() {
     let yam = &d("ya\\ma~", Bhvadi);
     assert_has_upapada_krdanta("vAc", &[], &yam, Krt::Kac, &["vAcaMyama"]);
+    let vacamyama = upapada_krdanta("vAc", &[], &yam, Krt::Kac);
+    assert_has_sup_1s(vacamyama, Pum, &["vAcaMyamaH"]);
 }
 
 #[test]
@@ -486,6 +488,11 @@ fn sutra_3_2_41() {
     let sah = &d("zaha~\\", Bhvadi);
     assert_has_upapada_krdanta("pur", &[], &daari, Krt::Kac, &["purandara"]);
     assert_has_upapada_krdanta("sarva", &[], &sah, Krt::Kac, &["sarvaMsaha"]);
+
+    // The `am` of 6.3.69 is added only once, even after a sup-pratyaya is added.
+    let purandara = upapada_krdanta("pur", &[], &daari, Krt::Kac);
+    assert_has_sup_1s(purandara.clone(), Pum, &["purandaraH"]);
+    assert_has_sup_4s(purandara, Pum, &["purandarAya"]);
 }
 
 #[test]

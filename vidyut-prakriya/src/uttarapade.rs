@@ -176,6 +176,13 @@ pub fn run(p: &mut Prakriya) -> Option<()> {
 
         if purva.has_text_in(&["vAc", "pur"]) {
             // vAcaMyama, purandara
+            //
+            // This function runs after each suffix is added, and the `am` is a separate term, so
+            // `purva` is unchanged after the first run. Check that we haven't already added `am`.
+            let already_added = p.has(i_purva + 1, |t| t.is(Sup::am) && t.has_tag(T::Aluk));
+            if already_added {
+                return Some(());
+            }
             p.run("6.3.69", |p| {
                 let mut am = Term::from(Sup::am);
                 am.add_tags(&[T::Vibhakti, T::V2, T::Pada, T::Aluk]);
