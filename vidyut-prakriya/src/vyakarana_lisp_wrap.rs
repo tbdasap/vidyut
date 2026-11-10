@@ -3383,6 +3383,27 @@ mod tests {
     }
 
     #[test]
+    fn natva_in_a_samasa_checks_that_the_whole_uttarapada_is_ekac() {
+        // 8.4.12: `nivAsa` and `Ananda` are not ekac, even though `ni` and `A` (an upasarga of
+        // the krdanta) are.
+        let forms = |purva: &str, upasarga: &str, dhatu: &str, linga: &str| -> Vec<String> {
+            derived_forms(&format!(
+                "(sup (:samAsa bahuvrIhi (:sup (:prAtipadika {purva}) {linga} praTamA eka) \
+                 (:sup (:kfdanta (:DAtu ({dhatu}) (upasarga {upasarga})) GaY) puM praTamA eka) \
+                 (arTa saMjYAyAm)) puM caturTI eka)"
+            ))
+        };
+        assert_eq!(forms("SrI", "ni", "va\\sa~ BvAdi", "strI"), ["SrInivAsAya"]);
+        assert_eq!(forms("sura", "A", "wunadi~ BvAdi", "puM"), ["surAnandAya"]);
+        // An ekac uttarapada still takes natva.
+        let agrani = derived_forms(
+            "(sup (:samAsa tatpuruza (:sup (:prAtipadika agra) puM zazWI eka) \
+             (:sup (:kfdanta (:DAtu (RI\\Y BvAdi)) kvip) puM praTamA eka)) puM praTamA eka)",
+        );
+        assert_eq!(agrani, ["agraRIH"]);
+    }
+
+    #[test]
     fn plain_dvigu_of_ratra_is_always_neuter() {
         // 4.1.21.2 applies to any numeral + rAtra, not just samahara dvigu.
         for linga in ["puM", "strI", "napuMsaka"] {

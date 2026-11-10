@@ -274,7 +274,7 @@ fn try_natva_for_span(
                 let i_z = ip.p.find_prev_where(i_y, |t| !t.is_empty())?;
                 let z = ip.p.get(i_z)?;
 
-                if y.is_ekac() && i_z == i_x
+                if is_ekac_uttarapada(ip.p, i_x, i_y) && i_z == i_x
                     || (z.text.len() == 1
                         && (y.is_vibhakti() || y.is_pratyaya() || y.has_tag(T::FlagNum))
                         && i_z != i_x)
@@ -299,6 +299,34 @@ fn try_natva_for_span(
     }
 
     Some(())
+}
+
+/// Returns whether the uttarapada that follows the purvapada at `i_x` has exactly one vowel
+/// (8.4.12). `i_y` is the term that contains the `n`.
+///
+/// The uttarapada can have several terms (`ni + vAs`), so we must check all of them and not
+/// just the term that contains the `n`. Its pratyayas are not counted: `hari + mAn + Rini` is
+/// still ekAc, and a sup, tin or taddhita (such as the samasanta `kap`) is never part of it.
+/// A term (an upasarga) whose vowel has merged into the purvapada (`sura + A + nand` -> `surA + nand`) is
+/// still part of the uttarapada, so it counts as one vowel.
+fn is_ekac_uttarapada(p: &Prakriya, i_x: usize, i_y: usize) -> bool {
+    let mut num_vowels = 0;
+    for (i, t) in p.terms().iter().enumerate().skip(i_x + 1) {
+        if t.is_empty() {
+            let had_vowel =
+                t.u.as_ref()
+                    .is_some_and(|u| u.chars().any(|c| AC.contains(c)));
+            if i < i_y && !t.is_pratyaya() && had_vowel {
+                num_vowels += 1;
+            }
+            continue;
+        }
+        if i > i_y && (t.is_pratyaya() || t.has_tag_in(&[T::Sup, T::Tin])) {
+            break;
+        }
+        num_vowels += t.num_vowels();
+    }
+    num_vowels == 1
 }
 
 /*
