@@ -999,9 +999,11 @@ pub fn derive_subanta(mut prakriya: Prakriya, args: &Subanta) -> Result<Prakriya
     }
     // A samahara dvigu that took `NIp` (4.1.21) is feminine instead.
     let has_stri_pratyaya = p.terms().iter().any(|t| t.is_stri_pratyaya());
+    // A dvigu with `rAtra` is neuter whether it is a samahara or not (4.1.21.2).
+    let is_neuter_dvigu = p.has_tag(PT::Dvigu) && p.has_tag(PT::Napumsaka);
     let linga = if is_samahara_dvigu && has_stri_pratyaya {
         Linga::Stri
-    } else if is_samahara_dvigu {
+    } else if is_samahara_dvigu || is_neuter_dvigu {
         Linga::Napumsaka
     } else {
         args.linga()

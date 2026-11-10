@@ -3373,6 +3373,18 @@ mod tests {
     }
 
     #[test]
+    fn plain_dvigu_of_ratra_is_always_neuter() {
+        // 4.1.21.2 applies to any numeral + rAtra, not just samahara dvigu.
+        for linga in ["puM", "strI", "napuMsaka"] {
+            let forms = derived_forms(&format!(
+                "(sup (:samAsa dvigu (:sup (:prAtipadika navan) puM praTamA bahu) \
+                 (:sup (:prAtipadika rAtra) puM praTamA eka)) {linga} praTamA eka)"
+            ));
+            assert_eq!(forms, ["navarAtram"], "{linga}");
+        }
+    }
+
+    #[test]
     fn samahara_dvigu_that_ends_in_a_is_always_feminine() {
         // 4.1.21 with 4.1.21.1, with or without `(strI true)`.
         let forms = |extra: &str, vacana: &str| -> Vec<String> {

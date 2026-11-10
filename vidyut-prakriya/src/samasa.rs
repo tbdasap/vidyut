@@ -57,7 +57,7 @@ impl SamasaPrakriya<'_> {
 
     /// Marks a dvigu (2.1.52), a kind of tatpurusha (2.1.23).
     ///
-    /// If `is_klibam` is true (a numeral before `rAtra`), the samasa is always neuter.
+    /// If `is_klibam` is true (a numeral before `rAtra`), the dvigu is always neuter (4.1.21.2).
     ///
     /// If `stri` is true, a samahara dvigu is a feminine word that ends in `NIp` by 4.1.21 (see
     /// `stritva`). Otherwise, it is neuter (2.4.17).
@@ -74,16 +74,19 @@ impl SamasaPrakriya<'_> {
             // 2.4.1 dvigurekavacanam (checked when the sup is added)
             self.p.run("2.4.1", |p| p.add_tag(PT::Samahara));
             if is_klibam {
-                // navarAtram, paYcarAtram, ... Always neuter, even if a strI-pratyaya is asked for.
-                self.p.run(Varttika("4.1.21.2"), |p| {
-                    p.remove_tag(PT::Stri);
-                    p.add_tag(PT::Napumsaka);
-                });
+                // handled below
             } else if nitya_stri {
                 self.p.run(Varttika("4.1.21.1"), |p| p.add_tag(PT::Stri));
             } else if !stri {
                 self.p.run("2.4.17", |p| p.add_tag(PT::Napumsaka));
             }
+        }
+        if is_klibam {
+            // navarAtram, paYcarAtram, ... Always neuter, even if a strI-pratyaya is asked for.
+            self.p.run(Varttika("4.1.21.2"), |p| {
+                p.remove_tag(PT::Stri);
+                p.add_tag(PT::Napumsaka);
+            });
         }
         self.done = true;
     }
@@ -451,7 +454,7 @@ fn decide_samasa_type(p: &mut Prakriya, args: &Samasa) -> Option<bool> {
         // trilokI, paYcapAtram, ...
         if purva.first().is_sankhya() {
             // 4.1.21.2 saMKyApUrvaM rAtraM is_klibamm
-            let is_klibam = args.is_samahara_dvigu() && uttara.has_text("rAtra");
+            let is_klibam = uttara.has_text("rAtra");
             // 4.1.21.1 akArAntottarapado dviguH striyAM BAzyate
             let nitya_stri = args.is_samahara_dvigu()
                 && !is_klibam

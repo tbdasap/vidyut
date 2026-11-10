@@ -895,6 +895,10 @@ impl Prakriya {
         // The type of a samasa is a fact about the whole word, so the derivation that completes
         // it must still see it (for example, 1.4.3.1 for `bahuSreyasI`).
         self.tags |= base.tags & Self::SAMASA_TYPE_TAGS;
+        // A dvigu that is always neuter (4.1.21.2 saMKyApUrvaM rAtraM klIbam) keeps its gender.
+        if base.tags.contains(PrakriyaTag::Dvigu) && base.tags.contains(PrakriyaTag::Napumsaka) {
+            self.tags.insert(PrakriyaTag::Napumsaka);
+        }
         for mut t in base.terms {
             t.seal();
             self.terms.push(t);
