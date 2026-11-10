@@ -45,6 +45,14 @@ impl SamasaPrakriya<'_> {
 
     fn mark_bahuvrihi(&mut self, rule: impl Into<Rule>) {
         self.mark_as_type(rule.into(), PT::Bahuvrihi);
+
+        // 1.1.29 *na bahuvrIhO*: a sarvAdi word in a bahuvrIhi is not a sarvanAma.
+        if self.p.terms().iter().any(|t| t.has_tag(T::Sarvanama)) {
+            self.p.step("1.1.29");
+            for t in self.p.terms_mut() {
+                t.remove_tag(T::Sarvanama);
+            }
+        }
     }
 
     fn mark_dvandva(&mut self, rule: impl Into<Rule>, args: &Samasa) {

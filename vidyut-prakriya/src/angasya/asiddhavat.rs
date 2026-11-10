@@ -1223,10 +1223,13 @@ fn try_bhasya_for_index(p: &mut Prakriya, i: usize) -> Option<()> {
         let i_next = p.next_not_empty(i).unwrap_or(i + 1);
         let next = p.get(i_next)?;
         if bha.ends_with("an") && !block_lopa {
-            let n = bha.len();
+            // Use the whole base, since the base might be several terms (`Sar` + `man`).
+            let base_text = p.nyapu_pratipadika(i)?.text();
+            let base_chars: Vec<char> = base_text.chars().collect();
+            let n = base_chars.len();
             if n >= 4
                 && (bha.ends_with("man") || bha.ends_with("van"))
-                && HAL.contains(bha.get(n - 4)?)
+                && HAL.contains(*base_chars.get(n - 4)?)
             {
                 p.step("6.4.137");
                 block_lopa = true;

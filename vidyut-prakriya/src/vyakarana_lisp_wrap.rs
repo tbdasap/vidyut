@@ -3686,6 +3686,59 @@ mod tests {
     }
 
     #[test]
+    fn man_after_a_consonant_in_a_previous_term_keeps_its_vowel() {
+        // 6.4.137 looks at the whole base: `Sar` + `man` has a consonant before `ma`, so the `a`
+        // of `man` is not dropped before a vowel-initial sup.
+        let r = lisp()
+            .evaluate_str("(sup (:kfdanta (:DAtu (SF kryAdi)) unAdi:manin) puM caturTI eka)")
+            .unwrap();
+        let mut forms = Vec::new();
+        for block in &r.blocks {
+            for section in &block.sections {
+                if let SectionBody::Derivations(ds) = &section.body {
+                    forms.extend(ds.iter().map(|d| d.text.clone()));
+                }
+            }
+        }
+        assert_eq!(forms, vec!["SarmaRe"]);
+    }
+
+    #[test]
+    fn a_sarvadi_word_in_a_bahuvrihi_is_not_a_sarvanama() {
+        // 1.1.29 *na bahuvrIhO*: priyaviSvAya (not priyaviSvasmE), maNgalaparAya.
+        let forms = |a: &str, b: &str| -> Vec<String> {
+            let input = format!(
+                "(sup (:samAsa bahuvrIhi (:sup (:prAtipadika {a}) puM praTamA eka) \
+                 (:sup (:prAtipadika {b}) puM praTamA eka)) puM caturTI eka)"
+            );
+            let r = lisp().evaluate_str(&input).unwrap();
+            let mut ret = Vec::new();
+            for block in &r.blocks {
+                for section in &block.sections {
+                    if let SectionBody::Derivations(ds) = &section.body {
+                        ret.extend(ds.iter().map(|d| d.text.clone()));
+                    }
+                }
+            }
+            ret.sort();
+            ret
+        };
+        assert_eq!(forms("priya", "viSva"), vec!["priyaviSvAya", "priyaviSvakAya"]);
+        assert_eq!(forms("maNgala", "para"), vec!["maNgalaparAya", "maNgalaparakAya"]);
+        // Outside a bahuvrihi, the word is still a sarvanama.
+        let r = lisp().evaluate_str("(sup (:prAtipadika viSva) puM caturTI eka)").unwrap();
+        let mut plain = Vec::new();
+        for block in &r.blocks {
+            for section in &block.sections {
+                if let SectionBody::Derivations(ds) = &section.body {
+                    plain.extend(ds.iter().map(|d| d.text.clone()));
+                }
+            }
+        }
+        assert_eq!(plain, vec!["viSvasmE"]);
+    }
+
+    #[test]
     fn nyap_stems_get_the_nyap_rules() {
         let forms = |input: &str| -> Vec<String> {
             let r = lisp().evaluate_str(input).unwrap();

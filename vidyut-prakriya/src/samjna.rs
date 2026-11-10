@@ -156,7 +156,11 @@ fn try_run_for_pratipadika_at_index(p: &mut Prakriya, i: usize) -> Option<()> {
         p.optional_run_at(Varttika("1.1.33.1"), i, add_tag(T::Sarvanama));
     } else if prati.is_any_phit(gana::SARVADI) || prati.is_any_phit(USES_DATARA_DATAMA) {
         let mut sarvanama = true;
-        if prati.is_any_phit(PURVA_ADI) && jasi {
+        if p.has_tag(PT::Bahuvrihi) {
+            // priyaviSvAya, ...
+            p.step("1.1.29");
+            sarvanama = false;
+        } else if prati.is_any_phit(PURVA_ADI) && jasi {
             sarvanama = !p.optional_run("1.1.34", |_| {});
         }
         if sarvanama {
