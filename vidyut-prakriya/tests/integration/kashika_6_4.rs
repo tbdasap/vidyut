@@ -2273,7 +2273,8 @@ fn sutra_6_4_157() {
     assert_has_taddhita("priya", T::Iyasun, &["preyas"]);
 
     assert_has_taddhita("sTira", T::izWan, &["sTezWa"]);
-    assert_has_taddhita("sTira", T::imanic, &[]);
+    // `sTira` is in varRadfQAdi, so it takes imanic by 5.1.123.
+    assert_has_taddhita("sTira", T::imanic, &["sTeman"]);
     assert_has_taddhita("sTira", T::Iyasun, &["sTeyas"]);
 
     assert_has_taddhita("sPira", T::izWan, &["sPezWa"]);

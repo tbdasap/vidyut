@@ -7,7 +7,7 @@ use crate::args::Taddhita;
 use crate::args::Taddhita::*;
 use crate::core::Rule::Varttika;
 use crate::core::Tag::Nadi;
-use crate::core::{Prakriya, Rule};
+use crate::core::{Prakriya, Rule, Term};
 use crate::core::{PrakriyaTag as PT, PrakriyaTag};
 use crate::ganapatha as gana;
 use crate::it_samjna;
@@ -57,6 +57,33 @@ fn optional_add(rule: impl Into<Rule>, p: &mut Prakriya, taddhita: Taddhita) -> 
 /// ekavacana.
 const URAH_EKAVACANA_STEMS: &[&str] = &["pums", "anaquh", "payas", "nO", "lakzmI", "SAli"];
 
+/// The (purva, uttara) pairs that take `ac` by 5.4.77 *acaturavicaturasucatura...*.
+///
+/// Some of the sutra's items are listed as single words (e.g. `strIpuMsa`). Here we model each as
+/// the samasa that produces it.
+///
+/// TODO: the other items: `upaSuna`, `goszWa`, and `Sva`.
+const AC_5_4_77: &[(&[&str], &[&str])] = &[
+    (&["a", "vi", "su"], &["catur"]),
+    (&["strI"], &["pums"]),
+    (&["fk"], &["sAman", "yajus"]),
+    (&["vAc"], &["manas"]),
+    (&["naktam", "rAtrim", "ahar"], &["divA"]),
+    (&["akzi"], &["BrU"]),
+    (&["dAra"], &["go"]),
+    (&["Uru", "pAda", "pad"], &["azWIvat"]),
+    (&["sa"], &["rajas"]),
+    (&["nis"], &["Sreyas"]),
+    (&["puruza", "dvi", "tri"], &["Ayus"]),
+    (&["jAta", "mahat", "vfdDa"], &["ukzan"]),
+];
+
+fn takes_ac_by_5_4_77(purva: &Term, uttara: &Term) -> bool {
+    AC_5_4_77
+        .iter()
+        .any(|(ps, us)| purva.has_text_in(*ps) && uttara.has_text_in(*us))
+}
+
 pub fn run(p: &mut Prakriya) -> Option<()> {
     let i_uttara = p.find_last_where(|t| t.is_pratipadika_or_nyapu())?;
     let i_purva = p.find_prev_where(i_uttara, |t| t.is_pratipadika_or_nyapu())?;
@@ -64,7 +91,24 @@ pub fn run(p: &mut Prakriya) -> Option<()> {
     let purva = p.get(i_purva)?;
     let uttara = p.get(i_uttara)?;
 
-    if uttara.has_text("varcas") {
+    if takes_ac_by_5_4_77(purva, uttara) {
+        // acatura, strIpuMsa, ...
+        add("5.4.77", p, ac);
+        // The sutra lists these items as complete words, so the `s` of `Ayus` and `yajus` is `z`
+        // (puruzAyuza, fgyajuza) and `pums` is `puMs` (strIpuMsa).
+        let uttara = p.get(i_uttara)?;
+        let purva = p.get(i_purva)?;
+        if uttara.has_text_in(&["Ayus", "yajus"]) {
+            p.set(i_uttara, |t| t.set_antya("z"));
+        } else if uttara.has_text("pums") {
+            p.set(i_uttara, |t| t.set_text("puMs"));
+        } else if purva.has_text("pAda") {
+            p.set(i_purva, |t| t.set_text("pad"));
+            p.set(i_uttara, |t| t.set_text("azWIv"));
+        } else if uttara.has_text("azWIvat") {
+            p.set(i_uttara, |t| t.set_text("azWIv"));
+        }
+    } else if uttara.has_text("varcas") {
         if purva.has_text_in(&["brahman", "hastin"]) {
             // brahmavarcasa, ...
             add("5.4.78", p, ac);
@@ -104,7 +148,10 @@ pub fn run(p: &mut Prakriya) -> Option<()> {
             add("5.4.106", p, wac);
         }
     } else if p.is_avyayibhava() {
-        if uttara.ends_with("an") {
+        if purva.has_text_in(&["prati", "anu", "ava"]) && uttara.has_text_in(&["sAman", "loman"]) {
+            // pratisAmam, anuloma, ...
+            add("5.4.75", p, ac);
+        } else if uttara.ends_with("an") {
             // uparAjam, ...
             add("5.4.108", p, wac);
         } else if uttara.has_antya(JHAY) {
@@ -115,7 +162,15 @@ pub fn run(p: &mut Prakriya) -> Option<()> {
             optional_add("5.4.112", p, wac);
         }
     } else if p.is_bahuvrihi() {
-        if purva.has_text_in(&["dvi", "tri"]) && uttara.has_text("mUrDan") {
+        if uttara.has_text("akzan") {
+            // puzkarAkza, ...
+            // TODO: the sutra excludes the sense of "seeing" (adarSanAt).
+            add("5.4.76", p, ac);
+        } else if uttara.has_text_in(&["akzi", "sakTi"]) {
+            // lohitAkza, dIrGasakTa, ...
+            // TODO: restrict `purva` to svAGga words (the sutra says "svAGgAt").
+            add("5.4.113", p, zac);
+        } else if purva.has_text_in(&["dvi", "tri"]) && uttara.has_text("mUrDan") {
             // dvimUrDa, trimUrDa
             add("5.4.115", p, za);
         } else if purva.has_text_in(&["antar", "bahis"]) && uttara.has_text("loman") {

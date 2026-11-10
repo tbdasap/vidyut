@@ -339,6 +339,8 @@ pub enum Taddhita {
     Sas,
     /// -za
     za,
+    /// -a
+    zac,
     /// -ka
     zkan,
     /// -tara
@@ -531,6 +533,7 @@ sanskrit_enum!(Taddhita, {
     SAlac => "SAlac",
     Sas => "Sas",
     za => "za",
+    zac => "zac",
     zkan => "zkan",
     zwarac => "zwarac",
     zWac => "zWac",
@@ -805,6 +808,14 @@ pub enum TaddhitaArtha {
     Vayasi,
     /// The existence of which. (5.1.119)
     TasyaBhava,
+    /// The action of which. (5.1.124)
+    TasyaKarman,
+    /// The existence of which, where the base is used as a *guṇavacana* (a word that denotes a
+    /// quality). Any word can be marked with this artha. (5.1.124)
+    GunavacanaBhava,
+    /// The action of which, where the base is used as a *guṇavacana* (a word that denotes a
+    /// quality). Any word can be marked with this artha. (5.1.124)
+    GunavacanaKarman,
     /// A place of growing, when that place is a field. (5.2.1)
     DhanyanamBhavaneKshetre,
     /// Wholly made of this. (5.2.5)
@@ -1006,6 +1017,9 @@ impl TaddhitaArtha {
             TaddhitaArtha::TamAdhisteBhrtoBhutoBhavi,
             TaddhitaArtha::Vayasi,
             TaddhitaArtha::TasyaBhava,
+            TaddhitaArtha::TasyaKarman,
+            TaddhitaArtha::GunavacanaBhava,
+            TaddhitaArtha::GunavacanaKarman,
             TaddhitaArtha::DhanyanamBhavaneKshetre,
             TaddhitaArtha::Krta,
             TaddhitaArtha::Darshana,
@@ -1068,6 +1082,10 @@ impl TaddhitaArtha {
     pub fn is_type_of(&self, parent: Self) -> bool {
         match self {
             Self::Gotra => matches!(parent, Self::Gotra | Self::TasyaApatyam),
+            Self::GunavacanaBhava => matches!(parent, Self::GunavacanaBhava | Self::TasyaBhava),
+            Self::GunavacanaKarman => {
+                matches!(parent, Self::GunavacanaKarman | Self::TasyaKarman)
+            }
             _ => *self == parent,
         }
     }

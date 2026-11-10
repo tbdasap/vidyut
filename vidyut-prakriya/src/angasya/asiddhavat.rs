@@ -1148,9 +1148,13 @@ fn try_bhasya_for_index(p: &mut Prakriya, i: usize) -> Option<()> {
         }
     } else if taddhita
         && bha.has_u_in(&["sAkzAt", "sAyaMprAtar", "punaHpunar", "bahis", "kutaskutas"])
+        && !bha.has_tag(T::FlagPratipadikaTiLopa)
     {
         // sAkzin, sAyaMprAtika, ...
-        p.run_at(Varttika("6.4.144.5"), i, op::ti(""));
+        p.run_at(Varttika("6.4.144.5"), i, |t| {
+            op::ti("")(t);
+            t.add_tag(T::FlagPratipadikaTiLopa);
+        });
     } else if bha.has_antya('n') {
         let mut block_lopa = false;
         if taddhita {
@@ -1193,6 +1197,9 @@ fn try_bhasya_for_index(p: &mut Prakriya, i: usize) -> Option<()> {
             } else if bha.ends_with("an")
                 && next.has_adi('y')
                 && !p.has_artha(Artha::Taddhita(TaddhitaArtha::TatraBhava))
+                // 6.4.168 *ye cābhāvakarmaṇoḥ*: not in the sense of bhāva or karman (rAjya, ...).
+                && !p.has_artha(Artha::Taddhita(TaddhitaArtha::TasyaBhava))
+                && !p.has_artha(Artha::Taddhita(TaddhitaArtha::TasyaKarman))
             {
                 // TODO: expand conditions here.
                 p.step("6.4.168");
@@ -1272,6 +1279,9 @@ fn try_bhasya_for_index(p: &mut Prakriya, i: usize) -> Option<()> {
     } else if bha_prati.has_antya(UU) && taddhita {
         if next.is_any_taddhita(&[D::Qa, D::QaY, D::Qak]) && !bha_prati.first().has_u("kadrU") {
             p.run_at("6.4.147", bha_prati.end_non_empty()?, |t| t.antya_lopa());
+        } else if bha.has_text("BrU") && next.is(D::ac) {
+            // akziBruva: 5.4.77 lists this word with `uv`.
+            // 6.4.77 is the more exact match as it states BruvAm
         } else {
             p.run_at("6.4.146", bha_prati.end_non_empty()?, |t| t.set_antya("o"));
         }

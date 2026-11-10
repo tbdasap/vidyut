@@ -975,6 +975,13 @@ pub(crate) const VOCAB: &[&str] = &[
     ":tiN",
     // taddhita arthas (appended later)
     "draSwari",
+    "zac",
+    "TasyaKarman",
+    "GunavacanaBhava",
+    "GunavacanaKarman",
+    "tasya-karma",
+    "guRavacana-BAvaH",
+    "guRavacana-karma",
     // unAdi: prefix (a uṇādi that a base kṛt shadows)
     "unAdi:a",
     "unAdi:ac",

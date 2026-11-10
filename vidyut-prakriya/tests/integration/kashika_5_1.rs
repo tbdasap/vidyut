@@ -577,3 +577,46 @@ fn sutra_5_1_122() {
     assert_has_taddhita("mfdu", T::imanic, &["mradiman"]);
     assert_has_taddhita("mfdu", T::aR, &["mArdava"]);
 }
+
+#[test]
+fn sutra_5_1_123() {
+    // varNa
+    assert_has_taddhita("Sukla", T::zyaY, &["SOklya"]);
+    assert_has_taddhita("Sukla", T::imanic, &["Sukliman"]);
+    assert_has_taddhita("kfzRa", T::zyaY, &["kArzRya"]);
+    assert_has_taddhita("kfzRa", T::imanic, &["kfzRiman"]);
+    // dfQAdi
+    assert_has_taddhita("dfQa", T::zyaY, &["dArQya"]);
+    assert_has_taddhita("dfQa", T::imanic, &["draQiman"]);
+    assert_has_taddhita("jaqa", T::zyaY, &["jAqya"]);
+    assert_has_taddhita("mUrKa", T::zyaY, &["mOrKya"]);
+    assert_has_taddhita("lavaRa", T::zyaY, &["lAvaRya"]);
+    // The usual pratyayas are still available.
+    assert_has_taddhita("Sukla", T::tva, &["Suklatva"]);
+    assert_has_taddhita("Sukla", T::tal, &["SuklatA"]);
+    // Other words do not get `zyaY` by this sutra.
+    assert_has_taddhita("aSva", T::zyaY, &[]);
+}
+
+#[test]
+fn sutra_5_1_124() {
+    // brAhmaRAdi
+    assert_has_taddhita("brAhmaRa", T::zyaY, &["brAhmaRya"]);
+    assert_has_artha_taddhita("brAhmaRa", TasyaBhava, T::zyaY, &["brAhmaRya"]);
+    assert_has_artha_taddhita("brAhmaRa", TasyaKarman, T::zyaY, &["brAhmaRya"]);
+    assert_has_taddhita("cora", T::zyaY, &["cOrya"]);
+    assert_has_taddhita("DUrta", T::zyaY, &["DOrtya"]);
+    assert_has_taddhita("rAjan", T::zyaY, &["rAjya"]);
+    assert_has_taddhita("gaRapati", T::zyaY, &["gARapatya"]);
+    assert_has_taddhita("kuSala", T::zyaY, &["kOSalya"]);
+    // caturvedAdi (the vArttika that gives vfddhi to both members is a TODO)
+    assert_has_taddhita("caturveda", T::zyaY, &["cAturvedya"]);
+
+    // guRavacana: any word can be marked as a guRavacana with an artha.
+    assert_has_artha_taddhita("sundara", GunavacanaBhava, T::zyaY, &["sOndarya"]);
+    assert_has_artha_taddhita("sundara", GunavacanaKarman, T::zyaY, &["sOndarya"]);
+    assert_has_artha_taddhita("sundara", GunavacanaBhava, T::tva, &["sundaratva"]);
+    // Without the guRavacana marking, `sundara` does not take `zyaY`.
+    assert_has_taddhita("sundara", T::zyaY, &[]);
+    assert_has_artha_taddhita("sundara", TasyaBhava, T::zyaY, &[]);
+}

@@ -185,6 +185,50 @@ fn sutra_5_4_55() {
 }
 
 #[test]
+fn sutra_5_4_75() {
+    assert_has_avyayibhava("prati", "sAman", &["pratisAmam"]);
+    assert_has_avyayibhava("anu", "sAman", &["anusAmam"]);
+    assert_has_avyayibhava("prati", "loman", &["pratilomam"]);
+    assert_has_avyayibhava("anu", "loman", &["anulomam"]);
+
+    // TODO: ava
+}
+
+#[test]
+fn sutra_5_4_76() {
+    assert_has_bahuvrihi("puzkara", "akzan", &["puzkarAkza"]);
+}
+
+#[test]
+fn sutra_5_4_77() {
+    assert_has_bahuvrihi("a", "catur", &["acatura"]);
+    assert_has_bahuvrihi("vi", "catur", &["vicatura"]);
+    assert_has_bahuvrihi("su", "catur", &["sucatura"]);
+    assert_has_dvandva(&["strI", "pums"], &["strIpuMsa"]);
+    assert_has_dvandva(&["fk", "sAman"], &["fksAma"]);
+    assert_has_dvandva(&["fk", "yajus"], &["fgyajuza"]);
+    assert_has_dvandva(&["vAc", "manas"], &["vANmanasa"]);
+    assert_has_dvandva(&["naktam", "divA"], &["naktandiva"]);
+    assert_has_dvandva(&["rAtrim", "divA"], &["rAtrindiva"]);
+    assert_has_dvandva(&["ahar", "divA"], &["ahardiva"]);
+    assert_has_dvandva(&["Denu", "anawUha"], &["DenvanawUha"]);
+    assert_has_samahara_dvandva(&["akzi", "BrU"], &["akziBruva"]);
+    assert_has_samahara_dvandva(&["dAra", "go"], &["dAragava"]);
+    assert_has_samahara_dvandva(&["Uru", "azWIvat"], &["UrvazWIva"]);
+    assert_has_samahara_dvandva(&["pAda", "azWIvat"], &["padazWIva"]);
+    assert_has_bahuvrihi("sa", "rajas", &["sarajasa"]);
+    assert_has_dvandva(&["nis", "Sreyas"], &["niHSreyasa", "niSSreyasa"]);
+    assert_has_dvandva(&["puruza", "Ayus"], &["puruzAyuza"]);
+    assert_has_bahuvrihi("dvi", "Ayus", &["dvyAyuza"]);
+    assert_has_bahuvrihi("tri", "Ayus", &["tryAyuza"]);
+    assert_has_karmadharaya("jAta", "ukzan", &["jAtokza"]);
+    assert_has_karmadharaya("mahat", "ukzan", &["mahokza"]);
+    assert_has_karmadharaya("vfdDa", "ukzan", &["vfdDokza"]);
+
+    // TODO:  upaSuna, gozWaSva
+}
+
+#[test]
 fn sutra_5_4_78() {
     assert_has_sasthi_tatpurusha("brahman", "varcas", &["brahmavarcasa"]);
     assert_has_sasthi_tatpurusha("hastin", "varcas", &["hastivarcasa"]);
@@ -288,6 +332,12 @@ fn sutra_5_4_111() {
 fn sutra_5_4_112() {
     assert_has_avyayibhava("antar", "giri", &["antargiram", "antargiri"]);
     assert_has_avyayibhava("upa", "giri", &["upagiram", "upagiri"]);
+}
+
+#[test]
+fn sutra_5_4_113() {
+    assert_has_bahuvrihi("lohita", "akzi", &["lohitAkza"]);
+    assert_has_bahuvrihi("dIrGa", "sakTi", &["dIrGasakTa"]);
 }
 
 #[test]
