@@ -533,6 +533,29 @@ fn sutra_4_1_99() {
 }
 
 #[test]
+fn sutra_4_1_21() {
+    // A samahara dvigu that ends in `a` takes NIp.
+    let stri = |x: &str, y: &str| dvigu(x, y, true).with_stri(true);
+    assert_has_samasas(&stri("paYcan", "vawa"), &["paYcavawI"]);
+    assert_has_samasas(&stri("tri", "loka"), &["trilokI"]);
+    assert_has_samasas(&stri("paYcan", "mUla"), &["paYcamUlI"]);
+    assert_has_samasas(&stri("daSan", "mUla"), &["daSamUlI"]);
+    // TODO: azwADyAyI needs 6.3.47.
+
+    // Without a strI-pratyaya, it is neuter.
+    assert_has_samasas(&dvigu("paYcan", "vawa", true), &["paYcavawa"]);
+
+    // A dvigu that is not a samahara does not take NIp.
+    assert_has_samasas(
+        &dvigu("paYcan", "vawa", false).with_stri(true),
+        &["paYcavawA"],
+    );
+
+    // TODO: the rest of the pAtrAdi gana, which blocks this rule.
+    assert_has_samasas(&stri("paYcan", "pAtra"), &["paYcapAtrA"]);
+}
+
+#[test]
 fn sutra_4_1_20() {
     let v = vidyut_prakriya::Vyakarana::new();
     let texts = |s: Stryanta| -> Vec<String> {

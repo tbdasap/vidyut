@@ -158,8 +158,12 @@ LINGA       := puM | strI | napuMsaka
 VIBHAKTI    := praTamA | dvitIyA | tftIyA | caturTI | paYcamI | zazWI | saptamI | samboDanam
              | 1 | 2 | 3 | 4 | 5 | 6 | 7  ; numeric aliases for praTamA ... saptamI
 SAMASA_TYPE := avyayIBAva | tatpuruza | karmaDAraya | dvigu | ekadeSin | bahuvrIhi
-             | dvandva | samAhAradvandva
+             | dvandva | samAhAradvandva | samAhAradvigu
 ```
+
+A `dvigu` needs a numeral as its first member (2.1.52). A `samAhAradvigu` is a group such as
+`trilokam`: it is always neuter and singular (2.4.17, 2.4.1), whatever linga the outer `sup` asks for,
+and it has no plural.
 
 Head aliases: `:dhatu` is the same as `:DAtu`, `:krdanta` as `:kfdanta`, `krt` as `kft`,
 `taddhita` as `tadDita`, and `:namadhatu` (or `:nAmaDatu`) as

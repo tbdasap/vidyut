@@ -287,6 +287,22 @@ fn sutra_2_1_47() {
 }
 
 #[test]
+fn sutra_2_1_51() {
+    // A samahara dvigu is neuter, so its final vowel is shortened (1.2.47).
+    assert_has_samasas(&dvigu("tri", "loka", true), &["triloka"]);
+    assert_has_samasas(&dvigu("paYcan", "pAtra", true), &["paYcapAtra"]);
+}
+
+#[test]
+fn sutra_2_1_52() {
+    assert_has_samasas(&dvigu("tri", "loka", false), &["triloka"]);
+    assert_has_samasas(&dvigu("paYcan", "pAtra", false), &["paYcapAtra"]);
+    // The first member must be a numeral.
+    assert_has_samasas(&dvigu("rAma", "loka", false), &[]);
+    assert_has_samasas(&dvigu("rAma", "loka", true), &[]);
+}
+
+#[test]
 fn sutra_2_1_58() {
     assert_has_karmadharaya("pUrva", "puruza", &["pUrvapuruza"]);
     assert_has_karmadharaya("apara", "puruza", &["aparapuruza"]);

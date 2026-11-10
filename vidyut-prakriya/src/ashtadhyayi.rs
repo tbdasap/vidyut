@@ -29,7 +29,7 @@ use crate::args::{
     Artha, BasicPratipadika, Dhatu, Krdanta, Krt, Lakara, LetStem, Pada, Pratipadika, Prayoga,
     Samasa, Sanadi, Subanta, Sup, Taddhitanta, Tinanta, Upasarga,
 };
-use crate::args::{BaseKrt, Stryanta, Vacana};
+use crate::args::{BaseKrt, Linga, Stryanta, Vacana};
 use crate::atidesha;
 use crate::atmanepada;
 use crate::caching::{calculate_hash, Cache};
@@ -991,10 +991,25 @@ pub fn derive_subanta(mut prakriya: Prakriya, args: &Subanta) -> Result<Prakriya
         p.set(i_last, |t| t.add_tag(Tag::Avyaya));
     }
 
-    p.add_tag(args.linga().as_tag().into());
+    // A samahara dvigu is neuter (2.4.17) and singular (2.4.1).
+    let is_samahara_dvigu = p.has_tag(PT::Dvigu) && p.has_tag(PT::Samahara);
+    if is_samahara_dvigu && args.vacana() != Vacana::Eka {
+        return Err(Error::Abort(p.rule_choices().to_vec()));
+    }
+    // A samahara dvigu that took `NIp` (4.1.21) is feminine instead.
+    let has_stri_pratyaya = p.terms().iter().any(|t| t.is_stri_pratyaya());
+    let linga = if is_samahara_dvigu && has_stri_pratyaya {
+        Linga::Stri
+    } else if is_samahara_dvigu {
+        Linga::Napumsaka
+    } else {
+        args.linga()
+    };
+
+    p.add_tag(linga.as_tag().into());
     pratipadika_karya::run_napumsaka_rules(p);
 
-    sup_karya::run(p, args.linga(), args.vibhakti(), args.vacana());
+    sup_karya::run(p, linga, args.vibhakti(), args.vacana());
     samjna::run(p);
 
     samasa::run_avyaya_sup_lopa(p);

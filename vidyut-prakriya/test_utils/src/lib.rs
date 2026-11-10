@@ -475,6 +475,28 @@ pub fn karmadharaya(x: impl Into<SafePratipadika>, y: impl Into<SafePratipadika>
         .unwrap()
 }
 
+/// Creates a dvigu from a numeral and a pratipadika. If `samahara` is true, the dvigu is a group
+/// (2.4.1, 2.4.17).
+pub fn dvigu(
+    x: impl Into<SafePratipadika>,
+    y: impl Into<SafePratipadika>,
+    samahara: bool,
+) -> Samasa {
+    use Vibhakti::*;
+    Samasa::builder()
+        .padas(vec![
+            pum_s(x.into().0, Prathama),
+            pum_s(y.into().0, Prathama),
+        ])
+        .samasa_type(if samahara {
+            SamasaType::SamaharaDvigu
+        } else {
+            SamasaType::Dvigu
+        })
+        .build()
+        .unwrap()
+}
+
 pub fn tatpurusha(
     x: impl Into<SafePratipadika>,
     y: impl Into<SafePratipadika>,

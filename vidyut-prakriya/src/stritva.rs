@@ -277,7 +277,14 @@ fn run_stri_pratyaya(p: &mut Prakriya) -> Option<()> {
         return None;
     }
 
-    if last.has_antya('a') {
+    if sp.p.has_tag(PT::Dvigu) && sp.p.has_tag(PT::Samahara) {
+        // paYcavawI, trilokI, paYcamUlI, ...
+        //
+        // TODO: the rest of the pAtrAdi gana, which blocks this rule (paYcapAtram), and 4.1.22.
+        if last.has_antya('a') && !last.has_text_in(&["pAtra", "yuga"]) {
+            sp.try_add("4.1.21", NIp);
+        }
+    } else if last.has_antya('a') {
         if sp.p.has_artha(Artha::Stri(StriArtha::VayasiPrathame)) {
             // kumArI, kizorI, ...
             sp.try_add("4.1.20", NIp);

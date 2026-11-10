@@ -368,6 +368,7 @@ pub enum PrakriyaTag {
     Bahuvrihi,
     Dvandva,
     Samahara,
+    Dvigu,
 
     Kartari,
     Bhave,

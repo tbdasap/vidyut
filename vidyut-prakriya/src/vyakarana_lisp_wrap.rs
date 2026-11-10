@@ -43,7 +43,7 @@
 //!            | 1 | 2 | 3 | 4 | 5 | 6 | 7       ; numeric aliases for praTamA ... saptamI
 //! VACANA := eka | dvi | bahu | 1 | 2 | 3       ; a number is a vacana only in the second slot
 //! SAMASA_TYPE := avyayIBAva | tatpuruza | karmaDAraya | dvigu | ekadeSin | bahuvrIhi
-//!              | dvandva | samAhAradvandva
+//!              | dvandva | samAhAradvandva | samAhAradvigu
 //!
 //! DHATU := (:DAtu (UPADESHA GANA) OPTION*)         ; `:dhatu` is an alias of `:DAtu`
 //!        | (:nAmaDAtu PRATIPADIKA [NAMA_SANADI] OPTION*)
@@ -629,7 +629,7 @@ fn eval_vibhakti_vacana(atoms: &[&str]) -> Result<(Option<Vibhakti>, Option<Vaca
 /// The samasa types, in the order that the docs list them, with their names in expressions.
 ///
 /// Names are SLP1, so they are matched exactly (`dvigu`, not `Dvigu`).
-const SAMASA_TYPES: [(&str, SamasaType); 8] = [
+const SAMASA_TYPES: [(&str, SamasaType); 9] = [
     ("avyayIBAva", SamasaType::Avyayibhava),
     ("tatpuruza", SamasaType::Tatpurusha),
     ("karmaDAraya", SamasaType::Karmadharaya),
@@ -638,6 +638,7 @@ const SAMASA_TYPES: [(&str, SamasaType); 8] = [
     ("bahuvrIhi", SamasaType::Bahuvrihi),
     ("dvandva", SamasaType::Dvandva),
     ("samAhAradvandva", SamasaType::SamaharaDvandva),
+    ("samAhAradvigu", SamasaType::SamaharaDvigu),
 ];
 
 /// Parses a samasa type from its name in an expression.
@@ -3331,6 +3332,33 @@ mod tests {
         };
         assert_eq!(form("samAhAradvandva"), ["vAktvaca"]);
         assert_eq!(form("dvandva"), ["vAktvac"]);
+    }
+
+    #[test]
+    fn samahara_dvigu_is_neuter_and_singular() {
+        // 2.4.1 and 2.4.17
+        let forms = |samasa_type: &str, linga: &str, vacana: &str| -> Vec<String> {
+            derived_forms(&format!(
+                "(sup (:samAsa {samasa_type} (:sup (:prAtipadika tri) puM praTamA eka) \
+                 (:sup (:prAtipadika loka) puM praTamA eka)) {linga} praTamA {vacana})"
+            ))
+        };
+        assert_eq!(forms("samAhAradvigu", "napuMsaka", "eka"), ["trilokam"]);
+        // The gender of the group is fixed.
+        assert_eq!(forms("samAhAradvigu", "puM", "eka"), ["trilokam"]);
+        // A samahara dvigu with `(strI true)` takes NIp (4.1.21) and is feminine.
+        let stri = |vacana: &str| {
+            derived_forms(&format!(
+                "(sup (:samAsa samAhAradvigu (:sup (:prAtipadika paYcan) puM praTamA eka) \
+                 (:sup (:prAtipadika vawa) puM praTamA eka) (strI true)) puM caturTI {vacana})"
+            ))
+        };
+        assert_eq!(stri("eka"), ["paYcavawyE"]);
+        assert!(stri("bahu").is_empty());
+        // A samahara dvigu has no plural.
+        assert!(forms("samAhAradvigu", "napuMsaka", "bahu").is_empty());
+        // A plain dvigu follows the gender that is asked for.
+        assert_eq!(forms("dvigu", "puM", "eka"), ["trilokaH"]);
     }
 
     #[test]

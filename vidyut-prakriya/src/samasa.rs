@@ -55,6 +55,29 @@ impl SamasaPrakriya<'_> {
         }
     }
 
+    /// Marks a dvigu (2.1.52), a kind of tatpurusha (2.1.23).
+    ///
+    /// If `stri` is true, a samahara dvigu is a feminine word that ends in `NIp` by 4.1.21 (see
+    /// `stritva`). Otherwise, it is neuter (2.4.17).
+    fn mark_dvigu(&mut self, samahara: bool, stri: bool) {
+        if samahara {
+            self.p.step("2.1.51");
+        }
+        self.p.run("2.1.52", |p| {
+            p.add_tag(PT::Tatpurusha);
+            p.add_tag(PT::Dvigu);
+            p.terms_mut().last_mut().expect("ok").add_tag(T::Samasa);
+        });
+        if samahara {
+            // 2.4.1 dvigurekavacanam (checked when the sup is added)
+            self.p.run("2.4.1", |p| p.add_tag(PT::Samahara));
+            if !stri {
+                self.p.run("2.4.17", |p| p.add_tag(PT::Napumsaka));
+            }
+        }
+        self.done = true;
+    }
+
     fn mark_dvandva(&mut self, rule: impl Into<Rule>, args: &Samasa) {
         let is_samahara = args.is_samahara_dvandva();
         self.p.run(rule, |p| {
@@ -82,6 +105,17 @@ impl Samasa {
 
     fn is_karmadharaya(&self) -> bool {
         matches!(self.samasa_type(), SamasaType::Karmadharaya)
+    }
+
+    fn is_dvigu(&self) -> bool {
+        matches!(
+            self.samasa_type(),
+            SamasaType::Dvigu | SamasaType::SamaharaDvigu
+        )
+    }
+
+    fn is_samahara_dvigu(&self) -> bool {
+        matches!(self.samasa_type(), SamasaType::SamaharaDvigu)
     }
 
     fn is_bahuvrihi(&self) -> bool {
@@ -397,6 +431,11 @@ fn decide_samasa_type(p: &mut Prakriya, args: &Samasa) -> Option<bool> {
             // TODO: this should follow the 3.4 sutras that let an avyaya be the upapada of a ktvA
             // word, not a list. Any other avyaya (`Sukla`) still derives no samasa.
             sp.mark_tatpurusha("2.2.19");
+        }
+    } else if args.is_dvigu() {
+        // trilokI, paYcapAtram, ...
+        if purva.first().is_sankhya() {
+            sp.mark_dvigu(args.is_samahara_dvigu(), args.stri());
         }
     } else if args.is_bahuvrihi() {
         sp.mark_bahuvrihi("2.2.24");

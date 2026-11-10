@@ -24,6 +24,9 @@ pub enum SamasaType {
     Dvandva,
     /// 2.2.29 (not defined explicitly)
     SamaharaDvandva,
+    /// 2.1.51 and 2.1.52, with 2.4.1 and 2.4.17. A dvigu in the sense of a group (*samāhāra*) is
+    /// singular and neuter.
+    SamaharaDvigu,
 }
 
 /// A semantic condition that applies to a *samāsa*.

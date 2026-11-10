@@ -866,6 +866,7 @@ impl Prakriya {
             | PrakriyaTag::Bahuvrihi
             | PrakriyaTag::Dvandva
             | PrakriyaTag::Samahara
+            | PrakriyaTag::Dvigu
     );
 
     /// Returns the samasa-type tags of this prakriya.
