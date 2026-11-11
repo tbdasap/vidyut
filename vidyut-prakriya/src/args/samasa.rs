@@ -20,6 +20,9 @@ pub enum SamasaType {
     Ekadeshin,
     /// 2.2.23
     Bahuvrihi,
+    /// 2.1.4 A samasa of no other type: the padas are only joined by sandhi (`na` + `eka` gives
+    /// `nEka`).
+    Kevala,
     /// 2.2.29
     Dvandva,
     /// 2.2.29 (not defined explicitly)

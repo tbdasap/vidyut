@@ -192,10 +192,11 @@ SAMASA_OPTION   := (strI true) | (arTa SAMASA_ARTHA)   ; e.g. (arTa saMjYAyAm)
 
 SUP         := (:sup PRATIPADIKA LINGA VIBHAKTI VACANA)   ; every slot is required
              | (:sup PRATIPADIKA)                         ; PRATIPADIKA is an avyaya
+             | (:avyaya TEXT)                             ; in a samAsa or vAkya: same as (:sup (:avyaya TEXT))
 LINGA       := puM | strI | napuMsaka
 VIBHAKTI    := praTamA | dvitIyA | tftIyA | caturTI | paYcamI | zazWI | saptamI | samboDanam
              | 1 | 2 | 3 | 4 | 5 | 6 | 7  ; numeric aliases for praTamA ... saptamI
-SAMASA_TYPE := avyayIBAva | tatpuruza | karmaDAraya | dvigu | ekadeSin | bahuvrIhi
+SAMASA_TYPE := avyayIBAva | tatpuruza | karmaDAraya | dvigu | ekadeSin | bahuvrIhi | kevala
              | dvandva | samAhAradvandva | samAhAradvigu
 </code></pre>
 <p>A <code>dvigu</code> needs a numeral as its first member (2.1.52). A <code>samAhAradvigu</code> is a group such as
@@ -701,8 +702,10 @@ that ends in one. This is the <code>nyap(...)</code> helper in the Kaumudi tests
 <h2 id="samasa-compounds"><code>samAsa</code>: compounds<a class="headerlink" href="#samasa-compounds" title="Permanent link">¶</a></h2>
 <pre><code class="language-text">(samAsa SAMASA_TYPE SUP SUP+ SAMASA_OPTION*)
 </code></pre>
-<p>Each pada is a full <code>(:sup ...)</code> component. For an avyaya first member (as in an avyayībhāva),
-use <code>(:sup (:avyaya TEXT))</code>. The type is a Rust variant name, matched case-insensitively.
+<p>Each pada is a full <code>(:sup ...)</code> component. An avyaya pada (as the first member of an avyayībhāva,
+or a nañ) can be written <code>(:sup (:avyaya TEXT))</code> or, as shorthand, <code>(:avyaya TEXT)</code>; the two mean the
+same. The type is a Rust variant name, matched case-insensitively. <code>kevala</code> (2.1.4) is a samāsa of
+no other type: the padas are only joined by sandhi, as in <code>nEka</code> (<code>na</code> + <code>eka</code>).
 (Tests: <code>kashika_1_1.rs</code>, <code>kashika_2_2.rs</code>.)</p>
 <p><code>(arTa saMjYAyAm)</code> (<code>SamasaArtha::Samjnayam</code>) says that the samāsa is used as a name. Rule 5.4.155
 <em>na saṃjñāyām</em> then blocks <em>kap</em> (5.4.151 - 5.4.154), so the optional <em>kap</em> of 5.4.154 gives only the
@@ -739,6 +742,10 @@ and the Rust name <code>Samjnayam</code> is accepted as an alias of <code>saMjYA
 <tr>
 <td><a href="index.html?tab=advanced&amp;lisp=%28samAsa%20bahuvrIhi%20%28%3Asup%20%28%3AprAtipadika%20UQa%29%20puM%20praTamA%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20raTa%29%20puM%20praTamA%20eka%29%29"><code>(samAsa bahuvrIhi (:sup (:prAtipadika UQa) puM praTamA eka) (:sup (:prAtipadika raTa) puM praTamA eka))</code></a></td>
 <td><code>UQaraTa</code></td>
+</tr>
+<tr>
+<td><a href="index.html?tab=advanced&amp;lisp=%28samAsa%20kevala%20%28%3Aavyaya%20na%29%20%28%3Asup%20%28%3AprAtipadika%20eka%29%20puM%20praTamA%20eka%29%29"><code>(samAsa kevala (:avyaya na) (:sup (:prAtipadika eka) puM praTamA eka))</code></a></td>
+<td><code>nEka</code></td>
 </tr>
 </tbody>
 </table>

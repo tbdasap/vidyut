@@ -154,10 +154,11 @@ SAMASA_OPTION   := (strI true) | (arTa SAMASA_ARTHA)   ; e.g. (arTa saMjYAyAm)
 
 SUP         := (:sup PRATIPADIKA LINGA VIBHAKTI VACANA)   ; every slot is required
              | (:sup PRATIPADIKA)                         ; PRATIPADIKA is an avyaya
+             | (:avyaya TEXT)                             ; in a samAsa or vAkya: same as (:sup (:avyaya TEXT))
 LINGA       := puM | strI | napuMsaka
 VIBHAKTI    := praTamA | dvitIyA | tftIyA | caturTI | paYcamI | zazWI | saptamI | samboDanam
              | 1 | 2 | 3 | 4 | 5 | 6 | 7  ; numeric aliases for praTamA ... saptamI
-SAMASA_TYPE := avyayIBAva | tatpuruza | karmaDAraya | dvigu | ekadeSin | bahuvrIhi
+SAMASA_TYPE := avyayIBAva | tatpuruza | karmaDAraya | dvigu | ekadeSin | bahuvrIhi | kevala
              | dvandva | samAhAradvandva | samAhAradvigu
 ```
 
@@ -478,8 +479,10 @@ A stem derived with `(:strI ...)` is already marked this way.
 (samAsa SAMASA_TYPE SUP SUP+ SAMASA_OPTION*)
 ```
 
-Each pada is a full `(:sup ...)` component. For an avyaya first member (as in an avyayībhāva),
-use `(:sup (:avyaya TEXT))`. The type is a Rust variant name, matched case-insensitively.
+Each pada is a full `(:sup ...)` component. An avyaya pada (as the first member of an avyayībhāva,
+or a nañ) can be written `(:sup (:avyaya TEXT))` or, as shorthand, `(:avyaya TEXT)`; the two mean the
+same. The type is a Rust variant name, matched case-insensitively. `kevala` (2.1.4) is a samāsa of
+no other type: the padas are only joined by sandhi, as in `nEka` (`na` + `eka`).
 (Tests: `kashika_1_1.rs`, `kashika_2_2.rs`.)
 
 `(arTa saMjYAyAm)` (`SamasaArtha::Samjnayam`) says that the samāsa is used as a name. Rule 5.4.155
@@ -495,6 +498,7 @@ and the Rust name `Samjnayam` is accepted as an alias of `saMjYAyAm`.
 | [`(samAsa bahuvrIhi (:sup (:prAtipadika padma) napuMsaka praTamA eka) (:sup (:prAtipadika nABa) puM praTamA eka) (arTa saMjYAyAm))`](index.html?tab=advanced&lisp=%28samAsa%20bahuvrIhi%20%28%3Asup%20%28%3AprAtipadika%20padma%29%20napuMsaka%20praTamA%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20nABa%29%20puM%20praTamA%20eka%29%20%28arTa%20saMjYAyAm%29%29) | `padmanABa` |
 | [`(samAsa avyayIBAva (:sup (:avyaya upa)) (:sup (:prAtipadika agni) puM praTamA eka))`](index.html?tab=advanced&lisp=%28samAsa%20avyayIBAva%20%28%3Asup%20%28%3Aavyaya%20upa%29%29%20%28%3Asup%20%28%3AprAtipadika%20agni%29%20puM%20praTamA%20eka%29%29) | `upAgni` |
 | [`(samAsa bahuvrIhi (:sup (:prAtipadika UQa) puM praTamA eka) (:sup (:prAtipadika raTa) puM praTamA eka))`](index.html?tab=advanced&lisp=%28samAsa%20bahuvrIhi%20%28%3Asup%20%28%3AprAtipadika%20UQa%29%20puM%20praTamA%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20raTa%29%20puM%20praTamA%20eka%29%29) | `UQaraTa` |
+| [`(samAsa kevala (:avyaya na) (:sup (:prAtipadika eka) puM praTamA eka))`](index.html?tab=advanced&lisp=%28samAsa%20kevala%20%28%3Aavyaya%20na%29%20%28%3Asup%20%28%3AprAtipadika%20eka%29%20puM%20praTamA%20eka%29%29) | `nEka` |
 
 ## `strI`: feminine stems
 

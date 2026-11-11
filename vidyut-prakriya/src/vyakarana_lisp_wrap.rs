@@ -38,11 +38,12 @@
 //!       | (:tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]))
 //! SUP := (:sup PRATIPADIKA LINGA VIBHAKTI VACANA)   ; all slots required
 //!      | (:sup PRATIPADIKA)                         ; PRATIPADIKA is an avyaya
+//!      | (:avyaya TEXT)                             ; in a samAsa or vAkya: same as (:sup (:avyaya TEXT))
 //! LINGA := puM | strI | napuMsaka
 //! VIBHAKTI := praTamA | dvitIyA | tftIyA | caturTI | paYcamI | zazWI | saptamI | samboDanam
 //!            | 1 | 2 | 3 | 4 | 5 | 6 | 7       ; numeric aliases for praTamA ... saptamI
 //! VACANA := eka | dvi | bahu | 1 | 2 | 3       ; a number is a vacana only in the second slot
-//! SAMASA_TYPE := avyayIBAva | tatpuruza | karmaDAraya | dvigu | ekadeSin | bahuvrIhi
+//! SAMASA_TYPE := avyayIBAva | tatpuruza | karmaDAraya | dvigu | ekadeSin | bahuvrIhi | kevala
 //!              | dvandva | samAhAradvandva | samAhAradvigu
 //!
 //! DHATU := (:DAtu (UPADESHA GANA) OPTION*)         ; `:dhatu` is an alias of `:DAtu`
@@ -120,7 +121,7 @@ use crate::{Dhatupatha, Prakriya, Vyakarana};
 use std::cell::RefCell;
 
 /// A parsed Lisp expression.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub enum Sexp {
     /// A bare word.
     Atom(String),
@@ -629,13 +630,14 @@ fn eval_vibhakti_vacana(atoms: &[&str]) -> Result<(Option<Vibhakti>, Option<Vaca
 /// The samasa types, in the order that the docs list them, with their names in expressions.
 ///
 /// Names are SLP1, so they are matched exactly (`dvigu`, not `Dvigu`).
-const SAMASA_TYPES: [(&str, SamasaType); 9] = [
+const SAMASA_TYPES: [(&str, SamasaType); 10] = [
     ("avyayIBAva", SamasaType::Avyayibhava),
     ("tatpuruza", SamasaType::Tatpurusha),
     ("karmaDAraya", SamasaType::Karmadharaya),
     ("dvigu", SamasaType::Dvigu),
     ("ekadeSin", SamasaType::Ekadeshin),
     ("bahuvrIhi", SamasaType::Bahuvrihi),
+    ("kevala", SamasaType::Kevala),
     ("dvandva", SamasaType::Dvandva),
     ("samAhAradvandva", SamasaType::SamaharaDvandva),
     ("samAhAradvigu", SamasaType::SamaharaDvigu),
@@ -660,10 +662,22 @@ fn parse_samasa_type(s: &str) -> Result<SamasaType, String> {
         })
 }
 
-/// Returns whether `sexp` is a `(:sup ...)` component.
+/// Returns whether `sexp` is a `(:sup ...)` component, or a bare `(:avyaya ...)` component (which
+/// is shorthand for `(:sup (:avyaya ...))`).
 fn is_sup_component(sexp: &Sexp) -> bool {
     matches!(sexp, Sexp::List(items)
-        if matches!(items.first(), Some(Sexp::Atom(head)) if head == ":sup"))
+        if matches!(items.first(), Some(Sexp::Atom(head)) if head == ":sup" || head == ":avyaya"))
+}
+
+/// Expands a bare `(:avyaya TEXT)` component to `(:sup (:avyaya TEXT))`. Any other component is
+/// returned as it is.
+fn expand_avyaya_component(sexp: &Sexp) -> Sexp {
+    match sexp {
+        Sexp::List(items) if matches!(items.first(), Some(Sexp::Atom(head)) if head == ":avyaya") => {
+            Sexp::List(vec![Sexp::Atom(":sup".to_string()), sexp.clone()])
+        }
+        _ => sexp.clone(),
+    }
 }
 
 /// Evaluates `(LAKARA PRAYOGA [PURUSHA] [VACANA])`.
@@ -1490,13 +1504,15 @@ impl<'a> LispEvaluator<'a> {
             .take_while(|x| is_sup_component(x))
             .count();
         if n_padas < 2 {
-            return Err("a samasa needs at least two `(:sup ...)` padas".to_string());
+            return Err(
+                "a samasa needs at least two `(:sup ...)` or `(:avyaya ...)` padas".to_string(),
+            );
         }
 
         // The cross product of the forms of each pada, in order.
         let mut combinations: Vec<Vec<Subanta>> = vec![Vec::new()];
         for pada in &items[2..2 + n_padas] {
-            let forms = self.eval_sup(pada, true)?;
+            let forms = self.eval_sup(&expand_avyaya_component(pada), true)?;
             combinations = combinations
                 .into_iter()
                 .flat_map(|prefix| {
@@ -1563,8 +1579,8 @@ impl<'a> LispEvaluator<'a> {
                 .and_then(|x| x.as_atom().ok())
                 .ok_or_else(|| USAGE.to_string())?;
             let forms: Vec<Pada> = match head {
-                ":sup" => self
-                    .eval_sup(item, true)?
+                ":sup" | ":avyaya" => self
+                    .eval_sup(&expand_avyaya_component(item), true)?
                     .into_iter()
                     .map(Pada::from)
                     .collect(),
@@ -2739,6 +2755,47 @@ mod tests {
         .expect("ok");
         assert!(s[0].padas()[0].is_avyaya());
         assert!(s[0].stri());
+    }
+
+    #[test]
+    fn samasa_bare_avyaya_pada_is_shorthand_for_sup() {
+        let long = samasas(
+            "(samAsa avyayIBAva (:sup (:avyaya upa)) (:sup (:prAtipadika kumBa) puM praTamA eka))",
+        )
+        .expect("ok");
+        let short = samasas(
+            "(samAsa avyayIBAva (:avyaya upa) (:sup (:prAtipadika kumBa) puM praTamA eka))",
+        )
+        .expect("ok");
+        assert_eq!(long, short);
+        assert!(short[0].padas()[0].is_avyaya());
+
+        // It also works for the later padas and in a nested samasa.
+        assert!(samasas(
+            "(samAsa tatpuruza (:sup (:prAtipadika kumBa) puM praTamA eka) (:avyaya ca))"
+        )
+        .is_ok());
+        assert!(samasas(
+            "(samAsa tatpuruza (:avyaya naY) (:sup (:prAtipadika brAhmaRa) puM praTamA eka))"
+        )
+        .is_ok());
+
+        // An avyaya still takes no linga, vibhakti or vacana.
+        assert!(samasas("(samAsa tatpuruza (:avyaya naY puM) (:sup (:prAtipadika kumBa) puM praTamA eka))").is_err());
+        // Two padas are still needed.
+        assert!(samasas("(samAsa tatpuruza (:avyaya naY))").is_err());
+    }
+
+    #[test]
+    fn samasa_kevala_is_a_sandhi_of_its_padas() {
+        let s = samasas(
+            "(samAsa kevala (:avyaya na) (:sup (:prAtipadika eka) puM praTamA eka))",
+        )
+        .expect("ok");
+        assert_eq!(s.len(), 1);
+        let v = lisp().vyakarana();
+        let forms: Vec<_> = v.derive_samasas(&s[0]).iter().map(|p| p.text()).collect();
+        assert_eq!(forms, vec!["nEka".to_string()]);
     }
 
     #[test]

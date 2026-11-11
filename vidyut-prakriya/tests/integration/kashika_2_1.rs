@@ -34,6 +34,17 @@ fn sutra_2_1_4() {
 }
 
 #[test]
+fn sutra_2_1_4_kevala() {
+    // A samasa of no other type is only a sandhi of its padas.
+    assert_has_avyaya_kevala("na", "eka", &["nEka"]);
+    assert_has_avyaya_kevala("na", "Una", &["nona"]);
+    assert_has_avyaya_kevala("na", "ISvara", &["neSvara"]);
+
+    // Three padas: the sup of each pada but the last is dropped.
+    assert_has_avyaya_kevala_n("na", &["eka", "mAya"], &["nEkamAya"]);
+}
+
+#[test]
 fn sutra_2_1_5() {
     assert_has_avyayibhava("yaTA", "vfdDa", &["yaTAvfdDam"]);
 }

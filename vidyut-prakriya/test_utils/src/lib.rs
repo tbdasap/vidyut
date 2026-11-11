@@ -1123,6 +1123,33 @@ pub fn assert_has_avyaya_tatpurusha(
     );
 }
 
+/// Asserts a kevala samasa (2.1.4) of an avyaya and a masculine word, such as `na` + `eka`.
+pub fn assert_has_avyaya_kevala(
+    first: impl Into<SafePratipadika>,
+    second: impl Into<SafePratipadika>,
+    expected: &[&str],
+) {
+    let t = Tester::default();
+    t.assert_samasa_of_type(
+        &[
+            Subanta::avyaya(first.into().0),
+            pum_s(second.into().0, Prathama),
+        ],
+        Kevala,
+        expected,
+    );
+}
+
+/// Asserts a kevala samasa (2.1.4) of an avyaya followed by several masculine words.
+pub fn assert_has_avyaya_kevala_n(first: &str, rest: &[&str], expected: &[&str]) {
+    let t = Tester::default();
+    let mut padas = vec![Subanta::avyaya(SafePratipadika::from(first).0)];
+    for text in rest {
+        padas.push(pum_s(SafePratipadika::from(*text).0, Prathama));
+    }
+    t.assert_samasa_of_type(&padas, Kevala, expected);
+}
+
 pub fn assert_has_misc_tatpurusha(
     first: impl Into<SafePratipadika>,
     second: impl Into<SafePratipadika>,

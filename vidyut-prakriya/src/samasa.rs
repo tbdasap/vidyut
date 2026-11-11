@@ -43,6 +43,10 @@ impl SamasaPrakriya<'_> {
         self.mark_as_type(rule.into(), PT::Tatpurusha);
     }
 
+    fn mark_kevala(&mut self, rule: impl Into<Rule>) {
+        self.mark_as_type(rule.into(), PT::Kevala);
+    }
+
     fn mark_bahuvrihi(&mut self, rule: impl Into<Rule>) {
         self.mark_as_type(rule.into(), PT::Bahuvrihi);
 
@@ -129,6 +133,10 @@ impl Samasa {
 
     fn is_samahara_dvigu(&self) -> bool {
         matches!(self.samasa_type(), SamasaType::SamaharaDvigu)
+    }
+
+    fn is_kevala(&self) -> bool {
+        self.samasa_type() == SamasaType::Kevala
     }
 
     fn is_bahuvrihi(&self) -> bool {
@@ -462,6 +470,9 @@ fn decide_samasa_type(p: &mut Prakriya, args: &Samasa) -> Option<bool> {
                 && !uttara.has_text_in(PATRADI);
             sp.mark_dvigu(args.is_samahara_dvigu(), args.stri(), nitya_stri, is_klibam);
         }
+    } else if args.is_kevala() {
+        // nEka, ...
+        sp.mark_kevala("2.1.4");
     } else if args.is_bahuvrihi() {
         sp.mark_bahuvrihi("2.2.24");
     } else if args.is_dvandva() {

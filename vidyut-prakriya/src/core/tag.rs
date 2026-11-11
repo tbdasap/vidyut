@@ -369,6 +369,8 @@ pub enum PrakriyaTag {
     Dvandva,
     Samahara,
     Dvigu,
+    /// A samasa that is only a sandhi of its padas (2.1.4), with no other samasa type (nEka).
+    Kevala,
 
     Kartari,
     Bhave,
