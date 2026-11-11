@@ -154,6 +154,28 @@ describe("Lisp expressions", () => {
     expect(s.table.cells[2][0]).toEqual(["rAmeRa"]);
   });
 
+  it("returns the vigraha-vakya of a samasa, one step for each compound", () => {
+    const r = vidyut.evaluateLisp(
+      "(sup (:samAsa bahuvrIhi" +
+        " (:sup (:samAsa kevala (:avyaya na) (:sup (:prAtipadika eka) puM praTamA eka)) puM praTamA eka)" +
+        " (:sup (:prAtipadika mAya) puM praTamA eka)) puM caturTI eka)"
+    );
+    expect(r.error).toBeFalsy();
+    expect(r.vigraha).toHaveLength(2);
+    expect(r.vigraha[0].vigrahas).toEqual(["nEkaH mAyaH yasya saH"]);
+    expect(r.vigraha[1]).toEqual({ samasa: ["nEka"], vigrahas: ["na ekaH"] });
+  });
+
+  it("has no vigraha for an expression that is not a samasa", () => {
+    const r = vidyut.evaluateLisp("(sup (:prAtipadika rAma) puM tftIyA eka)");
+    expect(r.vigraha).toEqual([]);
+    // A samasa type with no vigraha yet also has none.
+    const e = vidyut.evaluateLisp(
+      "(samAsa ekadeSin (:sup (:prAtipadika pUrva) puM praTamA eka) (:sup (:prAtipadika kAya) puM zazWI eka))"
+    );
+    expect(e.vigraha).toEqual([]);
+  });
+
   it("drops the samboDanam row for a sarvanama", () => {
     const r = vidyut.evaluateLisp("(sup (:prAtipadika tad) puM)");
     expect(section(r).table.rowLabels).toHaveLength(7);

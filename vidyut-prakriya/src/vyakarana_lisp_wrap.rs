@@ -937,6 +937,9 @@ pub struct Evaluation {
     pub warnings: Vec<String>,
     /// The output, in order.
     pub blocks: Vec<Block>,
+    /// The vigraha-vakya of a samasa, from `LispEvaluator::derive_vigraha_steps`. It is empty for
+    /// any other expression.
+    pub vigraha: Vec<VigrahaStep>,
 }
 
 /// Evaluates Lisp-style expressions against a `Vyakarana`.
@@ -2169,6 +2172,9 @@ impl<'a> LispEvaluator<'a> {
                 ))
             }
         };
+        let mut result = result;
+        // A samasa type with no vigraha yet has none. That is not an error.
+        result.vigraha = self.derive_vigraha_steps(sexp).unwrap_or_default();
         Ok(result)
     }
 }
@@ -2860,6 +2866,20 @@ mod tests {
         // Anything else has no steps.
         assert!(eval("(sup (:prAtipadika rAma) puM tftIyA eka)").is_empty());
         assert!(eval("(tiN (:DAtu (BU BvAdi)) (la~w kartari Prathama eka))").is_empty());
+    }
+
+    #[test]
+    fn evaluation_has_the_vigraha_of_a_samasa() {
+        let eval = |input: &str| lisp().evaluate(&parse(input).expect("ok")).expect("ok");
+
+        let e = eval("(samAsa kevala (:avyaya na) (:sup (:prAtipadika eka) puM praTamA eka))");
+        assert_eq!(e.vigraha.len(), 1);
+        assert_eq!(e.vigraha[0].vigrahas, vec!["na ekaH".to_string()]);
+
+        // Any other expression has none.
+        assert!(eval("(sup (:prAtipadika rAma) puM tftIyA eka)")
+            .vigraha
+            .is_empty());
     }
 
     #[test]

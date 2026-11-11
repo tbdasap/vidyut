@@ -235,6 +235,7 @@ fn print_evaluation(evaluation: &Evaluation) {
             }
         }
     }
+    print_vigraha(&evaluation.vigraha);
 }
 
 /// Prints the vigraha-vakya of a samasa, one line for the samasa and one for each samasa that is
@@ -257,7 +258,6 @@ fn print_vigraha(steps: &[VigrahaStep]) {
 fn evaluate(lisp: &LispEvaluator, input: &str) -> Result<(), String> {
     let sexp = normalize(parse(input)?);
     print_evaluation(&lisp.evaluate(&sexp)?);
-    print_vigraha(&lisp.derive_vigraha_steps(&sexp)?);
     Ok(())
 }
 

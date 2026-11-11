@@ -249,6 +249,18 @@ pub struct WebEvaluation {
     warnings: Vec<String>,
     /// The output.
     blocks: Vec<WebBlock>,
+    /// The vigraha-vakya of a samasa, one step for the samasa and one for each samasa in it. It is
+    /// empty for any other expression.
+    vigraha: Vec<WebVigrahaStep>,
+}
+
+/// One level of the vigraha-vakya of a samasa.
+#[derive(Serialize)]
+pub struct WebVigrahaStep {
+    /// The forms of the samasa that this step breaks down.
+    samasa: Vec<String>,
+    /// The vigraha-vakyas of the samasa.
+    vigrahas: Vec<String>,
 }
 
 impl WebEvaluation {
@@ -257,6 +269,7 @@ impl WebEvaluation {
             error: Some(error),
             warnings: Vec::new(),
             blocks: Vec::new(),
+            vigraha: Vec::new(),
         }
     }
 }
@@ -329,10 +342,19 @@ fn to_web_evaluation(e: lisp::Evaluation) -> WebEvaluation {
                 .collect(),
         })
         .collect();
+    let vigraha = e
+        .vigraha
+        .into_iter()
+        .map(|step| WebVigrahaStep {
+            samasa: step.samasa,
+            vigrahas: step.vigrahas,
+        })
+        .collect();
     WebEvaluation {
         error: None,
         warnings: e.warnings,
         blocks,
+        vigraha,
     }
 }
 
