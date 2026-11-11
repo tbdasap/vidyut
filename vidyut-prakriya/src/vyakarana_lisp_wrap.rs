@@ -1557,6 +1557,42 @@ impl<'a> LispEvaluator<'a> {
             .collect()
     }
 
+    /// Returns the vigraha-vakya of the samasa in `sexp`, one step for the samasa and one for each
+    /// samasa that is one of its padas.
+    ///
+    /// `sexp` is a `samAsa` expression or a `sup` expression whose pratipadika is a samasa. Any
+    /// other expression, or a samasa whose type has no vigraha yet, has no steps. Equal steps (from
+    /// the different forms of the padas) are given once.
+    pub fn derive_vigraha_steps(&self, sexp: &Sexp) -> Result<Vec<VigrahaStep>, String> {
+        let head = sexp
+            .as_list()?
+            .first()
+            .ok_or_else(|| "empty expression".to_string())?
+            .as_atom()?;
+        let samasas: Vec<Samasa> = match canonical_head(head) {
+            "samAsa" => self.eval_samasa(sexp)?,
+            "sup" => self
+                .eval_sup(sexp, false)?
+                .iter()
+                .filter_map(|s| match s.pratipadika() {
+                    Pratipadika::Samasa(samasa) => Some((**samasa).clone()),
+                    _ => None,
+                })
+                .collect(),
+            _ => Vec::new(),
+        };
+
+        let mut steps: Vec<VigrahaStep> = Vec::new();
+        for samasa in &samasas {
+            for step in self.v.derive_vigraha_steps(samasa).unwrap_or_default() {
+                if !steps.contains(&step) {
+                    steps.push(step);
+                }
+            }
+        }
+        Ok(steps)
+    }
+
     /// Evaluates `(vAkya PADA PADA+)`, where each PADA is a `(:sup ...)` or a `(:tiN ...)`.
     ///
     /// Returns the cross product of the forms of each pada, in order. A `:sup` needs a linga,
@@ -2796,6 +2832,34 @@ mod tests {
         let v = lisp().vyakarana();
         let forms: Vec<_> = v.derive_samasas(&s[0]).iter().map(|p| p.text()).collect();
         assert_eq!(forms, vec!["nEka".to_string()]);
+    }
+
+    #[test]
+    fn vigraha_steps_of_a_samasa_and_a_sup_of_a_samasa() {
+        let eval = |input: &str| {
+            let sexp = parse(input).expect("ok");
+            lisp().derive_vigraha_steps(&sexp).expect("ok")
+        };
+        let kevala = "(samAsa kevala (:avyaya na) (:sup (:prAtipadika eka) puM praTamA eka))";
+
+        let steps = eval(kevala);
+        assert_eq!(steps.len(), 1);
+        assert_eq!(steps[0].samasa, vec!["nEka".to_string()]);
+        assert_eq!(steps[0].vigrahas, vec!["na ekaH".to_string()]);
+
+        // A sup whose pratipadika is a samasa has the vigraha of that samasa, and a nested samasa
+        // has a step of its own.
+        let nested = "(sup (:samAsa bahuvrIhi \
+                      (:sup (:samAsa kevala (:avyaya na) \
+                            (:sup (:prAtipadika eka) puM praTamA eka)) puM praTamA eka) \
+                      (:sup (:prAtipadika mAya) puM praTamA eka)) puM caturTI eka)";
+        let steps = eval(nested);
+        assert_eq!(steps.len(), 2);
+        assert_eq!(steps[1].vigrahas, vec!["na ekaH".to_string()]);
+
+        // Anything else has no steps.
+        assert!(eval("(sup (:prAtipadika rAma) puM tftIyA eka)").is_empty());
+        assert!(eval("(tiN (:DAtu (BU BvAdi)) (la~w kartari Prathama eka))").is_empty());
     }
 
     #[test]

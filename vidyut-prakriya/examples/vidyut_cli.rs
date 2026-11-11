@@ -32,12 +32,18 @@
 //!         "(samAsa tatpuruza (:sup (:prAtipadika rAjan) puM zazWI eka) \
 //!                             (:sup (:prAtipadika puruza) puM praTamA eka))"
 //!
+//! A samasa is followed by its vigraha-vakya, with one line for each compound that it contains:
+//!
+//!     cargo run --example vidyut_cli -- \
+//!         "(samAsa kevala (:avyaya na) (:sup (:prAtipadika eka) puM praTamA eka))"
+//!
 //!     cargo run --example vidyut_cli -- "(strI (:prAtipadika nara))"
 //!//! The grammar is documented in `src/vyakarana_lisp_wrap.rs` and `examples/lisp_expression.md`.
 use std::cell::{Cell, RefCell};
 use std::process;
 use unicode_width::UnicodeWidthStr;
 use vidyut_lipi::{Lipika, Scheme};
+use vidyut_prakriya::args::VigrahaStep;
 use vidyut_prakriya::vyakarana_lisp_codec::{decode_expression, encode_expression};
 use vidyut_prakriya::vyakarana_lisp_wrap::*;
 use vidyut_prakriya::{Dhatupatha, Vyakarana};
@@ -231,10 +237,27 @@ fn print_evaluation(evaluation: &Evaluation) {
     }
 }
 
-/// Parses, normalizes and evaluates `input`, and prints the result.
+/// Prints the vigraha-vakya of a samasa, one line for the samasa and one for each samasa that is
+/// one of its padas. Prints nothing if `steps` is empty.
+fn print_vigraha(steps: &[VigrahaStep]) {
+    if steps.is_empty() {
+        return;
+    }
+    println!("===== {} =====", to_output("vigraha"));
+    for step in steps {
+        let samasa = step.samasa.join(" / ");
+        let vigrahas = step.vigrahas.join(" / ");
+        println!("{}: {}", to_output(&samasa), to_output(&vigrahas));
+    }
+    println!();
+}
+
+/// Parses, normalizes and evaluates `input`, and prints the result. A samasa is followed by its
+/// vigraha-vakya.
 fn evaluate(lisp: &LispEvaluator, input: &str) -> Result<(), String> {
     let sexp = normalize(parse(input)?);
     print_evaluation(&lisp.evaluate(&sexp)?);
+    print_vigraha(&lisp.derive_vigraha_steps(&sexp)?);
     Ok(())
 }
 
