@@ -32,7 +32,7 @@
 //!         "(samAsa tatpuruza (:sup (:prAtipadika rAjan) puM zazWI eka) \
 //!                             (:sup (:prAtipadika puruza) puM praTamA eka))"
 //!
-//! A samasa is followed by its vigraha-vakya, with one line for each compound that it contains:
+//! A samasa starts with its vigraha-vakya, with one line for each compound that it contains:
 //!
 //!     cargo run --example vidyut_cli -- \
 //!         "(samAsa kevala (:avyaya na) (:sup (:prAtipadika eka) puM praTamA eka))"
@@ -208,6 +208,7 @@ fn print_evaluation(evaluation: &Evaluation) {
     for warning in &evaluation.warnings {
         eprintln!("warning: {}", warning);
     }
+    print_vigraha(&evaluation.vigraha);
     for block in &evaluation.blocks {
         if let Some(title) = &block.title {
             println!("===== {} =====", to_output(title));
@@ -235,7 +236,6 @@ fn print_evaluation(evaluation: &Evaluation) {
             }
         }
     }
-    print_vigraha(&evaluation.vigraha);
 }
 
 /// Prints the vigraha-vakya of a samasa, one line for the samasa and one for each samasa that is
@@ -244,7 +244,7 @@ fn print_vigraha(steps: &[VigrahaStep]) {
     if steps.is_empty() {
         return;
     }
-    println!("===== {} =====", to_output("vigraha"));
+    println!("===== {} =====", to_output("vigraha vAkyam (kftrimam)"));
     for step in steps {
         let samasa = step.samasa.join(" / ");
         let vigrahas = step.vigrahas.join(" / ");
@@ -253,7 +253,7 @@ fn print_vigraha(steps: &[VigrahaStep]) {
     println!();
 }
 
-/// Parses, normalizes and evaluates `input`, and prints the result. A samasa is followed by its
+/// Parses, normalizes and evaluates `input`, and prints the result. A samasa starts with its
 /// vigraha-vakya.
 fn evaluate(lisp: &LispEvaluator, input: &str) -> Result<(), String> {
     let sexp = normalize(parse(input)?);

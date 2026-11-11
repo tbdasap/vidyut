@@ -485,10 +485,13 @@ same. The type is a Rust variant name, matched case-insensitively. `kevala` (2.1
 no other type: the padas are only joined by sandhi, as in `nEka` (`na` + `eka`).
 (Tests: `kashika_1_1.rs`, `kashika_2_2.rs`.)
 
-`vidyut_cli` prints the *vigraha-vākya* of a samāsa after its forms, with one line for the samāsa and
+`vidyut_cli` prints the *vigraha-vākya* of a samāsa before its forms, with one line for the samāsa and
 one for each compound that it contains (`nEkamAya: nEkaH mAyaH yasya saH`, then `nEka: na ekaH`).
 It is written from the padas as they are given, so a different vibhakti gives a different
-vigraha. A type with no vigraha yet (such as `ekadeSin`) prints none.
+vigraha. A word with several forms is written once, in parentheses with its forms joined by ` / `
+(`sarvayogAH ( viniHsftAH / vinissftAH ) ( yasmAd / yasmAt ) saH`; the spaces keep the mark apart from
+Devanagari text, where `/` is a svara mark); the line stands for every sentence that
+chooses one form of each word. A type with no vigraha yet (such as `ekadeSin`) prints none.
 In code, use `LispEvaluator::derive_vigraha_steps` or `Vyakarana::derive_vigraha_steps`.
 
 `(arTa saMjYAyAm)` (`SamasaArtha::Samjnayam`) says that the samāsa is used as a name. Rule 5.4.155

@@ -493,7 +493,9 @@ impl Vyakarana {
     /// `rAjYaH puruzaH` for `rAjapuruza`, or `None` if the samasa's type does not have one yet.
     ///
     /// The vigraha is written from the padas of `samasa` in the vibhakti and vacana that they were
-    /// given with. A pada with several forms gives one vigraha for each form.
+    /// given with. A pada with several forms is written once, in parentheses with its forms joined by ` / `
+    /// (`( yasmAd / yasmAt )`), so the result has one vigraha unless the type has several ways to explain
+    /// the samasa.
     ///
     /// Supported so far: tatpurusha, kevala, karmadharaya, bahuvrihi, dvandva, samahara dvigu, and
     /// avyayibhava (for the avyayas that the Kashika lists on 2.1.6 and 2.1.9).

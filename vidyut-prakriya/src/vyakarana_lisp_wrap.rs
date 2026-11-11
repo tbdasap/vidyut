@@ -2976,7 +2976,7 @@ mod tests {
         assert_eq!(vigraha("yena", ""), vec!["prAptam udakam yena saH".to_string()]);
         // The linga of the form is kept.
         // (Both pausal forms of `yad` and `tad` are given, as in the other vigrahas.)
-        assert!(vigraha("yat", "").contains(&"prAptam udakam yat tat".to_string()));
+        assert_eq!(vigraha("yat", ""), vec!["prAptam udakam ( yad / yat ) ( tad / tat )".to_string()]);
         assert_eq!(vigraha("yAm", ""), vec!["prAptam udakam yAm sA".to_string()]);
         // With `strI`, a feminine form is preferred. A vibhakti gives the feminine form.
         assert_eq!(
@@ -2998,6 +2998,22 @@ mod tests {
             .map(|s| lisp().derive_vigraha_steps(&s))
             .unwrap()
             .is_err());
+    }
+
+    #[test]
+    fn the_forms_of_a_word_are_written_together_in_the_vigraha() {
+        // Each word with several forms is written once, in parentheses, with its forms joined by ` / `.
+        let input = "(samAsa bahuvrIhi (vigraha-pada yasmAt) \
+            (:sup (:samAsa karmaDAraya (:sup (:prAtipadika sarva) puM praTamA bahu) \
+                   (:sup (:prAtipadika yoga) puM praTamA bahu)) puM praTamA bahu) \
+            (:sup (:kfdanta (:DAtu (sf\\ BvAdi) (upasarga vi nis)) kta) puM praTamA bahu))";
+        let steps = lisp()
+            .derive_vigraha_steps(&parse(input).expect("ok"))
+            .expect("ok");
+        assert_eq!(
+            steps[0].vigrahas,
+            vec!["sarvayogAH ( viniHsftAH / vinissftAH ) ( yasmAd / yasmAt ) saH".to_string()]
+        );
     }
 
     #[test]

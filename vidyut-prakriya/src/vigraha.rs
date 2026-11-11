@@ -35,23 +35,35 @@ fn pada_forms(v: &Vyakarana, pada: &Subanta) -> Vec<String> {
     ret
 }
 
-/// Returns the cross product of the forms of each pada, with each form on its own.
-fn pada_combinations(v: &Vyakarana, padas: &[Subanta]) -> Vec<Vec<String>> {
-    let mut combinations: Vec<Vec<String>> = vec![Vec::new()];
-    for pada in padas {
-        let forms = pada_forms(v, pada);
-        combinations = combinations
-            .into_iter()
-            .flat_map(|prefix| {
-                forms.iter().map(move |form| {
-                    let mut next = prefix.clone();
-                    next.push(form.clone());
-                    next
-                })
-            })
-            .collect();
-    }
-    combinations
+/// A word of a vigraha: all the forms that can stand in its place.
+type Slot = Vec<String>;
+
+/// Returns a slot with only `text`.
+fn fixed(text: &str) -> Slot {
+    vec![text.to_string()]
+}
+
+/// Returns one slot for each pada, holding every form of that pada.
+fn pada_slots(v: &Vyakarana, padas: &[Subanta]) -> Vec<Slot> {
+    padas.iter().map(|pada| pada_forms(v, pada)).collect()
+}
+
+/// Writes a vigraha on one line. The words are separated by spaces. A word with several forms is
+/// written in parentheses, with its forms separated by ` / `:
+/// `sarvayogAH ( viniHsftAH / vinissftAH ) ( yasmAd / yasmAt ) saH`.
+///
+/// The spaces keep the marks apart from the Devanagari text, where `/` is also a svara mark. The
+/// forms of each word are independent of each other, so the line stands for every sentence that is
+/// made by choosing one form of each word.
+fn render(slots: &[Slot]) -> String {
+    slots
+        .iter()
+        .map(|forms| match forms.as_slice() {
+            [form] => form.clone(),
+            _ => format!("( {} )", forms.join(" / ")),
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 /// Returns `pada` with a different vibhakti and vacana.
@@ -145,13 +157,18 @@ fn avyayibhava_vigrahas(v: &Vyakarana, padas: &[Subanta]) -> Option<Vec<String>>
         let yad_forms = if template.contains("{yad}") {
             pada_forms(v, &pronoun_like("yad", &noun))
         } else {
-            vec![String::new()]
+            Vec::new()
         };
-        for form in pada_forms(v, &noun) {
-            for yad in &yad_forms {
-                ret.push(template.replace("{yad}", yad).replace("{}", &form));
-            }
-        }
+        let noun_forms = pada_forms(v, &noun);
+        let slots: Vec<Slot> = template
+            .split_whitespace()
+            .map(|word| match word {
+                "{}" => noun_forms.clone(),
+                "{yad}" => yad_forms.clone(),
+                _ => fixed(word),
+            })
+            .collect();
+        ret.push(render(&slots));
     }
     if ret.is_empty() {
         None
@@ -171,42 +188,27 @@ fn samahara_phrase(n: usize) -> &'static str {
 
 /// Returns the vigraha-vakyas of `samasa`, or `None` if its type has no vigraha yet.
 ///
-/// A pada with several forms gives one vigraha per form.
+/// A pada with several forms does not give several vakyas. Its forms are written together in
+/// the vakya, in parentheses and separated by ` / ` (`( yasmAd / yasmAt )`). A type can still give several vakyas if it has
+/// several different ways to explain the samasa.
 pub(crate) fn derive_vigrahas(v: &Vyakarana, samasa: &Samasa) -> Option<Vec<String>> {
     let padas = samasa.padas();
-    let combinations = pada_combinations(v, padas);
 
-    let join = |words: &[String]| words.join(" ");
     let ret = match samasa.samasa_type() {
         // kazwam SritaH, rAjYaH puruzaH, na brAhmaRaH, na ekaH
         // A dvigu that is not a group has the numeral and the noun in the same vibhakti (paYca
         // gAvaH, paYca gAvaH DanaM). It has no word for the group, unlike the samahara dvigu.
         SamasaType::Tatpurusha | SamasaType::Kevala | SamasaType::Dvigu => {
-            combinations.iter().map(|words| join(words)).collect()
+            vec![render(&pada_slots(v, padas))]
         }
         // rAmaH ca kfzRaH ca
-        SamasaType::Dvandva => combinations
-            .iter()
-            .map(|words| {
-                let with_ca: Vec<String> = words
-                    .iter()
-                    .flat_map(|w| [w.clone(), CA.to_string()])
-                    .collect();
-                join(&with_ca)
-            })
-            .collect(),
+        SamasaType::Dvandva => vec![render(&with_ca(pada_slots(v, padas)))],
         // pARiH ca pAdaH ca anayoH samAhAraH
-        SamasaType::SamaharaDvandva => combinations
-            .iter()
-            .map(|words| {
-                let mut with_ca: Vec<String> = words
-                    .iter()
-                    .flat_map(|w| [w.clone(), CA.to_string()])
-                    .collect();
-                with_ca.push(samahara_phrase(words.len()).to_string());
-                join(&with_ca)
-            })
-            .collect(),
+        SamasaType::SamaharaDvandva => {
+            let mut slots = with_ca(pada_slots(v, padas));
+            slots.push(fixed(samahara_phrase(padas.len())));
+            vec![render(&slots)]
+        }
         // mahAn ca saH rAjA ca
         SamasaType::Karmadharaya => {
             let [purva, uttara] = padas else {
@@ -214,10 +216,14 @@ pub(crate) fn derive_vigrahas(v: &Vyakarana, samasa: &Samasa) -> Option<Vec<Stri
             };
             // The "tad" agrees with the second pada (nIlam ca tat utpalam ca).
             let tad = pronoun_like("tad", uttara);
-            pada_combinations(v, &[purva.clone(), tad, uttara.clone()])
-                .iter()
-                .map(|words| format!("{} {} {} {} {}", words[0], CA, words[1], words[2], CA))
-                .collect()
+            let slots = vec![
+                pada_forms(v, purva),
+                fixed(CA),
+                pada_forms(v, &tad),
+                pada_forms(v, uttara),
+                fixed(CA),
+            ];
+            vec![render(&slots)]
         }
         // padmam nABiH yasya saH
         SamasaType::Bahuvrihi => {
@@ -232,12 +238,7 @@ pub(crate) fn derive_vigrahas(v: &Vyakarana, samasa: &Samasa) -> Option<Vec<Stri
                     yad.vacana(),
                 );
                 padas.push(tad);
-                return Some(
-                    pada_combinations(v, &padas)
-                        .iter()
-                        .map(|words| join(words))
-                        .collect(),
-                );
+                return Some(vec![render(&pada_slots(v, &padas))]);
             }
 
             // A feminine bahuvrihi is "yasyAH sA".
@@ -246,10 +247,9 @@ pub(crate) fn derive_vigrahas(v: &Vyakarana, samasa: &Samasa) -> Option<Vec<Stri
             } else {
                 "yasya saH"
             };
-            combinations
-                .iter()
-                .map(|words| format!("{} {}", join(words), tail))
-                .collect()
+            let mut slots = pada_slots(v, padas);
+            slots.push(fixed(tail));
+            vec![render(&slots)]
         }
         // paYcAnAm pAtrANAm samAhAraH
         SamasaType::SamaharaDvigu => {
@@ -264,15 +264,22 @@ pub(crate) fn derive_vigrahas(v: &Vyakarana, samasa: &Samasa) -> Option<Vec<Stri
                 .iter()
                 .map(|p| with_vibhakti_vacana(p, Vibhakti::Sasthi, vacana))
                 .collect();
-            pada_combinations(v, &genitives)
-                .iter()
-                .map(|words| format!("{} samAhAraH", join(words)))
-                .collect()
+            let mut slots = pada_slots(v, &genitives);
+            slots.push(fixed("samAhAraH"));
+            vec![render(&slots)]
         }
         SamasaType::Avyayibhava => return avyayibhava_vigrahas(v, padas),
         _ => return None,
     };
     Some(ret)
+}
+
+/// Writes `ca` after each slot.
+fn with_ca(slots: Vec<Slot>) -> Vec<Slot> {
+    slots
+        .into_iter()
+        .flat_map(|slot| [slot, fixed(CA)])
+        .collect()
 }
 
 /// Returns the vigraha of `samasa` and of every samasa that is one of its padas, in order, or `None`

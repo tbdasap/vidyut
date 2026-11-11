@@ -51,7 +51,7 @@ fn tatpurusha_vigraha_uses_the_vibhakti_of_the_first_pada() {
     assert_vigraha(&tatpurusha("yUpa", "dAru", Caturthi), &["yUpAya dAruH"]);
     assert_vigraha(
         &tatpurusha("vfka", "Baya", Panchami),
-        &["vfkAd BayaH", "vfkAt BayaH"],
+        &["( vfkAd / vfkAt ) BayaH"],
     );
     assert_vigraha(&tatpurusha("rAjan", "puruza", Sasthi), &["rAjYaH puruzaH"]);
     assert_vigraha(&tatpurusha("akza", "SORqa", Saptami), &["akze SORqaH"]);
@@ -121,7 +121,7 @@ fn karmadharaya_vigraha_has_a_tad_that_agrees_with_the_second_pada() {
         vec![neuter("nIla"), neuter("utpala")],
         SamasaType::Karmadharaya,
     );
-    assert_vigraha(&s, &["nIlam ca tad utpalam ca", "nIlam ca tat utpalam ca"]);
+    assert_vigraha(&s, &["nIlam ca ( tad / tat ) utpalam ca"]);
 }
 
 #[test]
@@ -279,15 +279,15 @@ fn avyayibhava_vigraha_of_yatha_and_the_pancami_avyayas() {
     // 2.1.12 and 2.1.13: the noun is in the pancami. (8.4.56 makes the final `d` optionally `t`.)
     assert_vigraha(
         &avyayibhava("apa", "trigarta"),
-        &["apa trigartAd", "apa trigartAt"],
+        &["apa ( trigartAd / trigartAt )"],
     );
     assert_vigraha(
         &avyayibhava("bahis", "grAma"),
-        &["bahiH grAmAd", "bahiH grAmAt"],
+        &["bahiH ( grAmAd / grAmAt )"],
     );
     assert_vigraha(
         &avyayibhava("A", "pATaliputra"),
-        &["A pATaliputrAd", "A pATaliputrAt"],
+        &["A ( pATaliputrAd / pATaliputrAt )"],
     );
     // 2.1.14: agnim aBi.
     assert_vigraha(&avyayibhava("aBi", "agni"), &["agnim aBi"]);
@@ -434,4 +434,37 @@ fn dvigu_vigraha_has_the_padas_in_their_vibhakti() {
         SamasaType::Dvigu,
     );
     assert_vigraha(&s, &["tisfRAm kakuBAm DAma"]);
+}
+
+#[test]
+fn the_forms_of_a_word_are_written_together() {
+    use Vibhakti::*;
+    // A word with several forms is written once, in parentheses, with its forms separated by ` / `. This stands
+    // for every sentence that chooses one form of each word.
+    let s = samasa(
+        vec![pum("vfka", Panchami), pum("Baya", Prathama)],
+        SamasaType::Tatpurusha,
+    );
+    let v = Vyakarana::new();
+    assert_eq!(
+        v.derive_vigrahas(&s),
+        Some(vec!["( vfkAd / vfkAt ) BayaH".to_string()])
+    );
+
+    // Two words with several forms: the "yad" and the "tad" both have a pausal form.
+    let yad = Subanta::new(
+        SafePratipadika::from("yad").0,
+        Linga::Pum,
+        Panchami,
+        Vacana::Eka,
+    );
+    let s = samasa(
+        vec![pum("rAma", Prathama), pum("Baya", Prathama)],
+        SamasaType::Bahuvrihi,
+    )
+    .with_vigraha_pada(yad);
+    assert_eq!(
+        v.derive_vigrahas(&s),
+        Some(vec!["rAmaH BayaH ( yasmAd / yasmAt ) saH".to_string()])
+    );
 }

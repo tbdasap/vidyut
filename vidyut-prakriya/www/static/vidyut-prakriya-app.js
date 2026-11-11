@@ -964,6 +964,12 @@ const App = () => ({
     deva(s) {
         return Sanscript.t(fixSvaras(s), 'slp1_accented', this.script);
     },
+    // Render a vigraha-vakya in Devanagari. A word with several forms is written
+    // `( form1 / form2 )`. The `/` is a svara mark in `slp1_accented`, so it is kept out of the
+    // transliteration: each piece between the ` / ` marks is transliterated by itself.
+    devaVigraha(s) {
+        return s.split(' / ').map(piece => this.deva(piece)).join(' / ');
+    },
     deva_bare(s) {
         return Sanscript.t(s, 'slp1_accented', this.script);
     },
