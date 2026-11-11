@@ -735,6 +735,11 @@ impl Prakriya {
         self.artha = Some(artha);
     }
 
+    /// Removes the artha of this prakriya, so that any rule can apply.
+    pub(crate) fn clear_artha(&mut self) {
+        self.artha = None;
+    }
+
     pub(crate) fn remove_tag(&mut self, tag: PrakriyaTag) {
         self.tags.remove(tag);
     }

@@ -564,7 +564,16 @@ fn prepare_samasa(p: &mut Prakriya, args: &Samasa) -> Result<()> {
     for pada in args.padas() {
         let pratipadika = pada.pratipadika();
         let samasa_type = p.samasa_type_tags();
+        // Each member is derived on its own terms. The artha that a member records while it is
+        // prepared (for example, `BAve` for a lyuw) must not restrict the next member, which would
+        // then fail its own artha check. Give each member a clean artha, then restore ours.
+        let artha = p.artha();
+        p.clear_artha();
         prepare_pratipadika(p, pratipadika)?;
+        match artha {
+            Some(a) => p.set_artha(a),
+            None => p.clear_artha(),
+        }
         // A member that is itself a samasa must not decide the type of this samasa.
         p.set_samasa_type_tags(samasa_type);
 

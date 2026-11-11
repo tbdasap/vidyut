@@ -3,7 +3,7 @@ use test_utils::*;
 use vidyut_prakriya::args::BaseKrt as Krt;
 use vidyut_prakriya::args::Gana::*;
 use vidyut_prakriya::args::Taddhita as T;
-use vidyut_prakriya::args::{Samasa, SamasaType, Subanta};
+use vidyut_prakriya::args::{Samasa, SamasaType, Subanta, Vibhakti};
 
 #[test]
 fn sutra_2_2_6() {
@@ -15,6 +15,21 @@ fn sutra_2_2_6() {
 fn sutra_2_2_8() {
     assert_has_sasthi_tatpurusha("rAjan", "puruza", &["rAjapuruza"]);
     assert_has_sasthi_tatpurusha("brAhmaRa", "kambala", &["brAhmaRakambala"]);
+}
+
+#[test]
+fn krdanta_members_do_not_share_their_artha() {
+    // A lyuw or GaY is in the sense of an action (3.3.115, 3.3.18). That artha must not stop the
+    // next member from adding its own krt. Here, the varac of `ISa~\` has a different artha.
+    let isvara = krdanta(&[], &d("ISa~\\", Adadi), Krt::varac);
+    for (first, expected) in [(Krt::lyuw, "BavaneSvara"), (Krt::GaY, "BAveSvara")] {
+        let bhu = krdanta(&[], &d("BU", Bhvadi), first);
+        assert_has_samasas(&tatpurusha(&bhu, &isvara, Vibhakti::Sasthi), &[expected]);
+    }
+
+    // Krts that have no artha rule are not affected.
+    let bhuta = krdanta(&[], &d("BU", Bhvadi), Krt::kta);
+    assert_has_samasas(&tatpurusha(&bhuta, &isvara, Vibhakti::Sasthi), &["BUteSvara"]);
 }
 
 #[test]
