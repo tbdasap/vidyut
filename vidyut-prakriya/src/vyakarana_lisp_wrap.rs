@@ -1509,11 +1509,12 @@ impl<'a> LispEvaluator<'a> {
         }
         let samasa_type = parse_samasa_type(items[1].as_atom()?)?;
 
-        let n_padas = items[2..]
-            .iter()
-            .take_while(|x| is_sup_component(x))
-            .count();
-        if n_padas < 2 {
+        // The padas are the `(:sup ...)` and `(:avyaya ...)` items, in the order they are written.
+        // Every other item is an option, which may come before, between or after the padas.
+        let (padas, option_items): (Vec<&Sexp>, Vec<&Sexp>) =
+            items[2..].iter().partition(|x| is_sup_component(x));
+        let option_items: Vec<Sexp> = option_items.into_iter().cloned().collect();
+        if padas.len() < 2 {
             return Err(
                 "a samasa needs at least two `(:sup ...)` or `(:avyaya ...)` padas".to_string(),
             );
@@ -1521,7 +1522,7 @@ impl<'a> LispEvaluator<'a> {
 
         // The cross product of the forms of each pada, in order.
         let mut combinations: Vec<Vec<Subanta>> = vec![Vec::new()];
-        for pada in &items[2..2 + n_padas] {
+        for pada in &padas {
             let forms = self.eval_sup(&expand_avyaya_component(pada), true)?;
             combinations = combinations
                 .into_iter()
@@ -1538,7 +1539,7 @@ impl<'a> LispEvaluator<'a> {
         let mut stri = false;
         let mut artha = None;
         let mut vigraha_pada = None;
-        for (name, values) in collect_options(&items[2 + n_padas..])? {
+        for (name, values) in collect_options(&option_items)? {
             match (name, values.as_slice()) {
                 ("arTa" | "artha", [v]) => artha = Some(parse_samasa_artha(name, v)?),
                 ("arTa" | "artha", _) => return Err("`arTa` takes exactly one value".to_string()),
@@ -2997,6 +2998,33 @@ mod tests {
             .map(|s| lisp().derive_vigraha_steps(&s))
             .unwrap()
             .is_err());
+    }
+
+    #[test]
+    fn samasa_options_may_come_before_or_between_the_padas() {
+        let purva = "(:sup (:prAtipadika prApta) napuMsaka praTamA eka)";
+        let uttara = "(:sup (:prAtipadika udaka) napuMsaka praTamA eka)";
+        let vigraha = |body: &str| {
+            let input = format!("(samAsa bahuvrIhi {body})");
+            let sexp = parse(&input).expect("ok");
+            let steps = lisp().derive_vigraha_steps(&sexp).expect("ok");
+            (samasas(&input).expect("ok"), steps[0].vigrahas.clone())
+        };
+        let option = "(vigraha-pada yam)";
+        let after = vigraha(&format!("{purva} {uttara} {option}"));
+        assert_eq!(after.1, vec!["prAptam udakam yam saH".to_string()]);
+        assert_eq!(vigraha(&format!("{option} {purva} {uttara}")), after);
+        assert_eq!(vigraha(&format!("{purva} {option} {uttara}")), after);
+
+        // The order of the padas is the order they are written in.
+        let swapped = vigraha(&format!("{option} {uttara} {purva}"));
+        assert_eq!(swapped.1, vec!["udakam prAptam yam saH".to_string()]);
+        assert_ne!(swapped.0, after.0);
+
+        // An unknown option is still an error, wherever it is.
+        assert!(samasas(&format!("(samAsa bahuvrIhi (bogus x) {purva} {uttara})")).is_err());
+        // The padas still need to be two.
+        assert!(samasas(&format!("(samAsa bahuvrIhi {option} {purva})")).is_err());
     }
 
     #[test]

@@ -176,6 +176,16 @@ describe("Lisp expressions", () => {
     expect(vidyut.lispCompletions().samasaArthas).toContain("saMjYAyAm");
   });
 
+  it("accepts (vigraha-pada ...) before the padas of a samasa", () => {
+    const r = vidyut.evaluateLisp(
+      "(samAsa bahuvrIhi (vigraha-pada yam)" +
+        " (:sup (:prAtipadika prApta) napuMsaka praTamA eka)" +
+        " (:sup (:prAtipadika udaka) napuMsaka praTamA eka))"
+    );
+    expect(r.error).toBeFalsy();
+    expect(r.vigraha[0].vigrahas).toEqual(["prAptam udakam yam saH"]);
+  });
+
   it("has no vigraha for an expression that is not a samasa", () => {
     const r = vidyut.evaluateLisp("(sup (:prAtipadika rAma) puM tftIyA eka)");
     expect(r.vigraha).toEqual([]);
