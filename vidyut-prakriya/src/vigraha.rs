@@ -6,7 +6,7 @@
 //! written separately, with no sandhi between them.
 //!
 //! Supported so far: tatpurusha (including *naY* and the other gati/avyaya first members),
-//! kevala, karmadharaya, bahuvrihi, dvandva, the samahara dvigu, and the avyayibhava whose avyaya
+//! kevala, karmadharaya, bahuvrihi, dvandva, the dvigu and the samahara dvigu, and the avyayibhava whose avyaya
 //! is in `AVYAYIBHAVA_VIGRAHAS`. Every other type has no vigraha yet.
 
 use crate::args::{
@@ -179,7 +179,9 @@ pub(crate) fn derive_vigrahas(v: &Vyakarana, samasa: &Samasa) -> Option<Vec<Stri
     let join = |words: &[String]| words.join(" ");
     let ret = match samasa.samasa_type() {
         // kazwam SritaH, rAjYaH puruzaH, na brAhmaRaH, na ekaH
-        SamasaType::Tatpurusha | SamasaType::Kevala => {
+        // A dvigu that is not a group has the numeral and the noun in the same vibhakti (paYca
+        // gAvaH, paYca gAvaH DanaM). It has no word for the group, unlike the samahara dvigu.
+        SamasaType::Tatpurusha | SamasaType::Kevala | SamasaType::Dvigu => {
             combinations.iter().map(|words| join(words)).collect()
         }
         // rAmaH ca kfzRaH ca

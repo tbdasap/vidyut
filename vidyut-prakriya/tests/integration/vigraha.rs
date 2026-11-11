@@ -406,6 +406,32 @@ fn types_without_a_vigraha_return_none() {
         )),
         None
     );
-    // A dvigu that is not a group.
-    assert_eq!(v.derive_vigrahas(&dvigu("paYcan", "pAtra", false)), None);
+}
+
+#[test]
+fn dvigu_vigraha_has_the_padas_in_their_vibhakti() {
+    use Vibhakti::*;
+    // A dvigu that is not a group: the numeral and the noun, as written.
+    let bahu = |text: &str, linga, vibhakti| {
+        Subanta::new(SafePratipadika::from(text).0, linga, vibhakti, Vacana::Bahu)
+    };
+    let s = samasa(
+        vec![
+            bahu("paYcan", Linga::Pum, Prathama),
+            bahu("go", Linga::Pum, Prathama),
+        ],
+        SamasaType::Dvigu,
+    );
+    assert_vigraha(&s, &["paYca gAvaH"]);
+
+    // The numeral and noun may be in another vibhakti, and an uttarapada may follow them.
+    let s = samasa(
+        vec![
+            Subanta::new(SafePratipadika::from("tri").0, Linga::Stri, Sasthi, Vacana::Bahu),
+            Subanta::new(SafePratipadika::from("kakuB").0, Linga::Stri, Sasthi, Vacana::Bahu),
+            Subanta::new(SafePratipadika::from("DAman").0, Linga::Napumsaka, Prathama, Vacana::Eka),
+        ],
+        SamasaType::Dvigu,
+    );
+    assert_vigraha(&s, &["tisfRAm kakuBAm DAma"]);
 }
