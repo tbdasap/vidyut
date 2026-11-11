@@ -32,6 +32,20 @@ pub enum SamasaType {
     SamaharaDvigu,
 }
 
+/// One level of the *vigraha-vākya* of a *samāsa*, from `Vyakarana::derive_vigraha_steps`.
+///
+/// A samasa whose padas are themselves samasas has one step for the whole samasa and one step for
+/// each member that is a samasa, in order, so that every compound that a vigraha mentions is
+/// itself broken down.
+#[derive(Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
+pub struct VigrahaStep {
+    /// The forms of the samasa that this step breaks down, such as `rAjapuruza`.
+    pub samasa: Vec<String>,
+    /// The vigraha-vakyas of the samasa, such as `rAjYaH puruzaH`.
+    pub vigrahas: Vec<String>,
+}
+
 /// A semantic condition that applies to a *samāsa*.
 #[derive(Copy, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]

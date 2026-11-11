@@ -57,6 +57,7 @@ mod taddhita;
 mod tin_pratyaya;
 mod tripadi;
 mod uttarapade;
+mod vigraha;
 mod vikarana;
 mod vyakarana;
 mod vyakarana_lisp_artha;

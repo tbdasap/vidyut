@@ -1,0 +1,383 @@
+//! Tests for `Vyakarana::derive_vigrahas`, which writes the vigraha-vakya of a samasa.
+extern crate test_utils;
+use test_utils::*;
+use vidyut_prakriya::args::SamasaType;
+use vidyut_prakriya::args::{Linga, Pratipadika, Samasa, Subanta, Vacana, Vibhakti};
+use vidyut_prakriya::Vyakarana;
+
+fn pum(text: &str, vibhakti: Vibhakti) -> Subanta {
+    Subanta::new(
+        SafePratipadika::from(text).0,
+        Linga::Pum,
+        vibhakti,
+        Vacana::Eka,
+    )
+}
+
+fn avyaya(text: &str) -> Subanta {
+    Subanta::avyaya(SafePratipadika::from(text).0)
+}
+
+fn samasa(padas: Vec<Subanta>, samasa_type: SamasaType) -> Samasa {
+    Samasa::builder()
+        .padas(padas)
+        .samasa_type(samasa_type)
+        .build()
+        .unwrap()
+}
+
+fn assert_vigraha(s: &Samasa, expected: &[&str]) {
+    let v = Vyakarana::new();
+    let mut actual = v.derive_vigrahas(s).expect("has a vigraha");
+    actual.sort();
+    let mut expected: Vec<_> = expected.iter().map(|x| x.to_string()).collect();
+    expected.sort();
+    assert_eq!(actual, expected);
+}
+
+#[test]
+fn tatpurusha_vigraha_uses_the_vibhakti_of_the_first_pada() {
+    use Vibhakti::*;
+    assert_vigraha(&tatpurusha("kazwa", "Srita", Dvitiya), &["kazwam SritaH"]);
+    // SaNkulA is feminine.
+    let s = samasa(
+        vec![
+            Subanta::new(nyap("SaNkulA"), Linga::Stri, Trtiya, Vacana::Eka),
+            pum("KaRqa", Prathama),
+        ],
+        SamasaType::Tatpurusha,
+    );
+    assert_vigraha(&s, &["SaNkulayA KaRqaH"]);
+    assert_vigraha(&tatpurusha("yUpa", "dAru", Caturthi), &["yUpAya dAruH"]);
+    assert_vigraha(
+        &tatpurusha("vfka", "Baya", Panchami),
+        &["vfkAd BayaH", "vfkAt BayaH"],
+    );
+    assert_vigraha(&tatpurusha("rAjan", "puruza", Sasthi), &["rAjYaH puruzaH"]);
+    assert_vigraha(&tatpurusha("akza", "SORqa", Saptami), &["akze SORqaH"]);
+}
+
+#[test]
+fn nan_tatpurusha_vigraha_writes_na() {
+    assert_vigraha(&avyaya_tatpurusha("naY", "brAhmaRa"), &["na brAhmaRaH"]);
+}
+
+#[test]
+fn kevala_vigraha_is_the_padas_in_order() {
+    use Vibhakti::*;
+    let s = samasa(vec![avyaya("na"), pum("eka", Prathama)], SamasaType::Kevala);
+    assert_vigraha(&s, &["na ekaH"]);
+
+    let s = samasa(
+        vec![avyaya("na"), pum("eka", Prathama), pum("mAya", Prathama)],
+        SamasaType::Kevala,
+    );
+    assert_vigraha(&s, &["na ekaH mAyaH"]);
+}
+
+#[test]
+fn dvandva_vigraha_follows_each_member_with_ca() {
+    use Vibhakti::*;
+    let padas = vec![pum("rAma", Prathama), pum("kfzRa", Prathama)];
+    assert_vigraha(
+        &samasa(padas.clone(), SamasaType::Dvandva),
+        &["rAmaH ca kfzRaH ca"],
+    );
+    assert_vigraha(
+        &samasa(padas, SamasaType::SamaharaDvandva),
+        &["rAmaH ca kfzRaH ca anayoH samAhAraH"],
+    );
+
+    let padas = vec![
+        pum("rAma", Prathama),
+        pum("kfzRa", Prathama),
+        pum("arjuna", Prathama),
+    ];
+    assert_vigraha(
+        &samasa(padas, SamasaType::SamaharaDvandva),
+        &["rAmaH ca kfzRaH ca arjunaH ca eteSAM samAhAraH"],
+    );
+}
+
+#[test]
+fn karmadharaya_vigraha_has_a_tad_that_agrees_with_the_second_pada() {
+    use Vibhakti::*;
+    let s = samasa(
+        vec![pum("kfzRa", Prathama), pum("sarpa", Prathama)],
+        SamasaType::Karmadharaya,
+    );
+    assert_vigraha(&s, &["kfzRaH ca saH sarpaH ca"]);
+
+    // A neuter second pada: nIlam ca tat utpalam ca.
+    let neuter = |text: &str| {
+        Subanta::new(
+            SafePratipadika::from(text).0,
+            Linga::Napumsaka,
+            Prathama,
+            Vacana::Eka,
+        )
+    };
+    let s = samasa(
+        vec![neuter("nIla"), neuter("utpala")],
+        SamasaType::Karmadharaya,
+    );
+    assert_vigraha(&s, &["nIlam ca tad utpalam ca", "nIlam ca tat utpalam ca"]);
+}
+
+#[test]
+fn bahuvrihi_vigraha_ends_with_yasya_sah() {
+    use Vibhakti::*;
+    let neuter = |text: &str| {
+        Subanta::new(
+            SafePratipadika::from(text).0,
+            Linga::Napumsaka,
+            Prathama,
+            Vacana::Eka,
+        )
+    };
+    // padmanABa: the lotus is his navel.
+    let s = samasa(
+        vec![neuter("padma"), pum("nABa", Prathama)],
+        SamasaType::Bahuvrihi,
+    );
+    assert_vigraha(&s, &["padmam nABaH yasya saH"]);
+
+    // A vyadhikarana bahuvrihi keeps the vibhakti of each pada.
+    let s = samasa(
+        vec![
+            neuter("dAman"),
+            Subanta::new(
+                SafePratipadika::from("udara").0,
+                Linga::Napumsaka,
+                Saptami,
+                Vacana::Eka,
+            ),
+        ],
+        SamasaType::Bahuvrihi,
+    );
+    assert_vigraha(&s, &["dAma udare yasya saH"]);
+
+    // A feminine bahuvrihi.
+    let s = samasa(
+        vec![neuter("padma"), pum("nABa", Prathama)],
+        SamasaType::Bahuvrihi,
+    )
+    .with_stri(true);
+    assert_vigraha(&s, &["padmam nABaH yasyAH sA"]);
+}
+
+#[test]
+fn nested_samasa_pada_is_written_as_its_compound() {
+    use Vibhakti::*;
+    // The first pada is the kevala nEka. It is written as its own compound, with its sup.
+    let naika = samasa(vec![avyaya("na"), pum("eka", Prathama)], SamasaType::Kevala);
+    let s = samasa(
+        vec![
+            Subanta::new(
+                Pratipadika::Samasa(Box::new(naika)),
+                Linga::Pum,
+                Prathama,
+                Vacana::Eka,
+            ),
+            pum("mAya", Prathama),
+        ],
+        SamasaType::Bahuvrihi,
+    );
+    assert_vigraha(&s, &["nEkaH mAyaH yasya saH"]);
+}
+
+#[test]
+fn samahara_dvigu_vigraha_is_the_genitive_of_each_pada() {
+    assert_vigraha(
+        &dvigu("paYcan", "pAtra", true),
+        &["paYcAnAm pAtrARAm samAhAraH"],
+    );
+    assert_vigraha(&dvigu("tri", "loka", true), &["trayARAm lokAnAm samAhAraH"]);
+    // The dual for "dvi".
+    assert_vigraha(&dvigu("dvi", "pAtra", true), &["dvayoH pAtrayoH samAhAraH"]);
+}
+
+#[test]
+fn avyayibhava_vigraha_depends_on_the_avyaya() {
+    use Vibhakti::*;
+    let avyayibhava =
+        |a: &str, b: &str| samasa(vec![avyaya(a), pum(b, Prathama)], SamasaType::Avyayibhava);
+    // The Kashika on 2.1.6.
+    let stri_bahu = samasa(
+        vec![
+            avyaya("aDi"),
+            Subanta::new(nyap("strI"), Linga::Stri, Prathama, Vacana::Bahu),
+        ],
+        SamasaType::Avyayibhava,
+    );
+    assert_vigraha(&stri_bahu, &["strIzu aDikftya"]);
+    assert_vigraha(&avyayibhava("upa", "kumBa"), &["kumBasya samIpam"]);
+    assert_vigraha(&avyayibhava("su", "madra"), &["madrasya samfdDiH"]);
+    assert_vigraha(&avyayibhava("dur", "yavana"), &["yavanasya fdDeH aBAvaH"]);
+    assert_vigraha(&avyayibhava("nir", "makzika"), &["makzikasya aBAvaH"]);
+    assert_vigraha(&avyayibhava("ati", "hima"), &["himasya atyayaH"]);
+    assert_vigraha(
+        &avyayibhava("yaTA", "Sakti"),
+        &["Saktim anatikramya", "ye ye SaktayaH"],
+    );
+
+    // An avyaya with several senses gives a vigraha for each sense.
+    assert_vigraha(
+        &avyayibhava("anu", "raTa"),
+        &["raTasya paScAt", "raTasya AnupUrvyeRa", "raTam anu"],
+    );
+    assert_vigraha(
+        &avyayibhava("sa", "cakra"),
+        &["yugapat cakram", "cakram api aparityajya"],
+    );
+
+    // A vipsa repeats the noun.
+    assert_vigraha(
+        &avyayibhava("prati", "arTa"),
+        &["arTam arTam prati", "arTam prati"],
+    );
+}
+
+#[test]
+fn avyayibhava_vigraha_of_yatha_and_the_pancami_avyayas() {
+    use Vibhakti::*;
+    let avyayibhava =
+        |a: &str, b: &str| samasa(vec![avyaya(a), pum(b, Prathama)], SamasaType::Avyayibhava);
+    // 2.1.7: ye ye vfdDAH (with the yad of the noun's linga).
+    assert_vigraha(
+        &avyayibhava("yaTA", "vfdDa"),
+        &["vfdDam anatikramya", "ye ye vfdDAH"],
+    );
+    // 2.1.12 and 2.1.13: the noun is in the pancami. (8.4.56 makes the final `d` optionally `t`.)
+    assert_vigraha(
+        &avyayibhava("apa", "trigarta"),
+        &["apa trigartAd", "apa trigartAt"],
+    );
+    assert_vigraha(
+        &avyayibhava("bahis", "grAma"),
+        &["bahiH grAmAd", "bahiH grAmAt"],
+    );
+    assert_vigraha(
+        &avyayibhava("A", "pATaliputra"),
+        &["A pATaliputrAd", "A pATaliputrAt"],
+    );
+    // 2.1.14: agnim aBi.
+    assert_vigraha(&avyayibhava("aBi", "agni"), &["agnim aBi"]);
+}
+
+fn steps(s: &Samasa) -> Vec<(Vec<String>, Vec<String>)> {
+    let v = Vyakarana::new();
+    v.derive_vigraha_steps(s)
+        .expect("has a vigraha")
+        .into_iter()
+        .map(|step| (step.samasa, step.vigrahas))
+        .collect()
+}
+
+fn strings(x: &[&str]) -> Vec<String> {
+    x.iter().map(|s| s.to_string()).collect()
+}
+
+#[test]
+fn vigraha_steps_break_down_each_nested_samasa() {
+    use Vibhakti::*;
+    // nEkamAya: na eka mAyA yasya saH. The first pada is the kevala nEka.
+    let naika = samasa(vec![avyaya("na"), pum("eka", Prathama)], SamasaType::Kevala);
+    let s = samasa(
+        vec![
+            Subanta::new(
+                Pratipadika::Samasa(Box::new(naika)),
+                Linga::Pum,
+                Prathama,
+                Vacana::Eka,
+            ),
+            pum("mAya", Prathama),
+        ],
+        SamasaType::Bahuvrihi,
+    );
+    let actual = steps(&s);
+    assert_eq!(actual.len(), 2);
+    assert_eq!(actual[0].1, strings(&["nEkaH mAyaH yasya saH"]));
+    assert_eq!(actual[1], (strings(&["nEka"]), strings(&["na ekaH"])));
+}
+
+#[test]
+fn vigraha_steps_follow_depth_first_order() {
+    use Vibhakti::*;
+    // The first pada is a tatpurusha and the second pada is a kevala.
+    let rajapurusha = tatpurusha("rAjan", "puruza", Sasthi);
+    let naika = samasa(vec![avyaya("na"), pum("eka", Prathama)], SamasaType::Kevala);
+    let as_pada = |s: Samasa| {
+        Subanta::new(
+            Pratipadika::Samasa(Box::new(s)),
+            Linga::Pum,
+            Prathama,
+            Vacana::Eka,
+        )
+    };
+    let s = samasa(
+        vec![as_pada(rajapurusha), as_pada(naika)],
+        SamasaType::Dvandva,
+    );
+    let actual = steps(&s);
+    assert_eq!(actual.len(), 3);
+    assert_eq!(actual[1].0, strings(&["rAjapuruza"]));
+    assert_eq!(actual[1].1, strings(&["rAjYaH puruzaH"]));
+    assert_eq!(actual[2].0, strings(&["nEka"]));
+    assert_eq!(actual[2].1, strings(&["na ekaH"]));
+}
+
+#[test]
+fn vigraha_steps_skip_a_nested_samasa_that_has_no_vigraha() {
+    use Vibhakti::*;
+    let nested = samasa(
+        vec![avyaya("iti"), pum("hari", Prathama)],
+        SamasaType::Avyayibhava,
+    );
+    let s = samasa(
+        vec![
+            Subanta::new(
+                Pratipadika::Samasa(Box::new(nested)),
+                Linga::Pum,
+                Prathama,
+                Vacana::Eka,
+            ),
+            pum("mAya", Prathama),
+        ],
+        SamasaType::Bahuvrihi,
+    );
+    assert_eq!(steps(&s).len(), 1);
+
+    // If the outer samasa has no vigraha, there are no steps at all.
+    let v = Vyakarana::new();
+    let outer = samasa(
+        vec![pum("mahat", Prathama), pum("rAja", Prathama)],
+        SamasaType::Ekadeshin,
+    );
+    assert_eq!(v.derive_vigraha_steps(&outer), None);
+}
+
+#[test]
+fn types_without_a_vigraha_return_none() {
+    use Vibhakti::*;
+    let v = Vyakarana::new();
+    let padas = vec![pum("mahat", Prathama), pum("rAja", Prathama)];
+    assert_eq!(
+        v.derive_vigrahas(&samasa(padas.clone(), SamasaType::Ekadeshin)),
+        None
+    );
+    // An avyayibhava whose first pada is not an avyaya, or whose avyaya is not in the table.
+    assert_eq!(
+        v.derive_vigrahas(&samasa(padas, SamasaType::Avyayibhava)),
+        None
+    );
+    assert_eq!(
+        v.derive_vigrahas(&samasa(
+            vec![avyaya("iti"), pum("hari", Prathama)],
+            SamasaType::Avyayibhava
+        )),
+        None
+    );
+    // A dvigu that is not a group.
+    assert_eq!(v.derive_vigrahas(&dvigu("paYcan", "pAtra", false)), None);
+}

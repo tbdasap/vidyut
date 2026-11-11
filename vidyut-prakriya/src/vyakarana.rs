@@ -6,6 +6,7 @@
 //! For more detailed control over in constructing `Vyakarana`, see `VyakaranaBuilder`.
 use crate::args::{
     Dhatu, Krdanta, Pada, Pratipadika, Samasa, Stryanta, Subanta, Taddhitanta, Tinanta,
+    VigrahaStep,
 };
 use crate::ashtadhyayi;
 use crate::core::prakriya_stack::PrakriyaStack;
@@ -486,6 +487,81 @@ impl Vyakarana {
         let mut stack = self.create_prakriya_stack();
         stack.find_all(|p| ashtadhyayi::derive_samasa(p, args));
         stack.prakriyas()
+    }
+
+    /// (Experimental) Returns the *vigraha-vākya* (the analytical paraphrase) of `samasa`, such as
+    /// `rAjYaH puruzaH` for `rAjapuruza`, or `None` if the samasa's type does not have one yet.
+    ///
+    /// The vigraha is written from the padas of `samasa` in the vibhakti and vacana that they were
+    /// given with. A pada with several forms gives one vigraha for each form.
+    ///
+    /// Supported so far: tatpurusha, kevala, karmadharaya, bahuvrihi, dvandva, samahara dvigu, and
+    /// avyayibhava (for the avyayas that the Kashika lists on 2.1.6 and 2.1.9).
+    ///
+    /// ### Example
+    ///
+    /// ```
+    /// # use vidyut_prakriya::*;
+    /// # use vidyut_prakriya::args::*;
+    /// let v = Vyakarana::new();
+    /// let rajan = Pratipadika::basic(Slp1String::from("rAjan")?);
+    /// let purusha = Pratipadika::basic(Slp1String::from("puruza")?);
+    /// let samasa = Samasa::builder()
+    ///     .padas(vec![
+    ///         Subanta::new(rajan, Linga::Pum, Vibhakti::Sasthi, Vacana::Eka),
+    ///         Subanta::new(purusha, Linga::Pum, Vibhakti::Prathama, Vacana::Eka),
+    ///     ])
+    ///     .samasa_type(SamasaType::Tatpurusha)
+    ///     .build()
+    ///     .unwrap();
+    /// assert_eq!(v.derive_vigrahas(&samasa), Some(vec!["rAjYaH puruzaH".to_string()]));
+    /// # Ok::<(), Error>(())
+    /// ```
+    pub fn derive_vigrahas(&self, samasa: &Samasa) -> Option<Vec<String>> {
+        crate::vigraha::derive_vigrahas(self, samasa)
+    }
+
+    /// (Experimental) Returns the *vigraha-vākya* of `samasa` and of each samasa that is one of its
+    /// padas, one `VigrahaStep` for each, or `None` if the type of `samasa` has no vigraha yet.
+    ///
+    /// In the first step, a pada that is a samasa is written as its compound. A later step breaks
+    /// that compound down. A nested samasa whose type has no vigraha yet has no step.
+    ///
+    /// ### Example
+    ///
+    /// ```
+    /// # use vidyut_prakriya::*;
+    /// # use vidyut_prakriya::args::*;
+    /// let v = Vyakarana::new();
+    /// let na = Subanta::avyaya(Pratipadika::basic(Slp1String::from("na")?));
+    /// let eka = Pratipadika::basic(Slp1String::from("eka")?);
+    /// let naika = Samasa::builder()
+    ///     .padas(vec![
+    ///         na,
+    ///         Subanta::new(eka, Linga::Pum, Vibhakti::Prathama, Vacana::Eka),
+    ///     ])
+    ///     .samasa_type(SamasaType::Kevala)
+    ///     .build()
+    ///     .unwrap();
+    /// let maya = Pratipadika::basic(Slp1String::from("mAya")?);
+    /// let samasa = Samasa::builder()
+    ///     .padas(vec![
+    ///         Subanta::new(Pratipadika::Samasa(Box::new(naika)), Linga::Pum, Vibhakti::Prathama, Vacana::Eka),
+    ///         Subanta::new(maya, Linga::Pum, Vibhakti::Prathama, Vacana::Eka),
+    ///     ])
+    ///     .samasa_type(SamasaType::Bahuvrihi)
+    ///     .build()
+    ///     .unwrap();
+    ///
+    /// let steps = v.derive_vigraha_steps(&samasa).unwrap();
+    /// assert_eq!(steps.len(), 2);
+    /// assert_eq!(steps[0].vigrahas, vec!["nEkaH mAyaH yasya saH".to_string()]);
+    /// assert_eq!(steps[1].samasa, vec!["nEka".to_string()]);
+    /// assert_eq!(steps[1].vigrahas, vec!["na ekaH".to_string()]);
+    /// # Ok::<(), Error>(())
+    /// ```
+    pub fn derive_vigraha_steps(&self, samasa: &Samasa) -> Option<Vec<VigrahaStep>> {
+        crate::vigraha::derive_vigraha_steps(self, samasa)
     }
 
     /// (Experimental) Returns all possible sandhi results that follow from the given initial
