@@ -549,7 +549,7 @@
 
         <!-- The vigraha-vakya of a samasa: one row for the samasa and one for each compound in it. -->
         <div class="my-6" x-show="!lispActiveForm && lispResult.vigraha && lispResult.vigraha.length > 0">
-          <h2 class="text-2xl font-bold my-2" x-text="deva('vigraha vAkyam (kftrimam)')"></h2>
+          <h2 class="text-2xl font-bold my-2" x-text="deva('vigrahavAkyam')"></h2>
           <table class="w-full my-4 text-left table-fixed text-xl border">
             <tbody>
               <template x-for="(step, i) in lispResult.vigraha" :key="i">
