@@ -278,6 +278,10 @@ fn try_sup_sandhi_after_angasya_for_term(p: &mut Prakriya, i_sup: usize) -> Opti
     let i_anga = p.find_prev_where(i_sup, |t| !t.is_empty())?;
     let anga = p.get(i_anga)?;
     let sup = p.get(i_sup)?;
+    if sup.is_empty() {
+        // The sup was already elided (e.g. by luk in a samasa).
+        return Some(());
+    }
 
     if anga.has_antya(AK) && sup.has_tag_in(&[T::V1, T::V2]) {
         if sup.has_text("am") {

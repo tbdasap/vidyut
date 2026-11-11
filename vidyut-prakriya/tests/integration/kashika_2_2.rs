@@ -33,6 +33,15 @@ fn krdanta_members_do_not_share_their_artha() {
 }
 
 #[test]
+fn sasthi_tatpurusha_with_a_tfc_first_member() {
+    // The sup of the first member is elided, so there is no sup left for 6.1.111 to act on.
+    let karty = krdanta(&[], &d("qukfY", Tanadi), Krt::tfc);
+    let isvara = krdanta(&[], &d("ISa~\\", Adadi), Krt::varac);
+    assert_has_samasas(&tatpurusha(&karty, "ISvara", Vibhakti::Sasthi), &["karitrISvara"]);
+    assert_has_samasas(&tatpurusha(&karty, &isvara, Vibhakti::Sasthi), &["karitrISvara"]);
+}
+
+#[test]
 fn sasthi_tatpurusha_deletes_n_before_vowel_sandhi() {
     // 8.2.7 deletes the `n` before the vowel sandhi (6.1.87, 6.1.101) can apply.
     assert_has_sasthi_tatpurusha("rAjan", "indra", &["rAjendra"]);
