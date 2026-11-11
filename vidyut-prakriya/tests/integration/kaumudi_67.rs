@@ -1733,6 +1733,17 @@ fn unadi_3_90() {
 }
 
 #[test]
+fn unadi_3_93() {
+    assert_has_krdanta(&[], &d("hf\\Y", Bhvadi), itan, &["harita"]);
+    assert_has_krdanta(&[], &d("SyE\\N", Bhvadi), itan, &["Syeta"]);
+}
+
+#[test]
+fn unadi_3_94() {
+    assert_has_krdanta(&[], &d("ru\\ha~", Bhvadi), itan, &["rohita", "lohita"]);
+}
+
+#[test]
 fn unadi_3_95() {
     assert_has_krdanta(&[], &d("piSa~", Tudadi), itan, &["piSita"]);
 }

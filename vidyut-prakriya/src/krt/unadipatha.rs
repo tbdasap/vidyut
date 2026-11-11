@@ -1857,7 +1857,14 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             }
         }
         U::itan => {
-            if dhatu.has_u("piSa~") {
+            if dhatu.has_u_in(&["hf\\Y", "SyE\\N"]) {
+                // harita, Syeta
+                up.add(UP("3.93"));
+            } else if dhatu.has_u("ru\\ha~") {
+                // rohita, lohita
+                up.optional_add_with(UP("3.94:2"), set_text("luh"));
+                up.add(UP("3.94:1"));
+            } else if dhatu.has_u("piSa~") {
                 // piSita
                 up.add_with(UP("3.95"), mark_as(T::kit));
             }
