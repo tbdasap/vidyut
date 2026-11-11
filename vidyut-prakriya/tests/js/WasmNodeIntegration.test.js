@@ -166,6 +166,16 @@ describe("Lisp expressions", () => {
     expect(r.vigraha[1]).toEqual({ samasa: ["nEka"], vigrahas: ["na ekaH"] });
   });
 
+  it("uses the form of yad of (vigraha-pada ...) in the vigraha", () => {
+    const r = vidyut.evaluateLisp(
+      "(samAsa bahuvrIhi (:sup (:prAtipadika prApta) napuMsaka praTamA eka)" +
+        " (:sup (:prAtipadika udaka) napuMsaka praTamA eka) (vigraha-pada yam))"
+    );
+    expect(r.error).toBeFalsy();
+    expect(r.vigraha[0].vigrahas).toEqual(["prAptam udakam yam saH"]);
+    expect(vidyut.lispCompletions().samasaArthas).toContain("saMjYAyAm");
+  });
+
   it("has no vigraha for an expression that is not a samasa", () => {
     const r = vidyut.evaluateLisp("(sup (:prAtipadika rAma) puM tftIyA eka)");
     expect(r.vigraha).toEqual([]);

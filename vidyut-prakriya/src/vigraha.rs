@@ -219,6 +219,25 @@ pub(crate) fn derive_vigrahas(v: &Vyakarana, samasa: &Samasa) -> Option<Vec<Stri
         }
         // padmam nABiH yasya saH
         SamasaType::Bahuvrihi => {
+            // `(vigraha-pada ...)` chooses another form of "yad": prAptam udakam yam saH.
+            if let Some(yad) = samasa.vigraha_pada() {
+                let mut padas = padas.to_vec();
+                padas.push(pronoun_like("yad", yad));
+                // The "tad" is in the first vibhakti and agrees with the "yad".
+                let tad = with_vibhakti_vacana(
+                    &pronoun_like("tad", yad),
+                    Vibhakti::Prathama,
+                    yad.vacana(),
+                );
+                padas.push(tad);
+                return Some(
+                    pada_combinations(v, &padas)
+                        .iter()
+                        .map(|words| join(words))
+                        .collect(),
+                );
+            }
+
             // A feminine bahuvrihi is "yasyAH sA".
             let tail = if samasa.stri() {
                 "yasyAH sA"

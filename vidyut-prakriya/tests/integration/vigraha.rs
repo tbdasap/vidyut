@@ -167,6 +167,34 @@ fn bahuvrihi_vigraha_ends_with_yasya_sah() {
 }
 
 #[test]
+fn bahuvrihi_vigraha_can_use_another_form_of_yad() {
+    use Vibhakti::*;
+    let neuter = |text: &str| {
+        Subanta::new(
+            SafePratipadika::from(text).0,
+            Linga::Napumsaka,
+            Prathama,
+            Vacana::Eka,
+        )
+    };
+    let yad = |vibhakti| {
+        Subanta::new(
+            SafePratipadika::from("yad").0,
+            Linga::Pum,
+            vibhakti,
+            Vacana::Eka,
+        )
+    };
+    // prAptodaka: the village that has reached water.
+    let padas = vec![neuter("prApta"), neuter("udaka")];
+    let s = samasa(padas.clone(), SamasaType::Bahuvrihi).with_vigraha_pada(yad(Dvitiya));
+    assert_vigraha(&s, &["prAptam udakam yam saH"]);
+
+    let s = samasa(padas, SamasaType::Bahuvrihi).with_vigraha_pada(yad(Saptami));
+    assert_vigraha(&s, &["prAptam udakam yasmin saH"]);
+}
+
+#[test]
 fn nested_samasa_pada_is_written_as_its_compound() {
     use Vibhakti::*;
     // The first pada is the kevala nEka. It is written as its own compound, with its sup.

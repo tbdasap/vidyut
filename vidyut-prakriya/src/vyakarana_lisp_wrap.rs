@@ -67,6 +67,7 @@
 //!             | (upapada SUP)         ; a full (:sup ...) component
 //! TADDHITA_OPTION := (arTa TADDHITA_ARTHA)  ; e.g. (arTa tasya-apatyam)
 //! SAMASA_OPTION := (strI true) | (arTa SAMASA_ARTHA)  ; e.g. (arTa saMjYAyAm)
+//!                | (vigraha-pada YAD)         ; a form of `yad` or a vibhakti, e.g. (vigraha-pada yasmin)
 //! ```
 //!
 //! `KRT` is an SLP1 label or variant name of a kRt pratyaya. `BaseKrt` is tried before `Unadi`; the
@@ -466,6 +467,8 @@ pub struct Completions {
     pub taddhita_arthas: Vec<String>,
     /// Values of `(arTa ...)` on a strī-pratyaya (`strI`).
     pub stri_arthas: Vec<String>,
+    /// Values of `(arTa ...)` on a samāsa.
+    pub samasa_arthas: Vec<String>,
 }
 
 /// Returns the values that the expression grammar accepts in its enum-valued slots.
@@ -512,6 +515,10 @@ pub fn completions() -> Completions {
             taddhita_artha_label(*x).to_string()
         }),
         stri_arthas: STRI_ARTHA_LABELS
+            .iter()
+            .map(|(_, l)| l.to_string())
+            .collect(),
+        samasa_arthas: SAMASA_ARTHA_LABELS
             .iter()
             .map(|(_, l)| l.to_string())
             .collect(),
@@ -1530,10 +1537,15 @@ impl<'a> LispEvaluator<'a> {
 
         let mut stri = false;
         let mut artha = None;
+        let mut vigraha_pada = None;
         for (name, values) in collect_options(&items[2 + n_padas..])? {
             match (name, values.as_slice()) {
                 ("arTa" | "artha", [v]) => artha = Some(parse_samasa_artha(name, v)?),
                 ("arTa" | "artha", _) => return Err("`arTa` takes exactly one value".to_string()),
+                ("vigraha-pada" | "vigraha_pada", [v]) => vigraha_pada = Some(*v),
+                ("vigraha-pada" | "vigraha_pada", _) => {
+                    return Err("`vigraha-pada` takes exactly one value".to_string())
+                }
                 ("strI", ["true"]) => stri = true,
                 ("strI", ["false"]) => stri = false,
                 ("strI", _) => {
@@ -1542,6 +1554,12 @@ impl<'a> LispEvaluator<'a> {
                 (other, _) => return Err(format!("unknown samasa option: `{}`", other)),
             }
         }
+
+        // The `yad` pada of the vigraha. It depends on `stri`, so it is resolved last.
+        let vigraha_pada = match vigraha_pada {
+            Some(text) => Some(self.resolve_vigraha_pada(text, stri)?),
+            None => None,
+        };
 
         combinations
             .into_iter()
@@ -1555,9 +1573,57 @@ impl<'a> LispEvaluator<'a> {
                         Some(a) => s.with_artha(a),
                         None => s,
                     })
+                    .map(|s| match &vigraha_pada {
+                        Some(p) => s.with_vigraha_pada(p.clone()),
+                        None => s,
+                    })
                     .map_err(|e| format!("{:?}", e))
             })
             .collect()
+    }
+
+    /// Resolves the value of `(vigraha-pada ...)` to a `Subanta` of `yad`.
+    ///
+    /// `text` is a vibhakti (`saptamI`, or `7`), which gives the singular of that vibhakti, or a
+    /// form of `yad` in SLP1 (`yasmin`, `yAn`, `yat`). A form that has several readings is read as
+    /// the first of these: a linga (strI, puM, napuMsaka if `stri` is set, otherwise puM,
+    /// napuMsaka, strI), then a vibhakti other than praTamA (a bahuvrihi is described by the
+    /// other cases; `yau` is read as dvitIyA), then the earliest vibhakti and vacana.
+    fn resolve_vigraha_pada(&self, text: &str, stri: bool) -> Result<Subanta, String> {
+        let yad = Pratipadika::basic(slp1("yad")?);
+        let lingas: &[Linga] = if stri {
+            &[Linga::Stri, Linga::Pum, Linga::Napumsaka]
+        } else {
+            &[Linga::Pum, Linga::Napumsaka, Linga::Stri]
+        };
+
+        if let Ok(vibhakti) = parse_vibhakti(text) {
+            return Ok(Subanta::new(yad, lingas[0], vibhakti, Vacana::Eka));
+        }
+
+        for linga in lingas {
+            let mut matches = Vec::new();
+            for vibhakti in Vibhakti::iter() {
+                for vacana in Vacana::iter() {
+                    let pada = Subanta::new(yad.clone(), *linga, vibhakti, vacana);
+                    if self.v.derive_subantas(&pada).iter().any(|p| p.text() == text) {
+                        matches.push(pada);
+                    }
+                }
+            }
+            let preferred = matches
+                .iter()
+                .find(|p| p.vibhakti() != Vibhakti::Prathama)
+                .or_else(|| matches.first());
+            if let Some(pada) = preferred {
+                return Ok(pada.clone());
+            }
+        }
+        Err(format!(
+            "`vigraha-pada` must be a vibhakti (such as `saptamI`) or a form of `yad` (such as \
+             `yasmin`), not `{}`",
+            text
+        ))
     }
 
     /// Returns the vigraha-vakya of the samasa in `sexp`, one step for the samasa and one for each
@@ -2880,6 +2946,57 @@ mod tests {
         assert!(eval("(sup (:prAtipadika rAma) puM tftIyA eka)")
             .vigraha
             .is_empty());
+    }
+
+    #[test]
+    fn vigraha_pada_chooses_the_form_of_yad() {
+        let vigraha = |pada: &str, extra: &str| {
+            let input = format!(
+                "(samAsa bahuvrIhi (:sup (:prAtipadika prApta) napuMsaka praTamA eka) \
+                 (:sup (:prAtipadika udaka) napuMsaka praTamA eka) {extra} (vigraha-pada {pada}))"
+            );
+            let steps = lisp()
+                .derive_vigraha_steps(&parse(&input).expect("ok"))
+                .expect("ok");
+            steps[0].vigrahas.clone()
+        };
+        // The default is the genitive.
+        let input = "(samAsa bahuvrIhi (:sup (:prAtipadika prApta) napuMsaka praTamA eka) \
+                     (:sup (:prAtipadika udaka) napuMsaka praTamA eka))";
+        let steps = lisp()
+            .derive_vigraha_steps(&parse(input).expect("ok"))
+            .expect("ok");
+        assert_eq!(steps[0].vigrahas, vec!["prAptam udakam yasya saH".to_string()]);
+
+        // A form of yad, or a vibhakti.
+        assert_eq!(vigraha("yam", ""), vec!["prAptam udakam yam saH".to_string()]);
+        assert_eq!(vigraha("dvitIyA", ""), vec!["prAptam udakam yam saH".to_string()]);
+        assert_eq!(vigraha("yasmin", ""), vec!["prAptam udakam yasmin saH".to_string()]);
+        assert_eq!(vigraha("yena", ""), vec!["prAptam udakam yena saH".to_string()]);
+        // The linga of the form is kept.
+        // (Both pausal forms of `yad` and `tad` are given, as in the other vigrahas.)
+        assert!(vigraha("yat", "").contains(&"prAptam udakam yat tat".to_string()));
+        assert_eq!(vigraha("yAm", ""), vec!["prAptam udakam yAm sA".to_string()]);
+        // With `strI`, a feminine form is preferred. A vibhakti gives the feminine form.
+        assert_eq!(
+            vigraha("yasyAm", "(strI true)"),
+            vec!["prAptam udakam yasyAm sA".to_string()]
+        );
+        assert_eq!(
+            vigraha("saptamI", "(strI true)"),
+            vec!["prAptam udakam yasyAm sA".to_string()]
+        );
+        // The vacana of the form is kept: yE tE.
+        assert_eq!(vigraha("yAn", ""), vec!["prAptam udakam yAn te".to_string()]);
+
+        // Anything else is an error.
+        let input = "(samAsa bahuvrIhi (:sup (:prAtipadika prApta) napuMsaka praTamA eka) \
+                     (:sup (:prAtipadika udaka) napuMsaka praTamA eka) (vigraha-pada rAma))";
+        assert!(parse(input)
+            .ok()
+            .map(|s| lisp().derive_vigraha_steps(&s))
+            .unwrap()
+            .is_err());
     }
 
     #[test]

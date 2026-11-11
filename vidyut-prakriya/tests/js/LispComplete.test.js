@@ -37,6 +37,7 @@ const completions = {
   krtArthas: ["kartA", "BAva"],
   taddhitaArthas: ["tasya-apatyam", "gotram"],
   striArthas: ["vayasi-praTame"],
+  samasaArthas: ["saMjYAyAm"],
 };
 const data = { dhatus, completions };
 
@@ -132,7 +133,23 @@ describe("dhatu pickers", () => {
 
   it("completes the members of a :samasa base like those of samasa", () => {
     expect(labels(at("(sup (:samAsa "))).toContain("tatpuruza");
-    expect(labels(at("(sup (:samAsa tatpuruza ("))).toEqual([":sup", "strI"]);
+    expect(labels(at("(sup (:samAsa tatpuruza ("))).toEqual([
+      ":sup", ":avyaya", "strI", "arTa", "vigraha-pada",
+    ]);
+  });
+
+  it("completes the options of a samAsa and their values", () => {
+    const pada = "(:sup (:prAtipadika a) puM praTamA eka)";
+    const head = `(samAsa bahuvrIhi ${pada} ${pada} (`;
+    expect(labels(at(head + "vi"))).toEqual(["vigraha-pada"]);
+    expect(labels(at(head + "ar"))).toEqual(["arTa"]);
+    // `arTa` takes an artha of a samasa.
+    expect(labels(at(head + "arTa "))).toEqual(["saMjYAyAm"]);
+    // `vigraha-pada` takes a form of yad or a vibhakti.
+    const forms = labels(at(head + "vigraha-pada ya"));
+    expect(forms).toContain("yasmin");
+    expect(forms).toContain("yam");
+    expect(labels(at(head + "vigraha-pada pra"))).toEqual(["praTamA"]);
   });
 
   it("completes the padas of a vAkya", () => {
@@ -326,6 +343,13 @@ describe("parenSegments", () => {
 describe("colouring of heads", () => {
   const coloured = (text, toSlp1) =>
     parenSegments(text, 0, toSlp1).filter((s) => s.kind).map((s) => [s.text, s.kind]);
+  it("colours vigraha-pada as an option", () => {
+    expect(coloured("(samAsa tatpuruza (vigraha-pada yam))")).toEqual([
+      ["samAsa", "command"],
+      ["vigraha-pada", "option"],
+    ]);
+  });
+
   it("tells commands, bases and options apart", () => {
     expect(coloured("(kft (:DAtu (BU BvAdi) (upasarga pra)) kvi~p (arTa Karta))")).toEqual([
       ["kft", "command"],

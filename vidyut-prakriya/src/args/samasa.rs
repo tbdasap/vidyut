@@ -67,6 +67,8 @@ pub struct Samasa {
     stri: bool,
     /// The semantic condition to use in the derivation. If not set, any artha is allowed.
     artha: Option<SamasaArtha>,
+    /// The form of `yad` to use in the vigraha-vakya of a bahuvrihi. If not set, `yasya` (`yasyAH`).
+    vigraha_pada: Option<Subanta>,
 }
 
 impl Samasa {
@@ -104,6 +106,21 @@ impl Samasa {
     /// Sets the artha condition for this *samāsa*.
     pub fn with_artha(mut self, artha: SamasaArtha) -> Self {
         self.artha = Some(artha);
+        self
+    }
+
+    /// The form of `yad` that the *vigraha-vākya* of a *bahuvrīhi* uses, as a `Subanta` of `yad`
+    /// whose linga, vibhakti and vacana are those of the form. If not set, the vigraha uses the
+    /// genitive (`yasya saH`, `yasyAH sA`).
+    ///
+    /// This does not change the derivation, only the vigraha.
+    pub fn vigraha_pada(&self) -> Option<&Subanta> {
+        self.vigraha_pada.as_ref()
+    }
+
+    /// Sets the form of `yad` that the vigraha-vakya of this *samāsa* uses.
+    pub fn with_vigraha_pada(mut self, pada: Subanta) -> Self {
+        self.vigraha_pada = Some(pada);
         self
     }
 }
@@ -144,6 +161,7 @@ impl SamasaBuilder {
             },
             stri: false,
             artha: None,
+            vigraha_pada: None,
         })
     }
 }

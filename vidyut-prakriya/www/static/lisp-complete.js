@@ -30,6 +30,16 @@ const PRATI_HEADS = [':prAtipadika', ':avyaya', ':nyAp', ':kfdanta', ':tadDitAnt
 const KRT_OPTIONS = ['arTa', 'lakAra', 'prayoga', 'upapada'];
 const TADDHITA_OPTIONS = ['arTa'];
 const STRI_OPTIONS = ['arTa'];
+// The padas and options of a samAsa: `(:sup ...)`, `(:avyaya TEXT)`, `(strI true)`, `(arTa ...)`
+// and `(vigraha-pada ...)`.
+const SAMASA_ITEMS = [':sup', ':avyaya', 'strI', 'arTa', 'vigraha-pada'];
+// The forms of `yad`, for `(vigraha-pada ...)`.
+const YAD_FORMS = [
+    'yaH', 'yO', 'ye', 'yam', 'yAn', 'yena', 'yAByAm', 'yEH', 'yasmE', 'yebhyaH', 'yasmAt',
+    'yasya', 'yayoH', 'yeRAm', 'yasmin', 'yezu',
+    'yA', 'yAH', 'yAm', 'yayA', 'yAbhiH', 'yasyE', 'yAByaH', 'yasyAH', 'yAsAm', 'yasyAm', 'yAsu',
+    'yat', 'yAni',
+];
 const DHATU_OPTIONS = ['sanAdi', 'upasarga', 'antargana'];
 const NAMA_OPTIONS = ['sanAdi', 'upasarga'];
 
@@ -105,7 +115,8 @@ function canon(head) {
  * - `{ kind: 'none' }`: nothing to suggest (free text, or outside any list).
  * - `{ kind: 'heads', heads, atHead }`: the heads of a list. `atHead` is true if the cursor is the
  *   first word of a list that is already open (so no parenthesis is inserted).
- * - `{ kind: 'enum', key }`: a value from `completions[key]`, or from `UPASARGAS` (`upasargas`).
+ * - `{ kind: 'enum', key, extra }`: a value from `completions[key]`, or from `UPASARGAS`
+ *   (`upasargas`). `extra` is a list of further words that come first.
  * - `{ kind: 'dhatu-entry', atHead }`: a dhatu from the dhatupatha, as `UPADESHA GANA`.
  * - `{ kind: 'dhatu-expr', heads }`: a DHATU expression. A word typed here searches the dhatupatha.
  * - `{ kind: 'prati-expr', heads }`: a PRATIPADIKA expression. Free text is also allowed.
@@ -169,7 +180,7 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
                 break;
             case 'samAsa':
             case ':samAsa':
-                heads = pi >= 2 ? [':sup', 'strI'] : null;
+                heads = pi >= 2 ? SAMASA_ITEMS : null;
                 break;
             case ':DAtu':
                 heads = pi >= 2 ? DHATU_OPTIONS : null;
@@ -224,7 +235,7 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
         case 'samAsa':
         case ':samAsa':
             if (i === 1) return { kind: 'enum', key: 'samasaTypes' };
-            return { kind: 'heads', heads: [':sup', 'strI'], atHead: false };
+            return { kind: 'heads', heads: SAMASA_ITEMS, atHead: false };
         case ':DAtu':
             if (i === 1) return { kind: 'dhatu-entry', atHead: false };
             return { kind: 'heads', heads: DHATU_OPTIONS, atHead: false };
@@ -254,7 +265,13 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
             if (parentHead === 'strI' || parentHead === ':strI') {
                 return { kind: 'enum', key: 'striArthas' };
             }
+            if (parentHead === 'samAsa' || parentHead === ':samAsa') {
+                return { kind: 'enum', key: 'samasaArthas' };
+            }
             return { kind: 'none' };
+        case 'vigraha-pada':
+            // A form of `yad` (`yasmin`) or a vibhakti (`saptamI`).
+            return { kind: 'enum', key: 'vibhaktis', extra: YAD_FORMS };
         default:
             // `(:prAtipadika TEXT)`, `(:avyaya TEXT)`, `(upapada TEXT)`, ...: free text.
             return { kind: 'none' };
@@ -396,7 +413,7 @@ export function suggest(text, cursor, data) {
             break;
         case 'enum': {
             const words = slot.key === 'upasargas' ? UPASARGAS : comp[slot.key] || [];
-            addWords(words);
+            addWords([...(slot.extra || []), ...words]);
             if (slot.heads && !query) {
                 addHeads(slot.heads, false);
             }
@@ -667,7 +684,7 @@ export function matchingParen(text, cursor) {
 // The option names, for colouring: `(sanAdi san)`, `(arTa kartA)` and so on. (`strI` is also the
 // option of `samAsa`; `headKind` tells it from the command by its parent.)
 const OPTION_NAMES = new Set([
-    ...KRT_OPTIONS, ...TADDHITA_OPTIONS, ...DHATU_OPTIONS, ...NAMA_OPTIONS,
+    ...KRT_OPTIONS, ...TADDHITA_OPTIONS, ...DHATU_OPTIONS, ...NAMA_OPTIONS, 'vigraha-pada',
     ...Object.entries(HEAD_ALIASES).filter(([, v]) => !v.startsWith(':') && !COMMANDS.includes(v)).map(([k]) => k),
 ]);
 
