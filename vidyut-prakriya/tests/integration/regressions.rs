@@ -452,6 +452,17 @@ fn natva_8_4_29_1() {
 }
 #[test]
 #[allow(non_snake_case)]
+fn natva_8_4_29_1_with_a_sup() {
+    // 7.3.102 lengthens the `a` of `ta` before `ya`, so the krt is `nA` when 8.4.29.1 applies.
+    let nirviRRa = krdanta(&["nir"], &d("vi\\da~\\", Divadi), Krt::kta);
+    assert_has_sup_1s(&nirviRRa, Pum, &["nirviRRaH"]);
+    assert_has_sup_4s(&nirviRRa, Pum, &["nirviRRAya"]);
+    assert_has_sup_4s(&nirviRRa, Napumsaka, &["nirviRRAya"]);
+    assert_has_avyaya_tatpurusha("naY", &nirviRRa, &["anirviRRa"]);
+}
+
+#[test]
+#[allow(non_snake_case)]
 fn kvip_sup_tests() {
     // This validates that after applying kvip pratyaya on
     // 3.2.178 varttika cases that the "sup" forms are as expected

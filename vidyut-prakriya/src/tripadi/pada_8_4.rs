@@ -246,9 +246,9 @@ fn try_natva_for_span(
             // 8.4.29.1  nirviRRasyopasaNKyAnam
             //           parasya Ratvam -> hence next term
             let i_next = ip.p.find_next_where(i_y, |t| t.is_krt())?;
-            ip.p.run_at(Varttika("8.4.29.1"), i_next, |t| {
-                t.find_and_replace_text("na", "Ra")
-            });
+            // The `n` is the first sound of the krt. Its vowel might already have been lengthened
+            // by 7.3.102 (`nirviRRAya`), so do not search for `na`.
+            ip.p.run_at(Varttika("8.4.29.1"), i_next, |t| t.set_adi("R"));
         }
     } else {
         // 8.4.1 states *samAna-pade*, which means that the span must not cross a pada.
