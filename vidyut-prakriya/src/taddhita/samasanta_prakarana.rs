@@ -139,7 +139,12 @@ pub fn run(p: &mut Prakriya) -> Option<()> {
         // anurahasam, ...
         add("5.4.81", p, ac);
     } else if p.is_tatpurusha() {
-        if uttara.has_text_in(&["rAjan", "ahan", "saKi"]) {
+        if uttara.has_text("go") {
+            // paramagava, paYcagava, ...
+            // TODO: the sutra excludes a samasa that has lost a taddhita (paYcagu from `paYcaBiH
+            // goBiH krItaH`, 5.1.37 and 5.1.28).
+            add("5.4.92", p, wac);
+        } else if uttara.has_text_in(&["rAjan", "ahan", "saKi"]) {
             // mahArAja, ...
             add("5.4.91", p, wac);
         } else if purva.has_text_in(&["grAma", "kOwa"]) && uttara.has_text("takzan") {

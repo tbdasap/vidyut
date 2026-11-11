@@ -631,8 +631,10 @@ fn prepare_samasa(p: &mut Prakriya, args: &Samasa) -> Result<()> {
         return Err(Error::Abort(p.rule_choices().to_vec()));
     }
 
-    pratipadika_karya::run_napumsaka_rules(p);
+    // Run the samasanta rules first. A samasanta pratyaya (paYcagava, from paYcagu) changes the
+    // end of the samasa, which is what the neuter rules look at.
     taddhita::run_for_samasas(p);
+    pratipadika_karya::run_napumsaka_rules(p);
 
     // The tag is also set by a samasa that is always feminine (4.1.21.1).
     if p.has_tag(PT::Stri) {

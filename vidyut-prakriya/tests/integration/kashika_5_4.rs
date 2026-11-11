@@ -274,6 +274,22 @@ fn sutra_5_4_91() {
 }
 
 #[test]
+fn sutra_5_4_92() {
+    // A tatpurusha that ends in `go` takes wac.
+    assert_has_karmadharaya("parama", "go", &["paramagava"]);
+    assert_has_karmadharaya("uttama", "go", &["uttamagava"]);
+    assert_has_samasas(&dvigu("paYcan", "go", true), &["paYcagava"]);
+    assert_has_samasas(&dvigu("daSan", "go", true), &["daSagava"]);
+
+    // The gava of a dvigu is in the first member of a bahuvrihi (paYcagavaDana). 5.4.154 makes
+    // kap optional.
+    assert_has_samasas(
+        &bahuvrihi(&dvigu("paYcan", "go", true), "Dana", true),
+        &["paYcagavaDana", "paYcagavaDanaka"],
+    );
+}
+
+#[test]
 fn sutra_5_4_95() {
     assert_has_sasthi_tatpurusha("grAma", "takzan", &["grAmatakza"]);
     assert_has_sasthi_tatpurusha("kOwa", "takzan", &["kOwatakza"]);
