@@ -303,8 +303,22 @@ fn try_lopa_of_samyoganta_and_s(p: &mut Prakriya) {
             false
         };
 
-        let is_ante =
-            || ip.is_term_end(&i_y) && ip.p.is_pada(i_y.i_term) && !(y == 'y' || y == 'v');
+        // If a vowel of the next samasa member has been joined to this member by sandhi (for
+        // example `Sis + ta + izta` -> `Sis + t + ez + tA` by 6.1.87), then `y` is no longer
+        // pada-final, and 8.3.60 should still be able to turn `s` into `z` first.
+        let followed_by_vowel = || {
+            ip.p.next_not_empty(i_y.i_term).is_some_and(|i_next| {
+                ip.p.get(i_next)
+                    .and_then(|t| t.adi())
+                    .is_some_and(|c| AC.contains(c))
+            })
+        };
+        let is_ante = || {
+            ip.is_term_end(&i_y)
+                && ip.p.is_pada(i_y.i_term)
+                && !(y == 'y' || y == 'v')
+                && !followed_by_vowel()
+        };
 
         if !(is_jhali(&i_y) || is_ante()) {
             return Some(i_y);

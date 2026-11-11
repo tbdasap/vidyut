@@ -42,6 +42,20 @@ fn sasthi_tatpurusha_with_a_tfc_first_member() {
 }
 
 #[test]
+fn bahuvrihi_keeps_the_s_of_sis_before_a_vowel_initial_member() {
+    // 6.1.87 removes the `a` of `ta` before 8.3.60 can run. The `s` of `Sis` must still become
+    // `z` (Sizwezwa), and must not be deleted by 8.2.29 as if `t` were pada-final.
+    let shista = krdanta(&[], &d("SAsu~", Adadi), Krt::kta);
+    let ishta = krdanta(&[], &d("izu~", Tudadi), Krt::kta);
+    assert_has_samasas(&bahuvrihi(&shista, &ishta, false), &["Sizwezwa", "Sizwezwaka"]);
+    assert_has_samasas(&bahuvrihi(&shista, "indra", false), &["Sizwendra", "Sizwendraka"]);
+    assert_has_samasas(&bahuvrihi(&shista, "uzRa", false), &["SizwozRa", "SizwozRaka"]);
+    // Unchanged cases.
+    assert_has_samasas(&bahuvrihi(&shista, "rAma", false), &["SizwarAma", "SizwarAmaka"]);
+    assert_has_samasas(&bahuvrihi(&shista, "agni", false), &["SizwAgni", "SizwAgnika"]);
+}
+
+#[test]
 fn sasthi_tatpurusha_deletes_n_before_vowel_sandhi() {
     // 8.2.7 deletes the `n` before the vowel sandhi (6.1.87, 6.1.101) can apply.
     assert_has_sasthi_tatpurusha("rAjan", "indra", &["rAjendra"]);
