@@ -1929,7 +1929,10 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             }
         }
         U::aBac => {
-            if dhatu.has_u_in(&["fzI~", "vfzu~"]) {
+            if dhatu.has_u_in(&["kF", "SF", "Sala~\\", "Sala~", "kala~\\", "kala~", "garda~"]) {
+                // karaBa, SaraBa, SalaBa, kalaBa, gardaBa
+                up.add(UP("3.122"));
+            } else if dhatu.has_u_in(&["fzI~", "vfzu~"]) {
                 // fzaBa, vfzaBa
                 up.add_with(UP("3.123"), mark_as(T::kit));
             } else if dhatu.has_u("ruza~") {

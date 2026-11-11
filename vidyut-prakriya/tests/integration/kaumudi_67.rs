@@ -1821,6 +1821,15 @@ fn unadi_3_121() {
 }
 
 #[test]
+fn unadi_3_122() {
+    assert_has_krdanta(&[], &d("kF", Kryadi), aBac, &["karaBa"]);
+    assert_has_krdanta(&[], &d("SF", Kryadi), aBac, &["SaraBa"]);
+    assert_has_krdanta(&[], &d("Sala~\\", Bhvadi), aBac, &["SalaBa"]);
+    assert_has_krdanta(&[], &d("kala~\\", Bhvadi), aBac, &["kalaBa"]);
+    assert_has_krdanta(&[], &d("garda~", Bhvadi), aBac, &["gardaBa"]);
+}
+
+#[test]
 fn unadi_3_123() {
     assert_has_krdanta(&[], &d("fzI~", Tudadi), aBac, &["fzaBa"]);
     assert_has_krdanta(&[], &d("vfzu~", Bhvadi), aBac, &["vfzaBa"]);
