@@ -1034,4 +1034,7 @@ pub(crate) const VOCAB: &[&str] = &[
     // taddhita artha (appended later)
     "TasyaAvayava",
     "tasya-avayavaH-prARyozaDivfkzeByaH",
+    // krt artha (appended later)
+    "Karana",
+    "karaRa",
 ];

@@ -1631,11 +1631,20 @@ fn try_add_krt(kp: &mut KrtPrakriya) -> Option<bool> {
         K::ani => {}
 
         K::lyuw => {
-            kp.try_add("3.3.115", krt);
+            kp.with_context(Bhava, |kp| {
+                kp.try_add("3.3.115", krt);
+            });
+            // TODO: also allow the sense of location (adhikaraRa).
+            kp.with_context(Karana, |kp| {
+                kp.try_add("3.3.117", krt);
+            });
         }
 
         K::Ga => {
-            kp.try_add("3.3.118", krt);
+            // TODO: also require the masculine and a limited set of dhatus (`prAyeRa`).
+            kp.with_context(Samjna, |kp| {
+                kp.try_add("3.3.118", krt);
+            });
         }
 
         K::Kal => {

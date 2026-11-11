@@ -17,6 +17,7 @@ pub const KRT_ARTHA_LABELS: &[(KrtArtha, &str)] = &[
     (KrtArtha::Desha, "deSa"),
     (KrtArtha::Samjna, "saMjYA"),
     (KrtArtha::Karta, "kartA"),
+    (KrtArtha::Karana, "karaRa"),
 ];
 
 /// The label of each `StriArtha`. Keep in sync with `StriArtha`.

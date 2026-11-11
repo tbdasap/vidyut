@@ -629,6 +629,8 @@ pub enum KrtArtha {
     Samjna,
     /// Agent. (3.4.67)
     Karta,
+    /// Instrument. (3.3.117)
+    Karana,
 }
 
 impl KrtArtha {
@@ -643,6 +645,7 @@ impl KrtArtha {
             KrtArtha::Desha,
             KrtArtha::Samjna,
             KrtArtha::Karta,
+            KrtArtha::Karana,
         ];
         ITEMS.iter().copied()
     }
