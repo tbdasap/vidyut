@@ -218,7 +218,8 @@ const ALWAYS_SHOWN_SUTRAS = new Set([
 ]);
 
 function codeToNumber(code) {
-    const [major, minor] = code.split('.').map(Number);
+    // Ignore a variant suffix: "1.235:2" is the same sutra as "1.235".
+    const [major, minor] = code.split(':')[0].split('.').map(Number);
     // Multiply major by 1000 to "shift" it left, then add minor
     return (major * 1000) + minor;
 }
@@ -1007,7 +1008,7 @@ const App = () => ({
                 annotated_text = `<span class="text-orange-500">${text}</span>`;
                 break;
             case "unadi":
-                text = this.devaNoSvara(this.unadipatha[rule.code] || "");
+                text = this.devaNoSvara(this.unadipatha[rule.code.split(":")[0]] || "");
                 annotated_text = `<span class="text-orange-500">${text}</span>`;
                 break;
             case "anyatra":
