@@ -1008,6 +1008,12 @@ pub fn derive_subanta(mut prakriya: Prakriya, args: &Subanta) -> Result<Prakriya
     if is_samahara_dvigu && args.vacana() != Vacana::Eka {
         return Err(Error::Abort(p.rule_choices().to_vec()));
     }
+    // The numeral `dvi` names two things, so it is dual only.
+    if matches!(args.pratipadika(), Pratipadika::Basic(b) if b.text() == "dvi")
+        && args.vacana() != Vacana::Dvi
+    {
+        return Err(Error::Abort(p.rule_choices().to_vec()));
+    }
     // A samahara dvigu that took `NIp` (4.1.21) is feminine instead.
     let has_stri_pratyaya = p.terms().iter().any(|t| t.is_stri_pratyaya());
     // A dvigu with `rAtra` is neuter whether it is a samahara or not (4.1.21.2).

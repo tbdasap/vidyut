@@ -3807,6 +3807,17 @@ mod tests {
     }
 
     #[test]
+    fn the_numeral_dvi_is_dual_only() {
+        let forms = |linga: &str, vacana: &str| {
+            derived_forms(&format!("(sup (:prAtipadika dvi) {linga} praTamA {vacana})"))
+        };
+        assert_eq!(forms("puM", "dvi"), ["dvO"]);
+        assert_eq!(forms("strI", "dvi"), ["dve"]);
+        assert!(forms("puM", "eka").is_empty());
+        assert!(forms("napuMsaka", "bahu").is_empty());
+    }
+
+    #[test]
     fn samasa_head_is_spelled_samasa_with_long_a() {
         let args = "tatpuruza (:sup (:prAtipadika rAjan) puM zazWI eka) \
                     (:sup (:prAtipadika puruza) puM praTamA eka)";
