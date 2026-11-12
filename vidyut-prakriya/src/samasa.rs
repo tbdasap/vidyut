@@ -1,4 +1,5 @@
 use crate::args::BaseKrt as K;
+use crate::args::Linga;
 use crate::args::Samasa;
 use crate::args::SamasaType;
 use crate::args::Stri;
@@ -80,9 +81,15 @@ impl SamasaPrakriya<'_> {
             if is_klibam {
                 // handled below
             } else if nitya_stri {
-                self.p.run(Varttika("4.1.21.1"), |p| p.add_tag(PT::Stri));
+                self.p.run(Varttika("4.1.21.1"), |p| {
+                    p.add_tag(PT::Stri);
+                    set_last_pada_linga(p, Linga::Stri);
+                });
             } else if !stri {
-                self.p.run("2.4.17", |p| p.add_tag(PT::Napumsaka));
+                self.p.run("2.4.17", |p| {
+                    p.add_tag(PT::Napumsaka);
+                    set_last_pada_linga(p, Linga::Napumsaka);
+                });
             }
         }
         if is_klibam {
@@ -90,6 +97,7 @@ impl SamasaPrakriya<'_> {
             self.p.run(Varttika("4.1.21.2"), |p| {
                 p.remove_tag(PT::Stri);
                 p.add_tag(PT::Napumsaka);
+                set_last_pada_linga(p, Linga::Napumsaka);
             });
         }
         self.done = true;
@@ -231,6 +239,14 @@ impl Prakriya {
 
     pub(crate) fn is_saptami_tatpurusha(&self) -> bool {
         self.has_tag(PT::Tatpurusha) && self.find_first_with_tag(T::V7).is_some()
+    }
+}
+
+/// Records the linga of the samasa on its last term. A sutra decided it, so it replaces the linga
+/// that the last member had.
+fn set_last_pada_linga(p: &mut Prakriya, linga: Linga) {
+    if let Some(i) = p.find_last_where(|t| t.is_samasa()) {
+        p.set(i, |t| t.set_pada_linga(linga));
     }
 }
 
@@ -506,7 +522,10 @@ pub fn run_avyaya_sup_lopa(p: &mut Prakriya) -> Option<()> {
     let i_n = i_avyaya + 1;
 
     if p.is_avyayibhava() {
-        p.run("2.4.17", |p| p.add_tag(PT::Napumsaka));
+        p.run("2.4.17", |p| {
+            p.add_tag(PT::Napumsaka);
+            set_last_pada_linga(p, Linga::Napumsaka);
+        });
 
         if !p.has(i_n, |t| t.is_sup()) {
             p.run("4.1.2", |p| p.push(make_su_pratyaya()));

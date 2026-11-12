@@ -1660,13 +1660,18 @@ impl<'a> LispEvaluator<'a> {
             .first()
             .ok_or_else(|| "empty expression".to_string())?
             .as_atom()?;
-        let samasas: Vec<Samasa> = match canonical_head(head) {
-            "samAsa" => self.eval_samasa(sexp)?,
+        // Each samasa, with the linga that it was given with (a bare `(samAsa ...)` has none).
+        let samasas: Vec<(Samasa, Option<Linga>)> = match canonical_head(head) {
+            "samAsa" => self
+                .eval_samasa(sexp)?
+                .into_iter()
+                .map(|s| (s, None))
+                .collect(),
             "sup" => self
                 .eval_sup(sexp, false)?
                 .iter()
                 .filter_map(|s| match s.pratipadika() {
-                    Pratipadika::Samasa(samasa) => Some((**samasa).clone()),
+                    Pratipadika::Samasa(samasa) => Some(((**samasa).clone(), Some(s.linga()))),
                     _ => None,
                 })
                 .collect(),
@@ -1674,8 +1679,12 @@ impl<'a> LispEvaluator<'a> {
         };
 
         let mut steps: Vec<VigrahaStep> = Vec::new();
-        for samasa in &samasas {
-            for step in self.v.derive_vigraha_steps(samasa).unwrap_or_default() {
+        for (samasa, linga) in &samasas {
+            let found = match linga {
+                Some(linga) => self.v.derive_vigraha_steps_with_linga(samasa, *linga),
+                None => self.v.derive_vigraha_steps(samasa),
+            };
+            for step in found.unwrap_or_default() {
                 if !steps.contains(&step) {
                     steps.push(step);
                 }
@@ -2989,6 +2998,54 @@ mod tests {
     }
 
     #[test]
+    fn a_vigraha_step_has_the_linga_of_its_samasa() {
+        let eval = |input: &str| lisp().derive_vigraha_steps(&parse(input).expect("ok")).expect("ok");
+        let lingas = |input: &str| -> Vec<Option<Linga>> {
+            eval(input).iter().map(|s| s.linga).collect()
+        };
+
+        // The sutras give a dvigu its linga, whatever the expression says.
+        assert_eq!(
+            lingas(
+                "(sup (:samAsa dvigu (:sup (:prAtipadika navan) napuMsaka praTamA bahu) \
+                 (:sup (:prAtipadika rAtra) napuMsaka praTamA bahu)) puM praTamA eka)"
+            ),
+            vec![Some(Linga::Napumsaka)]
+        );
+        assert_eq!(
+            lingas(
+                "(sup (:samAsa samAhAradvigu (:sup (:prAtipadika tri) puM praTamA eka) \
+                 (:sup (:prAtipadika loka) puM praTamA eka)) napuMsaka praTamA eka)"
+            ),
+            vec![Some(Linga::Stri)]
+        );
+
+        // Another samasa has the linga that it was given with, and so does a nested one.
+        assert_eq!(
+            lingas(
+                "(sup (:samAsa bahuvrIhi \
+                 (:sup (:samAsa kevala (:avyaya na) \
+                       (:sup (:prAtipadika eka) puM praTamA eka)) strI praTamA eka) \
+                 (:sup (:prAtipadika mAya) puM praTamA eka)) napuMsaka praTamA eka)"
+            ),
+            vec![Some(Linga::Napumsaka), Some(Linga::Stri)]
+        );
+
+        // A bare samasa has no linga to give, unless a sutra decides it.
+        assert_eq!(
+            lingas("(samAsa kevala (:avyaya na) (:sup (:prAtipadika eka) puM praTamA eka))"),
+            vec![None]
+        );
+        assert_eq!(
+            lingas(
+                "(samAsa samAhAradvigu (:sup (:prAtipadika tri) puM praTamA eka) \
+                 (:sup (:prAtipadika loka) puM praTamA eka))"
+            ),
+            vec![Some(Linga::Stri)]
+        );
+    }
+
+    #[test]
     fn evaluation_has_the_vigraha_of_a_samasa() {
         let eval = |input: &str| lisp().evaluate(&parse(input).expect("ok")).expect("ok");
 
@@ -3797,16 +3854,6 @@ mod tests {
     }
 
     #[test]
-    fn a_feminine_samasa_that_ends_in_i_has_am_in_the_saptami() {
-        // 7.3.116 applies to the samasa's own last stem, not to an earlier member.
-        let saptami = derived_forms(
-            "(sup (:samAsa samAhAradvigu (:sup (:prAtipadika paYcan) puM praTamA eka) \
-             (:sup (:prAtipadika vawa) puM praTamA eka)) strI saptamI eka)",
-        );
-        assert_eq!(saptami, ["paYcavawyAm"]);
-    }
-
-    #[test]
     fn the_numeral_dvi_is_dual_only() {
         let forms = |linga: &str, vacana: &str| {
             derived_forms(&format!("(sup (:prAtipadika dvi) {linga} praTamA {vacana})"))
@@ -3815,6 +3862,16 @@ mod tests {
         assert_eq!(forms("strI", "dvi"), ["dve"]);
         assert!(forms("puM", "eka").is_empty());
         assert!(forms("napuMsaka", "bahu").is_empty());
+    }
+
+    #[test]
+    fn a_feminine_samasa_that_ends_in_i_has_am_in_the_saptami() {
+        // 7.3.116 applies to the samasa's own last stem, not to an earlier member.
+        let saptami = derived_forms(
+            "(sup (:samAsa samAhAradvigu (:sup (:prAtipadika paYcan) puM praTamA eka) \
+             (:sup (:prAtipadika vawa) puM praTamA eka)) strI saptamI eka)",
+        );
+        assert_eq!(saptami, ["paYcavawyAm"]);
     }
 
     #[test]
@@ -3889,6 +3946,49 @@ mod tests {
         );
         assert_eq!(d.text, "anucCittiDarmA");
         assert!(!d.steps.iter().any(|s| s.code == "1.1.39"));
+    }
+
+    /// Returns whether 1.1.43 is in the history of the first derivation of `input`.
+    fn has_1_1_43(input: &str) -> bool {
+        fn any(d: &Derivation) -> bool {
+            d.steps.iter().any(|s| s.code == "1.1.43") || d.bases.iter().any(any)
+        }
+        any(&first_derivation(input))
+    }
+
+    #[test]
+    fn a_member_sup_follows_the_linga_of_its_member() {
+        // `navan` and `rAtra` are neuter, so the `su~` of `navan` is not a sarvanamasthana.
+        assert!(!has_1_1_43(
+            "(sup (:samAsa dvigu (:sup (:prAtipadika navan) napuMsaka praTamA bahu) \
+             (:sup (:prAtipadika rAtra) napuMsaka praTamA bahu)) napuMsaka praTamA eka)"
+        ));
+        // A masculine member still gets it, even though the samasa as a whole is not masculine.
+        assert!(has_1_1_43(
+            "(sup (:samAsa samAhAradvigu (:sup (:prAtipadika tri) puM praTamA eka) \
+             (:sup (:prAtipadika loka) puM praTamA eka)) strI praTamA eka)"
+        ));
+    }
+
+    #[test]
+    fn a_samasa_as_a_member_follows_the_linga_that_its_sutras_gave_it() {
+        // The inner samahara dvigu is `paYcapAtra` (neuter by 2.4.17, since `pAtra` is in the
+        // pAtrAdi gana) or `paYcavawI` (feminine by 4.1.21.1). The expression gives both as
+        // masculine, but the linga that the sutras gave decides whether the `su~` of the inner
+        // samasa gets 1.1.43.
+        fn count_1_1_43(d: &Derivation) -> usize {
+            d.steps.iter().filter(|s| s.code == "1.1.43").count()
+                + d.bases.iter().map(count_1_1_43).sum::<usize>()
+        }
+        let count = |uttara: &str| {
+            count_1_1_43(&first_derivation(&format!(
+                "(sup (:samAsa bahuvrIhi (:sup (:samAsa samAhAradvigu \
+                 (:sup (:prAtipadika paYcan) puM praTamA eka) \
+                 (:sup (:prAtipadika {uttara}) puM praTamA eka)) puM praTamA eka) \
+                 (:sup (:prAtipadika puruza) puM praTamA eka)) puM praTamA eka)"
+            )))
+        };
+        assert_eq!(count("pAtra") + 1, count("vawa"));
     }
 
     #[test]

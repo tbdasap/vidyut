@@ -714,7 +714,12 @@ vigraha. A word with several forms is written once, in parentheses with its form
 (<code>sarvayogAH ( viniHsftAH / vinissftAH ) ( yasmAd / yasmAt ) saH</code>; the spaces keep the mark apart from
 Devanagari text, where <code>/</code> is a svara mark); the line stands for every sentence that
 chooses one form of each word. A type with no vigraha yet (such as <code>ekadeSin</code>) prints none.
-In code, use <code>LispEvaluator::derive_vigraha_steps</code> or <code>Vyakarana::derive_vigraha_steps</code>.</p>
+The samāsa on each line is followed by its linga in parentheses (<code>navarAtra (napuMsaka)</code>). The
+sūtras decide it for a dvigu and an avyayībhāva (<code>triloka (strI)</code>, though <code>tri</code> and <code>loka</code> are
+masculine), and any other samāsa has the linga that the expression gives. A bare <code>(samAsa ...)</code> has
+no linga to give, so a line shows none unless a sūtra decides it.
+In code, use <code>LispEvaluator::derive_vigraha_steps</code> or <code>Vyakarana::derive_vigraha_steps</code>
+(<code>derive_vigraha_steps_with_linga</code> for a samāsa that was given a linga).</p>
 <p><code>(arTa saMjYAyAm)</code> (<code>SamasaArtha::Samjnayam</code>) says that the samāsa is used as a name. Rule 5.4.155
 <em>na saṃjñāyām</em> then blocks <em>kap</em> (5.4.151 - 5.4.154), so the optional <em>kap</em> of 5.4.154 gives only the
 plain form. Without an artha, the optional <em>kap</em> gives both forms. <code>artha</code> is an alias of <code>arTa</code>,

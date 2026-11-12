@@ -5,7 +5,7 @@
 //!
 //! For more detailed control over in constructing `Vyakarana`, see `VyakaranaBuilder`.
 use crate::args::{
-    Dhatu, Krdanta, Pada, Pratipadika, Samasa, Stryanta, Subanta, Taddhitanta, Tinanta,
+    Dhatu, Krdanta, Linga, Pada, Pratipadika, Samasa, Stryanta, Subanta, Taddhitanta, Tinanta,
     VigrahaStep,
 };
 use crate::ashtadhyayi;
@@ -560,10 +560,27 @@ impl Vyakarana {
     /// assert_eq!(steps[0].vigrahas, vec!["nEkaH mAyaH yasya saH".to_string()]);
     /// assert_eq!(steps[1].samasa, vec!["nEka".to_string()]);
     /// assert_eq!(steps[1].vigrahas, vec!["na ekaH".to_string()]);
+    ///
+    /// // The padas gave the linga of the nested samasa. The outer samasa was given none.
+    /// assert_eq!(steps[0].linga, None);
+    /// assert_eq!(steps[1].linga, Some(Linga::Pum));
     /// # Ok::<(), Error>(())
     /// ```
     pub fn derive_vigraha_steps(&self, samasa: &Samasa) -> Option<Vec<VigrahaStep>> {
-        crate::vigraha::derive_vigraha_steps(self, samasa)
+        crate::vigraha::derive_vigraha_steps(self, samasa, None)
+    }
+
+    /// (Experimental) Like `derive_vigraha_steps`, for a samasa that was given with `linga`.
+    ///
+    /// The first step has that linga unless the sutras for the samasa decide it (as for a dvigu),
+    /// and a nested samasa has the linga of the pada that it is in. `derive_vigraha_steps` has the
+    /// linga of the first step only if a sutra decides it.
+    pub fn derive_vigraha_steps_with_linga(
+        &self,
+        samasa: &Samasa,
+        linga: Linga,
+    ) -> Option<Vec<VigrahaStep>> {
+        crate::vigraha::derive_vigraha_steps(self, samasa, Some(linga))
     }
 
     /// (Experimental) Returns all possible sandhi results that follow from the given initial

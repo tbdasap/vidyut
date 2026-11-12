@@ -492,7 +492,12 @@ vigraha. A word with several forms is written once, in parentheses with its form
 (`sarvayogAH ( viniHsftAH / vinissftAH ) ( yasmAd / yasmAt ) saH`; the spaces keep the mark apart from
 Devanagari text, where `/` is a svara mark); the line stands for every sentence that
 chooses one form of each word. A type with no vigraha yet (such as `ekadeSin`) prints none.
-In code, use `LispEvaluator::derive_vigraha_steps` or `Vyakarana::derive_vigraha_steps`.
+The samāsa on each line is followed by its linga in parentheses (`navarAtra (napuMsaka)`). The
+sūtras decide it for a dvigu and an avyayībhāva (`triloka (strI)`, though `tri` and `loka` are
+masculine), and any other samāsa has the linga that the expression gives. A bare `(samAsa ...)` has
+no linga to give, so a line shows none unless a sūtra decides it.
+In code, use `LispEvaluator::derive_vigraha_steps` or `Vyakarana::derive_vigraha_steps`
+(`derive_vigraha_steps_with_linga` for a samāsa that was given a linga).
 
 `(arTa saMjYAyAm)` (`SamasaArtha::Samjnayam`) says that the samāsa is used as a name. Rule 5.4.155
 *na saṃjñāyām* then blocks *kap* (5.4.151 - 5.4.154), so the optional *kap* of 5.4.154 gives only the

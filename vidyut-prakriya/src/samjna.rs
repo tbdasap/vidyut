@@ -412,7 +412,21 @@ fn try_run_for_sup(p: &mut Prakriya) -> Option<()> {
     }
 
     let t = p.get(i)?;
-    if [su, O, jas, am, Ow].iter().any(|s| t.is(*s)) && !p.has_tag(PT::Napumsaka) {
+    // The sup of a member of a samasa follows the linga of that member's own pada (a samasa's last
+    // term has the linga that its sutras gave it, as in `navarAtra`). Any other sup follows the
+    // linga of the word.
+    let is_member_sup = p.terms()[i + 1..]
+        .iter()
+        .any(|x| x.is_pratipadika_or_nyapu());
+    let member_napumsaka = if is_member_sup {
+        p.find_prev_where(i, |x| x.is_pratipadika_or_nyapu())
+            .and_then(|j| p.get(j))
+            .and_then(|x| x.pada_is_napumsaka())
+    } else {
+        None
+    };
+    let is_napumsaka = member_napumsaka.unwrap_or_else(|| p.has_tag(PT::Napumsaka));
+    if [su, O, jas, am, Ow].iter().any(|s| t.is(*s)) && !is_napumsaka {
         // For 1.1.42, see the `sup_adesha` module.
         p.add_tag_at("1.1.43", i, T::Sarvanamasthana);
     }

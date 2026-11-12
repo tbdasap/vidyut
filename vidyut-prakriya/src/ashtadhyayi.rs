@@ -588,6 +588,14 @@ fn prepare_samasa(p: &mut Prakriya, args: &Samasa) -> Result<()> {
             p.set(i, |t| t.add_tag(vacana_tag));
         }
 
+        // The linga of a member is needed while its sup is still there (1.1.43). A member that is
+        // itself a samasa already has the linga that its own sutras gave it, so keep that.
+        if let Some(i) = p.find_last_where(|t| t.is_pratipadika_or_nyapu()) {
+            if p.get(i).is_some_and(|t| t.pada_is_napumsaka().is_none()) {
+                p.set(i, |t| t.set_pada_linga(pada.linga()));
+            }
+        }
+
         if pada.linga() == crate::args::Linga::Stri {
             if let Some(i) = p.find_last_where(|t| t.is_pratipadika_or_nyapu()) {
                 let is_nadi = p

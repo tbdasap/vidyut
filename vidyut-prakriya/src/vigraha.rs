@@ -10,7 +10,7 @@
 //! is in `AVYAYIBHAVA_VIGRAHAS`. Every other type has no vigraha yet.
 
 use crate::args::{
-    Pratipadika, Samasa, SamasaType, Slp1String, Subanta, Vacana, Vibhakti, VigrahaStep,
+    Linga, Pratipadika, Samasa, SamasaType, Slp1String, Subanta, Vacana, Vibhakti, VigrahaStep,
 };
 use crate::Vyakarana;
 
@@ -285,31 +285,64 @@ fn with_ca(slots: Vec<Slot>) -> Vec<Slot> {
 /// Returns the vigraha of `samasa` and of every samasa that is one of its padas, in order, or `None`
 /// if the type of `samasa` itself has no vigraha yet.
 ///
-/// A nested samasa whose type has no vigraha yet is left out of the result.
-pub(crate) fn derive_vigraha_steps(v: &Vyakarana, samasa: &Samasa) -> Option<Vec<VigrahaStep>> {
-    fn collect(v: &Vyakarana, samasa: &Samasa, steps: &mut Vec<VigrahaStep>) -> Option<()> {
+/// `linga` is the linga that `samasa` was given with, if known. A nested samasa has the linga of the
+/// pada that it is in. A nested samasa whose type has no vigraha yet is left out of the result.
+pub(crate) fn derive_vigraha_steps(
+    v: &Vyakarana,
+    samasa: &Samasa,
+    linga: Option<Linga>,
+) -> Option<Vec<VigrahaStep>> {
+    fn collect(
+        v: &Vyakarana,
+        samasa: &Samasa,
+        given: Option<Linga>,
+        steps: &mut Vec<VigrahaStep>,
+    ) -> Option<()> {
         let mut vigrahas = derive_vigrahas(v, samasa)?;
         vigrahas.sort();
         vigrahas.dedup();
 
-        let mut texts: Vec<String> = v.derive_samasas(samasa).iter().map(|p| p.text()).collect();
+        let prakriyas = v.derive_samasas(samasa);
+        let mut texts: Vec<String> = prakriyas.iter().map(|p| p.text()).collect();
         texts.sort();
         texts.dedup();
+
+        // The sutras for a dvigu and an avyayibhava decide the linga of the samasa. The last term
+        // of the samasa has it. Another samasa has the linga that it was given with.
+        let by_sutra = matches!(
+            samasa.samasa_type(),
+            SamasaType::Dvigu | SamasaType::SamaharaDvigu | SamasaType::Avyayibhava
+        );
+        let linga = if by_sutra {
+            prakriyas
+                .iter()
+                .find_map(|p| {
+                    p.terms()
+                        .iter()
+                        .rev()
+                        .find(|t| t.is_samasa())
+                        .and_then(|t| t.pada_linga())
+                })
+                .or(given)
+        } else {
+            given
+        };
 
         steps.push(VigrahaStep {
             samasa: texts,
             vigrahas,
+            linga,
         });
         for pada in samasa.padas() {
             if let Pratipadika::Samasa(inner) = pada.pratipadika() {
                 // A nested samasa without a vigraha is skipped.
-                let _ = collect(v, inner, steps);
+                let _ = collect(v, inner, Some(pada.linga()), steps);
             }
         }
         Some(())
     }
 
     let mut steps = Vec::new();
-    collect(v, samasa, &mut steps)?;
+    collect(v, samasa, linga, &mut steps)?;
     Some(steps)
 }

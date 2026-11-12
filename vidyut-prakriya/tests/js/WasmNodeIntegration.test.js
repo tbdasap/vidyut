@@ -175,7 +175,24 @@ describe("Lisp expressions", () => {
     expect(r.error).toBeFalsy();
     expect(r.vigraha).toHaveLength(2);
     expect(r.vigraha[0].vigrahas).toEqual(["nEkaH mAyaH yasya saH"]);
-    expect(r.vigraha[1]).toEqual({ samasa: ["nEka"], vigrahas: ["na ekaH"] });
+    expect(r.vigraha[1]).toEqual({ samasa: ["nEka"], vigrahas: ["na ekaH"], linga: "puM" });
+    expect(r.vigraha[0].linga).toBe("puM");
+  });
+
+  it("gives the linga of a samasa that its sutras decide", () => {
+    const r = vidyut.evaluateLisp(
+      "(sup (:samAsa dvigu (:sup (:prAtipadika navan) napuMsaka praTamA bahu)" +
+        " (:sup (:prAtipadika rAtra) napuMsaka praTamA bahu)) puM praTamA eka)"
+    );
+    expect(r.error).toBeFalsy();
+    expect(r.vigraha[0].linga).toBe("napuMsaka");
+  });
+
+  it("leaves the linga empty for a bare samasa that no sutra decides", () => {
+    const r = vidyut.evaluateLisp(
+      "(samAsa kevala (:avyaya na) (:sup (:prAtipadika eka) puM praTamA eka))"
+    );
+    expect(r.vigraha[0].linga).toBe("");
   });
 
   it("uses the form of yad of (vigraha-pada ...) in the vigraha", () => {

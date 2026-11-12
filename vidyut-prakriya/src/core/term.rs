@@ -556,6 +556,39 @@ impl Term {
         self.text.ends_with(suffix)
     }
 
+    /// Returns the linga of the pada that ends at this term, if one was recorded.
+    pub(crate) fn pada_linga(&self) -> Option<crate::args::Linga> {
+        use crate::args::Linga;
+        if self.has_tag(Tag::PadaNapumsaka) {
+            Some(Linga::Napumsaka)
+        } else if self.has_tag(Tag::PadaStri) {
+            Some(Linga::Stri)
+        } else if self.has_tag(Tag::PadaPum) {
+            Some(Linga::Pum)
+        } else {
+            None
+        }
+    }
+
+    /// Returns whether the pada that ends at this term is neuter, if its linga was recorded.
+    pub(crate) fn pada_is_napumsaka(&self) -> Option<bool> {
+        self.pada_linga()
+            .map(|linga| linga == crate::args::Linga::Napumsaka)
+    }
+
+    /// Records the linga of the pada that ends at this term, replacing any earlier one.
+    pub(crate) fn set_pada_linga(&mut self, linga: crate::args::Linga) {
+        use crate::args::Linga;
+        for tag in [Tag::PadaPum, Tag::PadaStri, Tag::PadaNapumsaka] {
+            self.remove_tag(tag);
+        }
+        self.add_tag(match linga {
+            Linga::Pum => Tag::PadaPum,
+            Linga::Stri => Tag::PadaStri,
+            Linga::Napumsaka => Tag::PadaNapumsaka,
+        });
+    }
+
     /// Returns the aupadeshika form and gana of this term if it is a dhatu that has both.
     pub(crate) fn dhatu_upadesha_and_gana(&self) -> Option<(String, Gana)> {
         if !self.is_dhatu() {
@@ -1193,5 +1226,20 @@ mod tests {
         assert!(Term::make_text("vind").is_samyoganta());
         assert!(!Term::make_text("kf").is_samyoganta());
         assert!(!Term::make_text("BU").is_samyoganta());
+    }
+
+    #[test]
+    fn test_pada_linga_is_replaced_by_the_next_one() {
+        use crate::args::Linga;
+        let mut t = Term::make_text("loka");
+        assert_eq!(t.pada_is_napumsaka(), None);
+        t.set_pada_linga(Linga::Pum);
+        assert_eq!(t.pada_is_napumsaka(), Some(false));
+        // A samasa's sutras replace the linga of its last member.
+        t.set_pada_linga(Linga::Stri);
+        assert_eq!(t.pada_is_napumsaka(), Some(false));
+        t.set_pada_linga(Linga::Napumsaka);
+        assert_eq!(t.pada_is_napumsaka(), Some(true));
+        assert!(!t.has_tag(Tag::PadaPum) && !t.has_tag(Tag::PadaStri));
     }
 }

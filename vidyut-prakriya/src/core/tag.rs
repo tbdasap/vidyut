@@ -202,6 +202,13 @@ pub enum Tag {
     Stri,
     Napumsaka,
 
+    // The linga of the pada that ends at this term. A samasa sets one on its last term (`triloki`
+    // is feminine though `tri` and `loka` are masculine), and so does each member of a samasa
+    // before its sup is elided. These differ from the linga of a stem by nature.
+    PadaPum,
+    PadaStri,
+    PadaNapumsaka,
+
     // Stem types
     Nadi,
     Ghi,

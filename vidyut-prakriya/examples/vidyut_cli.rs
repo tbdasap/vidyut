@@ -255,7 +255,10 @@ fn print_vigraha(steps: &[VigrahaStep]) {
     }
     println!("===== {} =====", to_output("vigraha vAkyam (kftrimam)"));
     for step in steps {
-        let samasa = step.samasa.join(" / ");
+        let mut samasa = step.samasa.join(" / ");
+        if let Some(linga) = step.linga {
+            samasa = format!("{samasa} ({})", linga.as_str());
+        }
         let vigrahas = step.vigrahas.join(" / ");
         println!("{}: {}", to_output(&samasa), to_output(&vigrahas));
     }

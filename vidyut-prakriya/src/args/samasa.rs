@@ -1,3 +1,4 @@
+use crate::args::Linga;
 use crate::args::Subanta;
 use crate::core::errors::Error;
 
@@ -44,6 +45,10 @@ pub struct VigrahaStep {
     pub samasa: Vec<String>,
     /// The vigraha-vakyas of the samasa, such as `rAjYaH puruzaH`.
     pub vigrahas: Vec<String>,
+    /// The linga of the samasa, or `None` if it is not known. A dvigu and an avyayibhava have the
+    /// linga that their sutras give (`triloka` is feminine and `navarAtra` is neuter). Any other
+    /// samasa has the linga that it was given with.
+    pub linga: Option<Linga>,
 }
 
 /// A semantic condition that applies to a *samāsa*.

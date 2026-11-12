@@ -273,6 +273,9 @@ pub struct WebVigrahaStep {
     samasa: Vec<String>,
     /// The vigraha-vakyas of the samasa.
     vigrahas: Vec<String>,
+    /// The linga of the samasa (`puM`, `strI` or `napuMsaka`), or an empty string if it is not
+    /// known.
+    linga: String,
 }
 
 impl WebEvaluation {
@@ -368,6 +371,10 @@ fn to_web_evaluation(e: lisp::Evaluation) -> WebEvaluation {
         .map(|step| WebVigrahaStep {
             samasa: step.samasa,
             vigrahas: step.vigrahas,
+            linga: step
+                .linga
+                .map(|x| x.as_str().to_string())
+                .unwrap_or_default(),
         })
         .collect();
     WebEvaluation {

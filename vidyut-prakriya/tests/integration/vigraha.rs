@@ -468,3 +468,45 @@ fn the_forms_of_a_word_are_written_together() {
         Some(vec!["rAmaH BayaH ( yasmAd / yasmAt ) saH".to_string()])
     );
 }
+
+#[test]
+fn a_dvigu_step_has_the_linga_that_the_sutras_give() {
+    use SamasaType::*;
+    let v = Vyakarana::new();
+
+    // `triloka` is feminine (4.1.21.1) though `tri` and `loka` are masculine.
+    let triloka = samasa(
+        vec![
+            pum("tri", Vibhakti::Prathama),
+            pum("loka", Vibhakti::Prathama),
+        ],
+        SamaharaDvigu,
+    );
+    let steps = v.derive_vigraha_steps(&triloka).expect("has a vigraha");
+    assert_eq!(steps[0].linga, Some(Linga::Stri));
+
+    // The linga that the samasa was given with does not change that.
+    let steps = v
+        .derive_vigraha_steps_with_linga(&triloka, Linga::Pum)
+        .expect("has a vigraha");
+    assert_eq!(steps[0].linga, Some(Linga::Stri));
+
+    // A samasa that no sutra gives a linga has the one it was given with.
+    let rajapuruza = samasa(
+        vec![
+            pum("rAjan", Vibhakti::Sasthi),
+            pum("puruza", Vibhakti::Prathama),
+        ],
+        Tatpurusha,
+    );
+    assert_eq!(
+        v.derive_vigraha_steps(&rajapuruza).expect("ok")[0].linga,
+        None
+    );
+    assert_eq!(
+        v.derive_vigraha_steps_with_linga(&rajapuruza, Linga::Pum)
+            .expect("ok")[0]
+            .linga,
+        Some(Linga::Pum)
+    );
+}
