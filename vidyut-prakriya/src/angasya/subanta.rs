@@ -882,6 +882,15 @@ fn run_after_bhasya(p: &mut Prakriya) -> Option<()> {
     try_dirgha_adesha_before_num_agama(p);
     try_add_num_agama_to_anga(p, i_anga);
     try_ni_adesha(p, i_anga, i_sup);
+    // A samasa that ends in a nadI takes its `Am` from its own last stem (`trilokyAm`), not
+    // from an earlier member that `i_anga` may name.
+    if let Some(i_last) = p.find_last_where(|t| t.is_pratipadika_or_nyapu()) {
+        if i_last != i_anga && p.has(i_last, |t| t.has_tag(T::Nadi)) {
+            if let Some(i_last_sup) = p.find_next_where(i_last, |t| t.is_sup()) {
+                try_ni_adesha(p, i_last, i_last_sup);
+            }
+        }
+    }
     try_pratipadika_guna(p, i_anga, i_sup);
     try_dirgha_adesha_after_num_agama(p);
 

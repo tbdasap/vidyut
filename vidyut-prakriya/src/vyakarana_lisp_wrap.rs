@@ -3797,6 +3797,16 @@ mod tests {
     }
 
     #[test]
+    fn a_feminine_samasa_that_ends_in_i_has_am_in_the_saptami() {
+        // 7.3.116 applies to the samasa's own last stem, not to an earlier member.
+        let saptami = derived_forms(
+            "(sup (:samAsa samAhAradvigu (:sup (:prAtipadika paYcan) puM praTamA eka) \
+             (:sup (:prAtipadika vawa) puM praTamA eka)) strI saptamI eka)",
+        );
+        assert_eq!(saptami, ["paYcavawyAm"]);
+    }
+
+    #[test]
     fn samasa_head_is_spelled_samasa_with_long_a() {
         let args = "tatpuruza (:sup (:prAtipadika rAjan) puM zazWI eka) \
                     (:sup (:prAtipadika puruza) puM praTamA eka)";
