@@ -463,6 +463,16 @@ fn natva_8_4_29_1_with_a_sup() {
 
 #[test]
 #[allow(non_snake_case)]
+fn nan_tatpurusha_adds_n_before_a_krdanta_with_an_upasarga() {
+    // 6.3.74 puts `n` before the vowel-initial `ud` even though `ud + Cid + ktin` is a finished
+    // base.
+    let ucCitti = krdanta(&["ud"], &d("Ci\\di~^r", Rudhadi), Krt::ktin);
+    assert_has_sup_1s(&ucCitti, Stri, &["ucCittiH"]);
+    assert_has_avyaya_tatpurusha("naY", &ucCitti, &["anucCitti"]);
+}
+
+#[test]
+#[allow(non_snake_case)]
 fn kvip_sup_tests() {
     // This validates that after applying kvip pratyaya on
     // 3.2.178 varttika cases that the "sup" forms are as expected

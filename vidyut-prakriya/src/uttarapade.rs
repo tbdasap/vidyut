@@ -113,7 +113,11 @@ pub fn run(p: &mut Prakriya) -> Option<()> {
 
         let uttara = p.get(i_uttara)?;
         if uttara.has_adi(AC) {
-            p.run_at("6.3.74", i_uttara, |t| t.text.insert(0, 'n'));
+            // The uttarapada may be a finished base (e.g. `ud + Cid + ktin`), but the `n` comes
+            // from the purvapada, so it is not a rule inside that base.
+            p.allowing_settled_changes(|p| {
+                p.run_at("6.3.74", i_uttara, |t| t.text.insert(0, 'n'));
+            });
         }
     } else if purva.has_text("samAna") {
         if uttara.has_text_in(&[
