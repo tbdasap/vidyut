@@ -97,6 +97,21 @@ fn takes_ac_by_5_4_77(purva: &Term, uttara: &Term) -> bool {
         .any(|(ps, us)| purva.has_text_in(*ps) && uttara.has_text_in(*us))
 }
 
+/// Returns the text of the uttarapada that ends at `i_uttara`.
+///
+/// The uttarapada can have several terms (a dhatu and its krt, for example), so this joins every
+/// term after the previous sup.
+fn uttarapada_text(p: &Prakriya, i_uttara: usize) -> String {
+    let start = (0..i_uttara)
+        .rev()
+        .find(|&i| p.terms()[i].is_sup())
+        .map_or(0, |i| i + 1);
+    p.terms()[start..=i_uttara]
+        .iter()
+        .map(|t| t.text.as_str())
+        .collect()
+}
+
 pub fn run(p: &mut Prakriya) -> Option<()> {
     let i_uttara = p.find_last_where(|t| t.is_pratipadika_or_nyapu())?;
     let i_purva = p.find_prev_where(i_uttara, |t| t.is_pratipadika_or_nyapu())?;
@@ -204,8 +219,9 @@ pub fn run(p: &mut Prakriya) -> Option<()> {
         {
             // aprajAH, ...
             add("5.4.122", p, asic);
-        } else if uttara.has_text("Darma") {
+        } else if uttarapada_text(p, i_uttara) == "Darma" {
             // kalyARaDarmA, ...
+            // The uttarapada can be a krdanta (`Dar` + `ma`), so compare its whole text.
             // TODO: kevala
             add("5.4.124", p, anic);
         } else if purva.has_text_in(&["su", "harita", "tfRa", "soma"]) && uttara.has_text("jamBa") {

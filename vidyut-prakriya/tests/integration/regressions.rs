@@ -10,7 +10,7 @@ use vidyut_prakriya::args::Linga::*;
 use vidyut_prakriya::args::{
     BaseKrt as Krt, Dhatu, Lakara, Pratipadika, Prayoga, Purusha, Sanadi, Taddhita, Tinanta, Vacana,
 };
-use vidyut_prakriya::args::{Krdanta, Unadi};
+use vidyut_prakriya::args::{Krdanta, SamasaArtha, Unadi};
 use vidyut_prakriya::{Rule, Vyakarana};
 
 #[test]
@@ -469,6 +469,20 @@ fn nan_tatpurusha_adds_n_before_a_krdanta_with_an_upasarga() {
     let ucCitti = krdanta(&["ud"], &d("Ci\\di~^r", Rudhadi), Krt::ktin);
     assert_has_sup_1s(&ucCitti, Stri, &["ucCittiH"]);
     assert_has_avyaya_tatpurusha("naY", &ucCitti, &["anucCitti"]);
+}
+
+#[test]
+#[allow(non_snake_case)]
+fn sutra_5_4_124_with_a_krdanta_uttarapada() {
+    // `Darma` here is `Df + man`, so the uttarapada has two terms.
+    let Darma = krdanta(&[], &d("Df\\Y", Bhvadi), Unadi::man);
+    let ucCitti = krdanta(&["ud"], &d("Ci\\di~^r", Rudhadi), Krt::ktin);
+    assert_has_artha_bahuvrihi(
+        &ucCitti,
+        &Darma,
+        SamasaArtha::Samjnayam,
+        &["ucCittiDarman"],
+    );
 }
 
 #[test]
