@@ -3860,6 +3860,17 @@ mod tests {
     }
 
     #[test]
+    fn a_krt_that_is_followed_by_the_samasanta_is_not_an_avyaya() {
+        // `Dar + ma` loses the `a` of `ma` before the samasanta `anic`. The word does not end in
+        // a krt, so 1.1.39 does not apply.
+        let d = first_derivation(
+            "(sup (:samAsa bahuvrIhi (:sup (:samAsa tatpuruza (:avyaya naY) (:sup (:kfdanta (:DAtu (Ci\\di~^r ruDAdi) (upasarga ud)) ktin) strI praTamA eka)) strI praTamA eka) (:sup (:kfdanta (:DAtu (Df\\Y BvAdi)) man) puM praTamA eka)) puM praTamA eka)",
+        );
+        assert_eq!(d.text, "anucCittiDarmA");
+        assert!(!d.steps.iter().any(|s| s.code == "1.1.39"));
+    }
+
+    #[test]
     fn a_namadhatu_derivation_has_no_artha_to_list() {
         let d = first_derivation("(tiN (:nAmaDAtu putra kyac) (la~w kartari praTama eka))");
         assert!(d.dhatus.iter().all(|x| !x.upadesha.is_empty()));

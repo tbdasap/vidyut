@@ -88,8 +88,14 @@ pub fn try_avyaya_rules(p: &mut Prakriya, i: usize) -> Option<()> {
         // tataH, yataH; tatra, yatra; tadA; vAvat; ekaDA; ekaSaH; SuklI; ...
         // (TODO: others. Is there a full list? See `Taddhita::is_avyaya`.)
         p.add_tag_at("1.1.38", i, T::Avyaya);
-    } else if t.is_krt() && t.has_antya(M_EC) {
+    } else if t.is_krt()
+        && t.has_antya(M_EC)
+        && p.find_next_where(i, |x| !x.is_empty()).is_none_or(|j| p.has(j, |x| x.is_sup()))
+    {
         // svAduMkAram, ...
+        // The sutra concerns a krdanta that ends in `m` or an ec. A krt that is followed by
+        // another part of the word (such as the samasanta `anic` after `Dar + ma`, where `ma`
+        // has lost its `a` by 6.4.148) does not end the word.
         p.add_tag_at("1.1.39", i, T::Avyaya);
     } else if t.is_krt() && t.is_any_krt(&[K::ktvA, K::tosun, K::kasun]) {
         // kftvA, hftvA; ...
