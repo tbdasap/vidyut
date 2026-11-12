@@ -169,6 +169,17 @@ pub struct WebDerivation {
     /// The derivations of the stems that this derivation is built on, in the order that they enter
     /// the word.
     bases: Vec<WebDerivation>,
+    /// The dhatus that this derivation starts from, with their arthas.
+    dhatus: Vec<WebDhatu>,
+}
+
+/// A dhatu that a derivation starts from.
+#[derive(Serialize)]
+pub struct WebDhatu {
+    /// The dhatu's aupadeshika form.
+    upadesha: String,
+    /// The dhatu's artha in the dhatupatha, or an empty string if it has none.
+    artha: String,
 }
 
 /// The result of `encodeLisp` or `decodeLisp`.
@@ -301,6 +312,14 @@ fn to_web_derivation(d: &lisp::Derivation) -> WebDerivation {
             })
             .collect(),
         bases: d.bases.iter().map(to_web_derivation).collect(),
+        dhatus: d
+            .dhatus
+            .iter()
+            .map(|x| WebDhatu {
+                upadesha: x.upadesha.clone(),
+                artha: x.artha.clone(),
+            })
+            .collect(),
     }
 }
 

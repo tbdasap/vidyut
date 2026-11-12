@@ -757,7 +757,7 @@ const App = () => ({
     // Returns `d` and the derivations of its bases, in the order that they enter the word, with the
     // bases of each base before it. Each has a `caption`.
     lispChain(d) {
-        const part = (x, caption) => ({ caption, text: x.text, history: x.history });
+        const part = (x, caption) => ({ caption, text: x.text, history: x.history, dhatus: x.dhatus || [] });
         const bases = (x) => (x.bases || []).flatMap(b => [...bases(b), part(b, 'Base: ' + this.deva(b.text))]);
         return [...bases(d), part(d, this.deva(d.text))];
     },
@@ -970,6 +970,13 @@ const App = () => ({
     // transliteration: each piece between the ` / ` marks is transliterated by itself.
     devaVigraha(s) {
         return s.split(' / ').map(piece => this.deva(piece)).join(' / ');
+    },
+    // Render a dhatu and its artha as `( upadesha artha )`. The artha is left out if the dhatupatha
+    // has none. An artha with several meanings is written `m1 / m2`; each is transliterated by
+    // itself because the `/` is a svara mark in `slp1_accented`.
+    devaDhatu(d) {
+        const artha = d.artha ? ' ' + this.devaVigraha(d.artha) : '';
+        return '( ' + this.devaNoSvara(d.upadesha) + artha + ' )';
     },
     deva_bare(s) {
         return Sanscript.t(s, 'slp1_accented', this.script);

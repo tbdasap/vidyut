@@ -512,7 +512,13 @@
             </button>
             <template x-for="part in lispChain(lispActiveForm)">
               <table class="border table-auto w-full my-6">
-                <caption class="font-bold text-2xl text-left mb-2" x-text="part.caption"></caption>
+                <caption class="font-bold text-2xl text-left mb-2">
+                  <span x-text="part.caption"></span>
+                  <!-- The dhatus that the history starts from, with their arthas. -->
+                  <template x-for="d in part.dhatus">
+                    <div class="text-lg font-normal text-slate-700" x-text="devaDhatu(d)"></div>
+                  </template>
+                </caption>
                 <thead class="font-bold text-left border-b">
                   <tr class="bg-slate-100">
                     <th class="py-2 px-4">Result</th>
@@ -610,7 +616,13 @@
                       <div>
                         <template x-for="part in lispChain(d)">
                           <table class="border table-auto w-full mb-6">
-                            <caption class="font-bold text-2xl text-left mb-2" x-text="part.caption"></caption>
+                            <caption class="font-bold text-2xl text-left mb-2">
+                  <span x-text="part.caption"></span>
+                  <!-- The dhatus that the history starts from, with their arthas. -->
+                  <template x-for="d in part.dhatus">
+                    <div class="text-lg font-normal text-slate-700" x-text="devaDhatu(d)"></div>
+                  </template>
+                </caption>
                             <thead class="font-bold text-left border-b">
                               <tr class="bg-slate-100">
                                 <th class="py-2 px-4">Result</th>

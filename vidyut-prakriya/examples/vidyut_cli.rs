@@ -178,6 +178,15 @@ fn derivation_lines(d: &Derivation) -> Vec<String> {
             to_output(&base.text)
         ));
     }
+    // The dhatus come just before the history that starts from them.
+    for dhatu in &d.dhatus {
+        lines.push(format!(
+            "{:<10} | ( {} {} )",
+            "",
+            to_output(&dhatu.upadesha),
+            to_output(&dhatu.artha)
+        ));
+    }
     for (i, step) in d.steps.iter().enumerate() {
         // A blank line separates the fragments of the word that were derived on their own (a
         // krdanta or a taddhitanta), but does not start the history.

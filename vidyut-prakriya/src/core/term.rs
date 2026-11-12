@@ -556,6 +556,15 @@ impl Term {
         self.text.ends_with(suffix)
     }
 
+    /// Returns the aupadeshika form and gana of this term if it is a dhatu that has both.
+    pub(crate) fn dhatu_upadesha_and_gana(&self) -> Option<(String, Gana)> {
+        if !self.is_dhatu() {
+            return None;
+        }
+        let u = self.u.as_ref()?;
+        Some((u.to_string(), self.gana?))
+    }
+
     /// Returns whether the term has the given dhatu gana.
     pub fn has_gana(&self, gana: Gana) -> bool {
         self.gana == Some(gana)

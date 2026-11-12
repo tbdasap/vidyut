@@ -154,6 +154,18 @@ describe("Lisp expressions", () => {
     expect(s.table.cells[2][0]).toEqual(["rAmeRa"]);
   });
 
+  it("lists the dhatu of a derivation with its artha", () => {
+    // The artha comes from the loaded dhatupatha, so use an evaluator of its own.
+    const own = new Vidyut();
+    own.loadDhatupatha("code\tdhatu\tartha\n07.0001\tCi\\di~^r\tdvEDIkaraRe\n");
+    const r = own.evaluateLisp(
+      "(sup (:kfdanta (:DAtu (Ci\\di~^r ruDAdi) (upasarga ud)) ktin) strI praTamA eka)"
+    );
+    expect(r.error).toBeFalsy();
+    const d = section(r).derivations[0];
+    expect(d.dhatus).toEqual([{ upadesha: "Ci\\di~^r", artha: "dvEDIkaraRe" }]);
+  });
+
   it("returns the vigraha-vakya of a samasa, one step for each compound", () => {
     const r = vidyut.evaluateLisp(
       "(sup (:samAsa bahuvrIhi" +

@@ -897,6 +897,16 @@ pub struct Step {
     pub finished_base: Option<String>,
 }
 
+/// A dhatu that a derivation uses, with its meaning in the dhatupatha.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct DhatuInfo {
+    /// The dhatu's aupadeshika form, such as `Ci\di~^r`.
+    pub upadesha: String,
+    /// The meanings of the dhatu in the dhatupatha. A dhatu that appears under several meanings
+    /// has them joined with ` / `. The text is empty if the dhatupatha does not list the dhatu.
+    pub artha: String,
+}
+
 /// A derived form and its history.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Derivation {
@@ -908,6 +918,9 @@ pub struct Derivation {
     /// the word. A stem is one that was derived from an expression (see
     /// `(:prAtipadika EXPRESSION)`). A samasa can have one per member.
     pub bases: Vec<Derivation>,
+    /// The dhatus that this derivation starts from, in order, with their arthas. A dhatu that one
+    /// of `bases` already lists is not listed again.
+    pub dhatus: Vec<DhatuInfo>,
 }
 
 /// The body of one section of a `Block`.
@@ -954,6 +967,8 @@ pub struct LispEvaluator<'a> {
     v: &'a Vyakarana,
     /// The `(upadesha, gana)` pairs in the dhatupatha, used to resolve dhatus.
     dhatus: Vec<(String, Gana)>,
+    /// The `(upadesha, gana, artha)` triples in the dhatupatha, used to show a dhatu's artha.
+    arthas: Vec<(String, Gana, String)>,
     /// Prakriyas whose text was used as a plain stem, as `(text, prakriya)`.
     bases: RefCell<Vec<(String, Prakriya)>>,
 }
@@ -965,10 +980,15 @@ impl<'a> LispEvaluator<'a> {
     /// Pass an empty dhatupatha to turn that off.
     pub fn new(v: &'a Vyakarana, dhatupatha: &Dhatupatha) -> Self {
         let mut dhatus: Vec<(String, Gana)> = Vec::new();
+        let mut arthas: Vec<(String, Gana, String)> = Vec::new();
         for entry in dhatupatha.iter() {
             if let (Some(upadesha), Some(gana)) =
                 (entry.dhatu().aupadeshika(), entry.dhatu().gana())
             {
+                let triple = (upadesha.to_string(), gana, entry.artha().to_string());
+                if !entry.artha().is_empty() && !arthas.contains(&triple) {
+                    arthas.push(triple);
+                }
                 let pair = (upadesha.to_string(), gana);
                 if !dhatus.contains(&pair) {
                     dhatus.push(pair);
@@ -978,6 +998,7 @@ impl<'a> LispEvaluator<'a> {
         Self {
             v,
             dhatus,
+            arthas,
             bases: RefCell::new(Vec::new()),
         }
     }
@@ -1860,6 +1881,27 @@ impl<'a> LispEvaluator<'a> {
     /// If `p` is built on stems that were derived from expressions, those derivations are attached
     /// as `bases`. `seen` holds the indexes of the bases already used, so that a base is never its own
     /// base even when its text equals the text of the derivation built on it (as for `:strI`).
+    /// Returns the dhatus of `p`, in order, with their arthas.
+    fn dhatu_infos(&self, p: &Prakriya) -> Vec<DhatuInfo> {
+        let mut ret: Vec<DhatuInfo> = Vec::new();
+        for (upadesha, gana) in p.terms().iter().filter_map(|t| t.dhatu_upadesha_and_gana()) {
+            if ret.iter().any(|x| x.upadesha == upadesha) {
+                continue;
+            }
+            let mut arthas: Vec<&str> = Vec::new();
+            for (u, g, artha) in &self.arthas {
+                if *u == upadesha && *g == gana && !arthas.contains(&artha.as_str()) {
+                    arthas.push(artha);
+                }
+            }
+            ret.push(DhatuInfo {
+                upadesha,
+                artha: arthas.join(" / "),
+            });
+        }
+        ret
+    }
+
     fn derivation(&self, p: &Prakriya, seen: &mut Vec<usize>) -> Derivation {
         let text = p.text();
 
@@ -1931,21 +1973,32 @@ impl<'a> LispEvaluator<'a> {
                 .find(|s| !s.is_debug && !s.terms.is_empty())
                 .map(|s| s.terms.join(" + "))
                 .unwrap_or_default();
+            // The base was derived from the dhatus of this prakriya, so it lists them.
             let base = Derivation {
                 text: base_text,
                 steps: base_steps,
                 bases: Vec::new(),
+                dhatus: self.dhatu_infos(p),
             };
             return Derivation {
                 text,
                 steps,
                 bases: vec![base],
+                dhatus: Vec::new(),
             };
         }
+        // A dhatu that a base lists already is not listed again.
+        fn listed(d: &Derivation, upadesha: &str) -> bool {
+            d.dhatus.iter().any(|x| x.upadesha == upadesha)
+                || d.bases.iter().any(|b| listed(b, upadesha))
+        }
+        let mut dhatus = self.dhatu_infos(p);
+        dhatus.retain(|x| !bases.iter().any(|b| listed(b, &x.upadesha)));
         Derivation {
             text,
             steps: all_steps,
             bases,
+            dhatus,
         }
     }
 
@@ -3769,6 +3822,48 @@ mod tests {
             .evaluate_str(&format!("(samasa {args})"))
             .unwrap_err();
         assert!(e.contains("unsupported expression type: `samasa`"), "{e}");
+    }
+
+    /// Returns the first derivation of the first section of the first block.
+    fn first_derivation(input: &str) -> Derivation {
+        let r = lisp().evaluate_str(input).unwrap();
+        match &r.blocks[0].sections[0].body {
+            SectionBody::Derivations(ds) => ds[0].clone(),
+            SectionBody::Table(_) => panic!("expected derivations"),
+        }
+    }
+
+    #[test]
+    fn a_derivation_lists_its_dhatu_with_the_artha() {
+        let d = first_derivation(
+            "(sup (:kfdanta (:DAtu (Ci\\di~^r ruDAdi) (upasarga ud)) ktin) strI praTamA eka)",
+        );
+        assert_eq!(
+            d.dhatus,
+            vec![DhatuInfo {
+                upadesha: "Ci\\di~^r".to_string(),
+                artha: "dvEDIkaraRe".to_string(),
+            }]
+        );
+    }
+
+    #[test]
+    fn a_samasa_lists_the_dhatu_of_its_member_once() {
+        let d = first_derivation(
+            "(samAsa tatpuruza (:avyaya naY) (:sup (:kfdanta (:DAtu (Ci\\di~^r ruDAdi) (upasarga ud)) ktin) strI praTamA eka))",
+        );
+        // The samasa is one history that starts from the dhatu, so it lists the dhatu itself.
+        assert_eq!(d.text, "anucCitti");
+        assert!(d.bases.is_empty());
+        assert_eq!(d.dhatus.len(), 1);
+        assert_eq!(d.dhatus[0].artha, "dvEDIkaraRe");
+    }
+
+    #[test]
+    fn a_namadhatu_derivation_has_no_artha_to_list() {
+        let d = first_derivation("(tiN (:nAmaDAtu putra kyac) (la~w kartari praTama eka))");
+        assert!(d.dhatus.iter().all(|x| !x.upadesha.is_empty()));
+        assert!(d.dhatus.iter().all(|x| x.artha.is_empty()));
     }
 
     #[test]
