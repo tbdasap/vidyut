@@ -18,6 +18,7 @@
  *   hacky way if that fixes the problem.
  */
 
+import { stepRows } from './lisp-steps.js';
 import { suggest, applySuggestion, caretPosition, parenSegments, newlineWithIndent, closeParenIndent, formatLisp } from "./lisp-complete.js";
 import { initWasm, Krt, Unadi, Gana, Vidyut, Lakara, Prayoga, Purusha, Vacana, DhatuPada, Sanadi, Linga, Vibhakti, Antargana } from "./vidyut-prakriya.js";
 
@@ -971,13 +972,6 @@ const App = () => ({
     devaVigraha(s) {
         return s.split(' / ').map(piece => this.deva(piece)).join(' / ');
     },
-    // Render a dhatu and its artha as `( upadesha artha )`. The artha is left out if the dhatupatha
-    // has none. An artha with several meanings is written `m1 / m2`; each is transliterated by
-    // itself because the `/` is a svara mark in `slp1_accented`.
-    devaDhatu(d) {
-        const artha = d.artha ? ' ' + this.devaVigraha(d.artha) : '';
-        return '( ' + this.devaNoSvara(d.upadesha) + artha + ' )';
-    },
     deva_bare(s) {
         return Sanscript.t(s, 'slp1_accented', this.script);
     },
@@ -1105,27 +1099,16 @@ const App = () => ({
     },
 
     // The rows of a part's table in the Advanced tab: each step, whether a blank row goes before
-    // it, and the text of that row. A blank row separates the fragments of a word that were derived
-    // on their own (a krdanta or a taddhitanta). It goes before the first step shown after the
-    // fragment starts or ends, and never at the top of a table. A samasa that was derived on its
-    // own (a member of the word) names itself in the row that follows it.
+    // it, the text of that row, and the dhatus (with their arthas) that are shown before it. See
+    // `stepRows` in lisp-steps.js. A samasa that was derived on its own (a member of the word)
+    // names itself in the row that follows it.
     lispStepRows(part) {
-        let shown = false;
-        let pending = false;
-        let label = '';
-        return part.history.map(step => {
-            pending = pending || !!step.fragmentStart || !!step.finishedBase;
-            label = step.finishedBase ? 'Base: ' + this.deva(step.finishedBase) : label;
-            if (this.lispStepClasses(step).includes('hidden')) {
-                return { step, breakBefore: false, breakLabel: '' };
-            }
-            const breakBefore = shown && pending;
-            const breakLabel = breakBefore ? label : '';
-            shown = true;
-            pending = false;
-            label = '';
-            return { step, breakBefore, breakLabel };
-        });
+        return stepRows(
+            part.history,
+            part.dhatus,
+            step => this.lispStepClasses(step).includes('hidden'),
+            text => this.deva(text),
+        );
     },
 
     stepClasses(step) {

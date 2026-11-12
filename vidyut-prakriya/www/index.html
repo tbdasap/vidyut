@@ -512,13 +512,7 @@
             </button>
             <template x-for="part in lispChain(lispActiveForm)">
               <table class="border table-auto w-full my-6">
-                <caption class="font-bold text-2xl text-left mb-2">
-                  <span x-text="part.caption"></span>
-                  <!-- The dhatus that the history starts from, with their arthas. -->
-                  <template x-for="d in part.dhatus">
-                    <div class="text-lg font-normal text-slate-700" x-text="devaDhatu(d)"></div>
-                  </template>
-                </caption>
+                <caption class="font-bold text-2xl text-left mb-2" x-text="part.caption"></caption>
                 <thead class="font-bold text-left border-b">
                   <tr class="bg-slate-100">
                     <th class="py-2 px-4">Result</th>
@@ -529,6 +523,12 @@
                   <tbody>
                     <!-- A blank row between the fragments of the word that were derived on their own. -->
                     <tr x-show="row.breakBefore"><td colspan="3" class="bg-slate-200 h-6 px-4 text-sm font-semibold text-slate-700" x-text="row.breakLabel"></td></tr>
+                    <!-- The dhatus that start here, each with its artha. -->
+                    <tr x-show="row.dhatus.length > 0"><td colspan="3" class="bg-slate-50 px-4 py-2 text-lg font-semibold">
+                      <template x-for="d in row.dhatus">
+                        <div><span x-text="devaNoSvara(d.upadesha)"></span> <span class="text-orange-500" x-text="devaVigraha(d.artha)"></span></div>
+                      </template>
+                    </td></tr>
                     <tr class="hover:bg-sky-50" :class="lispStepClasses(row.step)">
                       <td class="py-2 px-4 text-xl border-r" x-html="renderStepResult(row.step)"></td>
                       <td class="py-2 px-4 text-lg" x-html="renderStepRule(row.step.rule)"></td>
@@ -616,13 +616,7 @@
                       <div>
                         <template x-for="part in lispChain(d)">
                           <table class="border table-auto w-full mb-6">
-                            <caption class="font-bold text-2xl text-left mb-2">
-                  <span x-text="part.caption"></span>
-                  <!-- The dhatus that the history starts from, with their arthas. -->
-                  <template x-for="d in part.dhatus">
-                    <div class="text-lg font-normal text-slate-700" x-text="devaDhatu(d)"></div>
-                  </template>
-                </caption>
+                            <caption class="font-bold text-2xl text-left mb-2" x-text="part.caption"></caption>
                             <thead class="font-bold text-left border-b">
                               <tr class="bg-slate-100">
                                 <th class="py-2 px-4">Result</th>
@@ -633,6 +627,12 @@
                               <tbody>
                                 <!-- A blank row between the fragments of the word that were derived on their own. -->
                                 <tr x-show="row.breakBefore"><td colspan="3" class="bg-slate-200 h-6 px-4 text-sm font-semibold text-slate-700" x-text="row.breakLabel"></td></tr>
+                    <!-- The dhatus that start here, each with its artha. -->
+                    <tr x-show="row.dhatus.length > 0"><td colspan="3" class="bg-slate-50 px-4 py-2 text-lg font-semibold">
+                      <template x-for="d in row.dhatus">
+                        <div><span x-text="devaNoSvara(d.upadesha)"></span> <span class="text-orange-500" x-text="devaVigraha(d.artha)"></span></div>
+                      </template>
+                    </td></tr>
                                 <tr class="hover:bg-sky-50" :class="lispStepClasses(row.step)">
                                   <td class="py-2 px-4 text-xl border-r" x-html="renderStepResult(row.step)"></td>
                                   <td class="py-2 px-4 text-lg" x-html="renderStepRule(row.step.rule)"></td>

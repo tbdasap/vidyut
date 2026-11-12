@@ -1,0 +1,90 @@
+import { describe, expect, it } from "vitest";
+import { firstStepWith, stepRows } from "../../www/static/lisp-steps.js";
+
+// A step with the given terms. `extra` can set `fragmentStart` or `finishedBase`.
+const step = (code, terms, extra = {}) => ({
+  rule: { code, source: "ashtadhyayi" },
+  result: terms.map(text => ({ text, wasChanged: false })),
+  anyChanged: true,
+  ...extra,
+});
+
+const dhatu = { upadesha: "Ci\\di~^r", artha: "dvEDIkaraRe" };
+const never = () => false;
+const label = text => text;
+
+describe("firstStepWith", () => {
+  it("finds the first step that has the term", () => {
+    const history = [step("1.2.45", ["na"]), step("1.3.1", ["Ci\\di~^r"]), step("1.3.9", ["Ci\\di~^r"])];
+    expect(firstStepWith(history, "Ci\\di~^r")).toBe(1);
+    expect(firstStepWith(history, "BU")).toBe(-1);
+  });
+});
+
+describe("stepRows", () => {
+  it("shows a dhatu before the first row when nothing comes before it", () => {
+    const history = [step("1.3.1", ["Ci\\di~^r"]), step("1.3.9", ["Cid"])];
+    const rows = stepRows(history, [dhatu], never, label);
+    expect(rows.map(r => r.dhatus.length)).toEqual([1, 0]);
+    expect(rows[0].breakBefore).toBe(false);
+  });
+
+  it("shows a dhatu once, at its first step", () => {
+    const history = [step("1.3.1", ["Ci\\di~^r"]), step("1.3.9", ["Ci\\di~^r"])];
+    const rows = stepRows(history, [dhatu], never, label);
+    expect(rows.map(r => r.dhatus.length)).toEqual([1, 0]);
+  });
+
+  it("puts the blank row before the dhatu", () => {
+    const history = [
+      step("1.2.45", ["na"]),
+      step("", ["== Begin: Prepare Dhatu =="], { fragmentStart: true }),
+      step("1.3.1", ["Ci\\di~^r"]),
+    ];
+    const hideDebug = s => s.rule.code.trim() === "";
+    const rows = stepRows(history, [dhatu], hideDebug, label);
+    expect(rows[2].breakBefore).toBe(true);
+    expect(rows[2].dhatus).toEqual([dhatu]);
+  });
+
+  it("shows a dhatu even when its step is hidden, after the blank row", () => {
+    const history = [
+      step("1.2.45", ["na"]),
+      step("", ["== Begin: Prepare Dhatu =="], { fragmentStart: true }),
+      step("1.3.1", ["Ci\\di~^r"]),
+      step("1.3.3.1", ["Ci\\di~^r"]),
+      step("1.3.9", ["Cid"]),
+    ];
+    const hidden = s => ["", "1.3.1", "1.3.3.1"].includes(s.rule.code.trim());
+    const rows = stepRows(history, [dhatu], hidden, label);
+    // The hidden 1.3.1 step carries the blank row and the dhatu.
+    expect(rows[2].breakBefore).toBe(true);
+    expect(rows[2].dhatus).toEqual([dhatu]);
+    // The next visible step has no blank row of its own.
+    expect(rows[4].breakBefore).toBe(false);
+    expect(rows[4].dhatus).toEqual([]);
+  });
+
+  it("shows each of two dhatus at its own first step", () => {
+    const bu = { upadesha: "BU", artha: "sattAyAm" };
+    const history = [step("1.3.1", ["BU"]), step("1.3.1", ["BU", "Ci\\di~^r"])];
+    const rows = stepRows(history, [dhatu, bu], never, label);
+    expect(rows[0].dhatus).toEqual([bu]);
+    expect(rows[1].dhatus).toEqual([dhatu]);
+  });
+
+  it("shows a dhatu that no step has before the first step", () => {
+    const rows = stepRows([step("1.2.45", ["na"])], [dhatu], never, label);
+    expect(rows[0].dhatus).toEqual([dhatu]);
+  });
+
+  it("keeps the label of a finished base on the blank row", () => {
+    const history = [
+      step("1.2.45", ["na"]),
+      step("4.1.2", ["na", "su~"], { finishedBase: "anucCitti" }),
+    ];
+    const rows = stepRows(history, [], never, label);
+    expect(rows[1].breakBefore).toBe(true);
+    expect(rows[1].breakLabel).toBe("Base: anucCitti");
+  });
+});
