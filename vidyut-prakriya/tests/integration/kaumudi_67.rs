@@ -2702,6 +2702,12 @@ fn unadi_4_149() {
 }
 
 #[test]
+fn unadi_4_152() {
+    assert_has_krdanta(&[], &d("zo\\", Divadi), manin, &["sAman"]);
+    assert_has_krdanta(&[], &d("ata~", Bhvadi), maniR, &["Atman"]);
+}
+
+#[test]
 fn unadi_4_154() {
     assert_has_krdanta(&[], &d("kUN", Tudadi), aran, &["kavara"]);
 }

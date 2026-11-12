@@ -2708,11 +2708,20 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             }
         }
         U::manin => {
-            if dhatu.has_text("bfnh") {
+            if dhatu.has_u("zo\\") {
+                // sAman
+                up.add(UP("4.152"));
+            } else if dhatu.has_text("bfnh") {
                 // brahman
                 up.add_with(UP("4.145"), set_text("bfah"));
             } else {
                 up.add(UP("4.144"));
+            }
+        }
+        U::maniR => {
+            if dhatu.has_u("ata~") {
+                // Atman
+                up.add(UP("4.152"));
             }
         }
         U::imanic => {
