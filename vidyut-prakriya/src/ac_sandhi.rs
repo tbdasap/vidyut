@@ -309,6 +309,12 @@ fn try_sup_sandhi_after_angasya_for_term(p: &mut Prakriya, i_sup: usize) -> Opti
                 p.set(i_anga, op::antya("ur"));
                 p.set(i_sup, op::adi(""));
             });
+        } else if anga.has_antya('x') {
+                // pituH
+                p.run("6.1.111", |p| {
+                    p.set(i_anga, op::antya("ul"));
+                    p.set(i_sup, op::adi(""));
+                });
         } else if anga.has_text_in(&["saKi", "pati"]) {
             // saKyuH, patyuH
             p.run_at("6.1.112", i_sup, op::text("us"));
