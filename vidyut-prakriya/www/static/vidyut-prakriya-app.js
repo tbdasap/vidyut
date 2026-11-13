@@ -878,12 +878,21 @@ const App = () => ({
         }
     },
 
-    // The words that match the query of the search box. It may be Devanagari, Harvard-Kyoto or SLP1.
+    // The words that match the query of the search box. It may be Devanagari, Harvard-Kyoto or SLP1,
+    // and is looked for in the word, the linga and, from three characters, the arTa (which is in Devanagari).
     filteredShabdas() {
         return filterShabdas(this.shabdas, this.shabdaFilter, q => [
             Sanscript.t(q, 'devanagari', 'slp1'),
             Sanscript.t(q, 'hk', 'slp1'),
+        ], q => [
+            Sanscript.t(q, 'hk', 'devanagari'),
+            Sanscript.t(q, 'slp1', 'devanagari'),
         ]);
+    },
+
+    // The arTa of an entry in the script that was chosen for the page.
+    shabdaArtha(entry) {
+        return Sanscript.t(entry.artha || '', 'devanagari', this.script);
     },
 
     // The widget's name for the page's script.

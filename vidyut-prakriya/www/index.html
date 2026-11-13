@@ -324,13 +324,14 @@
     <div x-show="!subantaStem">
       <p class="my-4">Click on a word to see its forms. Click on a form to see its prakriya.</p>
       <input type="text" x-model="shabdaFilter" class="w-full border p-1 my-2"
-        placeholder="Type query (राम, rAma, strI, etc.)"/>
+        placeholder="Type query (राम, rAma, strI, meaning, etc.)"/>
       <ol>
         <template x-for="e in filteredShabdas()" :key="e.key">
           <li class="my-1">
             <a href="#" @click.prevent="subantaPick(e.key)" class="block hover:bg-slate-50 p-1 text-lg">
               <span class="bg-slate-100 text-slate-700 rounded p-1" x-text="deva(e.linga)"></span>
               <span class="text-red-700" x-text="deva(e.shabda)"></span>
+              <span class="text-slate-500 text-base" x-show="e.artha" x-text="'\u2013 ' + shabdaArtha(e)"></span>
             </a>
           </li>
         </template>
