@@ -515,20 +515,27 @@ function slashed(s, show) {
     return s.split(" / ").map(show).join(" / ");
 }
 
-// `onPick({ i, j, k })`, if given, makes each form a link.
+// The label of the samboDanam row, with or without its number ("8 samboDanam").
+export function isSambodhana(rowLabel) {
+    return /^(\d+\s+)?samboDanam$/.test(rowLabel);
+}
+
+// `onPick({ i, j, k })`, if given, makes each form a link. A form of the samboDanam row is shown
+// after "he", as in the Subantani tab.
 function renderTable(doc, table, rowIdxs, show, onPick) {
     const formCell = (cell, i, j) => {
         const td = el(doc, "td");
+        const shown = (form) => show(isSambodhana(table.rowLabels[i]) ? `he ${form}` : form);
         if (cell.length === 0) {
             td.textContent = "-";
         }
         cell.forEach((form, k) => {
             if (k > 0) td.appendChild(doc.createTextNode(" / "));
             if (!onPick) {
-                td.appendChild(doc.createTextNode(show(form)));
+                td.appendChild(doc.createTextNode(shown(form)));
                 return;
             }
-            const a = el(doc, "a", { href: "#", className: "vw-form", title: "Show the prakriya", text: show(form) });
+            const a = el(doc, "a", { href: "#", className: "vw-form", title: "Show the prakriya", text: shown(form) });
             a.addEventListener("click", (event) => {
                 event.preventDefault();
                 onPick({ i, j, k });
@@ -664,7 +671,7 @@ export function renderView(container, result, opts, engine, hooks = {}) {
         const j = colIndex(table, opts.col);
         if (j < 0) return fail(unknownCol(table, opts.col));
         const forms = table.cells[i][j];
-        content = el(doc, "span", { className: "vw-cell", text: forms.length === 0 ? "-" : forms.map(show).join(" / ") });
+        content = el(doc, "span", { className: "vw-cell", text: forms.length === 0 ? "-" : forms.map((f) => show(isSambodhana(table.rowLabels[i]) ? `he ${f}` : f)).join(" / ") });
     } else {
         const picked = pickDerivation(table, opts);
         if (picked.error) return fail(picked.error);

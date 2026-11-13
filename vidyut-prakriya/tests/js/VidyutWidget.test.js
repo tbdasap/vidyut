@@ -188,6 +188,18 @@ describe("render", () => {
     expect(container.querySelectorAll("th").length).toBe(4);
   });
 
+  it("shows the samboDanam forms after he", async () => {
+    const { container } = await rendered({ lisp: RAMA, script: "slp1" });
+    const rows = [...container.querySelectorAll("tbody tr")];
+    expect(rows[7].textContent).toBe("samboDanamhe rAmahe rAmOhe rAmAH");
+    expect(rows[0].textContent).not.toContain("he ");
+    const cell = await rendered({ lisp: RAMA, view: "cell", row: "samboDanam", col: "eka", script: "slp1" });
+    expect(cell.container.textContent).toBe("he rAma");
+    // The prakriya is still of the form itself.
+    rows[7].querySelector("a.vw-form").click();
+    expect(container.querySelector("button.vw-back").textContent).toBe("\u00d7 rAma");
+  });
+
   it("titles the table as the Subantani tab does", async () => {
     const { container } = await rendered({ lisp: RAMA, script: "slp1" });
     expect(container.querySelector("table").className).toContain("vw-paradigm");
