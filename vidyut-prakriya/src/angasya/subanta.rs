@@ -457,7 +457,7 @@ fn try_sarvanamasthane_asambuddhau(p: &mut Prakriya, i_anga: usize, i: usize) ->
     let anga = p.get(i_anga)?;
     if sarve_asam
         && sau
-        && (anga.has_antya('f') || anga.has_text_in(&["uSanas", "purudaMsas", "anehas"]))
+        && (anga.has_antya('f') || anga.has_antya('x') || anga.has_text_in(&["uSanas", "purudaMsas", "anehas"]))
     {
         p.run_at("7.1.94", i_anga, op::antya("an"));
     } else if sarve && (anga.has_text("catur") || anga.has_u("anaquh")) {
@@ -664,7 +664,7 @@ fn try_pratipadika_guna(p: &mut Prakriya, i_anga: usize, i: usize) -> Option<()>
     let anga = p.get(i_anga)?;
     let next = p.get(i_anga + 1)?;
 
-    if anga.has_antya('f') && (next.is(Sup::Ni) || next.is_sarvanamasthana()) {
+    if (anga.has_antya('f') || anga.has_antya('x') ) && (next.is(Sup::Ni) || next.is_sarvanamasthana()) {
         // kartari
         let sub = al::to_guna(anga.antya()?)?;
         p.run_at("7.3.110", i_anga, op::antya(sub));

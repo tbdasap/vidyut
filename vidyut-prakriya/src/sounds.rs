@@ -289,7 +289,7 @@ pub const fn to_dirgha(s: Sound) -> Option<Sound> {
         'i' | 'I' => 'I',
         'u' | 'U' => 'U',
         'f' | 'F' => 'F',
-        'x' | 'X' => 'X',
+        'x'  => 'F',       // x has no dIrgha only pluta
         'e' => 'e',
         'E' => 'E',
         'o' => 'o',
