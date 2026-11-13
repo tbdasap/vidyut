@@ -1,24 +1,63 @@
 import { describe, expect, it } from "vitest";
-import { filterShabdas, parseShabdas } from "../../www/static/shabdapatha.js";
+import { filterShabdas, lingaOf, parseShabdas } from "../../www/static/shabdapatha.js";
+
+const sup = (stem, linga) => `(sup (:prAtipadika ${stem}) ${linga})`;
+const RAMA = sup("rAma", "puM");
+const LATA = "(sup (:nyAp latA) strI)";
+const PALA = sup("Pala", "napuMsaka");
 
 const TSV = [
-  "shabda\tlinga\tarTa\tlisp",
-  "rAma\tpuM\tपरशुरामः\t(sup (:prAtipadika rAma) puM)",
-  "latA\tstrI\t\t(sup (:nyAp latA) strI)",
+  "shabda\tarTa\tlisp",
+  `rAma\tपरशुरामः\t${RAMA}`,
+  `latA\t\t${LATA}`,
   "",
-  "Pala\tnapuMsaka\tवृक्षफलम्\t(sup (:prAtipadika Pala) napuMsaka)",
+  `Pala\tवृक्षफलम्\t${PALA}`,
 ].join("\n");
 
+describe("lingaOf", () => {
+  it("is the linga of the expression", () => {
+    expect(lingaOf(RAMA)).toBe("puM");
+    expect(lingaOf(LATA)).toBe("strI");
+    expect(lingaOf(PALA)).toBe("napuMsaka");
+  });
+
+  it("reads past a nested stem", () => {
+    expect(lingaOf("(sup (:kfdanta (:DAtu (dakza~\\ BvAdi)) inan) napuMsaka)")).toBe("napuMsaka");
+    expect(lingaOf("(sup (:kfdanta (:DAtu (RI\\Y BvAdi) (upasarga senA)) kvip) puM)")).toBe("puM");
+  });
+
+  it("ignores a vibhakti and a vacana that follow", () => {
+    expect(lingaOf("(sup (:prAtipadika rAma) puM praTamA eka)")).toBe("puM");
+  });
+
+  it("is null for anything else", () => {
+    expect(lingaOf("(sup (:prAtipadika rAma) sarva)")).toBeNull();
+    expect(lingaOf("(sup (:prAtipadika rAma))")).toBeNull();
+    expect(lingaOf("(kft (:DAtu (BU BvAdi)) tavya)")).toBeNull();
+    expect(lingaOf("rAma")).toBeNull();
+    expect(lingaOf("(sup (:prAtipadika rAma) puM")).toBeNull();
+    expect(lingaOf("")).toBeNull();
+  });
+});
+
 describe("parseShabdas", () => {
-  it("reads the four columns, and skips the header and blank lines", () => {
+  it("reads the three columns, and skips the header and blank lines", () => {
     const { entries, warnings } = parseShabdas(TSV);
     expect(warnings).toEqual([]);
     expect(entries.map((e) => [e.shabda, e.linga, e.artha, e.lisp])).toEqual([
-      ["rAma", "puM", "परशुरामः", "(sup (:prAtipadika rAma) puM)"],
-      ["latA", "strI", "", "(sup (:nyAp latA) strI)"],
-      ["Pala", "napuMsaka", "वृक्षफलम्", "(sup (:prAtipadika Pala) napuMsaka)"],
+      ["rAma", "puM", "परशुरामः", RAMA],
+      ["latA", "strI", "", LATA],
+      ["Pala", "napuMsaka", "वृक्षफलम्", PALA],
     ]);
     expect(entries.map((e) => e.key)).toEqual(["rAma", "latA", "Pala"]);
+  });
+
+  it("takes the linga from the expression and from nowhere else", () => {
+    const { entries } = parseShabdas(`dakziRa\t\t${sup("dakziRa", "puM")}\ndakziRa\t\t${sup("dakziRa", "napuMsaka")}`);
+    expect(entries.map((e) => [e.key, e.linga])).toEqual([
+      ["dakziRa:puM", "puM"],
+      ["dakziRa:napuMsaka", "napuMsaka"],
+    ]);
   });
 
   it("reads a file without a header and one with CRLF line ends", () => {
@@ -26,28 +65,37 @@ describe("parseShabdas", () => {
     expect(entries.map((e) => e.shabda)).toEqual(["rAma", "latA", "Pala"]);
   });
 
-  it("skips a short line and says which", () => {
-    const { entries, warnings } = parseShabdas("shabda\tlinga\tarTa\tlisp\nrAma\tpuM\tx\nhari\tpuM\t\t(sup (:prAtipadika hari) puM)");
+  it("skips a line without an expression and says which", () => {
+    const { entries, warnings } = parseShabdas(`shabda\tarTa\tlisp\nrAma\tx\nhari\t\t${sup("hari", "puM")}`);
     expect(entries.map((e) => e.shabda)).toEqual(["hari"]);
     expect(entries[0].artha).toBe("");
-    expect(warnings).toEqual(["shabdapatha.tsv line 2: expected 4 columns (word, linga, arTa, expression)."]);
+    expect(warnings).toEqual(["shabdapatha.tsv line 2: expected 3 columns (word, arTa, expression)."]);
   });
 
-  it("does not take a line of the old three-column layout", () => {
-    const { entries, warnings } = parseShabdas("shabda\tlinga\tlisp\nrAma\tpuM\t(sup (:prAtipadika rAma) puM)");
+  it("skips an expression that has no linga and says which", () => {
+    const { entries, warnings } = parseShabdas("rAma\t\t(kft (:DAtu (BU BvAdi)) tavya)");
     expect(entries).toEqual([]);
-    expect(warnings[0]).toContain("expression is in the third column");
+    expect(warnings[0]).toContain("rAma has no linga");
+  });
+
+  it("does not take a line of the old layout, which had a linga column", () => {
+    const four = parseShabdas(`shabda\tlinga\tarTa\tlisp\nrAma\tpuM\tx\t${RAMA}`);
+    expect(four.entries).toEqual([]);
+    expect(four.warnings[0]).toContain("The linga is the one in the expression");
+    const three = parseShabdas(`rAma\tpuM\t${RAMA}`);
+    expect(three.entries).toEqual([]);
+    expect(three.warnings[0]).toContain("The linga is the one in the expression");
   });
 
   it("names a word that has several lingas by word:linga", () => {
-    const { entries } = parseShabdas("guru\tpuM\t\t(a)\nguru\tstrI\t\t(b)\nrAma\tpuM\t\t(c)");
+    const { entries } = parseShabdas(`guru\t\t${sup("guru", "puM")}\nguru\t\t${sup("guru", "strI")}\nrAma\t\t${RAMA}`);
     expect(entries.map((e) => e.key)).toEqual(["guru:puM", "guru:strI", "rAma"]);
   });
 
   it("skips a repeated word and linga", () => {
-    const { entries, warnings } = parseShabdas("rAma\tpuM\t\t(a)\nrAma\tpuM\t\t(b)");
+    const { entries, warnings } = parseShabdas(`rAma\t\t${RAMA}\nrAma\tx\t${RAMA}`);
     expect(entries.length).toBe(1);
-    expect(entries[0].lisp).toBe("(a)");
+    expect(entries[0].artha).toBe("");
     expect(warnings[0]).toContain("already listed");
   });
 
@@ -72,7 +120,7 @@ describe("filterShabdas", () => {
     expect(names("xyz")).toEqual([]);
   });
 
-  it("matches the linga, without regard to case", () => {
+  it("matches the linga of the expression, without regard to case", () => {
     expect(names("strI")).toEqual(["latA"]);
     expect(names("STRI")).toEqual(["latA"]);
     expect(names("napuM")).toEqual(["Pala"]);
@@ -84,7 +132,7 @@ describe("filterShabdas", () => {
   });
 
   it("also searches the arTa, as typed or in the spellings that devaForms gives", () => {
-    const withArtha = parseShabdas("rAma\tpuM\tश्रीरामचन्द्रः, बलभद्रः\t(a)\nlatA\tstrI\t\t(b)\nPala\tnapuMsaka\tवृक्षफलम्\t(c)").entries;
+    const withArtha = parseShabdas(`rAma\tश्रीरामचन्द्रः, बलभद्रः\t${RAMA}\nlatA\t\t${LATA}\nPala\tवृक्षफलम्\t${PALA}`).entries;
     const names = (q, d) => filterShabdas(withArtha, q, (x) => [x], d).map((e) => e.shabda);
     expect(names("बलभद्र")).toEqual(["rAma"]);
     expect(names("फलम्")).toEqual(["Pala"]);
@@ -93,19 +141,12 @@ describe("filterShabdas", () => {
   });
 
   it("searches the arTa only for a query of three characters or more", () => {
-    const withArtha = parseShabdas("rAma\tpuM\tबलभद्रः\t(a)").entries;
+    const withArtha = parseShabdas(`rAma\tबलभद्रः\t${RAMA}`).entries;
     const names = (q) => filterShabdas(withArtha, q).map((e) => e.shabda);
     expect(names("ब")).toEqual([]);
     expect(names("बल")).toEqual([]);
     expect(names("बलभ")).toEqual(["rAma"]);
     expect(names("rAma")).toEqual(["rAma"]);
     expect(names("rA")).toEqual(["rAma"]); // the word is still found by one or two characters
-  });
-
-  it("keeps a word that has the linga sarva, and finds it by that name", () => {
-    const { entries } = parseShabdas("yuzmad\tsarva\tत्वम्\t(sup (:prAtipadika yuzmad) puM)\nrAma\tpuM\t\t(c)");
-    expect(entries[0]).toMatchObject({ shabda: "yuzmad", linga: "sarva", artha: "त्वम्", key: "yuzmad" });
-    expect(filterShabdas(entries, "sarva").map((e) => e.shabda)).toEqual(["yuzmad"]);
-    expect(filterShabdas(entries, "puM").map((e) => e.shabda)).toEqual(["rAma"]);
   });
 });

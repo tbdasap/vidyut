@@ -73,23 +73,24 @@ The current rows come from the examples for sūtras 3.1.8 - 3.1.25 in
 -----------------
 
 `shabdapatha.tsv` is the list of words of the "Subantani" tab. We wrote it by hand. It is a
-TSV file with a header row and these four columns:
+TSV file with a header row and these three columns:
 
 - `shabda`, the word, in SLP1.
-- `linga`, the word's linga: `puM`, `strI` or `napuMsaka`. A word that is the same in every linga
-  (`yuzmad`, `asmad`) has `sarva`. Its expression uses `puM`, because `napuMsaka` would give the
-  forms of an ordinary neuter stem.
 - `arTa`, the meaning of the word, in Devanagari. It was copied from the `artha` of the entry of
   the same word and linga in `shabda_list.json`, and is empty if there is none.
 - `lisp`, the Lisp expression that the tab shows for the word, in SLP1 and on one line. See
   `expression_help.html`. It is the last column.
 
-The first two columns are for the list and its search box. The `lisp` column alone decides what
-the tab shows, so a word can be any expression, such as a stem that ends in a nyAp-pratyaya
-(`(sup (:nyAp latA) strI)`).
+There is no column for the linga. A word's linga is the one in its expression, `(sup STEM LINGA)`
+with `puM`, `strI` or `napuMsaka`, so that there is one source for it. The tab shows it next to the
+word and can search for it. A word that is the same in every linga (`yuzmad`, `asmad`) uses `puM`.
+
+The `lisp` column alone decides what the tab shows, so a word can be any expression, such as a
+stem that ends in a nyAp-pratyaya (`(sup (:nyAp latA) strI)`).
 
 A word may appear on more than one line if its linga differs. A link then names it as
-`word:linga`. A line without a word, linga or expression is skipped, and the console says which.
+`word:linga`. A line without a word or an expression, or whose expression has no linga, is skipped,
+and the console says which.
 
 Sutra files
 -----------
