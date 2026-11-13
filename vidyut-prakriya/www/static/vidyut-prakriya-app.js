@@ -19,8 +19,10 @@
  */
 
 import { stepRows } from './lisp-steps.js';
+import { VidyutWidget } from './vidyut-widget.js';
+import { parseShabdas, filterShabdas } from './shabdapatha.js';
 import { suggest, applySuggestion, caretPosition, parenSegments, newlineWithIndent, closeParenIndent, formatLisp } from "./lisp-complete.js";
-import { initWasm, Krt, Unadi, Gana, Vidyut, Lakara, Prayoga, Purusha, Vacana, DhatuPada, Sanadi, Linga, Vibhakti, Antargana } from "./vidyut-prakriya.js";
+import { initWasm, Krt, Gana, Vidyut, Lakara, Prayoga, Purusha, Vacana, DhatuPada, Sanadi, Antargana } from "./vidyut-prakriya.js";
 
 // ===================================================
 // vidyut-prakriya
@@ -178,7 +180,6 @@ function parseNamadhatus(vidyut, tsvText) {
 const Params = {
     Dhatu: "dhatu",
     Namadhatu: "namadhatu",
-    SupActivePratipadika: "supActivePratipadika",
     Tab: "tab",
     DhatuPada: "pada",
     Prayoga: "prayoga",
@@ -188,6 +189,7 @@ const Params = {
     SkipAtAgama: "skipAtAgama",
     Lisp: "lisp",
     LispZ: "lispz",
+    SubantaStem: "subantaStem",
 }
 
 function setParam(url, key, value) {
@@ -244,6 +246,9 @@ function parseStepText(input) {
     return { text, filename, line: parseInt(line, 10), supporting_info };
 }
 
+// The widget of the Subantani tab. It is kept out of the Alpine state, which would wrap it.
+let subantaHandle = null;
+
 const App = () => ({
     activeTab: 'about',
 
@@ -268,9 +273,15 @@ const App = () => ({
 
     // Subantas
     // --------
-    supActivePratipadika: null,
-    supParadigm: null,
-    supPrakriya: null,
+
+    // The Subantani tab, which shows its forms with the widget in `vidyut-widget.js`. The words come
+    // from `data/shabdapatha.tsv` (copied to `static/data/` by `scripts/run-debugger.sh`).
+    shabdas: [],
+    shabdaFilter: null,
+    // `loading`, `ready` or `missing`.
+    shabdaStatus: 'loading',
+    // The key of the chosen entry of `shabdas`, or null.
+    subantaStem: null,
 
 
     // Advanced (Lisp expressions)
@@ -306,8 +317,6 @@ const App = () => ({
     dhatuFilter: null,
     // A filter to apply to the namadhatu list.
     namadhatuFilter: null,
-    // A filter to apply to the sup list.
-    supFilter: null,
     // Skip AtAgama
     skipAtAgama: false,
     // Skip Comman Sutras
@@ -341,13 +350,16 @@ const App = () => ({
 
         this.dhatus = parseDhatus(this.vidyut, dhatupatha);
         await this.loadNamadhatus();
+        await this.loadShabdas();
 
         // TODO: set state earlier. But, our current implemenation needs to
         // wait for the dhatus to load so that we can set activeDhatu.
         this.readUrlState();
 
         // Save important properties to the URL when they change.
-        const watched = ['activeDhatu', 'activeNamadhatu', 'activeTab', 'sanadi', 'prayoga', 'upasarga', 'activePada', 'skipAtAgama', 'supActivePratipadika'];
+        const watched = ['activeDhatu', 'activeNamadhatu', 'activeTab', 'sanadi', 'prayoga', 'upasarga', 'activePada', 'skipAtAgama', 'subantaStem'];
+        this.$watch('script', () => this.subantaRender());
+        this.$watch('skipCommonSutras', () => this.subantaRender());
         watched.forEach(prop => {
             this.$watch(prop, () => this.updateUrlState());
         });
@@ -373,13 +385,17 @@ const App = () => ({
         const sanadi = params.get(Params.Sanadi);
         const activePada = params.get(Params.ActivePada);
         const skipAtAgama = params.get(Params.SkipAtAgama);
-        const supActivePratipadika = params.get(Params.SupActivePratipadika)
         const lisp = params.get(Params.Lisp);
         const lispz = params.get(Params.LispZ);
+        const subantaStem = params.get(Params.SubantaStem);
 
         console.log(`realUrlState, prayoga=${prayoga}, upasarga=${upasarga}, sanadi=${sanadi},  dhatuCode=${dhatuCode}`);
         if (tab) {
             this.setTab(tab);
+        }
+        if (subantaStem && this.shabdas.some(x => x.key === subantaStem)) {
+            this.subantaStem = subantaStem;
+            this.subantaRender();
         }
         if (prayoga) {
             this.prayoga = parseInt(prayoga);
@@ -398,10 +414,6 @@ const App = () => ({
         }
         if (namadhatuCode) {
             this.setActiveNamadhatu(namadhatuCode);
-        }
-        if (supActivePratipadika) {
-            this.supActivePratipadika = JSON.parse(supActivePratipadika);
-            this.supParadigm = this.createSubantaParadigm();
         }
         if (activePada) {
             this.setActivePada(JSON.parse(activePada));
@@ -436,6 +448,7 @@ const App = () => ({
         setParam(url, Params.Dhatu, dhatuCode);
         setParam(url, Params.Namadhatu, this.activeNamadhatu ? this.activeNamadhatu.code : null);
         setParam(url, Params.Tab, this.activeTab);
+        setParam(url, Params.SubantaStem, this.subantaStem);
         setParam(url, Params.Prayoga, this.prayoga);
         setParam(url, Params.Sanadi, this.sanadi);
         setParam(url, Params.Upasarga, this.upasarga);
@@ -446,11 +459,6 @@ const App = () => ({
         const lispz = lispText && this.vidyut ? this.vidyut.encodeLisp(this.lispToSlp1(lispText)) : null;
         setParam(url, Params.LispZ, lispz && lispz.value !== null ? lispz.value : null);
         setParam(url, Params.Lisp, lispText && !(lispz && lispz.value !== null) ? lispText : null);
-        if (this.supActivePratipadika) {
-            setParam(url, Params.SupActivePratipadika, JSON.stringify(this.supActivePratipadika));
-        } else {
-            setParam(url, Params.SupActivePratipadika, null);
-        }
         if (this.activePada) {
             setParam(url, Params.ActivePada, JSON.stringify(this.activePada));
         } else {
@@ -830,19 +838,14 @@ const App = () => ({
     // Set the active pada (and show its prakriya)
     setActivePada(p) {
         this.activePada = p;
-        if (p.type === "subanta") {
-            this.supPrakriya = this.createPrakriya();
-        } else {
-            this.dhatuPrakriya = this.createPrakriya();
-            window.scrollTo({ top: 0 });
-        }
+        this.dhatuPrakriya = this.createPrakriya();
+        window.scrollTo({ top: 0 });
     },
 
     // Create the active pada (and show all forms for the dhatu)
     clearActivePada() {
         this.activePada = null;
         this.dhatuPrakriya = null;
-        this.supPrakriya = null;
     },
 
     // Clear the active dhatu (and show the full dhatu list).
@@ -854,6 +857,81 @@ const App = () => ({
         this.prayoga = null;
         this.skipAtAgama = false;
         this.clearActivePada();
+    },
+
+    // Loads the list of words of the Subantani tab.
+    async loadShabdas() {
+        try {
+            const resp = await fetch("static/data/shabdapatha.tsv");
+            if (!resp.ok) {
+                console.warn(`Could not load shabdapatha.tsv (HTTP ${resp.status}).`);
+                this.shabdaStatus = 'missing';
+                return;
+            }
+            const { entries, warnings } = parseShabdas(await resp.text());
+            warnings.forEach(w => console.warn(w));
+            this.shabdas = entries;
+            this.shabdaStatus = 'ready';
+        } catch (e) {
+            console.warn("Could not load shabdapatha.tsv.", e);
+            this.shabdaStatus = 'missing';
+        }
+    },
+
+    // The words that match the query of the search box. It may be Devanagari, Harvard-Kyoto or SLP1.
+    filteredShabdas() {
+        return filterShabdas(this.shabdas, this.shabdaFilter, q => [
+            Sanscript.t(q, 'devanagari', 'slp1'),
+            Sanscript.t(q, 'hk', 'slp1'),
+        ]);
+    },
+
+    // The widget's name for the page's script.
+    subantaScript() {
+        return this.script === 'devanagari' ? 'deva' : this.script;
+    },
+
+    // The chosen entry of `shabdas`, or undefined.
+    subantaEntry() {
+        return this.shabdas.find(x => x.key === this.subantaStem);
+    },
+
+    // Chooses a word and shows its table.
+    subantaPick(key) {
+        this.subantaStem = key;
+        this.subantaRender(true);
+    },
+
+    // Goes back from a word to the list.
+    subantaClear() {
+        this.subantaStem = null;
+        if (subantaHandle) {
+            subantaHandle.destroy();
+            subantaHandle = null;
+        }
+    },
+
+    // Shows the chosen word in the widget. If `reset` is true, shows the table even if a form was
+    // open.
+    subantaRender(reset = false) {
+        const container = this.$refs.subantaWidget;
+        const entry = this.subantaEntry();
+        if (!container || !entry) {
+            return;
+        }
+        // Choosing a form in the table opens its prakriya inside the widget, with a button back.
+        const options = {
+            lisp: entry.lisp,
+            script: this.subantaScript(),
+            // The "Main Sutras" box of the page.
+            mainRules: this.skipCommonSutras,
+            ...(reset ? { view: 'table' } : {}),
+        };
+        if (subantaHandle) {
+            subantaHandle.update(options);
+        } else {
+            subantaHandle = VidyutWidget.render(container, options);
+        }
     },
 
     // Set the app's active tab.
@@ -921,18 +999,6 @@ const App = () => ({
         }
     },
 
-    filteredSupPratipadikas() {
-        if (this.supFilter !== null) {
-            const slpQuery = Sanscript.t(this.supFilter, 'devanagari', 'slp1');
-            const hkQuery = Sanscript.t(this.supFilter, 'hk', 'slp1');
-            return this.supPratipadikas().filter(s =>
-                s.text.includes(slpQuery) || s.text.includes(hkQuery)
-            );
-        } else {
-            return this.supPratipadikas();
-        }
-    },
-
     display_dhatu_form(lakara) {
         console.log("lakara =", lakara);
         return (['luN', 'laN'].includes(this.to_slp1(lakara)) && this.skipAtAgama ? this.deva('mA') : "");
@@ -955,8 +1021,6 @@ const App = () => ({
             allPrakriyas = this.vidyut.deriveTinantas(pada.args);
         } else if (pada.type === "krdanta") {
             allPrakriyas = this.vidyut.deriveKrdantas(pada.args);
-        } else if (pada.type === "subanta") {
-            allPrakriyas = this.vidyut.deriveSubantas(pada.args);
         }
 
         return allPrakriyas.find((p) => p.text === target_text);
@@ -1235,390 +1299,6 @@ const App = () => ({
         const text = mapping[Lakara[value]];
         return this.deva(text);
     },
-
-    getLingaTitle(value) {
-        const mapping = {
-            [Linga.Pum]: "puMliNgaH",
-            [Linga.Stri]: "strIliNgaH",
-            [Linga.Napumsaka]: "napuMsakaliNgaH",
-        };
-        const text = mapping[value];
-        return this.deva(text || "missing");
-    },
-
-    supPratipadikas() {
-        return [
-            { text: "a", linga: Linga.Pum },
-            { text: "deva", linga: Linga.Pum },
-            { text: "rAma", linga: Linga.Pum },
-            { text: "sarva", linga: Linga.Pum },
-            { text: "viSva", linga: Linga.Pum },
-            { text: "i", linga: Linga.Pum },
-            { text: "hari", linga: Linga.Pum },
-            { text: "kavi", linga: Linga.Pum },
-            { text: "hari", linga: Linga.Pum },
-            { text: "saKi", linga: Linga.Pum },
-            { text: "pati", linga: Linga.Pum },
-            { text: "u", linga: Linga.Pum },
-            { text: "SamBu", linga: Linga.Pum },
-            { text: "guru", linga: Linga.Pum },
-            { text: "krozwu", linga: Linga.Pum },
-            { text: "hUhU", linga: Linga.Pum },
-            { text: "pitf", linga: Linga.Pum },
-            { text: "jAmAtf", linga: Linga.Pum },
-            { text: "BrAtf", linga: Linga.Pum },
-            { text: "go", linga: Linga.Pum },
-            { text: "rE", linga: Linga.Pum },
-            { text: "glO", linga: Linga.Pum },
-            { text: "janO", linga: Linga.Pum },
-            { text: "rAjan", linga: Linga.Pum },
-            { text: "yajvan", linga: Linga.Pum },
-            { text: "aryaman", linga: Linga.Pum },
-            { text: "brahman", linga: Linga.Pum },
-            { text: "SarNgin", linga: Linga.Pum },
-            { text: "Atman", linga: Linga.Pum },
-            { text: "guRin", linga: Linga.Pum },
-            { text: "Svan", linga: Linga.Pum },
-            { text: "paTin", linga: Linga.Pum },
-            { text: "yaSasvin", linga: Linga.Pum },
-            { text: "pUzan", linga: Linga.Pum },
-            { text: "yuvan", linga: Linga.Pum },
-            { text: "maTin", linga: Linga.Pum },
-            { text: "arvan", linga: Linga.Pum },
-            { text: "fBukzin", linga: Linga.Pum },
-            { text: "ftvij", linga: Linga.Pum },
-            { text: "tyad", linga: Linga.Pum },
-            { text: "tad", linga: Linga.Pum },
-            { text: "yad", linga: Linga.Pum },
-            { text: "etad", linga: Linga.Pum },
-            { text: "yuzmad", linga: Linga.Pum },
-            { text: "asmad", linga: Linga.Pum },
-            { text: "kim", linga: Linga.Pum },
-            { text: "idam", linga: Linga.Pum },
-            { text: "adas", linga: Linga.Pum },
-            { text: "eka", linga: Linga.Pum, vacana: Vacana.Eka },
-            { text: "dvi", linga: Linga.Pum, vacana: Vacana.Dvi },
-            { text: "tri", linga: Linga.Pum, vacana: Vacana.Bahu },
-            { text: "zaz", linga: Linga.Pum, vacana: Vacana.Bahu },
-            {
-                text: "senAnI (kvip)",
-                linga: Linga.Pum,
-                krdanta: {
-                    dhatu: Object.assign({},this.dhatus.find( d => d.code === "01.1049"), {prefixes: ["senA"]}),
-                    krt: Krt.kvip
-                }
-            },
-            {
-                text: "vAtapramI (uRAdi)",
-                linga: Linga.Pum,
-                krdanta: {
-                    dhatu: Object.assign({},this.dhatus.find( d => d.code === "03.0007"), {prefixes : ["pra"]} ),
-                    unadi: Unadi.I,
-                    upapada: {
-                        stem: "vAta",
-                    },
-                }
-            },
-            {
-                text: "vftraGna (kvip)",
-                linga: Linga.Pum,
-                krdanta: {
-                    dhatu: this.dhatus.find( d => d.code === "02.0002"),
-                    krt: Krt.kvip,
-                    upapada: {
-                        stem: "vftra",
-                    },
-                }
-            },
-            {
-                text: "brahmapUzan (uRAdi)",
-                linga: Linga.Pum,
-                krdanta: {
-                    dhatu: this.dhatus.find( d => d.code === "01.0769"),
-                    unadi: Unadi.kanin,
-                    upapada: {
-                        stem: "brahma",
-                    }
-                }
-            },
-            {
-                text: "aryaman (uRAdi)",
-                linga: Linga.Pum,
-                krdanta: {
-                    dhatu: this.dhatus.find( d => d.code === "03.0007"),
-                    unadi: Unadi.kanin,
-                    upapada: {
-                        stem: "arya",
-                    }
-                }
-            },
-            {
-                text: "vidvas, vidat (Satf)",
-                linga: Linga.Pum,
-                krdanta: {
-                    dhatu: this.dhatus.find( d => d.code === "02.0059"),
-                    krt: Krt.Satf
-                }
-            },
-            {
-                text: "praSAn (kvip)",
-                linga: Linga.Pum,
-                krdanta: {
-                    dhatu: Object.assign({},this.dhatus.find( d => d.code === "04.0098"), {prefixes : ["pra"]} ),
-                    krt: Krt.kvip
-                }
-            },
-            {
-                text: "sedivas (kvasu)",
-                linga: Linga.Pum,
-                krdanta: {
-                    dhatu: this.dhatus.find( d => d.code === "01.0990"),
-                    krt: Krt.kvasu
-                }
-            },
-            {
-                text: "antaryAmin (Rini)",
-                linga: Linga.Pum,
-                krdanta: {
-                    dhatu: Object.assign({},this.dhatus.find( d => d.code === "01.1031"), {prefixes: ["antar"]}),
-                    krt: Krt.Rini
-                }
-            },
-            { text: "u", linga: Linga.Stri },
-            { text: "tad", linga: Linga.Stri },
-            { text: "yad", linga: Linga.Stri },
-            { text: "etad", linga: Linga.Stri },
-            { text: "kim", linga: Linga.Stri },
-            { text: "idam", linga: Linga.Stri },
-            { text: "adas", linga: Linga.Stri },
-            { text: "eka", linga: Linga.Stri, vacana: Vacana.Eka },
-            { text: "dvi", linga: Linga.Stri, vacana: Vacana.Dvi },
-            { text: "tri", linga: Linga.Stri, vacana: Vacana.Bahu },
-            { text: "DI", linga: Linga.Stri },
-            {
-                text: "kAmaDuh (kvip)",
-                linga: Linga.Stri,
-                krdanta: {
-                    dhatu: Object.assign({},this.dhatus.find( d => d.code === "02.0004"), {prefixes: ["kAma"]}),
-                    krt: Krt.kvip
-                }
-            },
-            {
-                text: "prAvfz (kvip)",
-                linga: Linga.Stri,
-                krdanta: {
-                    dhatu: Object.assign({},this.dhatus.find( d => d.code === "01.0803"), {prefixes: ["pra", "AN"]}),
-                    krt: Krt.kvip
-                }
-            },
-            {
-                text: "suDI (kvip)",
-                linga: Linga.Stri,
-                krdanta: {
-                    dhatu: Object.assign({},this.dhatus.find( d => d.code === "01.1056"), {prefixes: ["su"]}),
-                    krt: Krt.kvip
-                }
-            },
-            {
-                text: "tasTuzI (kvasu)",
-                linga: Linga.Stri,
-                krdanta: {
-                    dhatu: this.dhatus.find( d => d.code === "01.1077"),
-                    krt: Krt.kvasu
-                }
-            },
-            {
-                text: "pipAsA (a)",
-                linga: Linga.Stri,
-                krdanta: {
-                    dhatu: Object.assign({},this.dhatus.find( d => d.code === "01.1074"), {sanadi: [Sanadi.san]}),
-                    krt: Krt.a
-                }
-            },
-            {
-                text: "kurvatI (Satf)",
-                linga: Linga.Stri,
-                krdanta: {
-                    dhatu: this.dhatus.find( d => d.code === "08.0010"),
-                    krt: Krt.Satf
-                }
-            },
-            { text: "lakzmI", linga: Linga.Stri },
-            { text: "svasf", linga: Linga.Stri },
-            { text: "mAtf", linga: Linga.Stri },
-            { text: "duhitf", linga: Linga.Stri },
-            { text: "go", linga: Linga.Stri },
-            { text: "dyo", linga: Linga.Stri },
-            { text: "rE", linga: Linga.Stri },
-            { text: "nO", linga: Linga.Stri },
-            {
-                text: "ap (uRAdi)",
-                linga: Linga.Stri,
-                krdanta: {
-                    dhatu: this.dhatus.find( d => d.code === "05.0016"),
-                    unadi: Unadi.kvip,
-                },
-                vacana: Vacana.Bahu
-            },
-            {
-                text: "akzara (uRAdi)",
-                linga: Linga.Napumsaka,
-                krdanta: {
-                    dhatu: this.dhatus.find( d => d.code === "05.0020"),
-                    unadi: Unadi.sara,
-                },
-            },
-            {
-                text: "Danuz (uRAdi)",
-                linga: Linga.Napumsaka,
-                krdanta: {
-                    dhatu: this.dhatus.find( d => d.code === "03.0024"),
-                    unadi: Unadi.usi,
-                },
-            },
-            { text: "Pala", linga: Linga.Napumsaka },
-            { text: "puzpa", linga: Linga.Napumsaka },
-            { text: "sarva", linga: Linga.Napumsaka },
-            { text: "viSva", linga: Linga.Napumsaka },
-            { text: "eka", linga: Linga.Napumsaka, vacana: Vacana.Eka },
-            { text: "dvi", linga: Linga.Napumsaka, vacana: Vacana.Dvi },
-            { text: "tri", linga: Linga.Napumsaka, vacana: Vacana.Bahu },
-            { text: "pUrva", linga: Linga.Napumsaka },
-            { text: "para", linga: Linga.Napumsaka },
-            { text: "avara", linga: Linga.Napumsaka },
-            { text: "dakziRa", linga: Linga.Napumsaka },
-            { text: "uttara", linga: Linga.Napumsaka },
-            { text: "apara", linga: Linga.Napumsaka },
-            { text: "aDara", linga: Linga.Napumsaka },
-            { text: "hfdaya", linga: Linga.Napumsaka },
-            { text: "asTi", linga: Linga.Napumsaka },
-            { text: "sakTi", linga: Linga.Napumsaka },
-            { text: "akzi", linga: Linga.Napumsaka },
-            { text: "maDu", linga: Linga.Napumsaka },
-            { text: "ambu", linga: Linga.Napumsaka },
-            { text: "vasu", linga: Linga.Napumsaka },
-            { text: "aSru", linga: Linga.Napumsaka },
-            { text: "laGu", linga: Linga.Napumsaka },
-            { text: "bahu", linga: Linga.Napumsaka },
-            { text: "vastu", linga: Linga.Napumsaka },
-            { text: "pIlu", linga: Linga.Napumsaka },
-            { text: "sAnu", linga: Linga.Napumsaka },
-            { text: "yakft", linga: Linga.Napumsaka },
-            { text: "tad", linga: Linga.Napumsaka },
-            { text: "yad", linga: Linga.Napumsaka },
-            { text: "etad", linga: Linga.Napumsaka },
-            { text: "kim", linga: Linga.Napumsaka },
-            { text: "idam", linga: Linga.Napumsaka },
-            { text: "adas", linga: Linga.Napumsaka },
-            { text: "guRin", linga: Linga.Napumsaka },
-            {
-                text: "praSAn (kvip)",
-                linga: Linga.Napumsaka,
-                krdanta: {
-                    dhatu: Object.assign({},this.dhatus.find( d => d.code === "04.0098"), {prefixes : ["pra"]} ),
-                    krt: Krt.kvip
-                }
-            },
-            {
-                text: "kzIrapa (ka)",
-                linga: Linga.Napumsaka,
-                krdanta: {
-                    dhatu: this.dhatus.find( d => d.code === "01.1074"),
-                    krt: Krt.ka,
-                    upapada: {
-                        stem: "kzIra",
-                    }
-                }
-            },
-            {
-                text: "mAzavAp (aR)",
-                linga: Linga.Napumsaka,
-                krdanta: {
-                    dhatu: this.dhatus.find( d => d.code === "01.1158"),
-                    krt: Krt.aR,
-                    upapada: {
-                        stem: "mAza",
-                    }
-                }
-            },
-        ];
-    },
-
-    setPratipadika(pratipadika) {
-        this.supActivePratipadika = pratipadika;
-        this.supParadigm = this.createSubantaParadigm();
-    },
-
-    clearSupPratipadika() {
-        this.supParadigm = null;
-        this.supActivePratipadika = null;
-        this.supPrakriya = null;
-    },
-
-    createSubantaParadigm() {
-        const vibhaktis = Object.values(Vibhakti).filter(Number.isInteger);
-        const vacanas = Object.values(Vacana).filter(Number.isInteger);
-
-        const vibhaktiTitles = {
-            [Vibhakti.Prathama]: "praTamA",
-            [Vibhakti.Dvitiya]: "dvitIyA",
-            [Vibhakti.Trtiya]: "tftIyA",
-            [Vibhakti.Caturthi]: "caturTI",
-            [Vibhakti.Panchami]: "paYcamI",
-            [Vibhakti.Sasthi]: "zazWI",
-            [Vibhakti.Saptami]: "saptamI",
-            [Vibhakti.Sambodhana]: "samboDanam",
-        };
-
-        let paradigm = [];
-        vibhaktis.forEach((vibhakti) => {
-            let row = [];
-            vacanas.forEach((vacana) => {
-                let pratipadika = {
-                    basic: this.supActivePratipadika.text,
-                }
-                if (this.supActivePratipadika.krdanta) {
-                    pratipadika = { krdanta: this.supActivePratipadika.krdanta }
-                }
-                const args = {
-                    pratipadika: pratipadika,
-                    linga: this.supActivePratipadika.linga,
-                    vibhakti: vibhakti,
-                    vacana: vacana,
-                };
-
-                const prakriyas = this.vidyut.deriveSubantas(args);
-
-                let vvPadas = [];
-                prakriyas.forEach((p) => {
-                    let text = p.text;
-                    let displayText = text;
-                    // Use `==` for int/string cast.
-                    if (vibhakti == Vibhakti.Sambodhana) {
-                        displayText = "he " + text;
-                    }
-                    if ( this.supActivePratipadika.vacana !== undefined && this.supActivePratipadika.vacana !== vacana) {
-                        displayText = ""; // No display if filtered by vacana. E.g. "eka"
-                    }
-                    vvPadas.push({
-                        displayText,
-                        text,
-                        type: "subanta",
-                        args,
-                    })
-                })
-                row.push(vvPadas);
-            });
-
-            paradigm.push({
-                title: vibhaktiTitles[vibhakti],
-                cells: row,
-            });
-        });
-
-        return paradigm;
-    },
-
 
     /// Creates the dhatu argument for vidyut-prakriya from a dhatu or namadhatu entry.
     buildDhatuArgs(entry, prefixes, sanadi) {

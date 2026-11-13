@@ -69,6 +69,24 @@ The current rows come from the examples for sūtras 3.1.8 - 3.1.25 in
 `tests/integration/kashika_3_1.rs`. Only simple stems are supported for now.
 
 
+`shabdapatha.tsv`
+-----------------
+
+`shabdapatha.tsv` is the list of words of the "Subantani" tab. We wrote it by hand. It is a
+TSV file with a header row and these columns:
+
+- `shabda`, the word, in SLP1.
+- `linga`, the word's linga: `puM`, `strI` or `napuMsaka`.
+- `lisp`, the Lisp expression that the tab shows for the word, in SLP1 and on one line. See
+  `expression_help.html`.
+
+The first two columns are for the list and its search box. The `lisp` column alone decides what
+the tab shows, so a word can be any expression, such as a stem that ends in a nyAp-pratyaya
+(`(sup (:nyAp latA) strI)`).
+
+A word may appear on more than one line if its linga differs. A link then names it as
+`word:linga`. A line with fewer than three columns is skipped, and the console says which.
+
 Sutra files
 -----------
 

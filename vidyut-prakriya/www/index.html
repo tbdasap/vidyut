@@ -319,98 +319,31 @@
       </template>
   </section>
   <!-- Subanta select tab -->
+  <!-- Subantani tab: the forms of a word, shown by the embeddable widget (static/vidyut-widget.js). -->
   <section x-show="activeTab === 'subanta'">
-    <div x-show="!supActivePratipadika">
-      <p class="my-4">(UI in progress) Click on a stem to see its forms. Click on a form to see its prakriya.</p>
-      <input type="text" x-model="supFilter" class="w-full border p-1 my-2"
-        placeholder="Type query (राम, rAma, etc.)"/>
+    <div x-show="!subantaStem">
+      <p class="my-4">Click on a word to see its forms. Click on a form to see its prakriya.</p>
+      <input type="text" x-model="shabdaFilter" class="w-full border p-1 my-2"
+        placeholder="Type query (राम, rAma, strI, etc.)"/>
       <ol>
-        <template x-for="prati in filteredSupPratipadikas()">
+        <template x-for="e in filteredShabdas()" :key="e.key">
           <li class="my-1">
-            <a href="#" @click.prevent="setPratipadika(prati)"
-              class="block hover:bg-slate-50 p-1 text-lg">
-              <span class="bg-slate-100 text-slate-700 rounded p-1"
-                x-text="getLingaTitle(prati.linga)"></span>
-              <span class="text-red-700" x-text="deva(prati.text)"></span>
+            <a href="#" @click.prevent="subantaPick(e.key)" class="block hover:bg-slate-50 p-1 text-lg">
+              <span class="bg-slate-100 text-slate-700 rounded p-1" x-text="deva(e.linga)"></span>
+              <span class="text-red-700" x-text="deva(e.shabda)"></span>
             </a>
           </li>
         </template>
       </ol>
+      <p x-show="shabdaStatus === 'loading'">Loading &hellip;</p>
+      <p x-show="shabdaStatus === 'missing'" class="text-red-700">Could not load the list of words.</p>
     </div>
-
-    <div x-show="supActivePratipadika">
-      <button class="bg-slate-600 text-white rounded p-2 hover:bg-slate-800" @click="clearSupPratipadika">
-        &times; <span x-text="deva(supActivePratipadika?.text ?? '')"></span>
+    <div x-show="subantaStem" class="my-2 float-left mr-2">
+      <button class="bg-slate-600 text-white rounded p-2 hover:bg-slate-800" @click="subantaClear()">
+        &times; <span x-text="deva(subantaEntry()?.shabda ?? '')"></span>
       </button>
-      <template x-if="activePada">
-        <button class="bg-slate-600 text-white rounded p-2 hover:bg-slate-800" @click="clearActivePada">
-          &times; <span x-text="deva(activePada?.text ?? '')"></span>
-        </button>
-      </template>
     </div>
-    <!-- Subanta paradigm table -->
-    <template x-if="supParadigm && !activePada">
-      <div>
-        <table class="w-full my-4 text-left table-fixed text-xl border">
-          <tr class="bg-slate-100">
-            <th>&nbsp;</th>
-            <th class="p-2" x-text="deva('ekavacanam')"></th>
-            <th class="p-2" x-text="deva('dvivacanam')"></th>
-            <th class="p-2" x-text="deva('bahuvacanam')"></th>
-          </tr>
-          <template x-for="row in supParadigm">
-            <tr>
-              <th class="bg-slate-100 p-2" x-text="deva(row.title)"></th>
-              <template x-for="cell in row.cells">
-                <td class="p-2">
-                  <template x-for="(pada, i) in cell">
-                    <span><span x-show="i !== 0">, </span><a
-                          href="#"
-                          x-text="deva(pada.displayText)"
-                          @click.prevent="setActivePada(pada)"
-                          >
-                    </a></span>
-                  </template>
-                </td>
-              </template>
-          </template>
-        </table>
-      </div>
-    </template>
-
-    <!-- Subanta prakriya -->
-    <template x-if="supPrakriya">
-      <div>
-        <table class="border table-auto w-full">
-          <caption class="font-bold text-2xl text-left mb-2" x-text="deva(supPrakriya?.text ?? '')"></caption>
-          <thead class="font-bold text-left border-b">
-            <tr class="bg-slate-100">
-              <th class="py-2 px-4">Result</th>
-              <th colspan="2" class="py-2 px-4" x-text="deva('sUtram')"></th>
-            </tr>
-          </thead>
-          <tbody>
-            <template x-for="step in supPrakriya.history">
-              <tr class="hover:bg-sky-50" :class="stepClasses(step)">
-                <td class="py-2 px-4 text-xl border-r" x-html="renderStepResult(step)"></td>
-                <td class="py-2 px-4 text-lg" x-html="renderStepRule(step.rule)"></td>
-                <td class="text-sm text-right">
-                  <a class="text-blue-500 hover:text-blue-900 underline py-2 pr-4 block"
-                      x-text="renderStepRuleLinkText(step.rule)"
-                      target="_blank"
-                      :href="renderStepRuleLink(step)"></a>
-                </td>
-              </tr>
-            </template>
-            <tr class="border">
-              <td x-text="deva(supPrakriya?.text ?? '')" class="py-2 px-4 text-xl font-bold"></td>
-              <td></td>
-              <td></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </template>
+    <div x-ref="subantaWidget"></div>
   </section>
 
   <!-- Advanced tab: Lisp expressions -->
@@ -609,7 +542,7 @@
                   </table>
                 </template>
 
-                <!-- Prakriyas, shown like the subanta tab. A base's derivation comes first. -->
+                <!-- Prakriyas, shown like the Subantani tab. A base's derivation comes first. -->
                 <template x-if="section.kind === 'derivations'">
                   <div>
                     <template x-for="d in section.derivations">
