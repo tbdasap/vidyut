@@ -380,7 +380,8 @@ fn try_add_num_agama_to_anga(p: &mut Prakriya, i_anga: usize) -> Option<()> {
 fn try_misc_rules(p: &mut Prakriya, i_anga: usize, i_sup: usize) -> Option<()> {
     let anga = p.get(i_anga)?;
     let sup = p.get(i_sup)?;
-    let sau = sup.is(Sup::su);
+    // A `su` that was deleted by luk (7.1.23) no longer counts (1.1.63 *na lumatāṅgasya*).
+    let sau = sup.is(Sup::su) && !sup.is_lupta();
     let sarvanamasthane = sup.is_sarvanamasthana();
 
     if sau && anga.has_u("anaquh") {

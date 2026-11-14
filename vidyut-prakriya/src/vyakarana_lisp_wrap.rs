@@ -4383,6 +4383,31 @@ mod tests {
     }
 
     #[test]
+    fn a_neuter_div_compound_has_the_same_nominative_and_accusative() {
+        // The `su` of the neuter nominative is deleted by luk (7.1.23). 1.1.63 blocks the
+        // `diO` of 7.1.84, so the result is vimaladyu, like the accusative.
+        let forms = |vibhakti: &str| -> Vec<String> {
+            let input = format!(
+                "(sup (:samAsa bahuvrIhi (:sup (:prAtipadika vimala) puM praTamA eka) \
+                 (:sup (:prAtipadika div) strI praTamA eka) (arTa saMjYAyAm)) \
+                 napuMsaka {vibhakti} eka)"
+            );
+            let r = lisp().evaluate_str(&input).unwrap();
+            let mut forms = Vec::new();
+            for block in &r.blocks {
+                for section in &block.sections {
+                    if let SectionBody::Derivations(ds) = &section.body {
+                        forms.extend(ds.iter().map(|d| d.text.clone()));
+                    }
+                }
+            }
+            forms
+        };
+        assert_eq!(forms("praTamA"), vec!["vimaladyu"]);
+        assert_eq!(forms("dvitIyA"), vec!["vimaladyu"]);
+    }
+
+    #[test]
     fn a_sarvadi_word_in_a_bahuvrihi_is_not_a_sarvanama() {
         // 1.1.29 *na bahuvrIhO*: priyaviSvAya (not priyaviSvasmE), maNgalaparAya.
         let forms = |a: &str, b: &str| -> Vec<String> {
