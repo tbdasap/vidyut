@@ -18,7 +18,7 @@
  *   hacky way if that fixes the problem.
  */
 
-import { stepRows } from './lisp-steps.js';
+import { isAlwaysShownStep, stepRows } from './lisp-steps.js';
 import { VidyutWidget } from './vidyut-widget.js';
 import { parseShabdas, filterShabdas } from './shabdapatha.js';
 import { suggest, applySuggestion, caretPosition, parenSegments, newlineWithIndent, closeParenIndent, formatLisp } from "./lisp-complete.js";
@@ -213,7 +213,8 @@ function fixSvaras(s) {
 const LISP_MIN_ROWS = 6;
 const LISP_MAX_ROWS = 60;
 
-// Sutras that the Advanced tab shows even when they change nothing.
+// Sutras that the Advanced tab shows even when they change nothing. It also shows every step
+// whose rule comes from `anyatra` (a source cited by free text), whatever its code.
 const ALWAYS_SHOWN_SUTRAS = new Set([
     "1.3.72", "1.2.46", "1.4.14", "5.4.156",
     // dvigu: these only add tags
@@ -1163,11 +1164,11 @@ const App = () => ({
     },
 
     // The classes of a step in the Advanced tab. It hides a step that changed no term, as well as
-    // the steps that `stepClasses` hides, except the sutras in `ALWAYS_SHOWN_SUTRAS`. Debug lines
-    // (no rule code) are left to `skipCommonSutras`.
+    // the steps that `stepClasses` hides, except the sutras in `ALWAYS_SHOWN_SUTRAS` and the steps
+    // of an `anyatra` rule. Debug lines (no rule code) are left to `skipCommonSutras`.
     lispStepClasses(step) {
         const code = step.rule.code.trim();
-        const hide = code !== '' && !ALWAYS_SHOWN_SUTRAS.has(code) && this.stepHasNoChange(step);
+        const hide = code !== '' && !isAlwaysShownStep(step, ALWAYS_SHOWN_SUTRAS) && this.stepHasNoChange(step);
         return hide ? ['hidden'] : this.stepClasses(step);
     },
 

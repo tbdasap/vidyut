@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstStepWith, stepRows } from "../../www/static/lisp-steps.js";
+import { firstStepWith, isAlwaysShownStep, stepRows } from "../../www/static/lisp-steps.js";
 
 // A step with the given terms. `extra` can set `fragmentStart` or `finishedBase`.
 const step = (code, terms, extra = {}) => ({
@@ -86,5 +86,24 @@ describe("stepRows", () => {
     const rows = stepRows(history, [], never, label);
     expect(rows[1].breakBefore).toBe(true);
     expect(rows[1].breakLabel).toBe("Base: anucCitti");
+  });
+});
+
+describe("isAlwaysShownStep", () => {
+  const sutras = new Set(["1.3.72"]);
+
+  it("is true for a listed sutra", () => {
+    expect(isAlwaysShownStep(step("1.3.72", ["BU"]), sutras)).toBe(true);
+  });
+
+  it("is true for a step of an anyatra rule, whatever its code", () => {
+    const anyatra = step("name,text,https://example.com/x", ["BU"], {
+      rule: { code: "name,text,https://example.com/x", source: "anyatra" },
+    });
+    expect(isAlwaysShownStep(anyatra, sutras)).toBe(true);
+  });
+
+  it("is false for any other step", () => {
+    expect(isAlwaysShownStep(step("8.4.68", ["BU"]), sutras)).toBe(false);
   });
 });

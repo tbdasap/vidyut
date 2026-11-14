@@ -1,6 +1,15 @@
 // The rows of a prakriya table in the Advanced tab.
 
 /**
+ * Returns whether the Advanced tab shows `step` even when it changes no term: a sutra in
+ * `alwaysShownSutras`, or any step of an `anyatra` rule (a source cited by free text, so its code
+ * cannot be listed).
+ */
+export function isAlwaysShownStep(step, alwaysShownSutras) {
+  return alwaysShownSutras.has(step.rule.code.trim()) || step.rule.source === "anyatra";
+}
+
+/**
  * Returns the index of the first step of `history` that has a term with the text `upadesha`, or
  * `-1` if no step has one.
  */
