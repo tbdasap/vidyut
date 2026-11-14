@@ -348,7 +348,16 @@ fn run_natva_rules(ip: &mut IndexPrakriya) {
             i_rs = Some(i.clone());
         } else if c == 'n' {
             if let Some(i_rasha) = i_rs {
-                let is_last = ip.next(&i).is_none();
+                // `n` is also last if it ends a pada that is followed by another pada or by an
+                // augment of the pada (such as the `tuk` of 8.3.31), but not by a pratyaya.
+                let t = ip.term_at(&i);
+                let ends_pada = ip.p.is_pada(i.i_term)
+                    && i.i_char + 1 == t.len()
+                    && ip
+                        .p
+                        .get(i.i_term + 1)
+                        .is_some_and(|y| y.is_agama() || (!y.is_pratyaya() && y.is_pada()));
+                let is_last = ip.next(&i).is_none() || ends_pada;
                 try_natva_for_span(ip, &i_rasha, &i, is_last);
             }
             i_rs = None;
@@ -412,6 +421,19 @@ fn try_change_stu_to_parasavarna(ip: &mut IndexPrakriya) {
                 if STU.contains(x) {
                     let sub = stu_to_scu(x).expect("");
                     ip.set_char_at(i_x, sub);
+                    // The sound before `x` is now also in contact with a scu sound. Example:
+                    // `n + t + S` -> `n + c + S` -> `Y + c + S` (8.3.31).
+                    let mut i_prev = ip.prev(i_x);
+                    while let Some(i_p) = i_prev {
+                        let c = ip.char_at(&i_p);
+                        match stu_to_scu(c) {
+                            Some(sub) if STU.contains(c) => {
+                                ip.set_char_at(&i_p, sub);
+                                i_prev = ip.prev(&i_p);
+                            }
+                            _ => break,
+                        }
+                    }
                 } else {
                     let sub = stu_to_scu(y).expect("");
                     ip.set_char_at(&i_y, sub);
@@ -680,8 +702,15 @@ fn try_to_savarna(ip: &mut IndexPrakriya) {
         if JHAY.contains(x) && y == 'S' && AT.contains(z) {
             let term = ip.term_at(i_x);
             // Exception for akSAsIt, etc
-            if !term.has_u("kSAY") {
-                ip.optional_run_for_char("8.4.63", &i_y, "C");
+            if !term.has_u("kSAY") && ip.optional_run_for_char("8.4.63", &i_y, "C") {
+                // `x` is now in front of a `C`, so 8.4.65 can delete it when a hal precedes it.
+                // Example: `Y + c + C` -> `Y + C` (8.3.31).
+                if let Some(i_w) = ip.prev(i_x) {
+                    if HAL.contains(ip.char_at(&i_w)) && JHAR.contains(x) && al::is_savarna(x, 'C')
+                    {
+                        ip.optional_run_for_char("8.4.65", i_x, "");
+                    }
+                }
             }
             Some(i_y)
         } else if HAL.contains(x) && YAM.contains(y) && y == z {

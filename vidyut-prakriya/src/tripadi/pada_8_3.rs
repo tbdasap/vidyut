@@ -209,15 +209,94 @@ fn try_mn_to_anusvara(p: &mut Prakriya) -> Option<()> {
     Some(())
 }
 
+/// Adds `Duw` after a pada-final `q` (8.3.29) or `n` (8.3.30) when `s` follows. The augment is
+/// optional.
+///
+/// Example: `Svaliw sAye -> Svaliw tsAye`, `BavAn sAye -> BavAnt sAye`
+///
+/// (8.3.29 - 8.3.30)
 fn try_add_dhut_agama(p: &mut Prakriya) -> Option<()> {
     for i in 0..p.terms().len() {
         let j = p.next_not_empty(i)?;
         let x = p.get(i)?;
         let y = p.get(j)?;
-        if p.is_pada(i) && x.has_antya('q') && y.has_adi('s') {
-            p.optionally("8.3.29", |rule, p| {
-                p.insert(j, A::Duw);
+        if !(p.is_pada(i) && y.has_adi('s')) {
+            continue;
+        }
+        let rule = if x.has_antya('q') {
+            "8.3.29"
+        } else if x.has_antya('n') && !y.is_pratyaya() {
+            // The `s` must begin a following pada (nakArAntAt padAd uttarasya sakArasya), so a
+            // sup or tin pratyaya after a pada-stem does not count. Example: `suhin + su`.
+            "8.3.30"
+        } else {
+            continue;
+        };
+        p.optionally(rule, |rule, p| {
+            p.insert(j, A::Duw);
+            p.step(rule);
+            it_samjna::run(p, j).ok();
+        });
+    }
+
+    Some(())
+}
+
+/// Doubles a pada-final `N`, `R` or `n` that follows a short vowel when a vowel begins the next
+/// pada. `N` takes `Nuw`, `R` takes `Ruw` and `n` takes `nuw` (yathAsaNkhya). The rule is nityam.
+///
+/// Example: `pratyaN Aste -> pratyaNN Aste`, `kurvan Aste -> kurvann Aste`
+///
+/// (8.3.32)
+fn try_nuw_agama(p: &mut Prakriya) -> Option<()> {
+    for i in 0..p.terms().len() {
+        let j = p.next_not_empty(i)?;
+        let x = p.get(i)?;
+        let y = p.get(j)?;
+        // `y` must begin a separate pada. Inside a samasa, the pada-ness of a member is marked by
+        // an empty (lupta) sup between the members, so there `j != i + 1`.
+        if !(j == i + 1 && p.is_pada(i) && y.has_adi(AC) && !y.is_pratyaya()) {
+            continue;
+        }
+        let agama = match x.antya() {
+            Some('N') => A::Nuw,
+            Some('R') => A::Ruw,
+            Some('n') => A::nuw,
+            _ => continue,
+        };
+
+        // The sound before the final one might be in an earlier term.
+        let text: String = p.terms()[..=i].iter().map(|t| t.text.as_str()).collect();
+        let is_hrasva_before = text.chars().rev().nth(1).is_some_and(al::is_hrasva);
+        if is_hrasva_before {
+            p.insert(j, agama);
+            p.step("8.3.32");
+            it_samjna::run(p, j).ok();
+        }
+    }
+
+    Some(())
+}
+
+/// Adds `tuk` after a pada-final `n` when `S` follows. The augment is optional and joins the
+/// preceding pada ("pUrvAnta").
+///
+/// Example: `BavAn Sete -> BavAnt Sete`
+///
+/// (8.3.31)
+fn try_tuk_agama(p: &mut Prakriya) -> Option<()> {
+    for i in 0..p.terms().len() {
+        let j = p.next_not_empty(i)?;
+        let x = p.get(i)?;
+        let y = p.get(j)?;
+        // The `S` must begin a following pada, so a pratyaya does not count.
+        if p.is_pada(i) && x.has_antya('n') && y.has_adi('S') && !y.is_pratyaya() {
+            p.optionally("8.3.31", |rule, p| {
+                p.insert(j, A::tuk);
                 p.step(rule);
+                if let Some(t) = p.get_mut(j) {
+                    t.add_tag(T::Pada);
+                }
                 it_samjna::run(p, j).ok();
             });
         }
@@ -948,8 +1027,16 @@ pub fn run(p: &mut Prakriya) {
         try_kuk_wuk_agama(p);
     }
 
-    if set.contains('q') {
+    if set.contains_any("qn") {
         try_add_dhut_agama(p);
+    }
+
+    if set.contains_any("nNR") {
+        try_nuw_agama(p);
+    }
+
+    if set.contains('n') {
+        try_tuk_agama(p);
     }
 
     if set.contains_any("rsH") {

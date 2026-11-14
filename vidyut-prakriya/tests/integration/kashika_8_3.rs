@@ -235,6 +235,50 @@ fn sutra_8_3_29() {
 }
 
 #[test]
+fn sutra_8_3_30() {
+    assert_has_sandhi("BavAn", "sAye", &["BavAn sAye", "BavAnt sAye"]);
+    assert_has_sandhi("mahAn", "sAye", &["mahAn sAye", "mahAnt sAye"]);
+    // Kaumudi
+    assert_has_sandhi("san", "sa", &["san sa", "sant sa"]);
+    // Not before a non-s sound.
+    assert_has_sandhi("BavAn", "gacCati", &["BavAn gacCati"]);
+}
+
+#[test]
+fn sutra_8_3_31() {
+    // Kaumudi
+    assert_has_sandhi(
+        "san",
+        "SamBuH",
+        &["saYSamBuH", "saYcSamBuH", "saYcCamBuH", "saYCamBuH"],
+    );
+    // Kashika. The `n` of `kurvan` does not become `R`, even though `tuk` follows it.
+    assert_has_sandhi(
+        "kurvan",
+        "Sete",
+        &["kurvaYSete", "kurvaYcSete", "kurvaYcCete", "kurvaYCete"],
+    );
+    // Not before a non-S sound.
+    assert_has_sandhi("BavAn", "gacCati", &["BavAn gacCati"]);
+}
+
+#[test]
+fn sutra_8_3_32() {
+    assert_has_sandhi("pratyaN", "Aste", &["pratyaNNAste"]);
+    assert_has_sandhi("vaR", "Aste", &["vaRRAste"]);
+    assert_has_sandhi("kurvan", "Aste", &["kurvannAste"]);
+    assert_has_sandhi("kurvan", "avocat", &["kurvannavocat", "kurvannavocad"]);
+    assert_has_sandhi("kfzan", "Aste", &["kfzannAste"]);
+    // ṅam: not m.
+    assert_has_sandhi("tvam", "Asse", &["tvamAsse"]);
+    // hrasvAt: not after a long vowel.
+    assert_has_sandhi("prAN", "Aste", &["prANAste"]);
+    assert_has_sandhi("BavAn", "Aste", &["BavAnAste"]);
+    // aci: not before a consonant.
+    assert_has_sandhi("pratyaN", "karoti", &["pratyaN karoti"]);
+}
+
+#[test]
 fn sutra_8_3_34() {
     // hari
     assert_has_sandhi("vfkzas", "CAdayati", &["vfkzaS CAdayati"]);
