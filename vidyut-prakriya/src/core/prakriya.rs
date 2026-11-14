@@ -517,7 +517,11 @@ impl Prakriya {
                             let nic_follows = self.terms[i + 1 + k + 1..]
                                 .iter()
                                 .find(|t| !t.is_agama() && (!t.is_empty() || t.is_nic())).is_some_and(|t| t.is_nic());
-                            return !nic_follows;
+                            if !nic_follows {
+                                return true;
+                            }
+                            // A Nic follows this pada marker, so keep looking for a later pada
+                            // marker (the pada of a krdanta built on a Nic, such as `gardaB`).
                         }
                     } else {
                         return false;

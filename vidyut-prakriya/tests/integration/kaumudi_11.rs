@@ -3,7 +3,7 @@ use test_utils::*;
 use vidyut_prakriya::args::Gana::*;
 use vidyut_prakriya::args::Lakara::*;
 use vidyut_prakriya::args::Linga::*;
-use vidyut_prakriya::args::{BaseKrt as Krt, Gana, SamasaType, Vacana, Vibhakti};
+use vidyut_prakriya::args::{BaseKrt as Krt, Dhatu, Gana, SamasaType, Sanadi, Vacana, Vibhakti};
 
 #[test]
 fn sk_324() {
@@ -23,7 +23,13 @@ fn skip_sk_325() {}
 
 #[test]
 fn sk_326() {
-    assert_has_sup_1s("gardaB", Pum, &["gardap"]);
+    // gardaBa + Ric + kvip: 8.2.37 applies to the ekAc part `daB` (garDap).
+    let gardabha = krdanta(
+        &[],
+        &Dhatu::nama(phit("gardaBa"), Some(Sanadi::Ric)),
+        Krt::kvip,
+    );
+    assert_has_sup_1s(&gardabha, Pum, &["garDap"]);
 
     let duh = d("du\\ha~^", Gana::Adadi);
     assert_has_krdanta(&[], &duh, Krt::kta, &["dugDa"]);

@@ -441,6 +441,39 @@ fn sutra_8_2_37() {
     // TODO: others
 }
 
+/// 8.2.37 applies to an ekAc *part* of the dhatu (Kashika, Kaumudi, Vasu): the baS of the last
+/// ekAc part that ends in a jhaS becomes a BaS (`daB` -> `DaB` in `gardaB`).
+#[test]
+fn sutra_8_2_37_ekac_avayava() {
+    use vidyut_prakriya::args::{Dhatu, Sanadi};
+
+    // gardaBa + Ric + kvip: garDap (Kaumudi 326, Vasu).
+    let nic = |text: &str| Dhatu::nama(phit(text), Some(Sanadi::Ric));
+    let gardabha = krdanta(&[], &nic("gardaBa"), Krt::kvip);
+    assert_has_sup_1s(&gardabha, Pum, &["garDap"]);
+    assert_has_sup_3d(&gardabha, Pum, &["garDabByAm"]);
+    assert_has_sup_3p(&gardabha, Pum, &["garDabBiH"]);
+    assert_has_sup_7p(&gardabha, Pum, &["garDapsu"]);
+}
+
+/// `Dv`, not just `D`, is the condition (Kashika: `dAdaddhi`, from `daDa~` in the yaN-luk).
+#[test]
+fn sutra_8_2_37_dv_not_just_d() {
+    let dadh = yan_luk(&d("daDa~", Bhvadi));
+    assert_has_sip(&[], &dadh, Lot, &["dAdadDi", "dAdadDAt"]);
+}
+
+// TODO: the engine gives `dAmalik` here, so the final `h` becomes `k` instead of `Q` (8.2.31).
+// This is separate from 8.2.37; the ekAc condition keeps the `d` of `dAmaliw` unchanged.
+#[ignore]
+#[test]
+fn sutra_8_2_37_ekac_excludes_damaliw() {
+    use vidyut_prakriya::args::{Dhatu, Sanadi};
+    let nic = |text: &str| Dhatu::nama(phit(text), Some(Sanadi::Ric));
+    let damaliha = krdanta(&[], &nic("dAmaliha"), Krt::kvip);
+    assert_has_sup_1s(&damaliha, Pum, &["dAmaliw"]);
+}
+
 #[test]
 fn sutra_8_2_38() {
     let dha = d("quDA\\Y", Juhotyadi);

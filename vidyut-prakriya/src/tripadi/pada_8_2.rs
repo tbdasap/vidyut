@@ -532,6 +532,20 @@ fn for_each(p: &mut Prakriya, func: impl Fn(&mut Prakriya, usize) -> Option<()>)
     }
 }
 
+/// Returns the index of the baS that begins the last ekAc part of `text`, if any.
+///
+/// This part runs from the baS to the end of `text` and has exactly one vowel, and the baS comes
+/// after the vowel before it. For example, the part is `daB` in `gardaB` and the whole of `buD`.
+fn ekac_part_start(text: &str) -> Option<usize> {
+    let bytes = text.as_bytes();
+    let i_vowel = bytes.iter().rposition(|c| AC.contains(*c as char))?;
+    let i_prev = bytes[..i_vowel]
+        .iter()
+        .rposition(|c| AC.contains(*c as char));
+    let from = i_prev.map_or(0, |i| i + 1);
+    (from..i_vowel).find(|&i| BASH.contains(bytes[i] as char))
+}
+
 fn per_term_1b(p: &mut Prakriya) -> Option<()> {
     for i in 0..p.terms().len() {
         let x = p.get(i)?;
@@ -544,18 +558,14 @@ fn per_term_1b(p: &mut Prakriya) -> Option<()> {
             None => p.is_pada(i),
         };
 
-        //Exception for draQa (which is nipata by 7.2.20)
-        if x.has_adi(BASH)
-            && x.has_antya(JHAZ)
-            && x.is_ekac()
-            && x.is_dhatu()
-            && !x.has_text("draQ")
-            && if_y
-        {
-            let sub = BASH_TO_BHAZ
-                .get_or_init(|| map("baS", "Baz"))
-                .get(x.adi()?)?;
-            p.run_at("8.2.37", i, |t| t.set_adi_char(sub));
+        // The baS is the first sound of an ekAc part of the dhatu that ends the dhatu
+        // (`daB` in `gardaB`, which gives `garDap`). Exception for draQa (nipata by 7.2.20).
+        if x.has_antya(JHAZ) && x.is_dhatu() && !x.has_text("draQ") && if_y {
+            if let Some(i_char) = ekac_part_start(x.text.as_str()) {
+                let c = x.text.as_bytes()[i_char] as char;
+                let sub = BASH_TO_BHAZ.get_or_init(|| map("baS", "Baz")).get(c)?;
+                p.run_at("8.2.37", i, |t| t.set_at(i_char, &sub.to_string()));
+            }
         }
     }
 
@@ -581,11 +591,7 @@ fn per_term_1b(p: &mut Prakriya) -> Option<()> {
             || is_sa_sajush(p, i)
             || is_before_merged_vowel;
 
-        if t.has_antya(JHAL)
-            && !has_exception
-            && is_pada
-            && !t.has_tag_in(&[T::FlagAntyaAcSandhi, T::FlagPratipadikaTiLopa])
-        {
+        if t.has_antya(JHAL) && !has_exception && is_pada && !t.has_tag(T::FlagAntyaAcSandhi) {
             let key = t.antya()?;
             let sub = JHAL_TO_JASH.get_or_init(|| map("Jal", "jaS")).get(key)?;
             p.run_at("8.2.39", i, |t| t.set_antya_char(sub));
