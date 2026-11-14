@@ -1229,7 +1229,11 @@ fn try_bhasya_for_index(p: &mut Prakriya, i: usize) -> Option<()> {
             let base_text = p.nyapu_pratipadika(i)?.text();
             let base_chars: Vec<char> = base_text.chars().collect();
             let n = base_chars.len();
-            if n >= 4
+            if next.has_tag(T::qit) {
+                // 6.4.143 (`Ti`) applies before a qit pratyaya such as `qAp` (sIme, pAmA), and
+                // as the later rule it takes precedence over 6.4.134.
+                block_lopa = true;
+            } else if n >= 4
                 && (bha.ends_with("man") || bha.ends_with("van"))
                 && HAL.contains(*base_chars.get(n - 4)?)
             {

@@ -342,6 +342,21 @@ fn sutra_4_1_11() {
 
 #[ignore]
 #[test]
+fn sutra_4_1_13() {
+    // `qAp` is optional, and 6.4.143 (not 6.4.134) applies before it.
+    assert_has_sup_1s("pAman", Stri, &["pAmA"]);
+    assert_has_sup_1d("pAman", Stri, &["pAme", "pAmAnO"]);
+    assert_has_sup_1p("pAman", Stri, &["pAmAH", "pAmAnaH"]);
+
+    let sima = krdanta(&[], &d("zi\\Y", Svadi), Unadi::manin);
+    assert_has_sup_1s(&sima, Stri, &["sImA"]);
+    assert_has_sup_1d(&sima, Stri, &["sIme", "sImAnO"]);
+    assert_has_sup_1p(&sima, Stri, &["sImAH", "sImAnaH"]);
+    // 7.3.116 applies after the `qAp` too.
+    assert_has_sup_7s(&sima, Stri, &["sImAyAm", "sImani", "sImni"]);
+}
+
+#[test]
 fn sutra_4_1_14() {
     let kurucara = create_upapada_krdanta("kurucara", "kuru", &[], &d("cara~", Bhvadi), Krt::wa);
     let madracara = create_upapada_krdanta("madracara", "madra", &[], &d("cara~", Bhvadi), Krt::wa);

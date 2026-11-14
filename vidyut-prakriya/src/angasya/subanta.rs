@@ -717,8 +717,14 @@ fn try_ni_adesha(p: &mut Prakriya, i_anga: usize, i: usize) -> Option<()> {
     let anga = p.get(i_anga)?;
     let sup = p.get(i)?;
     if sup.is(Sup::Ni) {
-        let nadi_nyap =
-            anga.has_tag_in(&[T::Nadi, T::StriNyap]) || p.has(i_anga + 1, |t| t.is(S::wAp));
+        // The `Ap` pratyaya (wAp, qAp, cAp) directly before `Ni`, such as the `qAp` of `sImA`
+        // (`sI + man + qAp`), where `i_anga` names an earlier term.
+        let after_aap = p
+            .prev_not_empty(i)
+            .is_some_and(|j| p.has(j, |t| t.is_aap_pratyaya()));
+        let nadi_nyap = anga.has_tag_in(&[T::Nadi, T::StriNyap])
+            || p.has(i_anga + 1, |t| t.is(S::wAp))
+            || after_aap;
         let it_ut = anga.has_antya('i') || anga.has_antya('u');
         if it_ut {
             if anga.has_tag(T::Nadi) {
