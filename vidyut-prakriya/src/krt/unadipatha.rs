@@ -2708,7 +2708,33 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             }
         }
         U::manin => {
-            if dhatu.has_u("zo\\") {
+            // 4.150 gives these words by nipatana. It comes before 4.144.
+            if dhatu.has_u("mnA\\") {
+                // nAman
+                up.add_with(UP("4.150"), set_text("nA"));
+            } else if dhatu.has_u("zi\\Y") {
+                // sIman
+                up.add_with(UP("4.150"), set_text_no_guna("sI"));
+            } else if dhatu.has_u("vye\\Y") {
+                // vyoman
+                up.add_with(UP("4.150"), |p| {
+                    // `Complete` blocks 6.1.45, which would turn the final `o` into `A`.
+                    set_text_no_guna("vyo")(p);
+                    let i_dhatu = p.find_first_where(|t| t.is_dhatu()).expect("ok");
+                    p.set(i_dhatu, |t| t.add_tag(T::Complete));
+                });
+            } else if dhatu.has_u("ru") {
+                // loman, roman
+                if !up.optional_add_with(UP("4.150"), set_adi("l")) {
+                    up.add(UP("4.150"));
+                }
+            } else if dhatu.has_u("A\\px~") {
+                // pApman
+                up.add_with(UP("4.150"), set_text("pAp"));
+            } else if dhatu.has_u("DyE\\") {
+                // DyAman
+                up.add(UP("4.150"));
+            } else if dhatu.has_u("zo\\") {
                 // sAman
                 up.add(UP("4.152"));
             } else if dhatu.has_text("bfnh") {
