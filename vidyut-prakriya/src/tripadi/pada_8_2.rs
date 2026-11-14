@@ -760,11 +760,9 @@ fn run_misc_rules_2(p: &mut Prakriya) -> Option<()> {
                     continue;
                 }
                 // Gftaspfk, ...
-                let sub = if t.has_antya('n') || t.has_antya('Y') {
-                    "N"
-                } else {
-                    "k"
-                };
+                // it: `q` (the jaS that 8.2.39 makes) becomes `g`, not `k`. Then 8.4.56 makes the
+                // optional `k`, so the result is `dfg` or `dfk`.
+                let sub = al::to_ku(t.antya()?)?;
                 p.run_at("8.2.62", i, |t| t.set_antya(sub));
             } else if t.has_u("Ra\\Sa~") && p.has(i + 1, |t| t.is(K::kvip)) {
                 // nak, naw

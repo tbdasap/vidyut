@@ -3824,7 +3824,21 @@ mod tests {
         assert_eq!(vini, ["sragviRe"]);
         // On its own, the kvin word still takes 8.2.62.
         let alone = derived_forms("(sup (:kfdanta (:DAtu (sfja~ tudAdi)) kvin) puM praTamA eka)");
-        assert_eq!(alone, ["srak"]);
+        assert_eq!(alone, ["srak", "srag"]);
+    }
+
+    #[test]
+    fn kvin_word_gets_the_closest_ku_in_8_2_62() {
+        // 8.2.39 makes the final sound of `dfS` a `q`. The ku that is closest to it is `g`, and
+        // 8.4.56 makes the optional `k`.
+        let drk = derived_forms("(sup (:kfdanta (:DAtu (df\\Si~r BvAdi)) kvi~n) strI praTamA eka)");
+        assert_eq!(drk, ["dfk", "dfg"]);
+        let drk_s =
+            derived_forms("(sup (:kfdanta (:DAtu (df\\Si~r BvAdi)) kvi~n) strI saptamI bahu)");
+        assert_eq!(drk_s, ["dfkzu"]);
+        let drg_bhyam =
+            derived_forms("(sup (:kfdanta (:DAtu (df\\Si~r BvAdi)) kvi~n) strI tftIyA dvi)");
+        assert_eq!(drg_bhyam, ["dfgByAm"]);
     }
 
     #[test]
