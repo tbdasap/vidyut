@@ -133,6 +133,14 @@ fn sk_446() {
     assert_has_sup_3s(&caksus, Napumsaka, &["cakzuzA"]);
     assert_has_sup_3d(&caksus, Napumsaka, &["cakzurByAm"]);
 
+    // Unadi 2.118 (eterRicca): usi after i\R, with Rit.
+    let ayus = create_krdanta("Ayus", &[], &d("i\\R", Adadi), Unadi::usi);
+    assert_has_sup_1s(&ayus, Napumsaka, &["AyuH"]);
+    assert_has_sup_1d(&ayus, Napumsaka, &["AyuzI"]);
+    assert_has_sup_1p(&ayus, Napumsaka, &["AyUMzi"]);
+    assert_has_sup_3s(&ayus, Napumsaka, &["AyuzA"]);
+    assert_has_sup_3d(&ayus, Napumsaka, &["AyurByAm"]);
+
     let havis = create_krdanta("havis", &[], &d("hu\\", Juhotyadi), Unadi::isi);
     assert_has_sup_1s(&havis, Napumsaka, &["haviH"]);
     assert_has_sup_1d(&havis, Napumsaka, &["havizI"]);
