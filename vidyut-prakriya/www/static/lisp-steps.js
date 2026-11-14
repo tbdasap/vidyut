@@ -2,11 +2,11 @@
 
 /**
  * Returns whether the Advanced tab shows `step` even when it changes no term: a sutra in
- * `alwaysShownSutras`, or any step of an `anyatra` rule (a source cited by free text, so its code
- * cannot be listed).
+ * `alwaysShownSutras`, any step of an `anyatra` rule (a source cited by free text, so its code
+ * cannot be listed), or a step that applied an accepted optional rule (`isChoice`).
  */
 export function isAlwaysShownStep(step, alwaysShownSutras) {
-  return alwaysShownSutras.has(step.rule.code.trim()) || step.rule.source === "anyatra";
+  return alwaysShownSutras.has(step.rule.code.trim()) || step.rule.source === "anyatra" || step.isChoice === true;
 }
 
 /**

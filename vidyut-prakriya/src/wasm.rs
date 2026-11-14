@@ -82,6 +82,8 @@ pub struct WebStep {
     /// Whether any term of the result was changed, including one that the rule elided (an elided
     /// term is not in `result`).
     anyChanged: bool,
+    /// Whether this step applied an optional rule that the derivation accepted.
+    isChoice: bool,
     /// Whether this step is the first after a fragment that was derived on its own (a krdanta, a
     /// taddhitanta or a samasa). A display can show a break before it.
     fragmentStart: bool,
@@ -128,6 +130,7 @@ fn to_web_history(history: &[Step]) -> Vec<WebStep> {
             },
             result: step.result().iter().map(|t| t.into()).collect(),
             anyChanged: step.result().iter().any(|t| t.was_changed()),
+            isChoice: false,
             fragmentStart: false,
             finishedBase: None,
         })
@@ -310,6 +313,7 @@ fn to_web_derivation(d: &lisp::Derivation) -> WebDerivation {
                     })
                     .collect(),
                 anyChanged: step.any_changed,
+                isChoice: step.is_choice,
                 fragmentStart: step.fragment_start,
                 finishedBase: step.finished_base.clone(),
             })

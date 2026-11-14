@@ -116,7 +116,7 @@
 //! `UPADESHA` must be the dhatu's aupadeshika form exactly as it appears in `dhatupatha.tsv`,
 //! including svaras (e.g. `jYA\`, not `jYA`). Mind your shell's quoting rules for `\`.
 use crate::args::*;
-use crate::core::Rule;
+use crate::core::{Decision, Rule};
 use crate::vyakarana_lisp_artha::*;
 use crate::{Dhatupatha, Prakriya, Vyakarana};
 use std::cell::RefCell;
@@ -887,6 +887,9 @@ pub struct Step {
     /// Whether any term of the step was changed from the previous step, including a term that the
     /// step elided (such as by lopa). `terms` leaves out an elided term, and so does `changed`.
     pub any_changed: bool,
+    /// Whether this step applied an optional rule that the derivation accepted. Such a step is
+    /// worth showing even if it changed nothing (such as the prakritibhava of 6.1.122).
+    pub is_choice: bool,
     /// Whether this step is a debug annotation rather than a rule application.
     pub is_debug: bool,
     /// Whether this step is the first after a fragment that was derived on its own (a krdanta,
@@ -1949,6 +1952,10 @@ impl<'a> LispEvaluator<'a> {
                     terms: terms.iter().map(|t| t.text().to_string()).collect(),
                     changed: terms.iter().map(|t| t.was_changed()).collect(),
                     any_changed,
+                    is_choice: p
+                        .rule_choices()
+                        .iter()
+                        .any(|c| c.decision == Decision::Accept && c.rule == step.rule()),
                     code,
                     fragment_start: i > 0 && p.fragment_ends().contains(&i),
                     finished_base: None,
@@ -4133,6 +4140,27 @@ mod tests {
         assert!(lopa.any_changed);
         // The step that follows changes nothing.
         assert!(!step("8.4.68").any_changed);
+    }
+
+    #[test]
+    fn an_accepted_optional_rule_is_marked_as_a_choice() {
+        // `ancu~` + kvip: 6.4.30 blocks the n-lopa and changes nothing.
+        let r = lisp()
+            .evaluate_str("(kft (:DAtu (ancu~ BvAdi)) kvi~p (upapada go))")
+            .unwrap();
+        let SectionBody::Derivations(ds) = &r.blocks[0].sections[0].body else {
+            panic!("expected derivations");
+        };
+        let blocked = ds
+            .iter()
+            .find(|d| d.steps.iter().any(|s| s.code == "6.4.30"))
+            .expect("a derivation with 6.4.30");
+        let step = blocked.steps.iter().find(|s| s.code == "6.4.30").unwrap();
+        assert!(!step.any_changed);
+        assert!(step.is_choice);
+        // An obligatory rule is not a choice.
+        let obligatory = blocked.steps.iter().find(|s| s.code == "6.1.67").unwrap();
+        assert!(!obligatory.is_choice);
     }
 
     #[test]

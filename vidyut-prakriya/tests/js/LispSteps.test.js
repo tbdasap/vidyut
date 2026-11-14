@@ -21,6 +21,14 @@ describe("firstStepWith", () => {
   });
 });
 
+describe("isAlwaysShownStep", () => {
+  it("shows a step that applied an accepted optional rule", () => {
+    const quiet = step("6.4.30", ["go", "anc"], { anyChanged: false });
+    expect(isAlwaysShownStep(quiet, new Set())).toBe(false);
+    expect(isAlwaysShownStep({ ...quiet, isChoice: true }, new Set())).toBe(true);
+  });
+});
+
 describe("stepRows", () => {
   it("shows a dhatu before the first row when nothing comes before it", () => {
     const history = [step("1.3.1", ["Ci\\di~^r"]), step("1.3.9", ["Cid"])];
