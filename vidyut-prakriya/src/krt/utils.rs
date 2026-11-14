@@ -218,6 +218,9 @@ impl<'a> KrtPrakriya<'a> {
                 t.remove_tag(T::fdit);
             });
             op::adesha(rule, self.p, i_lakara, krt.as_str());
+            // `adesha` keeps the morph of the lakara, which is `None`. Mark the term as this krt,
+            // as `Krt::to_term` does, so that `is(krt)` and `is_any_krt` can see it.
+            self.p.set(i_lakara, |t| t.morph = Morph::Krt(krt));
             self.has_krt = true;
             true
         } else {
