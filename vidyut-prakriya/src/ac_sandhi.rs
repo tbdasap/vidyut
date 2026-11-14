@@ -104,6 +104,38 @@ pub fn apply_general_ac_sandhi(p: &mut Prakriya, i_start: usize, i_end: usize) {
             return ip.next(&i_y);
         }
 
+        // 6.1.122 - 6.1.124: `go` before an `ac`.
+        let is_go = x == 'o'
+            && i_x.i_term != i_y.i_term
+            && ip.is_term_end(i_x)
+            && ip.term_at(i_x).has_text("go")
+            && !ip.term_at(&i_y).is_pratyaya()
+            && (!ip.term_at(&i_y).is_dhatu() || ip.term_at(&i_y).has_u_in(&["ancu~", "ancu~^"]))
+            && !ip.term_at(&i_y).is_agama();
+        if is_go {
+            let t_y = ip.term_at(&i_y);
+            // 6.1.122: optional prakritibhava before short `a`.
+            // (Obligatory `ava` before `akza` per 6.1.123 vyavasthita-vibhasha.)
+            // `gavAk`, `gavAYc` (go + ancu~ + kvin) also take `ava` obligatorily.
+            let is_akza = t_y.text.starts_with("akz") || t_y.is_dhatu();
+            let is_indra = t_y.text.starts_with("indr");
+            if y == 'a' && !is_akza && ip.p.optionally("6.1.122", |rule, p| p.step(rule)) {
+                return Some(i_y);
+            }
+            let rule = if is_indra { "6.1.124" } else { "6.1.123" };
+            let applied = if is_akza || is_indra {
+                ip.run_for_char(rule, i_x, "ava");
+                true
+            } else {
+                ip.optional_run_for_char(rule, i_x, "ava")
+            };
+            if applied {
+                let i_t = i_x.i_term;
+                let i_last = ip.term_at(i_x).len() - 1;
+                return Some(CharIndex::new(i_t, i_last));
+            }
+        }
+
         let t_x = ip.term_at(i_x);
 
         if t_x.has_tag(T::Pragrhya) {

@@ -390,9 +390,9 @@ fn run_stri_pratyaya(p: &mut Prakriya) -> Option<()> {
         // kartrI, daRqinI, ...
         sp.try_add("4.1.5", NIp);
     } else if last.has_tag_in(&[T::udit, T::fdit, T::xdit]) {
-        if last.is_dhatu() && !last.has_u("ancu~") {
+        if last.is_dhatu() && !last.has_u_in(&["ancu~", "ancu~^"]) {
             sp.block(Varttika("4.1.6.1"));
-        } else if last.has_u("ancu~") {
+        } else if last.has_u_in(&["ancu~", "ancu~^"]) {
             sp.try_add(Varttika("4.1.6.1"), NIp);
         } else {
             // BavatI, pacantI, ...

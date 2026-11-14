@@ -259,7 +259,7 @@ pub fn run_after_guna_and_bhasya(p: &mut Prakriya) -> Option<()> {
     }
     let purva = p.get(i_purva)?;
     let uttara = p.get(i_uttara)?;
-    if uttara.has_text("c") && uttara.has_u("ancu~") {
+    if uttara.has_text("c") && uttara.has_u_in(&["ancu~", "ancu~^"]) {
         let dirgha = al::to_dirgha(purva.antya()?)?;
         p.run_at("6.3.138", i_purva, |t| t.set_antya_char(dirgha));
     } else if uttara.has_text("citi") && p.has(i_uttara + 1, |t| t.is(D::kap)) {
