@@ -399,8 +399,28 @@ fn sutra_8_3_59() {
     assert_has_sup_7p("vAyu", Pum, &["vAyuzu"]);
     assert_has_sup_7p("kartf", Pum, &["kartfzu"]);
     assert_has_sup_7p("hartf", Pum, &["hartfzu"]);
+    assert_has_sup_7p("gIr", Stri, &["gIrzu"]);
+    assert_has_sup_7p("DUr", Stri, &["DUrzu"]);
+    assert_has_sup_7p("vAc", Stri, &["vAkzu"]);
+    assert_has_sup_7p("tvac", Stri, &["tvakzu"]);
 
-    // TODO: others
+    // By vyapadeSivadBAva, the `s` of the sip-vikarana of leT counts as a pratyaya.
+    assert_has_tip(
+        &[],
+        &d("ya\\ja~^", Bhvadi),
+        Let,
+        &["yakzat", "yakzati", "yajAt", "yajAti"],
+    );
+    assert_has_tip(
+        &[],
+        &d("va\\ha~^", Bhvadi),
+        Let,
+        &["vakzat", "vakzati", "vahAt", "vahAti"],
+    );
+
+    // iRkoH?
+    assert_has_tip(&[], &d("dA\\Y", Juhotyadi), Lrt, &["dAsyati"]);
+    assert_has_sup_1s("adas", Pum, &["asO"]);
 }
 
 #[test]
