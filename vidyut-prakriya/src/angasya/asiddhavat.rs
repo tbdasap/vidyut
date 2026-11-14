@@ -486,6 +486,8 @@ pub fn run_before_guna(p: &mut Prakriya, i: usize) -> Option<()> {
             let mut blocked = false;
             // ancu gati-pUjanayoH
             if anga.has_u("ancu~") && !p.has(i + 1, |t| t.is(K::kvin)) {
+                // Optional because if it runs then 6.4.24 is blocked (for puja artha)
+                //          and     if it does not then 6.4.24 runs   (for gati artha)
                 blocked = p.optional_run("6.4.30", |_| {});
             }
             if !blocked
