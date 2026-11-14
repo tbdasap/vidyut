@@ -27,6 +27,9 @@ const COMMANDS = ['tiN', 'kft', 'tadDita', 'sup', 'samAsa', 'strI', 'vAkya'];
 const VAKYA_PADAS = [':sup', ':tiN'];
 const DHATU_HEADS = [':DAtu', ':nAmaDAtu'];
 const PRATI_HEADS = [':prAtipadika', ':avyaya', ':nyAp', ':kfdanta', ':tadDitAnta', ':samAsa', ':strI'];
+// The flag of a `sup`, a bare word after the linga: `(sup (:prAtipadika BUri) napuMsaka BAzitapuMska
+// caturTI eka)`. It is for a pratipadika that is also used in the masculine (7.1.74).
+const SUP_FLAGS = ['BAzitapuMska'];
 const KRT_OPTIONS = ['arTa', 'lakAra', 'prayoga', 'upapada'];
 const TADDHITA_OPTIONS = ['arTa'];
 const STRI_OPTIONS = ['arTa'];
@@ -115,8 +118,9 @@ function canon(head) {
  * - `{ kind: 'none' }`: nothing to suggest (free text, or outside any list).
  * - `{ kind: 'heads', heads, atHead }`: the heads of a list. `atHead` is true if the cursor is the
  *   first word of a list that is already open (so no parenthesis is inserted).
- * - `{ kind: 'enum', key, extra }`: a value from `completions[key]`, or from `UPASARGAS`
- *   (`upasargas`). `extra` is a list of further words that come first.
+ * - `{ kind: 'enum', key, extra, after }`: a value from `completions[key]`, or from `UPASARGAS`
+ *   (`upasargas`). `extra` is a list of further words that come first, and `after` is a list that
+ *   comes last.
  * - `{ kind: 'dhatu-entry', atHead }`: a dhatu from the dhatupatha, as `UPADESHA GANA`.
  * - `{ kind: 'dhatu-expr', heads }`: a DHATU expression. A word typed here searches the dhatupatha.
  * - `{ kind: 'prati-expr', heads }`: a PRATIPADIKA expression. Free text is also allowed.
@@ -220,6 +224,9 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
         case ':sup': {
             if (i === 1) return { kind: 'prati-expr', heads: PRATI_HEADS };
             const keys = [null, null, 'lingas', 'vibhaktis', 'vacanas'];
+            // The flag may come after the linga, so it is offered last in the later slots.
+            if (i >= 3 && i <= 4) return { kind: 'enum', key: keys[i], after: SUP_FLAGS };
+            if (i >= 5) return { kind: 'words', words: SUP_FLAGS };
             return keys[i] ? { kind: 'enum', key: keys[i] } : { kind: 'none' };
         }
         case 'strI':
@@ -413,7 +420,7 @@ export function suggest(text, cursor, data) {
             break;
         case 'enum': {
             const words = slot.key === 'upasargas' ? UPASARGAS : comp[slot.key] || [];
-            addWords([...(slot.extra || []), ...words]);
+            addWords([...(slot.extra || []), ...words, ...(slot.after || [])]);
             if (slot.heads && !query) {
                 addHeads(slot.heads, false);
             }

@@ -28,7 +28,7 @@
 //! (tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]))
 //! (kft DHATU KRT KRT_OPTION*)
 //! (tadDita PRATIPADIKA TADDHITA TADDHITA_OPTION*)
-//! (sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA])
+//! (sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA] [BAzitapuMska])
 //! (sup PRATIPADIKA)                          ; PRATIPADIKA is an avyaya
 //! (samAsa SAMASA_TYPE SUP SUP+ SAMASA_OPTION*)
 //! (strI PRATIPADIKA)
@@ -36,7 +36,7 @@
 //!
 //! PADA := SUP
 //!       | (:tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]))
-//! SUP := (:sup PRATIPADIKA LINGA VIBHAKTI VACANA)   ; all slots required
+//! SUP := (:sup PRATIPADIKA LINGA VIBHAKTI VACANA [BAzitapuMska])   ; all slots required
 //!      | (:sup PRATIPADIKA)                         ; PRATIPADIKA is an avyaya
 //!      | (:avyaya TEXT)                             ; in a samAsa or vAkya: same as (:sup (:avyaya TEXT))
 //! LINGA := puM | strI | napuMsaka
@@ -346,6 +346,9 @@ fn single_expr<'a>(name: &str, values: &[&'a Sexp]) -> Result<&'a Sexp, String> 
 /// - `taddhita` is `tadDita`
 /// - `:namadhatu` and `:nAmaDatu` are `:nAmaDAtu`
 /// - `:stri` is `:strI`
+/// The flag of a `sup` for a pratipadika that is also used in the masculine (7.1.74).
+const BHASHITA_PUMSKA: &str = "BAzitapuMska";
+
 pub(crate) fn canonical_head(head: &str) -> &str {
     match head {
         ":dhatu" => ":DAtu",
@@ -1448,8 +1451,8 @@ impl<'a> LispEvaluator<'a> {
         Ok(ret)
     }
 
-    /// Evaluates `(sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA])` or, if `nested`, the component
-    /// `(:sup PRATIPADIKA LINGA VIBHAKTI VACANA)`.
+    /// Evaluates `(sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA] [BAzitapuMska])` or, if `nested`, the
+    /// component `(:sup PRATIPADIKA LINGA VIBHAKTI VACANA [BAzitapuMska])`.
     ///
     /// If the pratipadika is an avyaya, no other atoms are allowed and the result is an avyaya
     /// subanta. Otherwise an omitted vibhakti or vacana expands to all of its values, and the result
@@ -1466,11 +1469,21 @@ impl<'a> LispEvaluator<'a> {
 
         let pratipadikas = self.eval_pratipadika(&items[1])?;
         let atoms: Result<Vec<&str>, String> = items[2..].iter().map(|x| x.as_atom()).collect();
-        let atoms = atoms?;
+        // The flag `BAzitapuMska` (7.1.74) may come after the linga.
+        let (flags, atoms): (Vec<&str>, Vec<&str>) = atoms?
+            .into_iter()
+            .partition(|x| *x == BHASHITA_PUMSKA);
+        if flags.len() > 1 {
+            return Err(format!("`{}` is given more than once", BHASHITA_PUMSKA));
+        }
+        let bhashita_pumska = !flags.is_empty();
 
         let mut ret = Vec::new();
         for pratipadika in pratipadikas {
             if pratipadika.is_avyaya() {
+                if bhashita_pumska {
+                    return Err("an avyaya cannot be BAzitapuMska".to_string());
+                }
                 if !atoms.is_empty() {
                     return Err("an avyaya takes no linga, vibhakti or vacana".to_string());
                 }
@@ -1492,7 +1505,10 @@ impl<'a> LispEvaluator<'a> {
             let vacanas: Vec<_> = vacana.map_or_else(|| Vacana::iter().collect(), |v| vec![v]);
             for &vibhakti in &vibhaktis {
                 for &vacana in &vacanas {
-                    ret.push(Subanta::new(pratipadika.clone(), linga, vibhakti, vacana));
+                    ret.push(
+                        Subanta::new(pratipadika.clone(), linga, vibhakti, vacana)
+                            .with_bhashita_pumska(bhashita_pumska),
+                    );
                 }
             }
         }
@@ -4380,6 +4396,48 @@ mod tests {
             }
         }
         assert_eq!(forms, vec!["SarmaRe"]);
+    }
+
+    #[test]
+    fn bhazitapumska_flag_gives_the_pumvat_forms_of_7_1_74() {
+        let forms = |input: &str| -> Vec<String> {
+            let r = lisp().evaluate_str(input).unwrap();
+            let mut forms = Vec::new();
+            for block in &r.blocks {
+                for section in &block.sections {
+                    if let SectionBody::Derivations(ds) = &section.body {
+                        forms.extend(ds.iter().map(|d| d.text.clone()));
+                    }
+                }
+            }
+            forms
+        };
+        // Off by default.
+        assert_eq!(forms("(sup (:prAtipadika BUri) napuMsaka caturTI eka)"), vec!["BUriRe"]);
+        // The flag can follow the linga or the last slot.
+        for input in [
+            "(sup (:prAtipadika BUri) napuMsaka BAzitapuMska caturTI eka)",
+            "(sup (:prAtipadika BUri) napuMsaka caturTI eka BAzitapuMska)",
+        ] {
+            let mut got = forms(input);
+            got.sort();
+            assert_eq!(got, vec!["BUraye", "BUriRe"], "{}", input);
+        }
+        // A nested `:sup` takes it too.
+        let r = lisp()
+            .evaluate_str(
+                "(sup (:samAsa tatpuruza (:sup (:prAtipadika BUri) napuMsaka praTamA eka \
+                 BAzitapuMska) (:sup (:prAtipadika vana) napuMsaka praTamA eka)) \
+                 napuMsaka caturTI eka)",
+            );
+        assert!(r.is_ok());
+        // An avyaya cannot carry it, and it cannot be repeated.
+        assert!(lisp()
+            .evaluate_str("(sup (:avyaya ca) BAzitapuMska)")
+            .is_err());
+        assert!(lisp()
+            .evaluate_str("(sup (:prAtipadika BUri) napuMsaka BAzitapuMska BAzitapuMska)")
+            .is_err());
     }
 
     #[test]

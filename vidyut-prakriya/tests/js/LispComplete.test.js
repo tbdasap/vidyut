@@ -203,9 +203,19 @@ describe("grammar slots", () => {
 
   it("walks through the slots of (sup ...)", () => {
     expect(labels(at("(sup (:prAtipadika rAma) "))).toEqual(["puM", "strI", "napuMsaka"]);
-    expect(labels(at("(sup (:prAtipadika rAma) puM "))).toEqual(["praTamA", "dvitIyA"]);
-    expect(labels(at("(sup (:prAtipadika rAma) puM 3 "))).toEqual(["eka", "dvi", "bahu"]);
-    expect(labels(at("(sup (:prAtipadika rAma) puM praTamA "))).toEqual(["eka", "dvi", "bahu"]);
+    // The flag `BAzitapuMska` (7.1.74) is offered last, after the linga.
+    expect(labels(at("(sup (:prAtipadika rAma) puM "))).toEqual(["praTamA", "dvitIyA", "BAzitapuMska"]);
+    expect(labels(at("(sup (:prAtipadika rAma) puM 3 "))).toEqual(["eka", "dvi", "bahu", "BAzitapuMska"]);
+    expect(labels(at("(sup (:prAtipadika rAma) puM praTamA "))).toEqual(["eka", "dvi", "bahu", "BAzitapuMska"]);
+    expect(labels(at("(sup (:prAtipadika rAma) puM praTamA eka "))).toEqual(["BAzitapuMska"]);
+  });
+
+  it("completes the BAzitapuMska flag of a sup", () => {
+    expect(labels(at("(sup (:prAtipadika BUri) napuMsaka BA"))).toEqual(["BAzitapuMska"]);
+    expect(labels(at("(sup (:prAtipadika BUri) napuMsaka caturTI eka BA"))).toEqual(["BAzitapuMska"]);
+    expect(labels(at("(:sup (:prAtipadika BUri) napuMsaka caturTI eka "))).toEqual(["BAzitapuMska"]);
+    // The linga slot does not offer it.
+    expect(labels(at("(sup (:prAtipadika rAma) "))).not.toContain("BAzitapuMska");
   });
 
   it("walks through the slots of (tiN DHATU (LAKARA PRAYOGA ...))", () => {

@@ -29,7 +29,8 @@ use crate::args::{
     Artha, BasicPratipadika, Dhatu, Krdanta, Krt, Lakara, LetStem, Pada, Pratipadika, Prayoga,
     Samasa, Sanadi, Subanta, Sup, Taddhitanta, Tinanta, Upasarga,
 };
-use crate::args::{BaseKrt, Linga, Stryanta, Vacana};
+use crate::args::{BaseKrt, Linga, Stryanta, Vacana, Vibhakti};
+use crate::sounds::IK;
 use crate::atidesha;
 use crate::atmanepada;
 use crate::caching::{calculate_hash, Cache};
@@ -1001,6 +1002,18 @@ pub fn derive_tinanta(mut prakriya: Prakriya, args: &Tinanta) -> Result<Prakriya
     Ok(prakriya)
 }
 
+/// Returns whether a sup with this vibhakti and vacana starts with an `ac` and is from the
+/// instrumental onward (7.1.74): the instrumental, dative, ablative and genitive singular, the
+/// genitive dual and plural, the locative singular and the locative dual.
+fn is_tritiyadi_ajadi(vibhakti: Vibhakti, vacana: Vacana) -> bool {
+    use Vibhakti::*;
+    match vacana {
+        Vacana::Eka => matches!(vibhakti, Trtiya | Caturthi | Panchami | Sasthi | Saptami),
+        Vacana::Dvi => matches!(vibhakti, Sasthi | Saptami),
+        Vacana::Bahu => matches!(vibhakti, Sasthi),
+    }
+}
+
 /// Derives a single subanta from the given conditions.
 pub fn derive_subanta(mut prakriya: Prakriya, args: &Subanta) -> Result<Prakriya> {
     let p = &mut prakriya;
@@ -1032,6 +1045,26 @@ pub fn derive_subanta(mut prakriya: Prakriya, args: &Subanta) -> Result<Prakriya
         Linga::Napumsaka
     } else {
         args.linga()
+    };
+
+    // tftIyAdizu BAzitapuMskam puMvat gAlavasya (7.1.74): optionally, a BAzitapuMska neuter
+    // ik-stem acts like a masculine before an ac-initial vibhakti from the instrumental onward.
+    // Deriving it as a masculine skips 1.2.47 (hrasva), 7.1.73 (num) and so on.
+    //
+    // For a hrasva stem, the genitive plural is the same either way: `nuw` (7.1.54) applies to
+    // both. A long stem has no `nuw`, so the puMvat form is `praDyAm`.
+    let linga = if linga == Linga::Napumsaka
+        && args.is_bhashita_pumska()
+        && is_tritiyadi_ajadi(args.vibhakti(), args.vacana())
+        && p.terms()
+            .iter()
+            .rfind(|t| !t.is_empty() && !t.is_sup())
+            .is_some_and(|t| t.has_antya(IK))
+        && p.optionally("7.1.74", |_, _| {})
+    {
+        Linga::Pum
+    } else {
+        linga
     };
 
     p.add_tag(linga.as_tag().into());

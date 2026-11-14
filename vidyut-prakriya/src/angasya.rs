@@ -484,6 +484,29 @@ fn try_ato_dirgha(p: &mut Prakriya, i: usize) -> Option<()> {
     if p.stage == Stage::DhatuPrep {
         return None;
     }
+    // A neuter sambuddhi `su` is deleted by luk (7.1.23), so 1.1.63 (*na lumatāṅgasya*) blocks
+    // 7.3.108. But 1.1.63 is anitya, so the guna is optional: he vAri, he vAre.
+    //
+    // > na lumatā iti niṣedhasya anityatvāt pakṣe sambuddhi-nimitto guṇaḥ. he vāre, he vāri.
+    // -- Siddhantakaumudi on 7.1.73
+    if let (Some(anga), Some(sup)) = (p.get(i), p.get(i + 1)) {
+        if anga.is_pratipadika()
+            && sup.is_sup()
+            && sup.is_lupta()
+            && sup.is_sambuddhi()
+            && p.next_not_empty(i).is_none()
+        {
+            if let Some(last) = anga.antya() {
+                if al::is_hrasva(last) && !anga.has_antya('a') {
+                    if let Some(sub) = al::to_guna(last) {
+                        p.optional_run_at("7.3.108", i, op::antya(sub));
+                    }
+                }
+            }
+            return None;
+        }
+    }
+
     // HACK: work around lack of support for "ekah pUrvaparayoH" by skipping empty wAp-pratyaya.
     let i_next = p.next_not_empty(i)?;
     let n = p.pratyaya(i_next)?;

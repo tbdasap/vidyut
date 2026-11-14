@@ -790,6 +790,27 @@ pub fn assert_has_subantas_raw(
     assert_has_results(actual, expected);
 }
 
+/// Like `assert_has_subantas_raw`, but with `bhashita_pumska` set to the given value (7.1.74).
+pub fn assert_has_bhashita_pumska_subantas(
+    pratipadika_text: &str,
+    linga: Linga,
+    vibhakti: Vibhakti,
+    vacana: Vacana,
+    bhashita_pumska: bool,
+    expected: &[&str],
+) {
+    let pratipadika = Pratipadika::basic(pratipadika_text.try_into().expect("ok"));
+    let v = Vyakarana::new();
+    let args = Subanta::new(pratipadika, linga, vibhakti, vacana)
+        .with_bhashita_pumska(bhashita_pumska);
+
+    let mut results = v.derive_subantas(&args);
+    results.sort_by_key(|p| p.text());
+    results.dedup_by_key(|p| p.text());
+    let actual: Vec<_> = results.into_iter().collect();
+    assert_has_results(actual, expected);
+}
+
 /// ------------------------------------------------------------------------------------
 /// Krdantas
 /// ------------------------------------------------------------------------------------

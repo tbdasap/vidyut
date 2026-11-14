@@ -118,7 +118,7 @@ let result = lisp.evaluate_str("(sup (:prAtipadika rAma) puM tftIyA eka)")?;
 (tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]))
 (kft DHATU KRT KRT_OPTION*)
 (tadDita PRATIPADIKA TADDHITA TADDHITA_OPTION*)
-(sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA])
+(sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA] [BAzitapuMska])
 (sup PRATIPADIKA)                        ; PRATIPADIKA is an avyaya
 (samAsa SAMASA_TYPE SUP SUP+ SAMASA_OPTION*)
 (strI PRATIPADIKA STRI_OPTION*)
@@ -152,7 +152,7 @@ TADDHITA_OPTION := (arTa TADDHITA_ARTHA)   ; e.g. (arTa tasya-apatyam)
 STRI_OPTION     := (arTa STRI_ARTHA)       ; e.g. (arTa vayasi-praTame)
 SAMASA_OPTION   := (strI true) | (arTa SAMASA_ARTHA)   ; e.g. (arTa saMjYAyAm)
 
-SUP         := (:sup PRATIPADIKA LINGA VIBHAKTI VACANA)   ; every slot is required
+SUP         := (:sup PRATIPADIKA LINGA VIBHAKTI VACANA [BAzitapuMska])   ; every slot is required except the flag
              | (:sup PRATIPADIKA)                         ; PRATIPADIKA is an avyaya
              | (:avyaya TEXT)                             ; in a samAsa or vAkya: same as (:sup (:avyaya TEXT))
 LINGA       := puM | strI | napuMsaka
@@ -189,7 +189,7 @@ aupadeśika form of a dhātu or the spelling of a pratyaya.
   same list and inserts a whole `(:DAtu (aSa~ kryAdi))`.
 - **The grammar.** Each position offers only what the grammar accepts there: the heads of a list
   (after `(:nAmaDAtu `, only the pratipādika heads), krt and taddhita pratyayas, linga, vibhakti,
-  vacana, lakāra and prayoga, sanādis, ganas, upasargas and the `(arTa ...)` values of the krt, taddhita or `strI`
+  vacana, the `BAzitapuMska` flag of a `sup`, lakāra and prayoga, sanādis, ganas, upasargas and the `(arTa ...)` values of the krt, taddhita or `strI`
   that was chosen.
 - **Free text.** The text of `(:prAtipadika TEXT)`, `(:avyaya TEXT)` and `(upapada TEXT)`, and a
   stem written straight after `:nAmaDAtu`, have no list to pick from.
@@ -382,7 +382,7 @@ sense is allowed.
 ## `sup`: subantas
 
 ```text
-(sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA])
+(sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA] [BAzitapuMska])
 ```
 
 `LINGA` is required. `VIBHAKTI` and `VACANA` are optional, and an omitted slot expands to all of
@@ -404,6 +404,23 @@ all vibhaktis, use its name (`dvi`).
 | [`(sup (:prAtipadika rAma) puM 3 1)`](index.html?tab=advanced&lisp=%28sup%20%28%3AprAtipadika%20rAma%29%20puM%203%201%29) | the same: numbers are `VIBHAKTI` then `VACANA` (`1` eka, `2` dvi, `3` bahu) |
 | [`(sup (:prAtipadika rAma) puM dvi)`](index.html?tab=advanced&lisp=%28sup%20%28%3AprAtipadika%20rAma%29%20puM%20dvi%29) | the dual in all 8 vibhaktis |
 | [`(sup (:prAtipadika rAma) puM)`](index.html?tab=advanced&lisp=%28sup%20%28%3AprAtipadika%20rAma%29%20puM%29) | the full paradigm, as an 8 by 3 table |
+| [`(sup (:prAtipadika BUri) napuMsaka caturTI eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3AprAtipadika%20BUri%29%20napuMsaka%20caturTI%20eka%29) | `BUriRe` |
+| [`(sup (:prAtipadika BUri) napuMsaka BAzitapuMska caturTI eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3AprAtipadika%20BUri%29%20napuMsaka%20BAzitapuMska%20caturTI%20eka%29) | `BUraye`, `BUriRe` |
+
+### `BAzitapuMska`: words that are also used in the masculine
+
+`BAzitapuMska` is an optional flag, off by default, that goes after the linga (or after the last
+slot): `(sup (:prAtipadika BUri) napuMsaka BAzitapuMska caturTI eka)`. It also works in a
+`(:sup ...)` component. It applies only to a neuter ik-stem that is also used in the masculine
+with the same meaning, such as `BUri`, `suraBi`, `DAtf`, `jYAtf`, `praDI` and `sulU`. For these,
+*tṛtīyādiṣu bhāṣitapuṃskam puṃvad gālavasya* (7.1.74) optionally treats the neuter as a masculine
+before an ac-initial vibhakti from the instrumental onward (the singular of the instrumental,
+dative, ablative, genitive and locative, the genitive and locative dual, and the genitive plural).
+So the derivation gives both forms: `BUraye` (masculine) and `BUriRe` (neuter). Words such as
+`trapu` and `jatu` are not bhāṣitapuṃska (their neuter and masculine meanings differ), so leave the
+flag off for them: the engine has no way to know the meaning, so the flag must be given. An avyaya
+cannot take it.
+(Tests: `kashika_7_1.rs`.)
 
 ### Output shape
 

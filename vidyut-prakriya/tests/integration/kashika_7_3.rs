@@ -965,6 +965,10 @@ fn sutra_7_3_108() {
     // But, not for these because the prAtipadika was not originally hrasva
     assert_has_sup_ss(&nyap("kumArI"), Stri, &["kumAri"]);
     assert_has_sup_ss("brahmabanDU", Stri, &["brahmabanDu"]);
+    // In the neuter, 1.1.63 blocks the guna after luk, but it is anitya (SK on 7.1.73).
+    assert_has_sup_ss("vAri", Napumsaka, &["vAri", "vAre"]);
+    assert_has_sup_ss("susmfti", Napumsaka, &["susmfti", "susmfte"]);
+    assert_has_sup_ss("maDu", Napumsaka, &["maDu", "maDo"]);
 }
 
 #[test]

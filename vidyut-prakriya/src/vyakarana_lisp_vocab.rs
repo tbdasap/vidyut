@@ -1038,4 +1038,6 @@ pub(crate) const VOCAB: &[&str] = &[
     // krt artha (appended later)
     "Karana",
     "karaRa",
+    // sup flag (appended later)
+    "BAzitapuMska",
 ];
