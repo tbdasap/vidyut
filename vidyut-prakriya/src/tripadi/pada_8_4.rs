@@ -561,8 +561,15 @@ fn try_jhal_adesha(ip: &mut IndexPrakriya) -> Option<()> {
         let sub = JHAL_TO_CAR.get_or_init(|| map("Jal", "car")).get(x);
 
         if let Some(sub) = sub {
+
             if KHAR.contains(y) && x != sub {
-                ip.run_for_char("8.4.55", &i_x, &sub.to_string());
+                // The aspirate of the varttika 8.3.28.1 is not changed back.
+                let is_pozkarasade = ip.term_at(&i_x).has_tag(T::FlagpOzkarasAde);
+                if !is_pozkarasade {
+                    ip.run_for_char("8.4.55", &i_x, &sub.to_string());
+                } else {
+                    ip.p.step(Rule::Anyatra("pOzkarasAdeH vivakzA, Kari ca 8.4.55 ❌, https://ashtadhyayi.com/sutraani/8.3.28"));
+                }
             }
         }
         Some(i_x)

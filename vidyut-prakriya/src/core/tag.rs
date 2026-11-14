@@ -243,6 +243,11 @@ pub enum Tag {
     /// 6.4.157), so it is not eligible for upadha-vrddhi (samjYApUrvako vidhir anityaH).
     FlagSamjnaPurvaka,
 
+    /// The `kuk` or `wuk` augment of 8.3.28 was replaced by its aspirate (`K`, `W`) by the
+    /// varttika 8.3.28.1 (chayo dvitIyAH Sari pOzkarasAdeH). 8.4.55 (khari ca) must not change it
+    /// back.
+    FlagpOzkarasAde,
+
     // Flags on the `Prakriya`.
     FlagNaAdeshadi,
     FlagSaAdeshadi,

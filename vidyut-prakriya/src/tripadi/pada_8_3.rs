@@ -226,6 +226,49 @@ fn try_add_dhut_agama(p: &mut Prakriya) -> Option<()> {
     Some(())
 }
 
+/// Adds `kuk` after a pada-final `N` and `wuk` after a pada-final `R` when a `Sar` sound follows.
+/// The pairing is yathAsaNkhya, and each augment is optional. Optionally, the varttika then
+/// replaces the augment with its aspirate (`K`, `W`).
+///
+/// Example: `prAN Sete -> prANk Sete`, `vaR Sete -> vaRw Sete`
+///
+/// (8.3.28, varttika 8.3.28.1)
+fn try_kuk_wuk_agama(p: &mut Prakriya) -> Option<()> {
+    for i in 0..p.terms().len() {
+        let j = p.next_not_empty(i)?;
+        let x = p.get(i)?;
+        let y = p.get(j)?;
+        if !(p.is_pada(i) && y.has_adi(SHAR)) {
+            continue;
+        }
+        let (agama, dvitiya) = if x.has_antya('N') {
+            (A::kuk, "K")
+        } else if x.has_antya('R') {
+            (A::wuk, "W")
+        } else {
+            continue;
+        };
+        let added = p.optionally("8.3.28", |rule, p| {
+            p.insert(j, agama);
+            p.step(rule);
+            // The augment is part of the preceding pada ("pUrvAnta").
+            if let Some(t) = p.get_mut(j) {
+                t.add_tag(T::Pada);
+            }
+            it_samjna::run(p, j).ok();
+        });
+        if added {
+            // "chayo dvitIyAH Sari pOzkarasAdeH"
+            p.optional_run_at(Varttika("8.3.28.1"), j, |t| {
+                t.set_antya(dvitiya);
+                t.add_tag(T::FlagpOzkarasAde);
+            });
+        }
+    }
+
+    Some(())
+}
+
 /// Runs rules that modify the visarjanIya (visarga).
 /// (8.3.34 - 8.3.54)
 fn try_visarjaniyasya(p: &mut Prakriya) -> Option<()> {
@@ -899,6 +942,10 @@ pub fn run(p: &mut Prakriya) {
 
     if set.contains_any("mn") {
         try_mn_to_anusvara(p);
+    }
+
+    if set.contains_any("NR") {
+        try_kuk_wuk_agama(p);
     }
 
     if set.contains('q') {

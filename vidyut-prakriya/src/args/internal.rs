@@ -280,6 +280,10 @@ pub enum Agama {
     /// TODO
     juw,
     /// TODO
+    kuk,
+    /// TODO
+    wuk,
+    /// TODO
     Ruk,
     /// TODO
     tuk,
@@ -360,6 +364,8 @@ public_morph!(Agama, {
     Muk => "Mu~k",
     juk => "ju~k",
     juw => "ju~w",
+    kuk => "ku~k",
+    wuk => "wu~k",
     Ruk => "Ru~k",
     tuk => "tu~k",
     tuw => "tu~w",

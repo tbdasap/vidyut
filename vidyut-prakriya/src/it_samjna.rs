@@ -262,8 +262,9 @@ pub fn run(p: &mut Prakriya, i_term: usize) -> Result<()> {
                 changed = true;
                 i_start += 1;
             }
-        } else {
+        } else if !t.is_agama() {
             // Apply 1.3.5 only for non-pratyayas. This way, we avoid including qu-pratyaya, etc.
+            // Also skip agamas, whose initial `wu` (as in `wu~k`) is the augment itself.
             for (it, tag) in [("Yi", T::YIt), ("wu", T::wvit), ("qu", T::qvit)] {
                 if aupadeshika.strip_prefix(it).is_some() {
                     p.add_tag_at("1.3.5", i_term, tag);

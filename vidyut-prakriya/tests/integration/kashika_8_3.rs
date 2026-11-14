@@ -182,6 +182,53 @@ fn sutra_8_3_24() {
 }
 
 #[test]
+fn sutra_8_3_28() {
+    // N takes kuk.
+    assert_has_sandhi(
+        "prAN",
+        "Sete",
+        &[
+            "prAN Sete",
+            "prANk Sete",
+            "prANk Cete",
+            "prANK Sete",
+            "prANK Cete",
+        ],
+    );
+    assert_has_sandhi("prAN", "sAye", &["prAN sAye", "prANk sAye", "prANK sAye"]);
+    // R takes wuk.
+    assert_has_sandhi(
+        "vaR",
+        "Sete",
+        &[
+            "vaR Sete",
+            "vaRw Sete",
+            "vaRw Cete",
+            "vaRW Sete",
+            "vaRW Cete",
+        ],
+    );
+    assert_has_sandhi("vaR", "sAye", &["vaR sAye", "vaRw sAye", "vaRW sAye"]);
+    // No Sar sound follows.
+    assert_has_sandhi("prAN", "gacCati", &["prAN gacCati"]);
+}
+
+#[test]
+fn varttika_8_3_28_1() {
+    // Kaumudi: prANKzazWaH, prANkzazWaH, prANzazWaH; sugaRWzazWaH, sugaRwzazWaH, sugaRzazWaH
+    assert_has_sandhi(
+        "prAN",
+        "zazWaH",
+        &["prAN zazWaH", "prANk zazWaH", "prANK zazWaH"],
+    );
+    assert_has_sandhi(
+        "sugaR",
+        "zazWaH",
+        &["sugaR zazWaH", "sugaRw zazWaH", "sugaRW zazWaH"],
+    );
+}
+
+#[test]
 fn sutra_8_3_29() {
     assert_has_sandhi("Svaliw", "sAye", &["Svaliw sAye", "Svaliw tsAye"]);
     assert_has_sandhi("maDuliw", "sAye", &["maDuliw sAye", "maDuliw tsAye"]);
