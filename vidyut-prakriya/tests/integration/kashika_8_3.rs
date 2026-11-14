@@ -573,6 +573,27 @@ fn sutra_8_3_65() {
     // upasargAt?
     assert_has_sandhi("daDi", "siYcati", &["daDi siYcati"]);
     assert_has_sandhi("maDu", "siYcati", &["maDu siYcati"]);
+
+    // These forms depend on rule 8.3.58 (numvisarjanIyaSarvyavAye 'pi). The upasargas `dus`,
+    // `dur`, `nis` and `nir` end in a visarjanIya or `s` (`duH`, `dus`) after `u` or `i`, and
+    // 8.3.58 lets that sound come between the iR/ku sound and the `s` of the dhatu.
+    {
+        let su = d("zu\\Y", Svadi);
+        assert_has_tip(&["dus"], &su, Lat, &["duHzuRoti", "duzzuRoti"]);
+        assert_has_tip(&["nis"], &su, Lat, &["niHzuRoti", "nizzuRoti"]);
+        assert_has_tip(&["dur"], &su, Lat, &["duHzuRoti", "duzzuRoti"]);
+        assert_has_tip(&["nir"], &su, Lat, &["niHzuRoti", "nizzuRoti"]);
+
+        let stu = d("zwu\\Y", Adadi);
+        assert_has_tip(
+            &["dus"],
+            &stu,
+            Lat,
+            &["duHzwOti", "duzzwOti", "duHzwavIti", "duzzwavIti"],
+        );
+        let sic = d("zi\\ca~^", Tudadi);
+        assert_has_tip(&["nis"], &sic, Lat, &["niHziYcati", "nizziYcati"]);
+    }
 }
 
 #[test]

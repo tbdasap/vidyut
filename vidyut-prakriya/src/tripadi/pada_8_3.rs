@@ -29,6 +29,16 @@ const CHAV: Set = s(&["Cav"]);
 const AA: Set = s(&["a"]);
 const AM: Set = s(&["am"]);
 const ASH: Set = s(&["aS"]);
+const SHAR_VISARGA: Set = s(&["Sar", "H"]);
+
+/// Returns whether `t` ends in an `iR` or `ku` sound, which is the nimitta of the ShatvA rules.
+///
+/// By 8.3.58, one visarjanIya or Sar sound may come between the nimitta and the `s`. An upasarga
+/// such as `dus` or `nis` has such a sound at its end (`duH`, `dus`), so we allow it for
+/// upasargas.
+fn is_inku_for_shatva(t: &Term) -> bool {
+    t.has_antya(IN_KU) || (t.is_upasarga() && t.has_upadha(IN_KU) && t.has_antya(SHAR_VISARGA))
+}
 
 fn do_ru_adesha(rule: impl Into<Rule>, p: &mut Prakriya, i: usize) {
     p.run_at(rule, i, |t| {
@@ -499,7 +509,7 @@ fn run_shatva_rules_at_char_index(sp: &mut ShaPrakriya) -> Option<()> {
     let maybe_i_upasarga = sp.p.find_prev_where(i_term, |t| t.is_upasarga());
     let inku = if let Some(i) = maybe_i_upasarga {
         let upasarga = sp.p.get(i).expect("ok");
-        upasarga.has_antya(IN_KU)
+        is_inku_for_shatva(upasarga)
     } else {
         false
     };
@@ -614,7 +624,7 @@ fn run_shatva_rules_at_char_index(sp: &mut ShaPrakriya) -> Option<()> {
         ];
 
         let prev = sp.p.get(i_prev)?;
-        let inku = prev.has_antya(IN_KU);
+        let inku = is_inku_for_shatva(prev);
         let has_dhatu_in = |d: &Term, items: &[(&str, Gana)]| {
             items.iter().any(|(u, g)| d.has_gana(*g) && d.has_u(u))
         };
