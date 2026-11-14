@@ -245,6 +245,20 @@ pub fn run_after_guna_and_bhasya(p: &mut Prakriya) -> Option<()> {
     }
     let purva = p.get(i_purva)?;
     let uttara = p.get(i_uttara)?;
+    if uttara.has_u_in(&[
+        "Ra\\ha~^", "vftu~\\", "vfzu~", "vya\\Da~", "ruca~\\", "zaha~\\", "tanu~^",
+    ]) && p.has(i_uttara + 1, |t| t.is(K::kvip))
+        && al::is_hrasva(purva.antya()?)
+    {
+        // upAnat, nIvft, prAvfw, hfdayAvit, nIruk, ftIzaw, ...
+        //
+        // TODO: marmAvit (the `n` of `marman` is deleted later, so its last sound is not a vowel
+        // yet) and parItat (6.4.40 should apply to `tan`).
+        let sub = al::to_dirgha(purva.antya()?)?;
+        p.run_at("6.3.116", i_purva, |t| t.set_antya_char(sub));
+    }
+    let purva = p.get(i_purva)?;
+    let uttara = p.get(i_uttara)?;
     if uttara.has_text("c") && uttara.has_u("ancu~") {
         let dirgha = al::to_dirgha(purva.antya()?)?;
         p.run_at("6.3.138", i_purva, |t| t.set_antya_char(dirgha));

@@ -274,6 +274,28 @@ fn sutra_6_3_112() {
 }
 
 #[test]
+fn sutra_6_3_116() {
+    let nah = d("Ra\\ha~^", Divadi);
+    let vrt = d("vftu~\\", Bhvadi);
+    let vrsh = d("vfzu~", Bhvadi);
+    let ruc = d("ruca~\\", Bhvadi);
+    let vyadh = d("vya\\Da~", Divadi);
+
+    assert_has_krdanta(&["upa"], &nah, Krt::kvip, &["upAnah"]);
+    assert_has_krdanta(&["ni"], &vrt, Krt::kvip, &["nIvft"]);
+    assert_has_krdanta(&["upa"], &vrt, Krt::kvip, &["upAvft"]);
+    assert_has_krdanta(&["pra"], &vrsh, Krt::kvip, &["prAvfz"]);
+    assert_has_krdanta(&["aBi"], &ruc, Krt::kvip, &["aBIruc"]);
+    assert_has_upapada_krdanta("hfdaya", &[], &vyadh, Krt::kvip, &["hfdayAviD"]);
+    assert_has_upapada_krdanta("Sva", &[], &vyadh, Krt::kvip, &["SvAviD"]);
+
+    // TODO: marmAvit (8.2.7 comes later), ftIzaw (8.3.106?), parItat (6.4.40 for tan)
+
+    // kvau?
+    assert_has_krdanta(&["pari"], &nah, Krt::lyuw, &["pariRahana"]);
+}
+
+#[test]
 fn sutra_6_3_118() {
     let artha = TadAsyaAstiAsmin;
     assert_has_artha_taddhita("Asuti", artha, T::valac, &["AsutIvala"]);
