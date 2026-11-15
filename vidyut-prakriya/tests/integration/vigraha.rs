@@ -58,6 +58,64 @@ fn tatpurusha_vigraha_uses_the_vibhakti_of_the_first_pada() {
 }
 
 #[test]
+fn short_forms_are_written_as_full_words() {
+    use Vibhakti::*;
+    let with = |first: &str, uttara: Subanta, t: SamasaType| samasa(vec![avyaya(first), uttara], t);
+    // su, ku and dur are not words, so the vigraha uses SoBana (or the avyaya suzWu), kutsita and
+    // duzwa.
+    assert_vigraha(
+        &with("su", pum("puruza", Prathama), SamasaType::Tatpurusha),
+        &["SoBanaH puruzaH", "suzWu puruzaH"],
+    );
+    assert_vigraha(
+        &with("ku", pum("puruza", Prathama), SamasaType::Tatpurusha),
+        &["kutsitaH puruzaH"],
+    );
+    assert_vigraha(
+        &with("dur", pum("janma", Prathama), SamasaType::Tatpurusha),
+        &["duzwaH janmaH"],
+    );
+    // The full word agrees with the next pada in linga.
+    let kanya = Subanta::new(nyap("kanyA"), Linga::Stri, Prathama, Vacana::Eka);
+    assert_vigraha(
+        &with("su", kanya, SamasaType::Tatpurusha),
+        &["SoBanA kanyA", "suzWu kanyA"],
+    );
+    let kula = Subanta::new(
+        SafePratipadika::from("kula").0,
+        Linga::Napumsaka,
+        Prathama,
+        Vacana::Eka,
+    );
+    assert_vigraha(
+        &with("ku", kula, SamasaType::Tatpurusha),
+        &["kutsitam kulam"],
+    );
+    // A full word is left as it is.
+    assert_vigraha(
+        &with("kutsita", pum("puruza", Prathama), SamasaType::Tatpurusha),
+        &["kutsita puruzaH"],
+    );
+}
+
+#[test]
+fn avyayibhava_keeps_the_short_form() {
+    let s = samasa(
+        vec![
+            avyaya("su"),
+            Subanta::new(
+                SafePratipadika::from("madra").0,
+                Linga::Pum,
+                Vibhakti::Sasthi,
+                Vacana::Bahu,
+            ),
+        ],
+        SamasaType::Avyayibhava,
+    );
+    assert_vigraha(&s, &["madrARAm samfdDiH"]);
+}
+
+#[test]
 fn nan_tatpurusha_vigraha_writes_na() {
     assert_vigraha(&avyaya_tatpurusha("naY", "brAhmaRa"), &["na brAhmaRaH"]);
 }
@@ -427,9 +485,24 @@ fn dvigu_vigraha_has_the_padas_in_their_vibhakti() {
     // The numeral and noun may be in another vibhakti, and an uttarapada may follow them.
     let s = samasa(
         vec![
-            Subanta::new(SafePratipadika::from("tri").0, Linga::Stri, Sasthi, Vacana::Bahu),
-            Subanta::new(SafePratipadika::from("kakuB").0, Linga::Stri, Sasthi, Vacana::Bahu),
-            Subanta::new(SafePratipadika::from("DAman").0, Linga::Napumsaka, Prathama, Vacana::Eka),
+            Subanta::new(
+                SafePratipadika::from("tri").0,
+                Linga::Stri,
+                Sasthi,
+                Vacana::Bahu,
+            ),
+            Subanta::new(
+                SafePratipadika::from("kakuB").0,
+                Linga::Stri,
+                Sasthi,
+                Vacana::Bahu,
+            ),
+            Subanta::new(
+                SafePratipadika::from("DAman").0,
+                Linga::Napumsaka,
+                Prathama,
+                Vacana::Eka,
+            ),
         ],
         SamasaType::Dvigu,
     );

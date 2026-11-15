@@ -80,6 +80,73 @@ fn pronoun_like(text: &str, pada: &Subanta) -> Subanta {
     Subanta::new(basic, pada.linga(), pada.vibhakti(), pada.vacana())
 }
 
+/// How a short form is written as a full word in a vigraha.
+#[derive(Clone, Copy)]
+enum Full {
+    /// An adjective that agrees with the next pada (`SoBanaH puruzaH`).
+    Adjective(&'static str),
+    /// An avyaya, which has no agreement (`suzWu`).
+    Avyaya(&'static str),
+}
+
+/// Short forms that are written as a full word in a vigraha, since the short form cannot be
+/// declined: `su` is written as `SoBana` (`SoBanaH puruzaH`). A short form with several senses
+/// has one entry for each, and each gives its own vigraha.
+const VIGRAHA_EXPANSIONS: &[(&str, Full)] = &[
+    ("su", Full::Adjective("SoBana")),
+    ("su", Full::Avyaya("suzWu")),
+    ("ku", Full::Adjective("kutsita")),
+    ("dur", Full::Adjective("duzwa")),
+];
+
+/// Returns `padas` with the short form at `i` written as `full`.
+///
+/// An adjective agrees with the next pada in linga, vibhakti and vacana. It returns `None` if
+/// there is no declinable pada after the short form.
+fn expand_short_form(padas: &[Subanta], i: usize, full: Full) -> Option<Vec<Subanta>> {
+    let mut ret = padas.to_vec();
+    ret[i] = match full {
+        Full::Adjective(text) => {
+            let next = padas[i + 1..].iter().find(|p| !p.is_avyaya())?;
+            pronoun_like(text, next)
+        }
+        Full::Avyaya(text) => Subanta::avyaya(Pratipadika::avyaya(
+            Slp1String::from(text).expect("ok"),
+        )),
+    };
+    Some(ret)
+}
+
+/// Returns every way to write the pada list of a vigraha, with each short form replaced by one
+/// of its full words (`VIGRAHA_EXPANSIONS`). A list with no short form has one way: itself.
+fn expand_short_forms(padas: &[Subanta]) -> Vec<Vec<Subanta>> {
+    let mut ret = vec![padas.to_vec()];
+    for i in 0..padas.len() {
+        let Pratipadika::Basic(basic) = padas[i].pratipadika() else {
+            continue;
+        };
+        if !padas[i].is_avyaya() {
+            continue;
+        }
+
+        let mut next = Vec::new();
+        for variant in &ret {
+            let expansions: Vec<Vec<Subanta>> = VIGRAHA_EXPANSIONS
+                .iter()
+                .filter(|(short, _)| *short == basic.text())
+                .filter_map(|(_, full)| expand_short_form(variant, i, *full))
+                .collect();
+            if expansions.is_empty() {
+                next.push(variant.clone());
+            } else {
+                next.extend(expansions);
+            }
+        }
+        ret = next;
+    }
+    ret
+}
+
 /// How the vigraha of an avyayibhava is written, by its avyaya: the vibhakti (and, if it is set,
 /// the vacana) of the noun, and the template of the vigraha. In the template, each `{}` is the noun
 /// and each `{yad}` is the form of `yad` that agrees with the noun. An avyaya with several senses
@@ -192,8 +259,20 @@ fn samahara_phrase(n: usize) -> &'static str {
 /// the vakya, in parentheses and separated by ` / ` (`( yasmAd / yasmAt )`). A type can still give several vakyas if it has
 /// several different ways to explain the samasa.
 pub(crate) fn derive_vigrahas(v: &Vyakarana, samasa: &Samasa) -> Option<Vec<String>> {
-    let padas = samasa.padas();
+    // The avyayibhava uses the short form itself (`su` in `{} samfdDiH`).
+    if samasa.samasa_type() == SamasaType::Avyayibhava {
+        return derive_vigrahas_for(v, samasa, samasa.padas());
+    }
 
+    let mut ret = Vec::new();
+    for padas in expand_short_forms(samasa.padas()) {
+        ret.extend(derive_vigrahas_for(v, samasa, &padas)?);
+    }
+    Some(ret)
+}
+
+/// Returns the vigrahas of `samasa` when its padas are written as `padas`.
+fn derive_vigrahas_for(v: &Vyakarana, samasa: &Samasa, padas: &[Subanta]) -> Option<Vec<String>> {
     let ret = match samasa.samasa_type() {
         // kazwam SritaH, rAjYaH puruzaH, na brAhmaRaH, na ekaH
         // A dvigu that is not a group has the numeral and the noun in the same vibhakti (paYca
