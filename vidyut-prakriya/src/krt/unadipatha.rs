@@ -2627,7 +2627,11 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             }
         }
         U::kvanip => {
-            if dhatu.has_u("a\\da~") {
+            if dhatu.has_u_in(&["DyE\\", "pyE\\N"]) {
+                // samprasarana of DyE and pyE\N: DIvan, pIvan
+                let sub = if dhatu.has_u("DyE\\") { "DI" } else { "pI" };
+                up.add_with(UP("4.114"), set_text(sub));
+            } else if dhatu.has_u("a\\da~") {
                 // aDvan
                 up.add_with(UP("4.115"), set_text("aD"));
             }

@@ -1418,7 +1418,7 @@ fn try_add_krt(kp: &mut KrtPrakriya) -> Option<bool> {
                         // rez
                         K::vic => dhatu.has_text("riz"),
                         // prAtaritvan
-                        // TODO: dhIvA, pIvA (DyE and pyAyI~ give DyAvan and pyAvan here).
+                        // dhIvA and pIvA are from unadi 4.114 (DyE, pyE\N) and from 3.2.74.
                         K::kvanip => dhatu.has_u("i\\R") && has_upapada_text("prAtar"),
                         // vijAvA
                         // TODO: agregAvA (gam gives agregaRvan here).

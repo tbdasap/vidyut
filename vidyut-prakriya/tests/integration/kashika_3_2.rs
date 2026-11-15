@@ -820,7 +820,7 @@ fn sutra_3_2_75() {
         Krt::kvanip,
         &["prAtaritvan"],
     );
-    // TODO: dhIvA, pIvA
+    // dhIvA and pIvA are from unadi 4.114 (see `unadi_4_114`) and from 3.2.74.
     // vanip
     t.assert_has_krdanta(&["vi"], &d("janI~\\", Divadi), Krt::vanip, &["vijAvan"]);
     // TODO: agregAvA

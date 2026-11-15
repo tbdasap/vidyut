@@ -2545,6 +2545,12 @@ fn unadi_4_109() {
 }
 
 #[test]
+fn unadi_4_114() {
+    assert_has_krdanta(&[], &d("DyE\\", Bhvadi), kvanip, &["DIvan"]);
+    assert_has_krdanta(&[], &d("pyE\\N", Bhvadi), kvanip, &["pIvan"]);
+}
+
+#[test]
 fn unadi_4_115() {
     assert_has_krdanta(&[], &d("a\\da~", Adadi), kvanip, &["aDvan"]);
 }
