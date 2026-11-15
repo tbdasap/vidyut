@@ -180,6 +180,12 @@ fn try_ra_lopa(p: &mut Prakriya) -> Option<()> {
     Some(())
 }
 
+/// Returns whether the final sound of the term at `i` comes from a sup that an aluk-samasa kept
+/// (hotuHputra). It is a pratyaya's visarga, so 8.3.41 (`apratyayasya`) does not apply.
+fn visarga_is_from_aluk_sup(p: &Prakriya, i: usize) -> bool {
+    p.has(i + 1, |t| t.is_sup() && t.has_tag(T::Aluk))
+}
+
 /// Converts "m" and "n" to the anusvara when a consonant follows.
 ///
 /// Example: Sankate -> SaMkate
@@ -380,7 +386,7 @@ fn try_visarjaniyasya(p: &mut Prakriya) -> Option<()> {
         } else if y.has_adi(KU_PU) {
             if x.has_u_in(&["namas", "puras"]) && x.is_gati() {
                 p.run_at("8.3.40", i_x, |t| t.set_antya("s"));
-            } else if is_it_ut_upadha(x) && !x.is_pratyaya() {
+            } else if is_it_ut_upadha(x) && !x.is_pratyaya() && !visarga_is_from_aluk_sup(p, i_x) {
                 p.run_at("8.3.41", i_x, |t| t.set_antya("z"));
             } else if x.has_u("tiras") && x.is_gati() {
                 p.optional_run_at("8.3.42", i_x, |t| t.set_antya("s"));
@@ -753,7 +759,13 @@ fn run_shatva_rules_at_char_index(sp: &mut ShaPrakriya) -> Option<()> {
         let purva = sp.p.get(i_purva)?;
         let uttara = term;
 
-        if purva.has_text("aNguli") && uttara.has_u("saNga") {
+        if sp.index.i_char != 0 {
+            // These rules change only the initial `s` of the uttarapada.
+        } else if purva.has_text_in(&["mAtur", "pitur", "mAtuH", "pituH"]) && uttara.has_u("svasf")
+        {
+            // mAtuHzvasA, mAtuHsvasA
+            sp.optional_try_shatva("8.3.85");
+        } else if purva.has_text("aNguli") && uttara.has_u("saNga") {
             // aNgulizaNga
             sp.try_shatva("8.3.80");
         } else if purva.has_text("BIru") && uttara.has_u("sTAna") {

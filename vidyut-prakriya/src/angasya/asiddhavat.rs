@@ -1394,7 +1394,15 @@ pub fn run_final(p: &mut Prakriya, i: usize) -> Option<()> {
     try_kr_rule(p, i);
 
     let n = p.pratyaya(i + 1)?;
-    if n.has_tag(T::qit) {
+    // A term inside a finished base (`paYcan + maw + qaw` as a samasa member) has already had its
+    // `Ti` removed before the qit pratyaya of that base. Doing it again would cut `paYc` to `p`.
+    //
+    // Also, `maw` (5.2.49) keeps `paYcan` from losing `an` (paYcama): the term after it is `maw`,
+    // not the qit pratyaya, so the rule does not apply to `paYcan`.
+    if n.has_tag(T::qit)
+        && !p.is_settled_pair(i)
+        && !p.has_next_non_empty(i, |t| t.is(A::maw))
+    {
         p.run_at("6.4.143", i, op::ti(""));
     }
 

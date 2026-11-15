@@ -58,6 +58,8 @@ pub enum SamasaArtha {
     /// The samasa is used as a name (*saṃjñā*). For example, this blocks *kap* in a bahuvrihi.
     /// (5.4.155)
     Samjnayam,
+    /// The samasa is used to abuse someone (*ākrośa*). (6.3.21, 6.3.22)
+    Akrosha,
 }
 
 /// The information required to derive a *samāsa*.

@@ -905,6 +905,31 @@ fn sutra_8_3_82() {
 }
 
 #[test]
+fn sutra_8_3_84() {
+    // Only the initial `s` of the uttarapada changes.
+    assert_has_sasthi_tatpurusha(
+        "mAtf",
+        "svasf",
+        &["mAtfzvasf", "mAtuHsvasf", "mAtuHzvasf", "mAtussvasf"],
+    );
+    assert_has_sasthi_tatpurusha(
+        "pitf",
+        "svasf",
+        &["pitfzvasf", "pituHsvasf", "pituHzvasf", "pitussvasf"],
+    );
+}
+
+#[test]
+fn sutra_8_3_85() {
+    // 6.3.24 keeps the sup, and then 8.3.85 makes the `z` optional.
+    assert_has_sasthi_tatpurusha(
+        "mAtf",
+        "svasf",
+        &["mAtfzvasf", "mAtuHsvasf", "mAtuHzvasf", "mAtussvasf"],
+    );
+}
+
+#[test]
 fn sutra_8_3_87() {
     let as_ = d("asa~", Adadi);
 

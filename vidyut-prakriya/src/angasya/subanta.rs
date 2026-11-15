@@ -765,7 +765,65 @@ fn try_taa_adesha(p: &mut Prakriya, i_anga: usize, i: usize) -> Option<()> {
 /// Applies various rules before appending a strI-pratyaya.
 /// - Drop su~ (for adas)
 /// - Modify sarvanAma bases (to allow wAp-pratyaya).
+/// Adds `suw` or `nuw` before the `Am` that an aluk-samasa keeps after a member (devAnAMpriya), and
+/// lengthens the member's vowel by 6.4.3 and 6.4.7.
+///
+/// The rules in `run_before_stritva` and `try_dirgha_adesha_after_num_agama` handle only the sup of
+/// the last member, so a member that keeps its sup needs this separate pass. We go from the end so
+/// that the indices stay valid after an insertion.
+fn try_agamas_for_aluk_members(p: &mut Prakriya) -> Option<()> {
+    let i_last = p.find_last_where(|t| t.is_pratipadika_or_nyapu())?;
+
+    // A tyadAdi member that keeps its sup takes its `a` before that sup (adas -> ada), so that
+    // 7.1.12 can later make `Nas` into `sya` (amuzyaputra).
+    for i_anga in 0..i_last {
+        let i_sup = i_anga + 1;
+        let keeps_sup = p.has(i_anga, |t| {
+            t.is_pratipadika_or_nyapu() && t.is_any_phit(gana::TYAD_ADI)
+        }) && p.has(i_sup, |t| t.is_sup() && t.has_tag(T::Aluk));
+        if keeps_sup {
+            try_anga_adesha_before_vibhakti_changes(p, i_anga, i_sup);
+        }
+    }
+
+    for i_anga in (0..i_last).rev() {
+        let i_sup = i_anga + 1;
+        let is_am = p.has(i_anga, |t| t.is_pratipadika_or_nyapu())
+            && p.has(i_sup, |t| {
+                t.is_sup() && t.has_tag(T::Aluk) && t.has_text("Am") && t.has_tag(T::Bahuvacana)
+            });
+        if !is_am {
+            continue;
+        }
+
+        let anga = p.nyapu_pratipadika(i_anga)?;
+        let is_sarvanama = anga.first().is_sarvanama();
+        let is_hrasva_etc =
+            anga.is_hrasva() || anga.has_tag(T::Nadi) || anga.last().is_aap_pratyaya();
+        let is_zat = anga.has_tag(T::zaw) || anga.has_u_in(&["tri", "catur"]);
+
+        if is_sarvanama {
+            op::insert_before("7.1.52", p, i_sup, A::suw);
+        } else if is_hrasva_etc || is_zat {
+            let rule = if is_hrasva_etc { "7.1.54" } else { "7.1.55" };
+            op::insert_before(rule, p, i_sup, A::nuw);
+
+            let anga = p.get(i_anga)?;
+            if anga.has_antya('n') {
+                let sub = al::to_dirgha(anga.upadha()?)?;
+                p.run_at("6.4.7", i_anga, |t| t.set_upadha_char(sub));
+            } else if anga.has_antya(AC) {
+                let sub = al::to_dirgha(anga.antya()?)?;
+                p.run_at("6.4.3", i_anga, |t| t.set_antya_char(sub));
+            }
+        }
+    }
+    Some(())
+}
+
 pub fn run_before_stritva(p: &mut Prakriya) -> Option<()> {
+    try_agamas_for_aluk_members(p);
+
     let i_anga = p.find_last_where(|t| t.is_pratipadika_or_nyapu())?;
     // The term *vibhakti* also applies to taddhita-pratyayas (5.3.1), which are in scope for the
     // rules in `try_anga_adesha_before_vibhakti_changes`. This is why we can't simply check
@@ -882,6 +940,19 @@ fn run_before_bhasya(p: &mut Prakriya) -> Option<()> {
 
 /// (7.1.19 - 7.1.32)
 fn run_after_bhasya(p: &mut Prakriya) -> Option<()> {
+    // A member of an aluk-samasa keeps its sup, so a nadI member takes `Aw` before an `N`-it sup
+    // (dAsyAHputra). Go from the end so that the indices stay valid after an insertion.
+    let i_last = p.find_last_where(|t| t.is_pratipadika_or_nyapu())?;
+    for i_member in (0..i_last).rev() {
+        let is_nadi = p.has(i_member, |t| {
+            t.is_pratipadika_or_nyapu() && t.has_tag(T::Nadi)
+        });
+        let has_aluk_sup = p.has_next_non_empty(i_member, |t| t.is_sup() && t.has_tag(T::Aluk));
+        if is_nadi && has_aluk_sup {
+            try_add_nit_agamas(p, i_member);
+        }
+    }
+
     let i_anga = p.find_last_with_tag(T::Pratipadika)?;
     let i_sup = p.find_next_where(i_anga, |t| t.is_sup())?;
 

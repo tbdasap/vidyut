@@ -298,10 +298,10 @@ fn sutra_5_2_48() {
     assert_has_artha_taddhita("ekadaSan", Purana, T::qaw, &["ekadaSa"]);
 }
 
-#[ignore]
 #[test]
 fn sutra_5_2_49() {
     assert_has_artha_taddhita("paYcan", Purana, T::qaw, &["paYcama"]);
+    assert_has_artha_taddhita("saptan", Purana, T::qaw, &["saptama"]);
 }
 
 #[test]

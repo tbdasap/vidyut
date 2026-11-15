@@ -1252,6 +1252,18 @@ pub fn assert_has_artha_bahuvrihi(
     assert_has_samasas(&args, expected);
 }
 
+/// Checks a tatpurusha of `first` and `second` that has the given samasa artha.
+pub fn assert_has_artha_tatpurusha(
+    first: impl Into<SafePratipadika>,
+    second: impl Into<SafePratipadika>,
+    vibhakti: Vibhakti,
+    artha: SamasaArtha,
+    expected: &[&str],
+) {
+    let args = tatpurusha(first, second, vibhakti).with_artha(artha);
+    assert_has_samasas(&args, expected);
+}
+
 pub fn assert_has_samasas(args: &Samasa, expected: &[&str]) {
     let t = Tester::default();
     t.assert_has_samasas(&args, expected);

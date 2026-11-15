@@ -237,6 +237,10 @@ impl Prakriya {
         self.has_tag(PT::Tatpurusha) && self.find_first_with_tag(T::V5).is_some()
     }
 
+    pub(crate) fn is_sasthi_tatpurusha(&self) -> bool {
+        self.has_tag(PT::Tatpurusha) && self.find_first_with_tag(T::V6).is_some()
+    }
+
     pub(crate) fn is_saptami_tatpurusha(&self) -> bool {
         self.has_tag(PT::Tatpurusha) && self.find_first_with_tag(T::V7).is_some()
     }

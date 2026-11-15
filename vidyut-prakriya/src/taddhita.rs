@@ -9,8 +9,11 @@ rules in the Ashtadhyayi. The core types here are:
 - `TaddhitaPrakriya`, which wraps `Prakriya` and adds various helper methods specific to creating
   derivations with taddhitas.
 */
-use crate::args::Taddhita;
+use crate::args::{Agama, Sup, Taddhita};
 use crate::core::Prakriya;
+use crate::core::Tag as T;
+use crate::core::Term;
+use crate::it_samjna;
 
 mod matvartha_prakarana;
 mod nan_snan_adhikara_prakarana;
@@ -73,7 +76,99 @@ pub fn run(prakriya: &mut Prakriya, taddhita: Taddhita) -> bool {
     // 5.3.96 - 5.4.67
     svarthika_prakarana::run(tp);
 
+    if tp.has_taddhita {
+        try_saptami_aluk_before_gha_and_tana(tp);
+        try_ap_aluk_before_yat_and_matup(tp);
+    }
+
     tp.has_taddhita
+}
+
+/// Keeps the plural saptami sup of `ap` before `yat` and `matup`.
+///
+/// Vartika on 6.3.18 (`apo yoniyanmatuSu`): apsavya, apsumat. (`apsuyoni` is a samasa and is in
+/// `uttarapade.rs`.)
+fn try_ap_aluk_before_yat_and_matup(tp: &mut utils::TaddhitaPrakriya) -> Option<()> {
+    use crate::core::Rule::Varttika;
+
+    let i_prati = tp.i_prati;
+    let p = &mut *tp.p;
+    let pratyaya = p.get(i_prati + 1)?;
+    if !(pratyaya.is(Taddhita::yat) || pratyaya.is(Taddhita::matup))
+        || !p.has(i_prati, |t| t.has_text("ap"))
+    {
+        return None;
+    }
+
+    p.run(Varttika("6.3.18.1"), |p| {
+        let mut su = Term::from(Sup::sup);
+        su.add_tags(&[T::Vibhakti, T::V7, T::Bahuvacana, T::Pada, T::Aluk]);
+        p.insert_after(i_prati, su);
+    });
+    it_samjna::run(p, i_prati + 1).expect("ok");
+
+    // The sup is part of the base before `yat`, so its `u` takes guna (6.4.146), which 6.1.79 then
+    // changes to `av`. The bhasya rules do not see a sup that sits inside a base.
+    if p.has(i_prati + 2, |t| t.is(Taddhita::yat)) {
+        p.run_at("6.4.146", i_prati + 1, |t| t.set_antya("o"));
+    }
+
+    Some(())
+}
+
+/// Names of a time of day that 6.3.17 applies to (`kAlanAmnaH`).
+///
+/// TODO: the Kashika gives no closed list, so this one is from its examples.
+const KALA_NAMES: &[&str] = &["pUrvAhRa", "aparAhRa", "sAyAhna", "prAhRa"];
+
+/// Optionally keeps the saptami sup of a time-name before `tarap`, `tamap` (the `Gha` pratyayas)
+/// or `tana` (`wyu`, `wyul`).
+///
+/// 6.3.17 (`Gakaalatanateshu kaalanaamnaH`): pUrvAhRetara, pUrvAhRatara, pUrvAhRetana.
+///
+/// Our taddhita input is a bare pratipadika, so the saptami sup is not in the input. We add it
+/// here, in the sense that the base is the saptamyanta word that 4.3.24 and 5.3.55 can follow.
+fn try_saptami_aluk_before_gha_and_tana(tp: &mut utils::TaddhitaPrakriya) -> Option<()> {
+    let i_prati = tp.i_prati;
+    let p = &mut *tp.p;
+
+    let pratyaya = p.get(i_prati + 1)?;
+    let is_gha = pratyaya.is(Taddhita::tarap) || pratyaya.is(Taddhita::tamap);
+    let is_tana = pratyaya.is(Taddhita::wyu) || pratyaya.is(Taddhita::wyul);
+    if !is_gha && !is_tana {
+        return None;
+    }
+
+    // 4.3.23 and 4.3.24 model the `tuw` Agama of `tana` by adding `t` to the base.
+    let prati = p.get(i_prati)?;
+    let has_tuw = is_tana && prati.text.ends_with('t');
+    let base = if has_tuw {
+        &prati.text[..prati.text.len() - 1]
+    } else {
+        prati.text.as_str()
+    };
+    if !KALA_NAMES.contains(&base) {
+        return None;
+    }
+
+    p.optionally("6.3.17", |rule, p| {
+        let mut ni = Term::from(Sup::Ni);
+        ni.add_tags(&[T::Vibhakti, T::V7, T::Pada, T::Aluk]);
+        if has_tuw {
+            p.set(i_prati, |t| {
+                t.text.pop();
+            });
+        }
+        p.insert_after(i_prati, ni);
+        it_samjna::run(p, i_prati + 1).expect("ok");
+        if has_tuw {
+            p.insert_after(i_prati + 1, Term::from(Agama::tuw));
+            it_samjna::run(p, i_prati + 2).expect("ok");
+        }
+        p.step(rule);
+    });
+
+    Some(())
 }
 
 pub fn run_for_samasas(prakriya: &mut Prakriya) {

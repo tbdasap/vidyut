@@ -618,7 +618,9 @@ fn prepare_samasa(p: &mut Prakriya, args: &Samasa) -> Result<()> {
                 it_samjna::run(p, i).expect("ok");
             }
         }
-        p.run("4.1.2", |p| p.push(make_sup_pratyaya(pada.vibhakti())));
+        p.run("4.1.2", |p| {
+            p.push(make_sup_pratyaya(pada.vibhakti(), pada.vacana()))
+        });
     }
 
     // The samasa is a pratipadika, so the sup-pratyaya of its last member is removed (2.4.71).
@@ -1187,21 +1189,11 @@ pub fn derive_stryanta(mut prakriya: Prakriya, stryanta: &Stryanta) -> Result<Pr
 /// Creates a dummy sup-pratyaya.
 ///
 /// Scope: samasas
-fn make_sup_pratyaya(vibhakti: crate::args::Vibhakti) -> Term {
-    use crate::args::Vibhakti::*;
+fn make_sup_pratyaya(vibhakti: crate::args::Vibhakti, vacana: Vacana) -> Term {
     use crate::core::Tag as T;
-    let (u, vibhakti) = match vibhakti {
-        Prathama | Sambodhana => (Sup::su, T::V1),
-        Dvitiya => (Sup::am, T::V2),
-        Trtiya => (Sup::wA, T::V3),
-        Caturthi => (Sup::Ne, T::V4),
-        Panchami => (Sup::Nasi, T::V5),
-        Sasthi => (Sup::Nas, T::V6),
-        Saptami => (Sup::Ni, T::V7),
-    };
-
+    let u = Sup::from_args(vibhakti, vacana);
     let mut su: Term = u.into();
-    su.add_tags(&[T::Pada, vibhakti]);
+    su.add_tags(&[T::Pada, vibhakti.as_tag(), vacana.as_tag()]);
     su
 }
 

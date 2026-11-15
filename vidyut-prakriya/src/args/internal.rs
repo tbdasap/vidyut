@@ -386,7 +386,7 @@ public_morph!(Agama, {
     num => "nu~m",
     puk => "pu~k",
     buk => "bu~k",
-    maw => "maw",
+    maw => "ma~w",
     muk => "mu~k",
     muw => "mu~w",
     yAsuw => "yAsu~w",

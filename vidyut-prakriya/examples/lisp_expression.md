@@ -150,7 +150,7 @@ KRT_OPTION      := (arTa KRT_ARTHA)    ; e.g. (arTa kartA)
                  | (upapada SUP)        ; a full (:sup ...) component
 TADDHITA_OPTION := (arTa TADDHITA_ARTHA)   ; e.g. (arTa tasya-apatyam)
 STRI_OPTION     := (arTa STRI_ARTHA)       ; e.g. (arTa vayasi-praTame)
-SAMASA_OPTION   := (strI true) | (arTa SAMASA_ARTHA)   ; e.g. (arTa saMjYAyAm)
+SAMASA_OPTION   := (strI true) | (arTa SAMASA_ARTHA)   ; e.g. (arTa saMjYAyAm), (arTa AkroSa)
 
 SUP         := (:sup PRATIPADIKA LINGA VIBHAKTI VACANA [BAzitapuMska])   ; every slot is required except the flag
              | (:sup PRATIPADIKA)                         ; PRATIPADIKA is an avyaya
@@ -520,6 +520,12 @@ In code, use `LispEvaluator::derive_vigraha_steps` or `Vyakarana::derive_vigraha
 *na saṃjñāyām* then blocks *kap* (5.4.151 - 5.4.154), so the optional *kap* of 5.4.154 gives only the
 plain form. Without an artha, the optional *kap* gives both forms. `artha` is an alias of `arTa`,
 and the Rust name `Samjnayam` is accepted as an alias of `saMjYAyAm`.
+
+`(arTa AkroSa)` (`SamasaArtha::Akrosha`) says that the samāsa is used to abuse someone. Rule 6.3.21
+*ākrośe* then keeps the ṣaṣṭhī of the first member of a ṣaṣṭhī-tatpuruṣa (`cOrasyakula`), and 6.3.22
+makes that optional before `putra` (`dAsyAHputra`, `dAsIputra`). Without an artha the sup is deleted
+(`cOrakula`). The Rust name `Akrosha` is accepted as an alias of `AkroSa`. The same `saMjYAyAm`
+artha is what 6.3.4 (`manasAdatta`) and 6.3.9 (`araRyetilaka`) need for their aluk.
 
 | Expression | Forms |
 |---|---|

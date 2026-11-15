@@ -10,6 +10,7 @@ use crate::args::TaddhitaArtha;
 use crate::args::Upasarga as U;
 use crate::core::operators as op;
 use crate::core::Prakriya;
+use crate::core::Rule;
 use crate::core::Rule::Varttika;
 use crate::core::Term;
 use crate::core::{PrakriyaTag as PT, Tag as T};
@@ -17,6 +18,107 @@ use crate::sounds as al;
 use crate::sounds::{s, Set, AC, IK};
 
 const AA: Set = s(&["a"]);
+
+/// Words that end in `f` and name a teacher of a vidya or a relation of birth (6.3.23, 6.3.24).
+///
+/// TODO: the Kashika gives no closed list, so this one is from its examples and the usual kinship
+/// terms.
+const RKARANTA_VIDYA_YONI: &[&str] = &[
+    "hotf", "potf", "pitf", "mAtf", "svasf", "duhitf", "bhrAtf", "naptf", "nanAndf", "jAmAtf",
+];
+
+/// Uttarapadas that name a pupil or a relation of birth, as 6.3.23 needs.
+const VIDYA_YONI_UTTARA: &[&str] = &[
+    "putra",
+    "antevAsin",
+    "SiSya",
+    "pitf",
+    "mAtf",
+    "duhitf",
+    "bhrAtf",
+    "naptf",
+];
+
+/// Svanga words that 6.3.12 applies to (`mUrDan` and `mastaka` are excluded).
+///
+/// TODO: the Kashika gives no closed list.
+const SVANGA_6_3_12: &[&str] = &[
+    "kaRWa", "uras", "udara", "hasta", "pAda", "muKa", "pArSva", "pfzWa", "karRa", "akzi",
+];
+
+/// Returns whether `p` has a purana-pratyaya after `i_uttara` (paYcama, ...).
+fn is_purana(p: &Prakriya, i_uttara: usize) -> bool {
+    p.terms()
+        .iter()
+        .skip(i_uttara)
+        .any(|t| t.is_taddhita() && (t.is(D::qaw) || t.is(D::tIya)))
+}
+
+/// The result of the saptami aluk rules 6.3.13 - 6.3.19.
+enum SaptamiAluk {
+    /// The aluk is obligatory by the given rule.
+    Nitya(Rule),
+    /// The aluk is optional by the given rule.
+    Vikalpa(Rule),
+    /// 6.3.19 blocks the aluk.
+    Blocked,
+}
+
+/// Decides which of the saptami aluk rules 6.3.13 - 6.3.19 applies to a saptami-tatpurusha whose
+/// purvapada is at `i_purva` and whose uttarapada starts at `i_uttara`.
+fn saptami_aluk_before_uttarapada(
+    p: &Prakriya,
+    i_purva: usize,
+    i_uttara: usize,
+) -> Option<SaptamiAluk> {
+    use SaptamiAluk::*;
+
+    let purva = p.get(i_purva)?;
+    let uttara = p.get(i_uttara)?;
+
+    // 6.3.9 `halad-antAt` continues through 6.3.17.
+    if !(purva.has_antya('a') || !purva.has_antya(AC)) {
+        return None;
+    }
+
+    let after = || p.terms().iter().skip(i_uttara);
+    let has_krt = |krt: K| after().any(|t| t.is(krt));
+    let has_banda = after().any(|t| t.is_dhatu() && t.has_u("banDa~"));
+
+    let is_kala = purva.has_text_in(&["pUrvAhRa", "aparAhRa", "sAyAhna", "prAhRa", "kAla"]);
+    let is_krdanta = after().any(|t| t.is_krt());
+
+    if has_banda && has_krt(K::GaY) {
+        // hasteBanDa, hastabanDa
+        return Some(Vikalpa("6.3.13".into()));
+    }
+
+    // 6.3.19: no aluk before an `-in` krdanta, `siddha`, or `badhnAti`.
+    if has_krt(K::ini)
+        || has_krt(K::Rini)
+        || uttara.has_text("siddha")
+        || (has_banda && has_krt(K::kta))
+    {
+        return Some(Blocked);
+    }
+
+    if is_krdanta && purva.has_text_in(&["stamba", "karRa"]) {
+        // stamberama, karReja pa
+        // The Kashika calls this `bahulam`, so the list is closed to its examples.
+        Some(Nitya("6.3.14".into()))
+    } else if is_kala && uttara.has_text("kAla") {
+        // pUrvAhRekAle, pUrvAhRakAle
+        Some(Vikalpa("6.3.17".into()))
+    } else if !is_kala && uttara.has_text_in(&["Saya", "vAsa", "vAsin"]) {
+        // KeSaya, grAmevAsa, grAmevAsin
+        Some(Vikalpa("6.3.18".into()))
+    } else if purva.has_text("ap") && uttara.has_text("yoni") && purva.has_tag(T::Bahuvacana) {
+        // apsuyoni
+        Some(Nitya(Varttika("6.3.18.1")))
+    } else {
+        None
+    }
+}
 
 /// Runs rules that apply when an uttarapada is present.
 pub fn run(p: &mut Prakriya) -> Option<()> {
@@ -38,6 +140,11 @@ pub fn run(p: &mut Prakriya) -> Option<()> {
     let i_purva = 0;
     let i_purva_sup = i_purva + 1;
     let i_uttara = p.find_next_where(i_purva, |t| !t.is_sup() && !t.is_empty())?;
+    let saptami_aluk = if p.is_saptami_tatpurusha() {
+        saptami_aluk_before_uttarapada(p, i_purva, i_uttara)
+    } else {
+        None
+    };
     let purva = p.get(i_purva)?;
     let uttara = p.get(i_uttara)?;
 
@@ -51,6 +158,15 @@ pub fn run(p: &mut Prakriya) -> Option<()> {
         if purva.has_text_in(&["ojas", "sahas", "amBas", "tamas"]) {
             // ojasAkfta, ...
             p.add_tag_at("6.3.3", i_purva_sup, T::Aluk);
+        } else if purva.has_text("manas") && p.has_artha(Artha::Samasa(SamasaArtha::Samjnayam)) {
+            // manasAdatta, ...
+            p.add_tag_at("6.3.4", i_purva_sup, T::Aluk);
+        } else if purva.has_text("manas") && uttara.has_text("AjYAyin") {
+            // manasAjYAyI
+            p.add_tag_at("6.3.5", i_purva_sup, T::Aluk);
+        } else if purva.has_text("Atman") && is_purana(p, i_uttara) {
+            // AtmanApaYcama, ...
+            p.add_tag_at("6.3.6", i_purva_sup, T::Aluk);
         }
     } else if p.is_caturthi_tatpurusha() {
         if purva.has_text("Atman") && uttara.has_text("pada") {
@@ -67,6 +183,15 @@ pub fn run(p: &mut Prakriya) -> Option<()> {
         } else if purva.has_text("anta") && uttara.has_text("guru") {
             // anteguru
             p.add_tag_at(Varttika("6.3.11.1"), i_purva_sup, T::Aluk);
+        } else if let Some(action) = saptami_aluk {
+            // hasteBanDa, stamberama, pUrvAhRekAla, KeSaya, apsuyoni, ...
+            match action {
+                SaptamiAluk::Nitya(rule) => p.add_tag_at(rule, i_purva_sup, T::Aluk),
+                SaptamiAluk::Vikalpa(rule) => {
+                    p.optional_add_tag_at(rule, i_purva_sup, T::Aluk);
+                }
+                SaptamiAluk::Blocked => p.step("6.3.19"),
+            }
         } else if purva.has_text_in(&["prAvfz", "Sarad", "kAla", "div"]) && uttara.has_text("ja") {
             // prAvfzija, ...
             p.add_tag_at("6.3.15", i_purva_sup, T::Aluk);
@@ -76,7 +201,74 @@ pub fn run(p: &mut Prakriya) -> Option<()> {
         } else if uttara.has_text("sTa") && !p.is_chandasi() {
             // kUwasTa, ...
             p.step("6.3.20");
+        } else if p.has_artha(Artha::Samasa(SamasaArtha::Samjnayam))
+            && purva.has_text_in(&["stUpa", "dfzad", "hala"])
+            && uttara.has_text_in(&["SARa", "mAzaka", "dvipadikA", "tripadikA"])
+        {
+            // stUpeSARa, dfzadimAzaka, haledvipadikA, halettripadikA
+            //
+            // The Kashika calls this a niyama on 6.3.9 (for the name of a tax in the east, the
+            // uttarapada must start with a consonant), so we cite 6.3.10 for its examples.
+            //
+            // TODO: enforce the niyama for other names of a kara. That needs an input for it.
+            p.add_tag_at("6.3.10", i_purva_sup, T::Aluk);
+        } else if p.has_artha(Artha::Samasa(SamasaArtha::Samjnayam))
+            && (purva.has_antya('a') || !purva.has_antya(AC))
+        {
+            // yuDiSWira, tvacisAra, araRyetilaka, ...
+            p.add_tag_at("6.3.9", i_purva_sup, T::Aluk);
+        } else if purva.has_text_in(&["hfd", "div"])
+            && p.terms().iter().skip(i_uttara).any(|t| t.is_krt())
+        {
+            // hfdispfS, divispfS
+            p.add_tag_at(Varttika("6.3.9.1"), i_purva_sup, T::Aluk);
         }
+    } else if p.is_sasthi_tatpurusha() {
+        let akrosha = p.has_artha(Artha::Samasa(SamasaArtha::Akrosha));
+        let samjna = p.has_artha(Artha::Samasa(SamasaArtha::Samjnayam));
+        if purva.has_text_in(RKARANTA_VIDYA_YONI) && uttara.has_text_in(&["svasf", "pati"]) {
+            // mAtuHzvasA, mAtuHsvasA, mAtfzvasA, duhituHpati, duhitfpati
+            p.optional_add_tag_at("6.3.24", i_purva_sup, T::Aluk);
+        } else if purva.has_text_in(RKARANTA_VIDYA_YONI) && uttara.has_text_in(VIDYA_YONI_UTTARA) {
+            // hotuHputra, hoturantevAsin, pituHputra
+            p.add_tag_at("6.3.23", i_purva_sup, T::Aluk);
+        } else if akrosha && uttara.has_text("putra") {
+            // dAsyAHputra, dAsIputra
+            p.optional_add_tag_at("6.3.22", i_purva_sup, T::Aluk);
+        } else if akrosha {
+            // cOrasyakula, vfzalasyakula
+            p.add_tag_at("6.3.21", i_purva_sup, T::Aluk);
+        } else if (purva.has_text("vAc") && uttara.has_text("yukti"))
+            || (purva.has_text("diS") && uttara.has_text("daRqa"))
+            || (purva.has_text("paSyat") && uttara.has_text("hara"))
+        {
+            // vAcoyukti, diSodaRqa, paSyatohara
+            p.add_tag_at(Varttika("6.3.21.1"), i_purva_sup, T::Aluk);
+        } else if samjna
+            && purva.has_text("Svan")
+            && uttara.has_text_in(&["Sepa", "pucCa", "lANgUla"])
+        {
+            // SunaHSepa, SunaHpucCa, SunolANgUla
+            p.add_tag_at(Varttika("6.3.21.4"), i_purva_sup, T::Aluk);
+        } else if purva.has_text("deva") && purva.has_tag(T::Bahuvacana) && uttara.has_text("priya")
+        {
+            // devAnAMpriya
+            p.add_tag_at(Varttika("6.3.21.3"), i_purva_sup, T::Aluk);
+        } else if purva.has_text("adas") && uttara.has_text_in(&["putra", "kula"]) {
+            // amuzyaputra, amuzyakula (the base of AmuzyaputrikA and AmuzyakulikA)
+            p.add_tag_at(Varttika("6.3.21.2"), i_purva_sup, T::Aluk);
+        } else if purva.has_text("div") && uttara.has_text("dAsa") {
+            // divodAsa
+            p.add_tag_at(Varttika("6.3.21.5"), i_purva_sup, T::Aluk);
+        }
+    } else if p.has_tag(PT::Bahuvrihi)
+        && p.find_first_with_tag(T::V7).is_some()
+        && purva.has_text_in(SVANGA_6_3_12)
+        && !uttara.has_text("kAma")
+        && (purva.has_antya('a') || !purva.has_antya(AC))
+    {
+        // kaRWekAla, urasiloma, udaremaRi
+        p.add_tag_at("6.3.12", i_purva_sup, T::Aluk);
     } else if purva.has_text("mahat")
         && (p.has_tag_in(&[PT::Karmadharaya, PT::Bahuvrihi]) || uttara.has_text("jAtIya"))
     {

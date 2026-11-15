@@ -66,7 +66,7 @@
 //!             | (upapada TEXT)        ; a basic pratipadika, used as puM prathama ekavacana
 //!             | (upapada SUP)         ; a full (:sup ...) component
 //! TADDHITA_OPTION := (arTa TADDHITA_ARTHA)  ; e.g. (arTa tasya-apatyam)
-//! SAMASA_OPTION := (strI true) | (arTa SAMASA_ARTHA)  ; e.g. (arTa saMjYAyAm)
+//! SAMASA_OPTION := (strI true) | (arTa SAMASA_ARTHA)  ; e.g. (arTa saMjYAyAm), (arTa AkroSa)
 //!                | (vigraha-pada YAD)         ; a form of `yad` or a vibhakti, e.g. (vigraha-pada yasmin)
 //! ```
 //!
@@ -4378,6 +4378,35 @@ mod tests {
         for (a, l) in SAMASA_ARTHA_LABELS {
             assert_eq!(parse_samasa_artha("arTa", l), Ok(*a));
         }
+    }
+
+    #[test]
+    fn samasa_takes_the_akrosha_artha() {
+        let forms = |input: &str| -> Vec<String> {
+            let r = lisp().evaluate_str(input).unwrap();
+            let mut ret = Vec::new();
+            for block in &r.blocks {
+                for section in &block.sections {
+                    if let SectionBody::Derivations(ds) = &section.body {
+                        ret.extend(ds.iter().map(|d| d.text.clone()));
+                    }
+                }
+            }
+            ret.sort();
+            ret
+        };
+        let samasa = |option: &str| {
+            format!(
+                "(samAsa tatpuruza (:sup (:prAtipadika cOra) puM zazWI eka) \
+                 (:sup (:prAtipadika kula) napuMsaka praTamA eka){})",
+                option
+            )
+        };
+        // 6.3.21 keeps the sup of the first member only when the samasa is an abuse.
+        assert_eq!(forms(&samasa("")), vec!["cOrakula"]);
+        assert_eq!(forms(&samasa(" (arTa AkroSa)")), vec!["cOrasyakula"]);
+        assert_eq!(forms(&samasa(" (arTa Akrosha)")), vec!["cOrasyakula"]);
+        assert!(completions().samasa_arthas.contains(&"AkroSa".to_string()));
     }
 
     #[test]

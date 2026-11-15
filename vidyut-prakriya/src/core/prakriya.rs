@@ -970,7 +970,7 @@ impl Prakriya {
     ///
     /// A term that a rule has changed since then is no longer settled. For example, 6.4.131 turns
     /// `vas` into `us` before `Sas`, and then 6.4.77 must be free to act on the `lU` before it.
-    fn is_settled_pair(&self, i: usize) -> bool {
+    pub(crate) fn is_settled_pair(&self, i: usize) -> bool {
         if !self.terms[i].is_settled() {
             return false;
         }

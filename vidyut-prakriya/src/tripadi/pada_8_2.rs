@@ -969,9 +969,22 @@ fn try_lengthen_dhatu_vowel(p: &mut Prakriya) {
 
 /// (8.2.80)
 fn try_rules_for_adas(p: &mut Prakriya) -> Option<()> {
-    let i = p.find_last_with_tag(T::Pratipadika)?;
+    let i_last = p.find_last_with_tag(T::Pratipadika)?;
+    // A member that keeps its sup in an aluk-samasa (amuzyaputra) is followed by that sup.
+    for i in 0..i_last {
+        if p.has(i, |t| t.is_pratipadika() && t.has_u("adas"))
+            && p.has(i + 1, |t| t.is_sup() && t.has_tag(T::Aluk))
+        {
+            try_rules_for_adas_at(p, i, i + 1);
+        }
+    }
+    let sup_index = p.terms().len().checked_sub(1)?;
+    try_rules_for_adas_at(p, i_last, sup_index)
+}
+
+fn try_rules_for_adas_at(p: &mut Prakriya, i: usize, i_sup: usize) -> Option<()> {
     let adas = p.get_if(i, |t| t.has_u("adas"))?;
-    let sup = p.terms().last()?;
+    let sup = p.get(i_sup)?;
 
     // "s" might become "ru~" above, so check for "r" as well as final "s".
     if !adas.has_antya('r') && !adas.has_antya('s') {

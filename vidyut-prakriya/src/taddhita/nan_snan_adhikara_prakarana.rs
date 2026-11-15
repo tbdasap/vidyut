@@ -38,6 +38,11 @@ pub fn run(tp: &mut TaddhitaPrakriya) {
             tp.try_add("5.1.122", imanic);
         } else if prati.has_text_in(&["mitrayu"]) {
             tp.try_add("5.1.134", vuY);
+        } else if prati.has_text_in(gana::MANOJNADI) {
+            // mAnojYaka, AmuzyaputrikA, ...
+            //
+            // TODO: dvandva bases (the first half of 5.1.133).
+            tp.try_add("5.1.133", vuY);
         }
 
         let prati = tp.prati();
