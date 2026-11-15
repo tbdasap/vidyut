@@ -1403,17 +1403,30 @@ fn try_add_krt(kp: &mut KrtPrakriya) -> Option<bool> {
                 // viSvapA, ...
                 kp.try_add("3.2.74", krt);
             } else {
+                // The Kashika gives only examples, so this list is closed to them. A general rule
+                // gives odd output for `ay`, `av`, etc.
                 let code = "3.2.75";
-                if krt == K::manin && dhatu.has_text("Bas") {
+                let has_upapada_text = |text: &str| kp.upapada().is_some_and(|t| t.has_text(text));
+                // The dhatu `gaRa` of the curAdi gana. The last dhatu is its Nic, so we check the first.
+                let is_gana = kp.dhatu_start().has_u("gaRa");
+                let is_match = is_gana
+                    || match krt {
+                        // BasmA, suSarmA
+                        K::manin => {
+                            dhatu.has_text("Bas") || (dhatu.has_u("SF") && has_upapada_text("su"))
+                        }
+                        // rez
+                        K::vic => dhatu.has_text("riz"),
+                        // prAtaritvan
+                        // TODO: dhIvA, pIvA (DyE and pyAyI~ give DyAvan and pyAvan here).
+                        K::kvanip => dhatu.has_u("i\\R") && has_upapada_text("prAtar"),
+                        // vijAvA
+                        // TODO: agregAvA (gam gives agregaRvan here).
+                        K::vanip => dhatu.has_u("janI~\\") && kp.has_upasarga(U::vi),
+                        _ => false,
+                    };
+                if is_match {
                     kp.try_add(code, krt);
-                } else if krt == K::vic && dhatu.has_text("riz") {
-                    kp.try_add(code, krt);
-                } else if dhatu.has_text_in(&["pA"]) {
-                    /*
-                    // suSarmA, prAtaritvan, vijAvA, rez, ...
-                    // Exclude 'ay' and 'av' because they produce weird output.
-                    kp.try_add("3.2.75", krt);
-                    */
                 }
             }
         }

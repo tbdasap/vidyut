@@ -808,6 +808,33 @@ fn sutra_3_2_70() {
 // 3.2.71 - 3.2.72 are mAntra.
 // 3.2.73 - 3.2.75 are chAndasa.
 #[test]
+fn sutra_3_2_75() {
+    let t = Tester::with_chaandasa();
+    // manin
+    t.assert_has_upapada_krdanta("su", &[], &d("SF", Kryadi), Krt::manin, &["suSarman"]);
+    // kvanip
+    t.assert_has_upapada_krdanta(
+        "prAtar",
+        &[],
+        &d("i\\R", Adadi),
+        Krt::kvanip,
+        &["prAtaritvan"],
+    );
+    // TODO: dhIvA, pIvA
+    // vanip
+    t.assert_has_krdanta(&["vi"], &d("janI~\\", Divadi), Krt::vanip, &["vijAvan"]);
+    // TODO: agregAvA
+    // vic
+    t.assert_has_krdanta(&[], &d("riza~", Bhvadi), Krt::vic, &["rez"]);
+    // gaRa (curAdi)
+    let gana = d("gaRa", Curadi);
+    t.assert_has_krdanta(&[], &gana, Krt::manin, &["gaRman"]);
+    t.assert_has_krdanta(&[], &gana, Krt::kvanip, &["gaRvan"]);
+    t.assert_has_krdanta(&[], &gana, Krt::vanip, &["gaRvan"]);
+    t.assert_has_krdanta(&[], &gana, Krt::vic, &["gaR"]);
+}
+
+#[test]
 fn sutra_3_2_74() {
     let t = Tester::with_chaandasa();
     let kilalapaa = upapada_krdanta("kIlAla", &[], &d("pA\\", Bhvadi), Krt::vic);
