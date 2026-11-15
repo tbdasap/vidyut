@@ -248,6 +248,15 @@ pub enum Tag {
     /// back.
     FlagpOzkarasAde,
 
+    /// The `a` of `divas` (6.3.30) is only for pronunciation, so 8.2.66 must not apply.
+    FlagNoRutva,
+
+    /// The first member of a devata-dvandva (6.3.26 - 6.3.31). 6.3.28 reads this flag after the
+    /// taddhita causes vrddhi.
+    FlagDevataPurva,
+    /// The second member of a devata-dvandva. 7.3.21 reads this flag.
+    FlagDevataUttara,
+
     // Flags on the `Prakriya`.
     FlagNaAdeshadi,
     FlagSaAdeshadi,

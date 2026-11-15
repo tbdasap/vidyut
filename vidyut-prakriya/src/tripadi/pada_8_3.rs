@@ -771,8 +771,10 @@ fn run_shatva_rules_at_char_index(sp: &mut ShaPrakriya) -> Option<()> {
         } else if purva.has_text("BIru") && uttara.has_u("sTAna") {
             // BIruzWAna
             sp.try_shatva("8.3.81");
-        } else if purva.has_text("agni") && uttara.has_u_in(&["stut", "stoma", "soma"]) {
-            // BIruzWAna
+        } else if purva.has_text_in(&["agni", "agnI"])
+            && uttara.has_u_in(&["stut", "stoma", "soma"])
+        {
+            // agnizwut, agnIzoma (after 6.3.27)
             sp.try_shatva("8.3.82");
         } else if purva.has_text_in(&["mAtf", "pitf"]) && uttara.has_u("svasf") {
             // mAtfzvasA, ...

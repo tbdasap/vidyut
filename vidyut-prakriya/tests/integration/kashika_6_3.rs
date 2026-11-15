@@ -345,6 +345,85 @@ fn sutra_6_3_24() {
 }
 
 #[test]
+fn sutra_6_3_25() {
+    // The helper returns the stem of the samasa, so the last member keeps its `f`.
+    assert_has_dvandva(&["hotf", "potf"], &["hotApotf"]);
+    assert_has_dvandva(&["nezwf", "udgAtf"], &["nezwodgAtf"]);
+    assert_has_dvandva(&["praSAstf", "pratihartf"], &["praSAstApratihartf"]);
+    assert_has_dvandva(&["mAtf", "pitf"], &["mAtApitf"]);
+    assert_has_dvandva(&["yAtf", "nanAndf"], &["yAtAnanAndf"]);
+    // `putra` is also an uttarapada by anuvrtti.
+    assert_has_dvandva(&["pitf", "putra"], &["pitAputra"]);
+    assert_has_dvandva(&["mAtf", "putra"], &["mAtAputra"]);
+    // Not when the first member does not end in `f` or is not a relative's name.
+    assert_has_dvandva(&["pitf", "pitAmaha"], &["pitfpitAmaha"]);
+}
+
+#[test]
+fn sutra_6_3_26() {
+    // The helper returns the stem of the samasa, so the last member keeps its ending.
+    assert_has_dvandva(&["indra", "varuRa"], &["indrAvaruRa"]);
+    assert_has_dvandva(&["indra", "soma"], &["indrAsoma"]);
+    assert_has_dvandva(&["indra", "bfhaspati"], &["indrAbfhaspati"]);
+    assert_has_dvandva(&["mitra", "varuRa"], &["mitrAvaruRa"]);
+    assert_has_dvandva(&["agni", "marut"], &["agnAmarut"]);
+    assert_has_dvandva(&["agni", "vizRu"], &["agnAvizRu"]);
+    assert_has_dvandva(&["agni", "indra"], &["agnendra"]);
+    // Not for a pair that is not well known as a pair, or for the vartika's exception.
+    assert_has_dvandva(&["brahman", "prajApati"], &["brahmaprajApati"]);
+    assert_has_dvandva(&["Siva", "vEsravaRa"], &["SivavEsravaRa"]);
+    assert_has_dvandva(&["agni", "vAyu"], &["agnivAyu"]);
+    assert_has_dvandva(&["vAyu", "agni"], &["vAyvagni"]);
+}
+
+#[test]
+fn sutra_6_3_27() {
+    assert_has_dvandva(&["agni", "soma"], &["agnIzoma"]);
+    assert_has_dvandva(&["agni", "varuRa"], &["agnIvaruRa"]);
+}
+
+#[test]
+fn sutra_6_3_28() {
+    // The vrddhi in the second member (7.3.21) makes `agni` end in `i` again.
+    let aR = |first: &str, second: &str, expected: &[&str]| {
+        let member = |text: &str| {
+            let prati = Pratipadika::basic(Slp1String::from(text).expect("ok"));
+            Subanta::new(prati, Pum, Vibhakti::Prathama, Vacana::Eka)
+        };
+        let base = Samasa::builder()
+            .padas(vec![member(first), member(second)])
+            .samasa_type(SamasaType::Dvandva)
+            .build()
+            .unwrap();
+        assert_has_artha_taddhita(&base, SaAsyaDevata, T::aR, expected);
+    };
+    aR("agni", "marut", &["AgnimAruta"]);
+    aR("agni", "varuRa", &["AgnivAruRa"]);
+    aR("agni", "soma", &["AgnisOma"]);
+    // Not if there is no vrddhi in the second member (`indra`).
+    aR("agni", "indra", &["Agnendra"]);
+    // Not before `vizRu` (vartika).
+    aR("agni", "vizRu", &["AgnAvEzRava"]);
+}
+
+#[test]
+fn sutra_6_3_29() {
+    assert_has_dvandva(&["div", "kzAmA"], &["dyAvAkzAmA"]);
+    assert_has_dvandva(&["div", "BUmi"], &["dyAvABUmi"]);
+}
+
+#[test]
+fn sutra_6_3_30() {
+    assert_has_dvandva(&["div", "pfTivI"], &["divaspfTivI", "dyAvApfTivI"]);
+}
+
+#[test]
+fn sutra_6_3_31() {
+    assert_has_dvandva(&["uzas", "sUrya"], &["uzAsAsUrya"]);
+    assert_has_dvandva(&["uzas", "naktA"], &["uzAsAnaktA"]);
+}
+
+#[test]
 fn sutra_6_3_43() {
     assert_has_taddhita("brAhmaRI", T::tarap, &["brAhmaRitara"]);
     assert_has_taddhita("brAhmaRI", T::tamap, &["brAhmaRitama"]);

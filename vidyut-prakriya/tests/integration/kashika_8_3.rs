@@ -896,7 +896,6 @@ fn sutra_8_3_79() {
     assert_has_dhvam(&[], &kf, Lit, &["cakfQve"]);
 }
 
-#[ignore]
 #[test]
 fn sutra_8_3_82() {
     assert_has_sasthi_tatpurusha("agni", "stut", &["agnizwut"]);

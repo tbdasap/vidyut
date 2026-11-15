@@ -59,6 +59,41 @@ fn sutra_7_3_5() {
     // TODO: others
 }
 
+/// Creates a dvandva of two deities as a base for a taddhita.
+fn devata_dvandva(first: &str, second: &str) -> Samasa {
+    let member = |text: &str| {
+        let prati = Pratipadika::basic(Slp1String::from(text).expect("ok"));
+        Subanta::new(prati, Pum, Vibhakti::Prathama, Vacana::Eka)
+    };
+    Samasa::builder()
+        .padas(vec![member(first), member(second)])
+        .samasa_type(SamasaType::Dvandva)
+        .build()
+        .unwrap()
+}
+
+fn assert_has_devata_aR(first: &str, second: &str, expected: &[&str]) {
+    let base = devata_dvandva(first, second);
+    assert_has_artha_taddhita(&base, SaAsyaDevata, T::aR, expected);
+}
+
+#[test]
+fn sutra_7_3_21() {
+    assert_has_devata_aR("agni", "marut", &["AgnimAruta"]);
+    assert_has_devata_aR("agni", "soma", &["AgnisOma"]);
+    assert_has_devata_aR("agni", "varuRa", &["AgnivAruRa"]);
+    assert_has_devata_aR("uzas", "sUrya", &["OzAsAsOrya"]);
+    // Only for a devata-dvandva: not for a pair that is not well known as a pair.
+    assert_has_devata_aR("skanda", "viSAKa", &["skAndaviSAKa"]);
+}
+
+#[test]
+fn sutra_7_3_22() {
+    assert_has_devata_aR("indra", "agni", &["EndrAgna"]);
+    assert_has_devata_aR("soma", "indra", &["sOmendra"]);
+    assert_has_devata_aR("agni", "indra", &["Agnendra"]);
+}
+
 #[test]
 fn sutra_7_3_32() {
     let han = d("ha\\na~", Adadi);

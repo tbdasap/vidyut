@@ -27,6 +27,55 @@ const RKARANTA_VIDYA_YONI: &[&str] = &[
     "hotf", "potf", "pitf", "mAtf", "svasf", "duhitf", "bhrAtf", "naptf", "nanAndf", "jAmAtf",
 ];
 
+/// Words that end in `f` and name a teacher of a vidya or a relation of birth, for the dvandva
+/// of 6.3.25.
+///
+/// TODO: the Kashika gives no closed list, so this one is from its examples and the usual kinship
+/// terms.
+const DVANDVA_RKARANTA: &[&str] = &[
+    "hotf",
+    "potf",
+    "nezwf",
+    "udgAtf",
+    "praSAstf",
+    "pratihartf",
+    "pitf",
+    "mAtf",
+    "svasf",
+    "duhitf",
+    "bhrAtf",
+    "naptf",
+    "nanAndf",
+    "yAtf",
+    "jAmAtf",
+];
+
+/// Pairs of deities (first member, second member) that are well known as a pair, for the dvandva
+/// of 6.3.26 - 6.3.31 (`prasiddhasAhacarya`).
+///
+/// TODO: the Kashika gives only examples, so this table is a floor and not a full list.
+const DEVATA_PAIRS: &[(&str, &str)] = &[
+    // 6.3.26
+    ("agni", "marut"),
+    ("agni", "vizRu"),
+    ("agni", "indra"),
+    ("indra", "varuRa"),
+    ("indra", "soma"),
+    ("indra", "bfhaspati"),
+    ("indra", "agni"),
+    ("mitra", "varuRa"),
+    // 6.3.27
+    ("agni", "soma"),
+    ("agni", "varuRa"),
+    // 6.3.29 - 6.3.30
+    ("div", "kzAmA"),
+    ("div", "BUmi"),
+    ("div", "pfTivI"),
+    // 6.3.31
+    ("uzas", "sUrya"),
+    ("uzas", "naktA"),
+];
+
 /// Uttarapadas that name a pupil or a relation of birth, as 6.3.23 needs.
 const VIDYA_YONI_UTTARA: &[&str] = &[
     "putra",
@@ -120,6 +169,83 @@ fn saptami_aluk_before_uttarapada(
     }
 }
 
+/// Replaces the final `f` of a member of a dvandva with `An` (`AnaN`) before the next member.
+///
+/// 6.3.25 (`AnaN fto dvanDe`): hotApotArO, mAtApitarO, pitAputrO. The Kashika adds `putra` as a
+/// possible uttarapada by anuvrtti, but a member must still be a word for a teacher or relative
+/// (`pitfpitAmahO` has no change).
+fn try_anan_in_dvandva(p: &mut Prakriya) -> Option<()> {
+    let members: Vec<usize> = (0..p.len())
+        .filter(|&i| p.has(i, |t| t.is_pratipadika_or_nyapu() && !t.is_empty()))
+        .collect();
+
+    for pair in members.windows(2) {
+        let (i_purva, i_uttara) = (pair[0], pair[1]);
+        let is_match = p.has(i_purva, |t| t.has_text_in(DVANDVA_RKARANTA))
+            && p.has(i_uttara, |t| {
+                t.has_text_in(DVANDVA_RKARANTA) || t.has_text("putra")
+            });
+        if is_match {
+            p.run_at("6.3.25", i_purva, |t| t.set_antya("An"));
+        }
+    }
+    Some(())
+}
+
+/// Changes the first member of a dvandva of two deities before the second member.
+///
+/// - 6.3.26: `AnaN` for the first member (indrAvaruRO, indrAsomO).
+/// - 6.3.27: `agni` becomes `agnI` before `soma` and `varuRa` (agnIzomO).
+/// - 6.3.29: `div` becomes `dyAvA` (dyAvAkzAmA, dyAvABUmI).
+/// - 6.3.30: `div` becomes `divas` or `dyAvA` before `pfTivI` (divaspfTivyO, dyAvApfTivyO).
+/// - 6.3.31: `uzas` becomes `uzAsA` (uzAsAsUrya, uzAsAnaktA).
+///
+/// The Kashika says these apply only to a pair that is well known as a pair, so we check a table.
+/// The vartika `ubhayatra vAyoH pratiSedhaH` (agnivAyU, vAyvagnI) then needs no code, since `vAyu`
+/// is not in it.
+fn try_devata_dvandva(p: &mut Prakriya) -> Option<()> {
+    let members: Vec<usize> = (0..p.len())
+        .filter(|&i| p.has(i, |t| t.is_pratipadika_or_nyapu() && !t.is_empty()))
+        .collect();
+
+    for pair in members.windows(2) {
+        let (i_purva, i_uttara) = (pair[0], pair[1]);
+        let is_pair = |first: &str, second: &str| {
+            p.has(i_purva, |t| t.has_text(first)) && p.has(i_uttara, |t| t.has_text(second))
+        };
+        let matches = DEVATA_PAIRS.iter().any(|(a, b)| is_pair(a, b));
+        if !matches {
+            continue;
+        }
+
+        p.set(i_purva, |t| t.add_tag(T::FlagDevataPurva));
+        p.set(i_uttara, |t| t.add_tag(T::FlagDevataUttara));
+
+        if p.has(i_purva, |t| t.has_text("div")) {
+            if p.has(i_uttara, |t| t.has_text("pfTivI")) {
+                // The `ca` of 6.3.30 adds `dyAvA`.
+                if !p.optional_run_at("6.3.30", i_purva, |t| {
+                    t.set_text("divas");
+                    t.add_tag(T::FlagNoRutva);
+                }) {
+                    p.run_at("6.3.30", i_purva, |t| t.set_text("dyAvA"));
+                }
+            } else {
+                p.run_at("6.3.29", i_purva, |t| t.set_text("dyAvA"));
+            }
+        } else if p.has(i_purva, |t| t.has_text("uzas")) {
+            p.run_at("6.3.31", i_purva, |t| t.set_text("uzAsA"));
+        } else if p.has(i_purva, |t| t.has_text("agni"))
+            && p.has(i_uttara, |t| t.has_text_in(&["soma", "varuRa"]))
+        {
+            p.run_at("6.3.27", i_purva, |t| t.set_antya("I"));
+        } else {
+            p.run_at("6.3.26", i_purva, |t| t.set_antya("An"));
+        }
+    }
+    Some(())
+}
+
 /// Runs rules that apply when an uttarapada is present.
 pub fn run(p: &mut Prakriya) -> Option<()> {
     p.debug("==== uttarapade ====");
@@ -134,6 +260,11 @@ pub fn run(p: &mut Prakriya) -> Option<()> {
             // Rule only applies for NI, so just change `I`.
             t.set_antya("i");
         });
+    }
+
+    if p.has_tag(PT::Dvandva) {
+        try_anan_in_dvandva(p);
+        try_devata_dvandva(p);
     }
 
     // TODO: calculate this properly.

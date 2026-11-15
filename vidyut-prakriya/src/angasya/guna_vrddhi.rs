@@ -163,6 +163,11 @@ fn try_taddhita_vrddhi(p: &mut Prakriya, i_anga: usize, i_n: usize) -> Option<()
         p.run_at("7.3.2", i_anga, |t| t.find_and_replace_text("y", "iy"));
     }
 
+    // 7.3.21 and 6.3.28 act only after the vrddhi of the first member below.
+    let is_devata_dvandva = p
+        .find_first_where(|t| t.has_tag(T::FlagDevataUttara))
+        .is_some();
+
     let anga = p.get(i_anga)?;
     if anga.is_any_phit(&["devikA", "SiMSapA", "dityavAh", "dIrGasatra", "Sreyas"]) {
         // dAvikA, ...
@@ -195,6 +200,42 @@ fn try_taddhita_vrddhi(p: &mut Prakriya, i_anga: usize, i_n: usize) -> Option<()
         });
     }
 
+    if is_devata_dvandva {
+        try_devata_dvandva_vrddhi(p);
+    }
+
+    Some(())
+}
+
+/// Causes vrddhi in the second member of a devata-dvandva, and then restores `i` in `agni`.
+///
+/// - 7.3.21 (devatAdvandve ca): AgnimAruta, AgnIsOma
+/// - 7.3.22 (nendrasya parasya): no vrddhi in `indra` as the second member (sOmendra)
+/// - 6.3.28 (kftavfdDAv uttarapade): `agni` ends in `i` again if vrddhi happened (AgnivAruRa)
+/// - The vartika `vizROr na` blocks 6.3.28 before `vizRu` (AgnAvEzRava).
+fn try_devata_dvandva_vrddhi(p: &mut Prakriya) -> Option<()> {
+    let i_purva = p.find_first_where(|t| t.has_tag(T::FlagDevataPurva))?;
+    let i_uttara = p.find_first_where(|t| t.has_tag(T::FlagDevataUttara))?;
+
+    if p.has(i_uttara, |t| t.has_text("indra")) {
+        p.step("7.3.22");
+        return None;
+    }
+
+    let is_vishnu = p.has(i_uttara, |t| t.has_text("vizRu"));
+    let uttara = p.get(i_uttara)?;
+    let adi_ac = uttara.text.find(al::is_ac)?;
+    let vrddhi = al::to_vrddhi(uttara.get(adi_ac)?)?;
+    p.run_at("7.3.21", i_uttara, |t| t.set_at(adi_ac, vrddhi));
+
+    let purva = p.get(i_purva)?;
+    if purva.has_text_in(&["agnAn", "AgnAn", "agnI", "AgnI"]) {
+        if is_vishnu {
+            p.step(Varttika("6.3.28.1"));
+        } else {
+            p.run_at("6.3.28", i_purva, |t| t.set_text("Agni"));
+        }
+    }
     Some(())
 }
 
