@@ -1444,6 +1444,8 @@ pub enum PyTaddhita {
     Sas,
     /// -za
     za,
+    ///
+    zac,
     /// -ka
     zkan,
     /// -tara
@@ -1488,7 +1490,7 @@ py_aupadeshika!(
         Tamu, Tyan, TAl, daGnac, dA, dAnIm, deSya, deSIyar, dvayasac, DA, na, naY, nAwac, Pak, PaY,
         PiY, bahuc, biqac, birIsac, Baktal, Brawac, ma, matup, map, mayaw, mAtrac, pASap, piwac,
         ya, yak, yaY, yat, yan, yus, ra, rUpap, rhil, rUpya, lac, vati, vatup, vaya, valac, vini,
-        viDal, vuk, vuY, vun, vyat, vyan, Sa, SaNkawac, SAlac, Sas, za, zkan, zwarac, zWac, zWan,
+        viDal, vuk, vuY, vun, vyat, vyan, Sa, SaNkawac, SAlac, Sas, za, zac, zkan, zwarac, zWac, zWan,
         zWal, zPak, zyaN, zyaY, sa, sna, sAti, suc, snaY, ha
     ]
 );
