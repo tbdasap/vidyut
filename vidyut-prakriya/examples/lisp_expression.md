@@ -513,6 +513,13 @@ The samāsa on each line is followed by its linga in parentheses (`navarAtra (na
 sūtras decide it for a dvigu and an avyayībhāva (`triloka (strI)`, though `tri` and `loka` are
 masculine), and any other samāsa has the linga that the expression gives. A bare `(samAsa ...)` has
 no linga to give, so a line shows none unless a sūtra decides it.
+A short form that cannot be declined is written as a full word in the vigraha, and the samāsa
+itself still uses the short form. `su` is written as `SoBana` (an adjective that agrees with the
+next member in linga, vibhakti and vacana) or as the avyaya `suzWu`, `ku` as `kutsita` and `dur`
+as `duzwa`. A short form with several senses gives one vigraha for each sense. For example,
+`(samAsa tatpuruza (:avyaya su) (:sup (:prAtipadika kfta) puM praTamA eka))` gives `SoBanaH kftaH`
+and `suzWu kftaH`, joined by ` / ` on the samāsa's line. A full word that is given as it is stays
+as it is, and an avyayībhāva keeps the short form (`madrARAm samfdDiH` for `su` and `madra`).
 In code, use `LispEvaluator::derive_vigraha_steps` or `Vyakarana::derive_vigraha_steps`
 (`derive_vigraha_steps_with_linga` for a samāsa that was given a linga).
 
