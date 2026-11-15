@@ -62,6 +62,8 @@ const DEVATA_PAIRS: &[(&str, &str)] = &[
     ("indra", "varuRa"),
     ("indra", "soma"),
     ("indra", "bfhaspati"),
+    ("indra", "pUzan"),
+    ("soma", "pUzan"),
     ("indra", "agni"),
     ("mitra", "varuRa"),
     // 6.3.27

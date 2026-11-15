@@ -366,6 +366,8 @@ fn sutra_6_3_26() {
     assert_has_dvandva(&["indra", "soma"], &["indrAsoma"]);
     assert_has_dvandva(&["indra", "bfhaspati"], &["indrAbfhaspati"]);
     assert_has_dvandva(&["mitra", "varuRa"], &["mitrAvaruRa"]);
+    assert_has_dvandva(&["indra", "pUzan"], &["indrApUzan"]);
+    assert_has_dvandva(&["soma", "pUzan"], &["somApUzan"]);
     assert_has_dvandva(&["agni", "marut"], &["agnAmarut"]);
     assert_has_dvandva(&["agni", "vizRu"], &["agnAvizRu"]);
     assert_has_dvandva(&["agni", "indra"], &["agnendra"]);
