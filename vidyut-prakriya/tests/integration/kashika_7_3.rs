@@ -72,9 +72,72 @@ fn devata_dvandva(first: &str, second: &str) -> Samasa {
         .unwrap()
 }
 
+#[allow(non_snake_case)]
 fn assert_has_devata_aR(first: &str, second: &str, expected: &[&str]) {
     let base = devata_dvandva(first, second);
     assert_has_artha_taddhita(&base, SaAsyaDevata, T::aR, expected);
+}
+
+#[test]
+fn sutra_7_3_20() {
+    // Listed words of the anuSatikAdi gaNa.
+    assert_has_taddhita("anuSatika", T::aR, &["AnuSAtika"]);
+    assert_has_taddhita("anuhoqa", T::Wak, &["AnuhOqika"]);
+    assert_has_taddhita("anusaMvaraRa", T::aR, &["AnusAMvaraRa"]);
+    assert_has_taddhita("anusaMvatsara", T::Wak, &["AnusAMvatsarika"]);
+    assert_has_taddhita("aNgAraveRu", T::aR, &["ANgAravERava"]);
+    assert_has_taddhita("vaDyoga", T::aR, &["vADyOga"]);
+    assert_has_taddhita("puzkarasad", T::aR, &["pOzkarasAda"]);
+    assert_has_taddhita("anuharat", T::aR, &["AnuhArata"]);
+    assert_has_taddhita("kurukata", T::aR, &["kOrukAta"]);
+    assert_has_taddhita("udakaSudDa", T::aR, &["OdakaSOdDa"]);
+    assert_has_taddhita("ihaloka", T::Wak, &["EhalOkika"]);
+    assert_has_taddhita("paraloka", T::Wak, &["pAralOkika"]);
+    assert_has_taddhita("sarvaloka", T::Wak, &["sArvalOkika"]);
+    assert_has_taddhita("sarvapuruza", T::aR, &["sArvapOruza"]);
+    assert_has_taddhita("sarvaBUmi", T::aR, &["sArvaBOma"]);
+    assert_has_taddhita("prayoga", T::Wak, &["prAyOgika"]);
+    assert_has_taddhita("sUtranaqa", T::aR, &["sOtranAqa"]);
+    assert_has_taddhita("aBigama", T::Wak, &["ABigAmika"]);
+    assert_has_taddhita("aDiBUta", T::Wak, &["ADiBOtika"]);
+    assert_has_taddhita("aDideva", T::Wak, &["ADidEvika"]);
+
+    // A samasa of the same words is also covered, with no marker.
+    let anu_shatika = Samasa::builder()
+        .padas(vec![
+            Subanta::avyaya(Pratipadika::avyaya(Slp1String::from("anu").expect("ok"))),
+            Subanta::new(
+                Pratipadika::basic(Slp1String::from("Satika").expect("ok")),
+                Pum,
+                Vibhakti::Prathama,
+                Vacana::Eka,
+            ),
+        ])
+        .samasa_type(SamasaType::Tatpurusha)
+        .build()
+        .unwrap();
+    assert_has_taddhita(&anu_shatika, T::aR, &["AnuSAtika"]);
+
+    // The gaNa is an akrti-gaNa. A word that is not listed has vrddhi in the second member only
+    // if the caller marks it.
+    let anu_yoga = |marked: bool| {
+        Samasa::builder()
+            .padas(vec![
+                Subanta::avyaya(Pratipadika::avyaya(Slp1String::from("anu").expect("ok"))),
+                Subanta::new(
+                    Pratipadika::basic(Slp1String::from("yoga").expect("ok")),
+                    Pum,
+                    Vibhakti::Prathama,
+                    Vacana::Eka,
+                ),
+            ])
+            .samasa_type(SamasaType::Tatpurusha)
+            .build()
+            .unwrap()
+            .with_anushatikadi(marked)
+    };
+    assert_has_taddhita(&anu_yoga(false), T::Wak, &["Anuyogika"]);
+    assert_has_taddhita(&anu_yoga(true), T::Wak, &["AnuyOgika"]);
 }
 
 #[test]

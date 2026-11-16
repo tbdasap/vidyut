@@ -76,6 +76,8 @@ pub struct Samasa {
     artha: Option<SamasaArtha>,
     /// The form of `yad` to use in the vigraha-vakya of a bahuvrihi. If not set, `yasya` (`yasyAH`).
     vigraha_pada: Option<Subanta>,
+    /// Whether this samasa is a word of the *anuśatikādi-gaṇa* (7.3.20).
+    anushatikadi: bool,
 }
 
 impl Samasa {
@@ -113,6 +115,22 @@ impl Samasa {
     /// Sets the artha condition for this *samāsa*.
     pub fn with_artha(mut self, artha: SamasaArtha) -> Self {
         self.artha = Some(artha);
+        self
+    }
+
+    /// Whether this samasa is a word of the *anuśatikādi-gaṇa* (7.3.20). Such a samasa has vrddhi in
+    /// both of its members before a taddhita with a `Yit`, `Rit` or `kit` marker, as in
+    /// `AnuSAtika`.
+    ///
+    /// The gaNa is an *ākṛti-gaṇa*, so a caller can use this to add a word that the engine does not
+    /// list. The listed words do not need it.
+    pub fn anushatikadi(&self) -> bool {
+        self.anushatikadi
+    }
+
+    /// Sets whether this samasa is a word of the *anuśatikādi-gaṇa* (7.3.20).
+    pub fn with_anushatikadi(mut self, val: bool) -> Self {
+        self.anushatikadi = val;
         self
     }
 
@@ -169,6 +187,7 @@ impl SamasaBuilder {
             stri: false,
             artha: None,
             vigraha_pada: None,
+            anushatikadi: false,
         })
     }
 }

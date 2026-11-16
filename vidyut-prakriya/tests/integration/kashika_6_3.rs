@@ -116,6 +116,7 @@ fn sutra_6_3_10() {
 
 #[test]
 fn sutra_6_3_12() {
+    #[allow(non_snake_case)]
     let kaRWe = |purva: &str, uttara: &str| {
         let purva = Pratipadika::basic(Slp1String::from(purva).expect("ok"));
         let uttara = Pratipadika::basic(Slp1String::from(uttara).expect("ok"));
@@ -387,6 +388,7 @@ fn sutra_6_3_27() {
 #[test]
 fn sutra_6_3_28() {
     // The vrddhi in the second member (7.3.21) makes `agni` end in `i` again.
+    #[allow(non_snake_case)]
     let aR = |first: &str, second: &str, expected: &[&str]| {
         let member = |text: &str| {
             let prati = Pratipadika::basic(Slp1String::from(text).expect("ok"));

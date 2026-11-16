@@ -67,6 +67,7 @@
 //!             | (upapada SUP)         ; a full (:sup ...) component
 //! TADDHITA_OPTION := (arTa TADDHITA_ARTHA)  ; e.g. (arTa tasya-apatyam)
 //! SAMASA_OPTION := (strI true) | (arTa SAMASA_ARTHA)  ; e.g. (arTa saMjYAyAm), (arTa AkroSa)
+//!               | (anuSatikAdi true)                 ; 7.3.20
 //!                | (vigraha-pada YAD)         ; a form of `yad` or a vibhakti, e.g. (vigraha-pada yasmin)
 //! ```
 //!
@@ -1577,6 +1578,7 @@ impl<'a> LispEvaluator<'a> {
         }
 
         let mut stri = false;
+        let mut anushatikadi = false;
         let mut artha = None;
         let mut vigraha_pada = None;
         for (name, values) in collect_options(&option_items)? {
@@ -1591,6 +1593,14 @@ impl<'a> LispEvaluator<'a> {
                 ("strI", ["false"]) => stri = false,
                 ("strI", _) => {
                     return Err("`strI` must be `(strI true)` or `(strI false)`".to_string())
+                }
+                ("anuSatikAdi", ["true"]) => anushatikadi = true,
+                ("anuSatikAdi", ["false"]) => anushatikadi = false,
+                ("anuSatikAdi", _) => {
+                    return Err(
+                        "`anuSatikAdi` must be `(anuSatikAdi true)` or `(anuSatikAdi false)`"
+                            .to_string(),
+                    )
                 }
                 (other, _) => return Err(format!("unknown samasa option: `{}`", other)),
             }
@@ -1610,6 +1620,7 @@ impl<'a> LispEvaluator<'a> {
                     .samasa_type(samasa_type)
                     .build()
                     .map(|s| s.with_stri(stri))
+                    .map(|s| s.with_anushatikadi(anushatikadi))
                     .map(|s| match artha {
                         Some(a) => s.with_artha(a),
                         None => s,
@@ -4407,6 +4418,38 @@ mod tests {
         assert_eq!(forms(&samasa(" (arTa AkroSa)")), vec!["cOrasyakula"]);
         assert_eq!(forms(&samasa(" (arTa Akrosha)")), vec!["cOrasyakula"]);
         assert!(completions().samasa_arthas.contains(&"AkroSa".to_string()));
+    }
+
+    #[test]
+    fn anushatikadi_option_gives_vrddhi_in_the_second_member() {
+        let forms = |input: &str| -> Vec<String> {
+            let r = lisp().evaluate_str(input).unwrap();
+            let mut ret = Vec::new();
+            for block in &r.blocks {
+                for section in &block.sections {
+                    if let SectionBody::Derivations(ds) = &section.body {
+                        ret.extend(ds.iter().map(|d| d.text.clone()));
+                    }
+                }
+            }
+            ret.sort();
+            ret.dedup();
+            ret
+        };
+        let taddhita = |option: &str| {
+            format!(
+                "(tadDita (:samAsa tatpuruza (:avyaya anu) \
+                 (:sup (:prAtipadika yoga) puM praTamA eka){}) Wak)",
+                option
+            )
+        };
+        // 7.3.20: the gaNa is an akrti-gaNa, so the caller can mark a word that is not listed.
+        assert_eq!(forms(&taddhita("")), vec!["Anuyogika"]);
+        assert_eq!(forms(&taddhita(" (anuSatikAdi true)")), vec!["AnuyOgika"]);
+        assert_eq!(forms(&taddhita(" (anuSatikAdi false)")), vec!["Anuyogika"]);
+        assert!(lisp()
+            .evaluate_str(&taddhita(" (anuSatikAdi maybe)"))
+            .is_err());
     }
 
     #[test]

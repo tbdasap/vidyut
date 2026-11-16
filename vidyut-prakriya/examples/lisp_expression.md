@@ -151,6 +151,7 @@ KRT_OPTION      := (arTa KRT_ARTHA)    ; e.g. (arTa kartA)
 TADDHITA_OPTION := (arTa TADDHITA_ARTHA)   ; e.g. (arTa tasya-apatyam)
 STRI_OPTION     := (arTa STRI_ARTHA)       ; e.g. (arTa vayasi-praTame)
 SAMASA_OPTION   := (strI true) | (arTa SAMASA_ARTHA)   ; e.g. (arTa saMjYAyAm), (arTa AkroSa)
+                 | (anuSatikAdi true)                  ; the samAsa is a word of the anuSatikAdi gaRa (7.3.20)
 
 SUP         := (:sup PRATIPADIKA LINGA VIBHAKTI VACANA [BAzitapuMska])   ; every slot is required except the flag
              | (:sup PRATIPADIKA)                         ; PRATIPADIKA is an avyaya
@@ -522,6 +523,13 @@ and `suzWu kftaH`, joined by ` / ` on the samāsa's line. A full word that is gi
 as it is, and an avyayībhāva keeps the short form (`madrARAm samfdDiH` for `su` and `madra`).
 In code, use `LispEvaluator::derive_vigraha_steps` or `Vyakarana::derive_vigraha_steps`
 (`derive_vigraha_steps_with_linga` for a samāsa that was given a linga).
+
+`(anuSatikAdi true)` says that the samāsa is a word of the *anuśatikādi-gaṇa* (7.3.20). Before a
+taddhita with a `Yit`, `Rit` or `kit` marker, both its first vowel and the first vowel of its last
+member then get vṛddhi: `anu` + `yoga` with `Wak` gives `Anuyogika`, and `AnuyOgika` with the option.
+The gaṇa is an *ākṛti-gaṇa*, so the option lets you add a word that the engine does not list. The
+words that it lists (`anuSatika`, `sarvaloka`, `aBigama`, ...) need no option, whether they are given
+as one pratipādika or as a samāsa of their two members.
 
 `(arTa saMjYAyAm)` (`SamasaArtha::Samjnayam`) says that the samāsa is used as a name. Rule 5.4.155
 *na saṃjñāyām* then blocks *kap* (5.4.151 - 5.4.154), so the optional *kap* of 5.4.154 gives only the

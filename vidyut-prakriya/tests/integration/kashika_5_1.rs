@@ -6,6 +6,25 @@ use vidyut_prakriya::args::Taddhita as T;
 use vidyut_prakriya::args::TaddhitaArtha;
 use vidyut_prakriya::args::TaddhitaArtha::*;
 use vidyut_prakriya::args::Unadi;
+use vidyut_prakriya::args::{
+    Pratipadika, Samasa, SamasaType, Slp1String, Subanta, Vacana, Vibhakti,
+};
+
+/// Creates a nan-tatpurusha, such as `apaTu`.
+fn nan_tatpurusha(text: &str) -> Samasa {
+    let nan = Subanta::avyaya(Pratipadika::avyaya(Slp1String::from("naY").expect("ok")));
+    let uttara = Subanta::new(
+        Pratipadika::basic(Slp1String::from(text).expect("ok")),
+        Pum,
+        Vibhakti::Prathama,
+        Vacana::Eka,
+    );
+    Samasa::builder()
+        .padas(vec![nan, uttara])
+        .samasa_type(SamasaType::Tatpurusha)
+        .build()
+        .unwrap()
+}
 
 fn assert_blocked(text: &str, artha: TaddhitaArtha, t: T) {
     assert_has_artha_taddhita(text, artha, t, &[]);
@@ -568,6 +587,45 @@ fn sutra_5_1_119() {
     assert_has_taddhita("aSva", T::tal, &["aSvatA"]);
     assert_has_taddhita("go", T::tva, &["gotva"]);
     assert_has_taddhita("go", T::tal, &["gotA"]);
+}
+
+#[test]
+fn sutra_5_1_121() {
+    let bhava = |text: &str, t: T, expected: &[&str]| {
+        let base = nan_tatpurusha(text);
+        assert_has_artha_taddhita(&base, TasyaBhava, t, expected);
+    };
+    // tva and tal come before 5.1.121, so they are not blocked.
+    bhava("paTu", T::tva, &["apaTutva"]);
+    bhava("paTu", T::tal, &["apaTutA"]);
+    // The pratyayas after 5.1.121 are blocked, even for words that take them without the nan.
+    assert_has_taddhita("mfdu", T::imanic, &["mradiman"]);
+    bhava("mfdu", T::imanic, &[]);
+    assert_has_taddhita("Sukla", T::zyaY, &["SOklya"]);
+    bhava("Sukla", T::zyaY, &[]);
+    assert_has_taddhita("dfQa", T::zyaY, &["dArQya"]);
+    bhava("dfQa", T::zyaY, &[]);
+    assert_has_taddhita("brAhmaRa", T::zyaY, &["brAhmaRya"]);
+    bhava("brAhmaRa", T::zyaY, &[]);
+    // Not blocked if the second member is `lavaRa`.
+    bhava("lavaRa", T::zyaY, &["AlavaRya"]);
+    bhava("lavaRa", T::imanic, &["alavaRiman"]);
+    // Not blocked if the second member is one of the other exception words. They are guNavacanas,
+    // so the artha must say so (5.1.124).
+    let gunavacana = |text: &str, expected: &[&str]| {
+        let base = nan_tatpurusha(text);
+        assert_has_artha_taddhita(&base, GunavacanaBhava, T::zyaY, expected);
+    };
+    gunavacana("catura", &["Acaturya"]);
+    gunavacana("saNgata", &["AsaNgatya"]);
+    gunavacana("vaWa", &["AvaWya"]);
+    gunavacana("budDa", &["AbudDya"]);
+    gunavacana("kata", &["Akatya"]);
+    gunavacana("rasa", &["Arasya"]);
+    gunavacana("lasa", &["Alasya"]);
+    // Other guNavacanas are blocked.
+    gunavacana("sundara", &[]);
+    // TODO: ApaTava (a bahuvrihi is not blocked, but its base is matched by its whole text).
 }
 
 #[test]

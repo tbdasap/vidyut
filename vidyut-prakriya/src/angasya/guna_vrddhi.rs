@@ -9,6 +9,7 @@ use crate::args::Vikarana as V;
 use crate::core::operators as op;
 use crate::core::Rule::Varttika;
 use crate::core::{Code, Prakriya, Rule, Tag as T, Term, TermView};
+use crate::ganapatha::ANUSHATIKADI_SPLITS;
 use crate::sounds as al;
 use crate::sounds::{Set, AC, HAL, IK};
 
@@ -163,6 +164,10 @@ fn try_taddhita_vrddhi(p: &mut Prakriya, i_anga: usize, i_n: usize) -> Option<()
         p.run_at("7.3.2", i_anga, |t| t.find_and_replace_text("y", "iy"));
     }
 
+    // 7.3.20 needs the text of the base before the vrddhi of its first vowel.
+    let base_len: usize = p.terms()[..=i_anga].iter().map(|t| t.text.len()).sum();
+    let anushatikadi_split = anushatikadi_split(p, i_anga);
+
     // 7.3.21 and 6.3.28 act only after the vrddhi of the first member below.
     let is_devata_dvandva = p
         .find_first_where(|t| t.has_tag(T::FlagDevataUttara))
@@ -204,6 +209,67 @@ fn try_taddhita_vrddhi(p: &mut Prakriya, i_anga: usize, i_n: usize) -> Option<()
         try_devata_dvandva_vrddhi(p);
     }
 
+    try_anushatikadi_vrddhi(p, i_anga, base_len, anushatikadi_split);
+
+    Some(())
+}
+
+/// Returns the length of the first member of the base if the base is a listed word of the
+/// *anuśatikādi-gaṇa* (`anu` for `anuSatika`).
+fn anushatikadi_split(p: &Prakriya, i_anga: usize) -> Option<usize> {
+    let text: String = p.terms()[..=i_anga]
+        .iter()
+        .map(|t| t.text.as_str())
+        .collect();
+    ANUSHATIKADI_SPLITS
+        .iter()
+        .find(|(purva, uttara)| {
+            text.len() == purva.len() + uttara.len()
+                && text.starts_with(purva)
+                && text.ends_with(uttara)
+        })
+        .map(|(purva, _)| purva.len())
+}
+
+/// Causes vrddhi in the first vowel of the second member of an *anuśatikādi* word (7.3.20).
+///
+/// The word is either a samasa that the caller marked (`FlagAnushatikadiUttara`) or one of the
+/// words in `ANUSHATIKADI_SPLITS`. `split` is the length of the first member of the latter before
+/// its own vrddhi, and `base_len` is the length of the base at that time.
+fn try_anushatikadi_vrddhi(
+    p: &mut Prakriya,
+    i_anga: usize,
+    base_len: usize,
+    split: Option<usize>,
+) -> Option<()> {
+    // The index of the term and of the vowel that gets vrddhi.
+    let (i_term, i_vowel) =
+        if let Some(i) = p.find_first_where(|t| t.has_tag(T::FlagAnushatikadiUttara)) {
+            (i, 0)
+        } else {
+            // The vrddhi of the first member can make it longer (`f` becomes `Ar`).
+            let new_len: usize = p.terms()[..=i_anga].iter().map(|t| t.text.len()).sum();
+            let mut start = split? + new_len - base_len;
+            let mut found = None;
+            for (i, t) in p.terms()[..=i_anga].iter().enumerate() {
+                if start < t.text.len() {
+                    found = Some((i, start));
+                    break;
+                }
+                start -= t.text.len();
+            }
+            found?
+        };
+
+    let term = p.get(i_term)?;
+    let adi_ac = i_vowel + term.text[i_vowel..].find(al::is_ac)?;
+    let vrddhi = al::to_vrddhi(term.get(adi_ac)?)?;
+    if al::is_vrddhi(term.get(adi_ac)?) {
+        // The vowel already has vrddhi.
+        p.step("7.3.20");
+        return Some(());
+    }
+    p.run_at("7.3.20", i_term, |t| t.set_at(adi_ac, vrddhi));
     Some(())
 }
 

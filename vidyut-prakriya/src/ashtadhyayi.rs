@@ -633,6 +633,12 @@ fn prepare_samasa(p: &mut Prakriya, args: &Samasa) -> Result<()> {
     if args.stri() {
         p.add_tag(PT::Stri);
     }
+    if args.anushatikadi() {
+        // 7.3.20 needs to know the uttarapada, so mark the last member.
+        if let Some(i) = p.find_last_where(|t| t.is_pratipadika_or_nyapu()) {
+            p.set(i, |t| t.add_tag(crate::core::Tag::FlagAnushatikadiUttara));
+        }
+    }
     // Set `artha` *after* preparing the members to avoid clobbering the artha of a member.
     if let Some(artha) = args.artha() {
         p.set_artha(Artha::Samasa(artha));

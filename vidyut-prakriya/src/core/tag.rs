@@ -257,6 +257,10 @@ pub enum Tag {
     /// The second member of a devata-dvandva. 7.3.21 reads this flag.
     FlagDevataUttara,
 
+    /// The last member of a samasa that the caller marked as an *anuśatikādi* word. 7.3.20 gives
+    /// vrddhi to its first vowel before a taddhita with a `Yit`, `Rit` or `kit` marker.
+    FlagAnushatikadiUttara,
+
     // Flags on the `Prakriya`.
     FlagNaAdeshadi,
     FlagSaAdeshadi,

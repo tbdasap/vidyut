@@ -7188,6 +7188,42 @@ pub(crate) const ANUSHATIKADI: GanapathaEntry = GanapathaEntry::akrti(
     ],
 );
 
+/// The two members of the words of `ANUSHATIKADI` that have a clear split, as used by 7.3.20.
+///
+/// A word in the gaNa is a single pratipadika, so the engine needs this to find the start of its
+/// second member. The gaNa is an *ākṛti-gaṇa*: a caller can add other words as a samasa with
+/// `anushatikadi` set.
+///
+/// TODO: `syahat`, `asyaheti` and the extra words that the Kashika names (`SatakumBa`,
+/// `suKaSayana`, ...).
+pub(crate) const ANUSHATIKADI_SPLITS: &[(&str, &str)] = &[
+    ("anu", "Satika"),
+    ("anu", "hoqa"),
+    ("anu", "saMvaraRa"),
+    ("anu", "saMcaraRa"),
+    ("anu", "saMvatsara"),
+    ("aNgAra", "veRu"),
+    ("asi", "hatya"),
+    ("vaDy", "oga"),
+    ("puzkara", "sad"),
+    ("anu", "harat"),
+    ("kuru", "kata"),
+    ("kuru", "paYcAla"),
+    ("udaka", "SudDa"),
+    ("iha", "loka"),
+    ("para", "loka"),
+    ("sarva", "loka"),
+    ("sarva", "puruza"),
+    ("sarva", "BUmi"),
+    ("pra", "yoga"),
+    ("para", "strI"),
+    ("sUtra", "naqa"),
+    ("aBi", "gama"),
+    ("aDi", "BUta"),
+    ("aDi", "deva"),
+    ("catur", "vidyA"),
+];
+
 /// *kṣipakādi-gaṇa* (247), first used in the following *sūtra*:
 ///
 /// > 7.3.45 *na yāsayōḥ*
