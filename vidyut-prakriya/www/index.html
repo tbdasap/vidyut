@@ -344,6 +344,11 @@
         &times; <span x-text="deva(subantaEntry()?.shabda ?? '')"></span>
       </button>
     </div>
+    <details x-show="subantaStem" class="clear-both my-2">
+      <summary class="cursor-pointer select-none text-slate-700">Expression</summary>
+      <pre class="font-mono text-base bg-slate-50 border rounded p-2 mt-1 overflow-x-auto"
+        x-text="subantaExpression()"></pre>
+    </details>
     <div x-ref="subantaWidget"></div>
   </section>
 

@@ -906,6 +906,16 @@ const App = () => ({
         return this.shabdas.find(x => x.key === this.subantaStem);
     },
 
+    // The expression of the chosen word, laid out over several lines and in the page's script. An
+    // expression whose parentheses do not balance is shown as it is.
+    subantaExpression() {
+        const entry = this.subantaEntry();
+        if (!entry) {
+            return '';
+        }
+        return this.lispLayOut(entry.lisp) ?? this.lispShow(entry.lisp);
+    },
+
     // Chooses a word and shows its table.
     subantaPick(key) {
         this.subantaStem = key;
