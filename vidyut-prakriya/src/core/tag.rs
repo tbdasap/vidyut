@@ -35,6 +35,10 @@ pub enum Tag {
     /// in its own sub-prakriya). Rules that build a dhātu's own derivation (vikaraṇa, dvitva,
     /// it-āgama, ...) do not run again for such a term.
     Siddha,
+    /// Marks the `dhatu + Ric` pair of a dhatu's stem once `prepare_dhatu` is done, so that the
+    /// rules that built the pair (7.2.116, 6.4.92, ...) are not applied to it again. Unlike
+    /// `Siddha`, it does not close the rules that build a dhatu's own derivation.
+    SanadiSettled,
 
     Pratipadika,
     Vibhakti,

@@ -842,9 +842,38 @@ pub fn run_for_ni_at_index(p: &mut Prakriya, i_ni: usize) -> Option<()> {
     let _ = p.get_if(i_ni, |t| t.is_ni_pratyaya())?;
 
     let i_dhatu = p.find_prev_where(i_ni, |t| !t.is_empty() && !t.is_agama())?;
+
+    // 6.4.92 mitAM hrasvaH. This depends on the Ric alone, so it must run even if no pratyaya
+    // follows the Ric yet (`jYap + Ric`); the pair is sealed once `prepare_dhatu` is done.
+    // `kraTa~` is excluded: krATayati is by nipAtana (see below).
+    if p.get(i_dhatu)?.has_tag(T::mit) && !p.get(i_dhatu)?.has_u("kraTa~") {
+        // Skip a dhatu that is already short, so that later passes do not log a step that changes
+        // nothing.
+        let is_long = p
+            .get(i_dhatu)?
+            .last_vowel()
+            .is_some_and(|c| al::to_hrasva(c).is_some_and(|h| h != c));
+        if is_long {
+            // The vrddhi of the dhatu must be joined to the Ric first, so that 6.4.92 shortens the
+            // result (`cE + i` -> `cAy` -> `cay`), as it does when a pratyaya follows.
+            let start = p.find_first_where(|t| !t.is_empty() && !t.is_upasarga())?;
+            ac_sandhi::apply_general_ac_sandhi(p, start, i_ni);
+            // Gawayati, ...
+            p.run_at("6.4.92", i_dhatu, |t| {
+                t.mutate_last_vowel(|c| al::to_hrasva(c).unwrap_or(c))
+            });
+        }
+    }
     let dhatu = p.get(i_dhatu)?;
     let n = p.pratyaya(i_ni + 1)?;
     let i_p = n.end();
+
+    // Whether a rule below shortens or lengthens the dhatu for the pratyaya that follows the Ric.
+    // If so, we must not apply vrddhi again after the lopa of the Ric (see below).
+    let shortened_for_next = n.last().is(K::Kac)
+        || (dhatu.has_u("hlAdI~\\") && n.last().has_tag(T::Nistha))
+        || dhatu.has_u("Cada~")
+        || ((n.last().is(V::ciR) || n.last().is(K::Ramul)) && dhatu.has_tag(T::mit));
 
     if n.last().is(K::Kac) {
         // dvizantapa
@@ -879,9 +908,12 @@ pub fn run_for_ni_at_index(p: &mut Prakriya, i_ni: usize) -> Option<()> {
             p.step(Kaumudi("2353"));
         } else if let Some(_last) = dhatu.last_vowel() {
             // Gawayati, ...
-            p.run_at("6.4.92", i_dhatu, |t| {
-                t.mutate_last_vowel(|c| al::to_hrasva(c).unwrap_or(c))
-            });
+            if dhatu.has_u("kraTa~") {
+                // Other mit dhatus were shortened above.
+                p.run_at("6.4.92", i_dhatu, |t| {
+                    t.mutate_last_vowel(|c| al::to_hrasva(c).unwrap_or(c))
+                });
+            }
 
             // Must use shortened vowel, as opposed to keeping the original long vowel.
             if is_cin_namuloh {
@@ -921,6 +953,12 @@ pub fn run_for_ni_at_index(p: &mut Prakriya, i_ni: usize) -> Option<()> {
             ac_sandhi::apply_general_ac_sandhi(p, start, i_ni);
             if !p.get(i_ni)?.has_tag(T::Lup) {
                 p.run_at("6.4.51", i_ni, op::lup);
+                // The pratyaya after the Ric now follows the dhatu directly, so it can trigger the
+                // vrddhi of the dhatu (`yam + Ric + Rini`). The Ric's own vrddhi (7.2.116) is
+                // sealed once `prepare_dhatu` is done.
+                if !shortened_for_next {
+                    super::guna_vrddhi::run_vrddhi_after_ni_lopa(p, i_dhatu, i_ni);
+                }
             }
         }
     }

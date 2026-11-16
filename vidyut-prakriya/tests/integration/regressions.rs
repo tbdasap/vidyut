@@ -1004,3 +1004,24 @@ fn sutra_3_3_104_zidBidadi() {
     let cUqA = krdanta(&[], &d("cula~", Curadi), Krt::aN);
     assert_has_sup_1s(&cUqA, Stri, &["cUqA"]);
 }
+
+
+/// A mit dhatu before Ric: 6.4.92 shortens the vrddhi of 7.2.116 (kzapayati, jijYapayizati), and
+/// a Rit pratyaya after the Ric gives vrddhi again once the Ric is removed (yAmI, kzApI).
+#[test]
+fn mit_dhatu_with_nic_hrasva_and_vrddhi() {
+    let yamin = krdanta(&[], &d("ya\\ma~", Bhvadi).with_sanadi(&[Sanadi::Ric]), Krt::Rini);
+    assert_has_sup_1s(&yamin, Pum, &["yAmI"]);
+    assert_has_tip(
+        &[],
+        &san(&d("jYapa~", Curadi)),
+        Lat,
+        &["jYIpsati", "jijYapayizati"],
+    );
+    // kzE takes `pu~k` before the Ric: 6.4.92 shortens `kzA + p` and 7.2.116 lengthens it again
+    // for `Rini` after the Ric is removed.
+    let kzE = d("kzE\\", Bhvadi).with_sanadi(&[Sanadi::Ric]);
+    let kzapin = krdanta(&[], &kzE, Krt::Rini);
+    assert_has_sup_1s(&kzapin, Pum, &["kzApI"]);
+    assert_has_tip(&[], &kzE, Lat, &["kzapayati"]);
+}

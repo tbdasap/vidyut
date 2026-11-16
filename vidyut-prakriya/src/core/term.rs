@@ -136,7 +136,14 @@ impl Term {
     /// Returns whether this term is part of a finished base and still has the text it had when
     /// the base was finished.
     pub(crate) fn is_settled(&self) -> bool {
-        self.has_tag(Tag::Siddha) && self.sealed_hash == Self::hash_text(&self.text)
+        (self.has_tag(Tag::Siddha) || self.has_tag(Tag::SanadiSettled))
+            && self.sealed_hash == Self::hash_text(&self.text)
+    }
+
+    /// Like `seal`, but marks only a pair inside a dhatu's stem, not a finished base.
+    pub(crate) fn seal_stem(&mut self) {
+        self.add_tag(Tag::SanadiSettled);
+        self.sealed_hash = Self::hash_text(&self.text);
     }
 
     fn hash_text(text: &str) -> u64 {

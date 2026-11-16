@@ -234,6 +234,21 @@ fn prepare_dhatu_inner(p: &mut Prakriya, dhatu: &Dhatu, args: MainArgs) -> Resul
         // This is an indicator of a 3.1.32 dhatu samjna
         p.step("3.1.32");
     }
+    // The `dhatu + Ric` pair is complete. Later passes of the anga rules must not apply its own
+    // rules to it again (7.2.116 for `jYap + Ric`), so we seal it. We seal the pair only, not the
+    // sanadi pratyayas that follow it: rules such as 7.4.54 still change those after this point.
+    //
+    // An Agama such as `pu~k` can sit between a mit dhatu and the Ric (kza + pu~k + Ric), and 6.4.92
+    // shortens the dhatu, so a mit dhatu is sealed too. We do not seal other dhatus before an
+    // Agama: later rules change them (7.4.5 for `sTA + pu~k + Ric`).
+    if let Some(i_ni) = p.find_first_where(|t| t.is_ni_pratyaya()) {
+        let i_dhatu = p
+            .find_prev_where(i_ni, |t| !t.is_empty() && !t.is_agama())
+            .filter(|i| p.has(*i, |t| t.has_tag(Tag::mit)));
+        if let Some(start) = i_dhatu.or(i_ni.checked_sub(1)) {
+            p.seal_stem_range(start, i_ni + 1);
+        }
+    }
     p.debug("== End: Prepare Dhatu  ==");
     p.stage = orig_stage;
     // Dhatu prep stage: complete

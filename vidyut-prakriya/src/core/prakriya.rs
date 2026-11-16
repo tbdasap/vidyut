@@ -944,8 +944,10 @@ impl Prakriya {
             // aNgasya rules that add or replace the sound of an aNga for a following sup
             // (7.1.70 gives `ac` its num before `su~`)
             (7, 1) => true,
-            // bhasya
-            (6, 4) => s >= 129,
+            // bhasya, and 6.4.93 (the optional lengthening of a mit dhatu before `ciR` or `Ramul`)
+            (6, 4) => s >= 129 || s == 93,
+            // samprasarana of `svap` before `Ric + caN` (6.1.18); the later pratyaya triggers it
+            (6, 1) => s == 18,
             // taddhita vrddhi
             (7, 2) => s == 117 || s == 118,
             // taddhita anga rules, and 7.3.44, which the strI-pratyaya (wAp) of a finished base
@@ -953,6 +955,14 @@ impl Prakriya {
             (7, 3) => s <= 31 || s == 44,
             _ => false,
         }
+    }
+
+    /// Seals `terms[start..end]` as the settled part of a dhatu's stem (see `Term::seal_stem`).
+    pub(crate) fn seal_stem_range(&mut self, start: usize, end: usize) {
+        for t in self.terms[start..end].iter_mut() {
+            t.seal_stem();
+        }
+        self.has_siddha = true;
     }
 
     /// Runs `func` while rules may change pairs of terms that belong to a finished base.

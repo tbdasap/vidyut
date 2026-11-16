@@ -319,6 +319,13 @@ fn try_nnit_vrddhi(p: &mut Prakriya, i_anga: usize, i_n: usize) -> Option<()> {
         t.is_agama() && t.is_knit() && !t.is_it_agama()
     });
     if anga_has_kit_agama {
+        // `kza + pu~k` (kzE + Ric) is one anga whose upadha is the `a` of `kza`, so 7.2.116 applies
+        // to it even though 7.2.115 does not (the final sound of the anga is `p`). After this,
+        // 6.4.92 shortens the dhatu again: kzApin.
+        let anga = p.get(i_anga)?;
+        if p.has(i_anga + 1, |t| t.is(A::puk)) && anga.has_antya('a') {
+            p.run_at("7.2.116", i_anga, op::antya("A"));
+        }
         return None;
     }
 
@@ -580,6 +587,18 @@ fn try_r_guna_before_lit(p: &mut Prakriya, i: usize) -> Option<()> {
         }
     }
 
+    Some(())
+}
+
+/// Runs the vrddhi rules for the dhatu at `i_anga` after the Ric after it was removed (6.4.51),
+/// so that the pratyaya that follows the Ric (`in` of `yam + Ric + Rini`) acts on the dhatu.
+pub(crate) fn run_vrddhi_after_ni_lopa(p: &mut Prakriya, i_anga: usize, i_ni: usize) -> Option<()> {
+    let i_n = p.find_next_where(i_ni, |t| !t.is_empty())?;
+    // The dhatu and its Agama belong to a sealed stem, but this pratyaya is a new nimitta for
+    // the dhatu, so the rules may change it.
+    p.allowing_settled_changes(|p| {
+        try_vrddhi_adesha(p, i_anga, i_n);
+    });
     Some(())
 }
 
