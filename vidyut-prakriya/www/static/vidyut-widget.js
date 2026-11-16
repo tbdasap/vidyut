@@ -476,6 +476,10 @@ const STYLE = `
 .vw table.vw-prakriya tr.vw-dhatu td { background: #f8fafc; padding: .5rem 1rem; font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; }
 .vw table.vw-prakriya tr.vw-break td { background: #e2e8f0; height: 1.5rem; padding: 0 1rem; font-size: .875rem; font-weight: 600; color: #334155; }
 .vw table.vw-prakriya tr.vw-final td { border-top: 1px solid #e5e7eb; padding: .5rem 1rem; font-size: 1.25rem; line-height: 1.75rem; font-weight: 700; }
+.vw .vw-vigraha { margin: .5rem 0 1rem; }
+.vw .vw-vigraha-title { font-weight: 700; font-size: 1.5rem; line-height: 2rem; }
+.vw .vw-vigraha table { font-size: 1.25rem; line-height: 1.75rem; }
+.vw .vw-vigraha td.vw-rowlabel { width: 33%; }
 .vw .vw-back { background: #475569; color: #fff; border: 0; border-radius: .25rem; padding: .5rem; cursor: pointer; margin: .5rem 0; }
 .vw .vw-back:hover { background: #1e293b; }
 .vw .vw-error { border: 1px solid #fca5a5; background: #fef2f2; color: #991b1b; padding: .5em .7em; }
@@ -639,6 +643,22 @@ function renderDerivation(doc, derivation, opts, engine, show) {
     return wrap;
 }
 
+// The vigraha-vakya of a samasa, one row for the samasa and one for each compound in it, as in the
+// Lisp tab. `steps` is the `vigraha` of the result; the block is null if it has none.
+export function renderVigraha(doc, steps, show) {
+    if (!steps || steps.length === 0) return null;
+    const rows = steps.map((step) =>
+        el(
+            doc,
+            "tr",
+            {},
+            el(doc, "td", { className: "vw-rowlabel", text: step.samasa.map(show).join(" / ") + (step.linga ? ` (${show(step.linga)})` : "") }),
+            el(doc, "td", { text: step.vigrahas.map(show).join(" / ") }),
+        ),
+    );
+    return el(doc, "div", { className: "vw-vigraha" }, el(doc, "div", { className: "vw-vigraha-title", text: show("vigrahavAkyam") }), el(doc, "table", {}, el(doc, "tbody", {}, ...rows)));
+}
+
 /**
  * Fills `container` with the view that `opts` asks for, from the evaluated `result`. `engine` is
  * `{ texts, sanscript }`. `hooks` is `{ onPick({ i, j, k }), onBack() }`: the first is called when a
@@ -661,6 +681,9 @@ export function renderView(container, result, opts, engine, hooks = {}) {
     let content;
     if (opts.view === "table") {
         content = renderTable(doc, table, table.rowLabels.map((_, i) => i), show, onPick);
+        // The vigraha of a samasa comes before its table.
+        const vigraha = renderVigraha(doc, result.vigraha, show);
+        if (vigraha) content = el(doc, "div", {}, vigraha, content);
     } else if (opts.view === "row") {
         const i = rowIndex(table, opts.row);
         if (i < 0) return fail(unknownRow(table, opts.row));

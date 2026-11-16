@@ -281,6 +281,8 @@ const App = () => ({
     shabdaFilter: null,
     // `loading`, `ready` or `missing`.
     shabdaStatus: 'loading',
+    // The lines of shabdapatha.tsv that were left out, with the reason.
+    shabdaWarnings: [],
     // The key of the chosen entry of `shabdas`, or null.
     subantaStem: null,
 
@@ -871,6 +873,7 @@ const App = () => ({
             }
             const { entries, warnings } = parseShabdas(await resp.text());
             warnings.forEach(w => console.warn(w));
+            this.shabdaWarnings = warnings;
             this.shabdas = entries;
             this.shabdaStatus = 'ready';
         } catch (e) {

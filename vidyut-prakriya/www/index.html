@@ -338,6 +338,14 @@
       </ol>
       <p x-show="shabdaStatus === 'loading'">Loading &hellip;</p>
       <p x-show="shabdaStatus === 'missing'" class="text-red-700">Could not load the list of words.</p>
+      <div x-show="shabdaWarnings.length" class="my-2 p-2 border border-red-300 bg-red-50 text-red-700 text-sm">
+        <p>These lines of the list of words were left out:</p>
+        <ul class="list-disc ml-6">
+          <template x-for="w in shabdaWarnings" :key="w">
+            <li x-text="w"></li>
+          </template>
+        </ul>
+      </div>
     </div>
     <div x-show="subantaStem" class="my-2 float-left mr-2">
       <button class="bg-slate-600 text-white rounded p-2 hover:bg-slate-800" @click="subantaClear()">
@@ -345,7 +353,7 @@
       </button>
     </div>
     <details x-show="subantaStem" class="clear-both my-2">
-      <summary class="cursor-pointer select-none text-slate-700">Expression</summary>
+      <summary class="cursor-pointer select-none text-slate-700">Expression <span class="text-slate-500"><span x-text="'(' + deva('saNgaRakAnukUlam alOkikam') + ')'"></span></span></summary>
       <pre class="font-mono text-base bg-slate-50 border rounded p-2 mt-1 overflow-x-auto"
         x-text="subantaExpression()"></pre>
     </details>
@@ -355,7 +363,7 @@
   <!-- Advanced tab: Lisp expressions -->
   <section x-show="activeTab === 'advanced'">
     <p class="my-2">
-      Type a Lisp-style expression and press <b>Evaluate</b> (or Ctrl-Enter). Text may be in SLP1 or
+      Type a Lisp-ish expression <span x-text="'(' + deva('saNgaRakAnukUlam alOkikam') + ')'"></span> and press <b>Evaluate</b> (or Ctrl-Enter). Text may be in SLP1 or
       Devanagari. See the
       <a class="underline"
          href="expression_help.html"

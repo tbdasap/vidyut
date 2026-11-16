@@ -207,6 +207,21 @@ describe("render", () => {
     expect(container.querySelector("tbody td").textContent).toBe("praTamA");
   });
 
+  it("shows the vigraha-vakya of a samasa before its table, and none for a plain word", async () => {
+    const NAEKA = "(sup (:samAsa kevala (:avyaya na) (:sup (:prAtipadika eka) puM praTamA eka)) puM)";
+    const { container } = await rendered({ lisp: NAEKA, script: "slp1" });
+    const vigraha = container.querySelector(".vw-vigraha");
+    expect(vigraha.querySelector(".vw-vigraha-title").textContent).toBe("vigrahavAkyam");
+    expect(vigraha.querySelector("td.vw-rowlabel").textContent).toContain("nEka");
+    expect(vigraha.textContent).toContain("na ekaH");
+    // The table of forms follows it.
+    expect(container.querySelector("table.vw-paradigm")).not.toBeNull();
+    expect(vigraha.compareDocumentPosition(container.querySelector("table.vw-paradigm")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // A plain word, or a single row, has no vigraha.
+    expect((await rendered({ lisp: RAMA, script: "slp1" })).container.querySelector(".vw-vigraha")).toBeNull();
+    expect((await rendered({ lisp: NAEKA, view: "row", row: "saptamI", script: "slp1" })).container.querySelector(".vw-vigraha")).toBeNull();
+  });
+
   it("shows one row", async () => {
     const { container } = await rendered({ lisp: RAMA, view: "row", row: "saptamI", script: "slp1" });
     const cells = [...container.querySelectorAll("tbody tr td")].map((td) => td.textContent);
