@@ -519,10 +519,17 @@ pub fn try_sup_luk(p: &mut Prakriya) -> Option<()> {
     Some(())
 }
 
+/// Replaces the sup at `i` with `am`, so that later rules (such as 7.1.20) no longer see the
+/// original sup.
+fn adesha_am(rule: impl Into<crate::core::Rule>, p: &mut Prakriya, i: usize) {
+    op::adesha(rule, p, i, "am");
+    p.set(i, |t| t.morph = Morph::Sup(Sup::am));
+}
+
 pub fn run_avyaya_sup_lopa(p: &mut Prakriya) -> Option<()> {
     p.debug("run_avyaya_sup_lopa");
 
-    let i_avyaya = p.find_last_where(|t| t.is_avyaya())?;
+    let i_avyaya = p.find_last_where(|t| t.is_avyaya() && !t.is_sup())?;
     let i_n = i_avyaya + 1;
 
     if p.is_avyayibhava() {
@@ -540,7 +547,17 @@ pub fn run_avyaya_sup_lopa(p: &mut Prakriya) -> Option<()> {
         t.is(Stri::cAp) || t.is(Stri::qAp) || t.is(Stri::wAp) || t.is_sup()
     }) {
         if p.is_avyayibhava() && p.has(i_avyaya, |t| t.has_antya('a')) {
-            p.run_at("2.4.83", i_n, |t| t.set_text("am"));
+            // 2.4.83 nAvyayIBAvAdato 'm tv apaYcamyAH
+            if p.has(i_n, |t| t.has_tag(T::V5)) {
+                // The pancami keeps its usual ending: upakfzRAt.
+            } else if p.has(i_n, |t| t.has_tag(T::V3) || t.has_tag(T::V7)) {
+                // 2.4.84 tftIyAsaptamyor bahulam
+                p.optionally("2.4.84", |rule, p| {
+                    adesha_am(rule, p, i_n);
+                });
+            } else {
+                adesha_am("2.4.83", p, i_n);
+            }
         } else {
             // kftvA, hftvA
             p.run_at("2.4.82", i_avyaya + 1, op::luk);

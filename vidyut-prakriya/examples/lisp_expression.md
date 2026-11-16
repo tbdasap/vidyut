@@ -627,6 +627,12 @@ final word:
 | [`(sup (:samAsa tatpuruza (:sup (:prAtipadika yogin) puM zazWI eka) (:sup (:prAtipadika ISvara) puM praTamA eka)) puM praTamA eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3AsamAsa%20tatpuruza%20%28%3Asup%20%28%3AprAtipadika%20yogin%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20ISvara%29%20puM%20praTamA%20eka%29%29%20puM%20praTamA%20eka%29) | `yogISvaraH` |
 | [`(samAsa tatpuruza (:sup (:samAsa tatpuruza (:sup (:prAtipadika rAjan) puM zazWI eka) (:sup (:prAtipadika puruza) puM praTamA eka)) puM zazWI eka) (:sup (:prAtipadika putra) puM praTamA eka))`](index.html?tab=advanced&lisp=%28samAsa%20tatpuruza%20%28%3Asup%20%28%3AsamAsa%20tatpuruza%20%28%3Asup%20%28%3AprAtipadika%20rAjan%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20puruza%29%20puM%20praTamA%20eka%29%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20putra%29%20puM%20praTamA%20eka%29%29) | `rAjapuruzaputra` |
 
+An `avyayIBAva` samāsa is indeclinable, so a `sup` over it ignores the linga and the vacana. After
+an a-ending one the sup becomes `am` (2.4.83), so `(sup (:samAsa avyayIBAva (:avyaya upa) (:sup
+(:prAtipadika kfzRa) puM praTamA eka)) puM zazWI bahu)` gives `upakfzRam`. The pañcamī keeps its
+usual ending (`upakfzRAt`), and the tṛtīyā and saptamī also allow it (2.4.84: `upakfzRam`,
+`upakfzRena`). Other avyayībhāvas, such as `yaTASakti`, lose the sup (2.4.82).
+
 `(:strI PRATIPADIKA STRI_OPTION*)` is the feminine stem derived by `strI`, usable where a
 pratipādika is expected (`PRATIPADIKA := ... | (:strI PRATIPADIKA STRI_OPTION*)`). It is a
 *stryanta* pratipādika (`Pratipadika::Stryanta`): the derivation of the base and of its

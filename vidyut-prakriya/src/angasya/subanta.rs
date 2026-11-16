@@ -672,7 +672,7 @@ fn try_pratipadika_guna(p: &mut Prakriya, i_anga: usize, i: usize) -> Option<()>
     } else {
         // `Ni` rules are an exception to 7.3.111.
         let anga = p.get(i_anga)?;
-        let sup = p.get(i)?;
+        let sup = p.get_if(i, |t| !t.is_lupta())?;
         if anga.has_tag(T::Ghi)
             && sup.has_tag(T::Nit)
             && (anga.has_antya('i') || anga.has_antya('u'))
@@ -689,7 +689,7 @@ fn try_pratipadika_guna(p: &mut Prakriya, i_anga: usize, i: usize) -> Option<()>
 fn try_add_nit_agamas(p: &mut Prakriya, i_anga: usize) -> Option<()> {
     let i_sup = p.find_next_where(i_anga, |t| t.is_sup())?;
     let anga = p.get(i_anga)?;
-    let sup = p.get(i_sup)?;
+    let sup = p.get_if(i_sup, |t| !t.is_lupta())?;
 
     let niti = sup.has_tag(T::Nit);
     let is_aap = anga.is_aap_pratyaya();
@@ -716,7 +716,7 @@ fn try_add_nit_agamas(p: &mut Prakriya, i_anga: usize) -> Option<()> {
 /// Tries adesha rules for `Ni` (saptamI-ekavacana).
 fn try_ni_adesha(p: &mut Prakriya, i_anga: usize, i: usize) -> Option<()> {
     let anga = p.get(i_anga)?;
-    let sup = p.get(i)?;
+    let sup = p.get_if(i, |t| !t.is_lupta())?;
     if sup.is(Sup::Ni) {
         // The `Ap` pratyaya (wAp, qAp, cAp) directly before `Ni`, such as the `qAp` of `sImA`
         // (`sI + man + qAp`), where `i_anga` names an earlier term.
@@ -754,7 +754,7 @@ fn try_ni_adesha(p: &mut Prakriya, i_anga: usize, i: usize) -> Option<()> {
 /// Tries adesha of the trtiya-ekavacana pratyaya `wA`.
 fn try_taa_adesha(p: &mut Prakriya, i_anga: usize, i: usize) -> Option<()> {
     let anga = p.get(i_anga)?;
-    let sup = p.get(i)?;
+    let sup = p.get_if(i, |t| !t.is_lupta())?;
     if anga.has_tag(T::Ghi) && !p.has_tag(PT::Stri) && sup.is(Sup::wA) {
         op::adesha("7.3.120", p, i, "nA");
     }

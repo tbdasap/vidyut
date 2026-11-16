@@ -1027,6 +1027,16 @@ pub fn derive_subanta(mut prakriya: Prakriya, args: &Subanta) -> Result<Prakriya
     let p = &mut prakriya;
     prepare_pratipadika(p, args.pratipadika())?;
 
+    // An avyayibhava is neuter (2.4.17) and indeclinable. Its base already carries the sup it
+    // needs when it stands alone, so drop that sup: the sup of `args` takes its place below.
+    let is_avyayibhava_base = matches!(
+        args.pratipadika(),
+        Pratipadika::Samasa(s) if s.samasa_type() == crate::args::SamasaType::Avyayibhava
+    );
+    if is_avyayibhava_base && p.terms().last().is_some_and(|t| t.is_sup()) {
+        p.terms_mut().pop();
+    }
+
     if args.is_avyaya() && p.len() > 0 {
         let i_last = p.len() - 1;
         p.set(i_last, |t| t.add_tag(Tag::Avyaya));
@@ -1047,7 +1057,9 @@ pub fn derive_subanta(mut prakriya: Prakriya, args: &Subanta) -> Result<Prakriya
     let has_stri_pratyaya = p.terms().iter().any(|t| t.is_stri_pratyaya());
     // A dvigu with `rAtra` is neuter whether it is a samahara or not (4.1.21.2).
     let is_neuter_dvigu = p.has_tag(PT::Dvigu) && p.has_tag(PT::Napumsaka);
-    let linga = if is_samahara_dvigu && has_stri_pratyaya {
+    let linga = if is_avyayibhava_base {
+        Linga::Napumsaka
+    } else if is_samahara_dvigu && has_stri_pratyaya {
         Linga::Stri
     } else if is_samahara_dvigu || is_neuter_dvigu {
         Linga::Napumsaka

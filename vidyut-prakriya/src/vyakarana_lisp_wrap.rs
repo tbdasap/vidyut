@@ -4468,6 +4468,56 @@ mod tests {
     }
 
     #[test]
+    fn an_avyayibhava_does_not_decline() {
+        let forms = |input: &str| -> Vec<String> {
+            let r = lisp().evaluate_str(input).unwrap();
+            let mut ret = Vec::new();
+            for block in &r.blocks {
+                for section in &block.sections {
+                    if let SectionBody::Derivations(ds) = &section.body {
+                        ret.extend(ds.iter().map(|d| d.text.clone()));
+                    }
+                }
+            }
+            ret.sort();
+            ret.dedup();
+            ret
+        };
+        let upa = |vibhakti: &str, vacana: &str| {
+            forms(&format!(
+                "(sup (:samAsa avyayIBAva (:avyaya upa) \
+                 (:sup (:prAtipadika kfzRa) puM praTamA eka)) puM {} {})",
+                vibhakti, vacana
+            ))
+        };
+        // 2.4.83: the sup after an a-ending avyayibhava becomes `am`, whatever its vibhakti and
+        // vacana.
+        for vacana in ["eka", "dvi", "bahu"] {
+            assert_eq!(upa("praTamA", vacana), vec!["upakfzRam"]);
+            assert_eq!(upa("dvitIyA", vacana), vec!["upakfzRam"]);
+            assert_eq!(upa("zazWI", vacana), vec!["upakfzRam"]);
+        }
+        // 2.4.84: in the tritiya and saptami, the usual ending is also allowed.
+        assert_eq!(upa("tftIyA", "eka"), vec!["upakfzRam", "upakfzRena"]);
+        assert_eq!(upa("saptamI", "bahu"), vec!["upakfzRam", "upakfzRezu"]);
+        // 2.4.83 excludes the pancami, which keeps its ending.
+        assert_eq!(upa("paYcamI", "eka"), vec!["upakfzRAd", "upakfzRAt"]);
+        // Other avyayibhavas lose their sup (2.4.82), and no later rule restores it.
+        for vibhakti in [
+            "praTamA", "dvitIyA", "tftIyA", "caturTI", "paYcamI", "zazWI", "saptamI",
+        ] {
+            for vacana in ["eka", "dvi", "bahu"] {
+                let yatha = forms(&format!(
+                    "(sup (:samAsa avyayIBAva (:avyaya yaTA) \
+                     (:sup (:prAtipadika Sakti) strI praTamA eka)) puM {} {})",
+                    vibhakti, vacana
+                ));
+                assert_eq!(yatha, vec!["yaTASakti"], "{} {}", vibhakti, vacana);
+            }
+        }
+    }
+
+    #[test]
     fn anushatikadi_option_gives_vrddhi_in_the_second_member() {
         let forms = |input: &str| -> Vec<String> {
             let r = lisp().evaluate_str(input).unwrap();
