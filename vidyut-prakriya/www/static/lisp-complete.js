@@ -33,9 +33,11 @@ const SUP_FLAGS = ['BAzitapuMska'];
 const KRT_OPTIONS = ['arTa', 'lakAra', 'prayoga', 'upapada'];
 const TADDHITA_OPTIONS = ['arTa'];
 const STRI_OPTIONS = ['arTa'];
-// The padas and options of a samAsa: `(:sup ...)`, `(:avyaya TEXT)`, `(strI true)`, `(arTa ...)`
-// and `(vigraha-pada ...)`.
-const SAMASA_ITEMS = [':sup', ':avyaya', 'strI', 'arTa', 'vigraha-pada'];
+// The padas and options of a samAsa: `(:sup ...)`, `(:avyaya TEXT)`, `(strI true)`,
+// `(anuSatikAdi true)` (7.3.20), `(arTa ...)` and `(vigraha-pada ...)`.
+const SAMASA_ITEMS = [':sup', ':avyaya', 'strI', 'anuSatikAdi', 'arTa', 'vigraha-pada'];
+// The samAsa options that take `true` or `false`.
+const SAMASA_FLAGS = ['anuSatikAdi'];
 // The forms of `yad`, for `(vigraha-pada ...)`.
 const YAD_FORMS = [
     'yaH', 'yO', 'ye', 'yam', 'yAn', 'yena', 'yAByAm', 'yEH', 'yasmE', 'yebhyaH', 'yasmAt',
@@ -239,6 +241,8 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
         case ':strI':
             if (i === 1) return { kind: 'prati-expr', heads: PRATI_HEADS };
             return { kind: 'heads', heads: STRI_OPTIONS, atHead: false };
+        case 'anuSatikAdi':
+            return { kind: 'words', words: ['true', 'false'] };
         case 'samAsa':
         case ':samAsa':
             if (i === 1) return { kind: 'enum', key: 'samasaTypes' };
@@ -691,7 +695,8 @@ export function matchingParen(text, cursor) {
 // The option names, for colouring: `(sanAdi san)`, `(arTa kartA)` and so on. (`strI` is also the
 // option of `samAsa`; `headKind` tells it from the command by its parent.)
 const OPTION_NAMES = new Set([
-    ...KRT_OPTIONS, ...TADDHITA_OPTIONS, ...DHATU_OPTIONS, ...NAMA_OPTIONS, 'vigraha-pada',
+    ...KRT_OPTIONS, ...TADDHITA_OPTIONS, ...DHATU_OPTIONS, ...NAMA_OPTIONS, ...SAMASA_FLAGS,
+    'vigraha-pada',
     ...Object.entries(HEAD_ALIASES).filter(([, v]) => !v.startsWith(':') && !COMMANDS.includes(v)).map(([k]) => k),
 ]);
 

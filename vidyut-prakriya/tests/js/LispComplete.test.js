@@ -134,7 +134,7 @@ describe("dhatu pickers", () => {
   it("completes the members of a :samasa base like those of samasa", () => {
     expect(labels(at("(sup (:samAsa "))).toContain("tatpuruza");
     expect(labels(at("(sup (:samAsa tatpuruza ("))).toEqual([
-      ":sup", ":avyaya", "strI", "arTa", "vigraha-pada",
+      ":sup", ":avyaya", "strI", "anuSatikAdi", "arTa", "vigraha-pada",
     ]);
   });
 
@@ -143,6 +143,9 @@ describe("dhatu pickers", () => {
     const head = `(samAsa bahuvrIhi ${pada} ${pada} (`;
     expect(labels(at(head + "vi"))).toEqual(["vigraha-pada"]);
     expect(labels(at(head + "ar"))).toEqual(["arTa"]);
+    // `anuSatikAdi` (7.3.20) takes `true` or `false`.
+    expect(labels(at(head + "anu"))).toEqual(["anuSatikAdi"]);
+    expect(labels(at(head + "anuSatikAdi "))).toEqual(["true", "false"]);
     // `arTa` takes an artha of a samasa.
     expect(labels(at(head + "arTa "))).toEqual(["saMjYAyAm"]);
     // `vigraha-pada` takes a form of yad or a vibhakti.
@@ -377,6 +380,10 @@ describe("colouring of heads", () => {
     expect(coloured("(samAsa tatpuruza (strI true))")).toEqual([
       ["samAsa", "command"],
       ["strI", "option"],
+    ]);
+    expect(coloured("(samAsa tatpuruza (anuSatikAdi true))")).toEqual([
+      ["samAsa", "command"],
+      ["anuSatikAdi", "option"],
     ]);
     // The command `strI` is still a command, also inside another expression.
     expect(coloured("(strI (:prAtipadika nara))")).toEqual([
