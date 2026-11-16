@@ -362,6 +362,17 @@ pub(crate) fn canonical_head(head: &str) -> &str {
     }
 }
 
+/// Returns the samasa that `pratipadika` is built on, looking through taddhitantas and
+/// stryantas (`anuyoga` in `AnuyOgika`).
+fn samasa_under(pratipadika: &Pratipadika) -> Option<Samasa> {
+    match pratipadika {
+        Pratipadika::Samasa(samasa) => Some((**samasa).clone()),
+        Pratipadika::Taddhitanta(t) => samasa_under(t.pratipadika()),
+        Pratipadika::Stryanta(s) => samasa_under(s.pratipadika()),
+        _ => None,
+    }
+}
+
 fn expect_head(items: &[Sexp], head: &str) -> Result<(), String> {
     match items.first().map(|x| x.as_atom()) {
         Some(Ok(h)) if canonical_head(h) == head => Ok(()),
@@ -1681,8 +1692,10 @@ impl<'a> LispEvaluator<'a> {
     /// Returns the vigraha-vakya of the samasa in `sexp`, one step for the samasa and one for each
     /// samasa that is one of its padas.
     ///
-    /// `sexp` is a `samAsa` expression or a `sup` expression whose pratipadika is a samasa. Any
-    /// other expression, or a samasa whose type has no vigraha yet, has no steps. Equal steps (from
+    /// `sexp` is a `samAsa` expression, a `sup` expression whose pratipadika is a samasa (or a
+    /// taddhitanta or strI that has one), or a `tadDita` or `strI` expression whose base is a
+    /// samasa. The steps are for the samasa, not for the taddhita or the strI-pratyaya. Any other
+    /// expression, or a samasa whose type has no vigraha yet, has no steps. Equal steps (from
     /// the different forms of the padas) are given once.
     pub fn derive_vigraha_steps(&self, sexp: &Sexp) -> Result<Vec<VigrahaStep>, String> {
         let head = sexp
@@ -1702,8 +1715,19 @@ impl<'a> LispEvaluator<'a> {
                 .iter()
                 .filter_map(|s| match s.pratipadika() {
                     Pratipadika::Samasa(samasa) => Some(((**samasa).clone(), Some(s.linga()))),
-                    _ => None,
+                    // A samasa under a taddhita or strI-pratyaya is not in the linga of the sup.
+                    other => samasa_under(other).map(|samasa| (samasa, None)),
                 })
+                .collect(),
+            "tadDita" => self
+                .eval_taddhitanta(sexp)?
+                .iter()
+                .filter_map(|t| samasa_under(t.pratipadika()).map(|s| (s, None)))
+                .collect(),
+            "strI" => self
+                .eval_stri(sexp)?
+                .iter()
+                .filter_map(|s| samasa_under(s.pratipadika()).map(|s| (s, None)))
                 .collect(),
             _ => Vec::new(),
         };
@@ -3029,6 +3053,29 @@ mod tests {
         // Anything else has no steps.
         assert!(eval("(sup (:prAtipadika rAma) puM tftIyA eka)").is_empty());
         assert!(eval("(tiN (:DAtu (BU BvAdi)) (la~w kartari Prathama eka))").is_empty());
+    }
+
+    #[test]
+    fn a_taddhita_or_stri_over_a_samasa_has_the_vigraha_of_the_samasa() {
+        let eval = |input: &str| lisp().derive_vigraha_steps(&parse(input).expect("ok")).expect("ok");
+        let base = "(:samAsa tatpuruza (:avyaya anu) (:sup (:prAtipadika yoga) puM praTamA eka))";
+
+        // The steps are those of the samasa, with no linga, since the samasa is not the whole word.
+        let steps = eval(&format!("(tadDita {} Wak)", base));
+        assert_eq!(steps.len(), 1);
+        assert_eq!(steps[0].samasa, vec!["anuyoga".to_string()]);
+        assert_eq!(steps[0].vigrahas, vec!["anu yogaH".to_string()]);
+        assert_eq!(steps[0].linga, None);
+
+        assert_eq!(eval(&format!("(strI {})", base)), steps);
+        assert_eq!(eval(&format!("(sup (:tadDitAnta {} Wak) puM praTamA eka)", base)), steps);
+        // A taddhita over a samasa with the anuSatikAdi option has the same vigraha.
+        let marked = "(tadDita (:samAsa tatpuruza (:avyaya anu) \
+                      (:sup (:prAtipadika yoga) puM praTamA eka) (anuSatikAdi true)) Wak)";
+        assert_eq!(eval(marked), steps);
+
+        // A taddhita over a pratipadika that is not a samasa has none.
+        assert!(eval("(tadDita (:prAtipadika rAma) aR)").is_empty());
     }
 
     #[test]

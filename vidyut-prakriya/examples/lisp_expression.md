@@ -513,7 +513,10 @@ chooses one form of each word. A type with no vigraha yet (such as `ekadeSin`) p
 The samāsa on each line is followed by its linga in parentheses (`navarAtra (napuMsaka)`). The
 sūtras decide it for a dvigu and an avyayībhāva (`triloka (strI)`, though `tri` and `loka` are
 masculine), and any other samāsa has the linga that the expression gives. A bare `(samAsa ...)` has
-no linga to give, so a line shows none unless a sūtra decides it.
+no linga to give, so a line shows none unless a sūtra decides it. A `tadDita` or `strI` expression
+whose base is a samāsa (and a `sup` of one) shows the vigraha of that samāsa, with no linga:
+`(tadDita (:samAsa tatpuruza (:avyaya anu) (:sup (:prAtipadika yoga) puM praTamA eka)) Wak)` shows
+`anuyoga: anu yogaH`.
 A short form that cannot be declined is written as a full word in the vigraha, and the samāsa
 itself still uses the short form. `su` is written as `SoBana` (an adjective that agrees with the
 next member in linga, vibhakti and vacana) or as the avyaya `suzWu`, `ku` as `kutsita` and `dur`
