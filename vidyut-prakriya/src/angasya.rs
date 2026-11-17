@@ -32,7 +32,7 @@ use crate::args::Upasarga as U;
 use crate::args::Vikarana as V;
 use crate::core::char_view::IndexPrakriya;
 use crate::core::{operators as op, Stage, Tag};
-use crate::core::{Morph, Prakriya, PrakriyaTag as PT, Rule, Rule::Varttika, Tag as T, Term};
+use crate::core::{Morph, Prakriya, Rule, Rule::Varttika, Tag as T, Term};
 use crate::dhatu_gana as gana;
 use crate::it_agama;
 use crate::it_samjna;
@@ -868,9 +868,16 @@ fn try_ric_agama(p: &mut Prakriya) {
         } else if dhatu.has_text_in(&["prI", "DU"]) {
             // Optional per Haradatta (see commentary on prIY in siddhAnta-kaumudI)
             added_agama = p.optional_run(Varttika("7.3.37.2"), |p| p.insert_after(i, A::nuk));
-        } else if dhatu.has_u("vA\\") {
+        } else if dhatu.has_u("vA\\") && dhatu.has_tag(T::ArthaVidhunana) {
+            // Obligatory in this sense: vAjayati
+            p.run("7.3.38", |p| p.insert_after(i, A::juk));
+            added_agama = true;
+        } else if dhatu.has_u("vA\\") && dhatu.allows_dhatu_artha(T::ArthaVidhunana) {
             added_agama = p.optional_run("7.3.38", |p| p.insert_after(i, A::juk));
-        } else if dhatu.has_text_in(&["lI", "lA"]) && !dhatu.has_gana(Curadi) {
+        } else if dhatu.has_text_in(&["lI", "lA"])
+            && !dhatu.has_gana(Curadi)
+            && dhatu.allows_dhatu_artha(T::ArthaSnehavipatana)
+        {
             // curAdi lI is not in scope.
             let sub = if dhatu.has_text("lI") { A::nuk } else { A::luk };
             added_agama = p.optional_run("7.3.39", |p| p.insert_after(i, sub));
@@ -889,13 +896,13 @@ fn try_ric_agama(p: &mut Prakriya) {
         } else if dhatu.has_text("pA") && dhatu.has_gana(Adadi) {
             // pAlayati
             op::insert_after("7.3.36", p, i, A::luk);
-        } else if dhatu.has_u("YiBI\\") && p.has_tag(PT::FlagHetuBhaya) {
+        } else if dhatu.has_u("YiBI\\") && dhatu.has_tag(T::ArthaHetubhaya) {
             // BIzayate
             op::insert_after("7.3.40", p, i, A::zuk);
         } else if dhatu.has_text("sPAy") {
             // sPAvayati
             p.run_at("7.3.41", i, op::antya("v"));
-        } else if dhatu.has_text("Sad") {
+        } else if dhatu.has_text("Sad") && dhatu.allows_dhatu_artha(T::ArthaGati) && !dhatu.has_tag(T::ArthaGati) {
             p.optional_run_at("7.3.42", i, op::antya("t"));
         } else if dhatu.has_text("ruh") {
             // ropayati

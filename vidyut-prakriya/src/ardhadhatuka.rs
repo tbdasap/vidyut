@@ -204,7 +204,7 @@ fn try_aa_adesha(p: &mut Prakriya) -> Option<()> {
     } else if dhatu.has_u("vI\\") && dhatu.has_gana(Gana::Adadi) && nau {
         // Check gana to avoid aj -> vI
         p.optional_run_at("6.1.55", i, op::antya("A"));
-    } else if nau && p.has_tag(PT::FlagHetuBhaya) {
+    } else if nau && dhatu.has_tag(T::ArthaHetubhaya) {
         if dhatu.has_u("YiBI\\") {
             p.optional_run_at("6.1.56", i, op::antya("A"));
         } else if dhatu.has_text("smi") {

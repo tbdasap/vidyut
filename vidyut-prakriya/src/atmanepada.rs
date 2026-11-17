@@ -276,13 +276,23 @@ pub fn run(p: &mut Prakriya) -> Option<()> {
         pp.atma("1.3.65");
     } else if pp.is(&[], &["Bu\\ja~"]) {
         pp.optional_atma("1.3.66");
-    } else if dhatu.is(S::Ric) && i > 0 && pp.p.has(i - 1, |t| t.has_u_in(&["YiBI\\", "zmi\\N"])) {
+    } else if dhatu.is(S::Ric)
+        && i > 0
+        && pp.p.has(i - 1, |t| {
+            t.has_u_in(&["YiBI\\", "zmi\\N"]) && t.allows_dhatu_artha(T::ArthaHetubhaya)
+        })
+    {
         // If this option is declined, we'll use the general rule below (1.3.74). Thus we get
         // BAyayati/BAyayate per the normal rules and BApayate/BIzayate if 1.3.68 is accepted.
-        pp.p.optional_run("1.3.68", |p| {
-            op_atmanepada(p);
-            p.add_tag(PT::FlagHetuBhaya);
-        });
+        if pp.p.has(i - 1, |t| t.has_tag(T::ArthaHetubhaya)) {
+            // The caller gave the hetu-bhaya sense, so the rule applies without any option.
+            pp.p.run("1.3.68", op_atmanepada);
+        } else {
+            pp.p.optional_run("1.3.68", |p| {
+                op_atmanepada(p);
+                p.set(i - 1, |t| t.add_tag(T::ArthaHetubhaya));
+            });
+        }
     } else if pp.is(&[U::apa], &["vad"]) {
         // TODO: 1.3.67 - 1.3.71.
         // 1.3.72 is further below.

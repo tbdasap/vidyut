@@ -271,6 +271,13 @@ fn sutra_7_3_37_v2() {
 #[test]
 fn sutra_7_3_38() {
     assert_has_tip(&[], &nic_d("vA\\", Adadi), Lat, &["vAjayati", "vApayati"]);
+
+    // In the sense of vidhUnana, juk is obligatory. In any other sense it is blocked.
+    let vA = nic_d("vA\\", Adadi);
+    let fan = vA.clone().with_artha(DhatuArtha::Vidhunana);
+    assert_has_tip(&[], &fan, Lat, &["vAjayati"]);
+    let other = vA.with_artha(DhatuArtha::Hetubhaya);
+    assert_has_tip(&[], &other, Lat, &["vApayati"]);
 }
 
 #[test]
@@ -288,6 +295,13 @@ fn sutra_7_3_39() {
         &["vilInayati", "vilAyayati", "vilAlayati", "vilApayati"],
     );
 
+    // In the sense of snehavipAtana, the agama is still optional. In another sense it is blocked.
+    let lI = nic_d("lI\\N", Divadi);
+    let sneha = lI.clone().with_artha(DhatuArtha::Snehavipatana);
+    assert_has_tip(&["vi"], &sneha, Lat, &["vilInayati", "vilAyayati", "vilAlayati", "vilApayati"]);
+    let other = lI.with_artha(DhatuArtha::Gati);
+    assert_has_tip(&["vi"], &other, Lat, &["vilAyayati", "vilApayati"]);
+
     // snehavipAtane?
     assert_has_tip(
         &["vi"],
@@ -304,6 +318,16 @@ fn sutra_7_3_40() {
         &nic_d("YiBI\\", Juhotyadi),
         &["BIzayate", "BApayate", "BAyayati", "BAyayate"],
     );
+
+    // With the sense of hetu-bhaya given up front, 1.3.68 applies without an option.
+    let bhi = nic_d("YiBI\\", Juhotyadi).with_artha(DhatuArtha::Hetubhaya);
+    assert_has_lat(&[], &bhi, &["BIzayate", "BApayate"]);
+    // 7.3.40 and 6.1.56 also apply to kRdantas.
+    assert_has_krdanta(&[], &bhi, Krt::kta, &["BIzita", "BApita"]);
+    assert_has_krdanta(&[], &nic_d("YiBI\\", Juhotyadi), Krt::kta, &["BAyita"]);
+    // Another sense blocks 1.3.68, 6.1.56 and 7.3.40.
+    let gati = nic_d("YiBI\\", Juhotyadi).with_artha(DhatuArtha::Gati);
+    assert_has_lat(&[], &gati, &["BAyayati", "BAyayate"]);
 }
 
 #[test]
@@ -319,6 +343,9 @@ fn sutra_7_3_42() {
         Lat,
         &["SAtayati", "SAdayati"],
     );
+    // In the sense of gati, 7.3.42 is blocked.
+    let gati = nic_d("Sa\\dx~", Bhvadi).with_artha(DhatuArtha::Gati);
+    assert_has_tip(&[], &gati, Lat, &["SAdayati"]);
 }
 
 #[test]

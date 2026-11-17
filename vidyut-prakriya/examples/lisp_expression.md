@@ -134,6 +134,7 @@ DHATU       := (:DAtu (UPADESHA GANA) OPTION*)
 OPTION      := (sanAdi SANADI+)        ; e.g. (sanAdi Ric san)
              | (upasarga PREFIX+)      ; e.g. (upasarga pra upa)
              | (antargana ANTARGANA)   ; :DAtu only, e.g. (antargana Kutadi)
+             | (arTa DHATU_ARTHA)      ; :DAtu only: the sense, e.g. (arTa hetuBaye)
 
 PRATIPADIKA := (:prAtipadika TEXT)
              | (:avyaya TEXT)

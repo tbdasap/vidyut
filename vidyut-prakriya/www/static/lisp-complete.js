@@ -45,7 +45,7 @@ const YAD_FORMS = [
     'yA', 'yAH', 'yAm', 'yayA', 'yAbhiH', 'yasyE', 'yAByaH', 'yasyAH', 'yAsAm', 'yasyAm', 'yAsu',
     'yat', 'yAni',
 ];
-const DHATU_OPTIONS = ['sanAdi', 'upasarga', 'antargana'];
+const DHATU_OPTIONS = ['sanAdi', 'upasarga', 'antargana', 'arTa'];
 const NAMA_OPTIONS = ['sanAdi', 'upasarga'];
 
 // The upasargas (for `(upasarga ...)`).
@@ -267,6 +267,9 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
         case 'prayoga':
             return { kind: 'enum', key: 'prayogas' };
         case 'arTa':
+            if (parentHead === ':DAtu') {
+                return { kind: 'enum', key: 'dhatuArthas' };
+            }
             if (parentHead === 'kft' || parentHead === ':kfdanta') {
                 return { kind: 'enum', key: 'krtArthas' };
             }

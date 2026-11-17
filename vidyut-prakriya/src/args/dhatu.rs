@@ -223,6 +223,24 @@ sanskrit_enum!(Sanadi, {
     san => "san",
 });
 
+/// The sense (*artha*) in which a *dhātu* is used.
+///
+/// Some rules apply to a dhatu only in a specific sense. If a dhatu has no sense, such a rule
+/// applies as an option where the rule itself is optional, and each form is derived. If a dhatu has
+/// a sense, a rule that is conditioned on another sense is blocked.
+#[derive(Copy, Clone, Debug, Hash, Eq, Ord, PartialEq, PartialOrd)]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
+pub enum DhatuArtha {
+    /// Shaking or fanning, as in `vA` + ṇic. (7.3.38 *vo vidhūnane juk*)
+    Vidhunana,
+    /// A liquid being spilled, as in `lI` and `lA` + ṇic. (7.3.39)
+    Snehavipatana,
+    /// Causing fear, as in `YiBI` and `smi` + ṇic. (1.3.68, 6.1.56, 6.1.57 and 7.3.40)
+    Hetubhaya,
+    /// Motion, as in `Sad`. This sense blocks 7.3.42 (*śader agatau taḥ*).
+    Gati,
+}
+
 /// A *dhātu* from the Dhatupatha.
 #[derive(Clone, Debug, Hash, Eq, Ord, PartialEq, PartialOrd)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
@@ -232,6 +250,7 @@ pub struct Muladhatu {
     antargana: Option<Antargana>,
     sanadi: Vec<Sanadi>,
     prefixes: Vec<String>,
+    artha: Option<DhatuArtha>,
 }
 
 impl Muladhatu {
@@ -243,6 +262,7 @@ impl Muladhatu {
             antargana: None,
             sanadi: Vec::new(),
             prefixes: Vec::new(),
+            artha: None,
         }
     }
     /// The dhatu as stated in its *aupadeśika* form. `upadesha` should be an SLP1 string that
@@ -272,6 +292,11 @@ impl Muladhatu {
         &self.prefixes
     }
 
+    /// The sense in which this dhatu is used, if specified.
+    pub fn artha(&self) -> Option<DhatuArtha> {
+        self.artha
+    }
+
     /// Returns the anubandhas defined on this dhatu.
     pub fn anubandhas(&self) -> Vec<Anubandha> {
         let mut t = Term::make_upadesha(&self.aupadeshika);
@@ -287,6 +312,12 @@ impl Muladhatu {
     /// Sets the *antargaṇa* to use with this *dhātu*.
     pub fn with_antargana(mut self, antargana: Antargana) -> Self {
         self.antargana = Some(antargana);
+        self
+    }
+
+    /// Sets the sense (*artha*) in which this *dhātu* is used.
+    pub fn with_artha(mut self, artha: DhatuArtha) -> Self {
+        self.artha = Some(artha);
         self
     }
 }
@@ -587,6 +618,18 @@ impl Dhatu {
         }
     }
 
+    /// The sense (*artha*) in which this dhatu is used, if specified. Always `None` for a
+    /// *nāmadhātu*.
+    ///
+    /// See [`DhatuArtha`] for the effect of each sense. A sense applies to both *tiṅanta* and
+    /// *kṛdanta* derivations.
+    pub fn artha(&self) -> Option<DhatuArtha> {
+        match self {
+            Self::Mula(m) => m.artha(),
+            Self::Nama(_) => None,
+        }
+    }
+
     /// Returns the anubandhas defined on this dhatu.
     ///
     /// This excludes anubandhas on nAma-dhAtus and anubandhas added by sutras.
@@ -610,6 +653,14 @@ impl Dhatu {
                 n.prefixes
                     .extend(values.iter().map(|x| String::from(x.as_ref())));
             }
+        }
+        self
+    }
+
+    /// Sets the sense (*artha*) in which the dhatu is used. Has no effect on a *nāmadhātu*.
+    pub fn with_artha(mut self, artha: DhatuArtha) -> Self {
+        if let Self::Mula(ref mut m) = self {
+            m.artha = Some(artha);
         }
         self
     }
@@ -639,6 +690,7 @@ pub struct DhatuBuilder {
     antargana: Option<Antargana>,
     sanadi: Vec<Sanadi>,
     prefixes: Vec<String>,
+    artha: Option<DhatuArtha>,
 }
 
 impl DhatuBuilder {
@@ -660,6 +712,12 @@ impl DhatuBuilder {
     /// Sets whether or not this
     pub fn antargana(mut self, value: Antargana) -> Self {
         self.antargana = Some(value);
+        self
+    }
+
+    /// Sets the sense (*artha*) in which the dhatu is used.
+    pub fn artha(mut self, value: DhatuArtha) -> Self {
+        self.artha = Some(value);
         self
     }
 
@@ -692,6 +750,7 @@ impl DhatuBuilder {
             antargana: self.antargana,
             sanadi: self.sanadi,
             prefixes: self.prefixes,
+            artha: self.artha,
         }))
     }
 }

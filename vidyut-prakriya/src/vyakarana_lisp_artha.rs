@@ -3,7 +3,7 @@
 //! The artha enums are named in Rust style (`TasyaApatyam`). In an expression we spell them as the
 //! sūtras do: SLP1, one hyphen between words, with the sandhi undone (`tasya-apatyam`). The enums
 //! themselves are unchanged, and their Rust names are still accepted as aliases.
-use crate::args::{KrtArtha, SamasaArtha, StriArtha, TaddhitaArtha};
+use crate::args::{DhatuArtha, KrtArtha, SamasaArtha, StriArtha, TaddhitaArtha};
 use TaddhitaArtha::*;
 
 /// The label of each `KrtArtha`. Keep in sync with `KrtArtha::iter`.
@@ -18,6 +18,14 @@ pub const KRT_ARTHA_LABELS: &[(KrtArtha, &str)] = &[
     (KrtArtha::Samjna, "saMjYA"),
     (KrtArtha::Karta, "kartA"),
     (KrtArtha::Karana, "karaRa"),
+];
+
+/// The label of each `DhatuArtha`, spelled as in the sutras. Keep in sync with `DhatuArtha`.
+pub const DHATU_ARTHA_LABELS: &[(DhatuArtha, &str)] = &[
+    (DhatuArtha::Vidhunana, "viDUnane"),
+    (DhatuArtha::Snehavipatana, "snehavipAtane"),
+    (DhatuArtha::Hetubhaya, "hetuBaye"),
+    (DhatuArtha::Gati, "gatO"),
 ];
 
 /// The label of each `StriArtha`. Keep in sync with `StriArtha`.
@@ -203,6 +211,14 @@ pub fn taddhita_artha_label(artha: TaddhitaArtha) -> &'static str {
 /// Returns the artha whose label is `s`.
 pub fn samasa_artha_from_label(s: &str) -> Option<SamasaArtha> {
     SAMASA_ARTHA_LABELS
+        .iter()
+        .find(|(_, l)| *l == s)
+        .map(|(a, _)| *a)
+}
+
+/// Returns the artha whose label is `s`.
+pub fn dhatu_artha_from_label(s: &str) -> Option<DhatuArtha> {
+    DHATU_ARTHA_LABELS
         .iter()
         .find(|(_, l)| *l == s)
         .map(|(a, _)| *a)

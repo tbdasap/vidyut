@@ -11,7 +11,7 @@ Operations here include:
 use crate::args::dhatu::Muladhatu;
 use crate::args::Sup;
 use crate::args::Upasarga as U;
-use crate::args::{Antargana, Gana, Upasarga};
+use crate::args::{Antargana, DhatuArtha, Gana, Upasarga};
 use crate::core::errors::*;
 use crate::core::operators as op;
 use crate::core::Rule::Kaumudi;
@@ -25,9 +25,18 @@ use crate::samjna;
 
 /// Adds the *mūla-dhātu* to the prakriya.
 fn add_mula_dhatu(p: &mut Prakriya, dhatu: &Muladhatu) {
+    let dhatu_args_artha = dhatu.artha();
     p.run("1.3.1", |p| {
         let mut dhatu = Term::make_dhatu(dhatu.aupadeshika(), dhatu.gana(), dhatu.antargana());
         dhatu.add_tags(&[T::Dhatu, T::MulaDhatu]);
+        if let Some(artha) = dhatu_args_artha {
+            dhatu.add_tag(match artha {
+                DhatuArtha::Vidhunana => T::ArthaVidhunana,
+                DhatuArtha::Snehavipatana => T::ArthaSnehavipatana,
+                DhatuArtha::Hetubhaya => T::ArthaHetubhaya,
+                DhatuArtha::Gati => T::ArthaGati,
+            });
+        }
         p.push(dhatu);
     });
 }

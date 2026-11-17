@@ -284,6 +284,7 @@ struct DhatuOptions {
     sanadi: Vec<Sanadi>,
     prefixes: Vec<String>,
     antargana: Option<Antargana>,
+    artha: Option<DhatuArtha>,
 }
 
 /// Normalizes trailing options into `(name, values)` pairs, keeping each value as an expression.
@@ -377,6 +378,14 @@ fn expect_head(items: &[Sexp], head: &str) -> Result<(), String> {
     match items.first().map(|x| x.as_atom()) {
         Some(Ok(h)) if canonical_head(h) == head => Ok(()),
         _ => Err(format!("expected `({} ...)`", head)),
+    }
+}
+
+/// Parses a `DhatuArtha` from its SLP1 label (`hetuBaye`) or its Rust variant name (`Hetubhaya`).
+fn parse_dhatu_artha(name: &str, value: &str) -> Result<DhatuArtha, String> {
+    match dhatu_artha_from_label(value) {
+        Some(artha) => Ok(artha),
+        None => parse_artha(name, value),
     }
 }
 
@@ -480,6 +489,8 @@ pub struct Completions {
     pub krt_arthas: Vec<String>,
     /// Values of `(arTa ...)` on a taddhitānta.
     pub taddhita_arthas: Vec<String>,
+    /// Values of `(arTa ...)` on a dhātu.
+    pub dhatu_arthas: Vec<String>,
     /// Values of `(arTa ...)` on a strī-pratyaya (`strI`).
     pub stri_arthas: Vec<String>,
     /// Values of `(arTa ...)` on a samāsa.
@@ -529,6 +540,10 @@ pub fn completions() -> Completions {
         taddhita_arthas: labels(TaddhitaArtha::iter(), |x| {
             taddhita_artha_label(*x).to_string()
         }),
+        dhatu_arthas: DHATU_ARTHA_LABELS
+            .iter()
+            .map(|(_, l)| l.to_string())
+            .collect(),
         stri_arthas: STRI_ARTHA_LABELS
             .iter()
             .map(|(_, l)| l.to_string())
@@ -1066,6 +1081,7 @@ impl<'a> LispEvaluator<'a> {
         let mut sanadi = Vec::new();
         let mut prefixes = Vec::new();
         let mut antargana = None;
+        let mut artha = None;
         for (name, values) in options {
             match name {
                 "sanAdi" | "sanadi" => {
@@ -1078,10 +1094,14 @@ impl<'a> LispEvaluator<'a> {
                     [v] => antargana = Some(parse_enum!(Antargana, v)?),
                     _ => return Err("`antargana` takes exactly one value".to_string()),
                 },
+                "arTa" | "artha" => match values.as_slice() {
+                    [v] => artha = Some(parse_dhatu_artha(name, v)?),
+                    _ => return Err("`arTa` takes exactly one value".to_string()),
+                },
                 other => {
                     return Err(format!(
-                        "unknown dhatu option: `{}` (expected sanAdi, upasarga or \
-                         antargana)",
+                        "unknown dhatu option: `{}` (expected sanAdi, upasarga, antargana \
+                         or arTa)",
                         other
                     ))
                 }
@@ -1092,6 +1112,7 @@ impl<'a> LispEvaluator<'a> {
             sanadi,
             prefixes,
             antargana,
+            artha,
         })
     }
 
@@ -1116,9 +1137,13 @@ impl<'a> LispEvaluator<'a> {
             Some(a) => Dhatu::mula_with_antargana(upadesha, gana, a),
             None => Dhatu::mula(upadesha, gana),
         };
-        Ok(dhatu
+        let dhatu = dhatu
             .with_sanadi(&options.sanadi)
-            .with_prefixes(&options.prefixes))
+            .with_prefixes(&options.prefixes);
+        Ok(match options.artha {
+            Some(a) => dhatu.with_artha(a),
+            None => dhatu,
+        })
     }
 
     /// Evaluates `(:nAmaDAtu PRATIPADIKA [NAMA_SANADI] OPTION*)`.
@@ -1178,6 +1203,9 @@ impl<'a> LispEvaluator<'a> {
         let options = self.parse_options(&items[options_start..])?;
         if options.antargana.is_some() {
             return Err("`antargana` is not supported on `:nAmaDAtu`".to_string());
+        }
+        if options.artha.is_some() {
+            return Err("`arTa` is not supported on `:nAmaDAtu`".to_string());
         }
         Ok(pratipadikas
             .into_iter()
@@ -4189,7 +4217,7 @@ mod tests {
         let b = dhatu("(:DAtu (jYA\\ kryAdi) (sanadi san))").expect("ok");
         assert_eq!(a, b);
         let e = dhatu("(:DAtu (BU BvAdi) (bogus san))").unwrap_err();
-        assert!(e.contains("expected sanAdi, upasarga or antargana"), "{e}");
+        assert!(e.contains("expected sanAdi, upasarga, antargana or arTa"), "{e}");
     }
 
     #[test]
@@ -5391,6 +5419,33 @@ mod tests {
             eval("(vAkya (:sup (:prAtipadika rAma) puM) (:sup (:prAtipadika rAma) puM praTamA eka))")
                 .is_err()
         );
+    }
+
+    #[test]
+    fn dhatu_option_artha() {
+        let sorted = |s: &str| {
+            let mut forms = derived_forms(s);
+            forms.sort();
+            forms
+        };
+        assert_eq!(
+            sorted("(kft (:DAtu (YiBI\\ juhotyAdi) (sanAdi Ric) (arTa hetuBaye)) kta)"),
+            vec!["BApita", "BIzita"]
+        );
+        assert_eq!(
+            sorted("(kft (:DAtu (YiBI\\ juhotyAdi) (sanAdi Ric)) kta)"),
+            vec!["BAyita"]
+        );
+        // The Rust name is an alias.
+        let a = dhatu("(:DAtu (YiBI\\ juhotyAdi) (arTa hetuBaye))").expect("ok");
+        let b = dhatu("(:DAtu (YiBI\\ juhotyAdi) (arTa Hetubhaya))").expect("ok");
+        assert_eq!(a, b);
+        // The option takes exactly one known value, and a nAmaDAtu cannot have it.
+        assert!(dhatu("(:DAtu (YiBI\\ juhotyAdi) (arTa))").is_err());
+        assert!(dhatu("(:DAtu (YiBI\\ juhotyAdi) (arTa bogus))").is_err());
+        assert!(lisp()
+            .eval_namadhatu(&parse("(:nAmaDAtu (:prAtipadika putra) (arTa hetuBaye))").unwrap())
+            .is_err());
     }
 
     #[ignore]

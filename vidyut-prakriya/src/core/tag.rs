@@ -24,6 +24,14 @@ pub enum Tag {
     Anga,
     Dhatu,
     MulaDhatu,
+    /// Marks a dhatu used in the sense of vidhUnana (7.3.38).
+    ArthaVidhunana,
+    /// Marks a dhatu used in the sense of snehavipAtana (7.3.39).
+    ArthaSnehavipatana,
+    /// Marks a dhatu used in the sense of hetu-bhaya (1.3.68, 6.1.56, 6.1.57 and 7.3.40).
+    ArthaHetubhaya,
+    /// Marks a dhatu used in the sense of gati (7.3.42).
+    ArthaGati,
     Ghu,
     Avyaya,
     Pratyaya,
@@ -410,8 +418,6 @@ pub enum PrakriyaTag {
     Madhyama,
     Uttama,
 
-    /// Indicates the sense of hetu-bhaya
-    FlagHetuBhaya,
     FlagHasAnitKsa,
     FlagHasSetSic,
 

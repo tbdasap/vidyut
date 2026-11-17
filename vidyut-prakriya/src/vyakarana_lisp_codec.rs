@@ -520,6 +520,7 @@ mod tests {
             &c.krt_arthas,
             &c.taddhita_arthas,
             &c.stri_arthas,
+            &c.dhatu_arthas,
         ] {
             for w in list {
                 assert!(

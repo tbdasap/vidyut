@@ -633,6 +633,20 @@ impl Term {
         tags.iter().any(|t| self.tags.contains(*t))
     }
 
+    /// Returns whether a rule that is conditioned on the sense `artha` can apply to this dhatu.
+    ///
+    /// `artha` should be one of the `Artha*` tags. A rule can apply if the dhatu has that sense,
+    /// or if the dhatu was given no sense at all. A dhatu with some other sense blocks it.
+    pub fn allows_dhatu_artha(&self, artha: Tag) -> bool {
+        const ALL: &[Tag] = &[
+            Tag::ArthaVidhunana,
+            Tag::ArthaSnehavipatana,
+            Tag::ArthaHetubhaya,
+            Tag::ArthaGati,
+        ];
+        self.has_tag(artha) || !self.has_tag_in(ALL)
+    }
+
     /// Returns whether the term's text is empty.
     pub fn is_empty(&self) -> bool {
         self.text.is_empty()
