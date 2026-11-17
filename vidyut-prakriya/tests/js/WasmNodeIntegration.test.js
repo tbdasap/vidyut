@@ -256,6 +256,7 @@ describe("Lisp expressions", () => {
     expect(forms("(strI (:prAtipadika kumAra) (arTa vayasi-praTame))")).toEqual(["kumArI"]);
     expect(forms("(strI (:prAtipadika kumAra))")).toEqual(["kumArA", "kumArI"]);
     expect(vidyut.lispCompletions().striArthas).toContain("vayasi-praTame");
+    expect(vidyut.lispCompletions().dhatuArthas).toContain("hetuBaye");
   });
 
   it("splits a tinanta by pada", () => {
