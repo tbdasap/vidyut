@@ -366,6 +366,11 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             }
         }
         U::u => {
+            if dhatu.has_u("ma\\na~\\") {
+                // maDu (optional, since 1.10 gives manu)
+                up.optional_add_with(UP("1.18"), set_text("maD"));
+            }
+            let dhatu = up.dhatu();
             if dhatu.has_text_in(&[
                 "Bf", "mf", "SI", "tF", "car", "tsar", "tan", "Dan", "mi", "masj",
             ]) {
@@ -377,6 +382,27 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
                 }
                 // aRu, kawu, vawu
                 up.add(UP("1.8"));
+            } else if dhatu.has_u("Pala~") {
+                // Palgu
+                up.add_with(UP("1.18"), set_text("Palg"));
+            } else if nau && dhatu.has_u("pawa~") {
+                // pawu
+                // `pawi` (the Ric of `pawa~`) is replaced by the pratyaya, so the Ric does not
+                // cause vrddhi.
+                up.add_with(UP("1.18"), |p| {
+                    p.set(i, |t| t.set_text("paw"));
+                    p.set(i + 1, |t| {
+                        t.set_text("");
+                        t.remove_tag(T::Rit);
+                        t.remove_tag(T::Nit);
+                    });
+                });
+            } else if dhatu.has_u("Ra\\ma~") {
+                // nAku
+                up.add_with(UP("1.18"), set_text("nAk"));
+            } else if dhatu.has_u("jana~") {
+                // jatu
+                up.add_with(UP("1.18"), set_text("jat"));
             } else if dhatu.has_text_in(&[
                 "SF", "svf", "snih", "trap", "as", "vas", "han", "klid", "banD", "man",
             ]) {
@@ -435,6 +461,24 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             } else if dhatu.has_u("rapa~") {
                 // ripu
                 up.add_with(UP("1.26"), set_text("rip"));
+            } else if dhatu.has_u("fja~\\") {
+                // fju
+                up.add(UP("1.27"));
+            } else if dhatu.has_u("bADf~\\") {
+                // bAhu (D --> h)
+                up.add_with(UP("1.27"), set_text("bAh"));
+            } else if dhatu.has_u("paSa~") {
+                // pAMSu (dirgha and anusvara)
+                up.add_with(UP("1.27"), set_text("pAMS"));
+            } else if dhatu.has_u("kamu~\\") {
+                // kantu
+                up.add_with_agama(UP("1.27"), A::tuk);
+            } else if dhatu.has_u("ama~") && dhatu.has_gana(Bhvadi) {
+                // anDu
+                up.add_with_agama(UP("1.27"), A::Duk);
+            } else if dhatu.has_u("df\\Si~r") {
+                // paSu
+                up.add_with(UP("1.27"), set_text("paS"));
             } else if dhatu.has_u_in(&["praTa~", "mrada~\\", "Bra\\sja~^"]) {
                 let sub = find_sub(dhatu, &[("praT", "pfT"), ("mrad", "mfd"), ("Brasj", "Bfj")]);
                 if let Some(sub) = sub {
@@ -461,6 +505,37 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             {
                 // AKu, paraSu
                 up.add_with(UP("1.33"), mark_as(T::qit));
+            } else if dhatu.has_u("Kanu~^") {
+                // Karu (n --> r)
+                up.add_with(UP("1.36"), set_text("Kar"));
+            } else if dhatu.has_u("Saki~\\") {
+                // SaNku
+                up.add(UP("1.36"));
+            } else if dhatu.has_u("pA\\") && dhatu.has_gana(Bhvadi) {
+                // pIyu (i-substitution and yuk)
+                let added = up.add_with(UP("1.36"), |p| {
+                    p.set(i, |t| t.set_text("pI"));
+                    p.insert_after(i, A::yuk);
+                });
+                if added {
+                    it_samjna::run(up.p, i + 1).expect("agama");
+                }
+            } else if up.has_upasarga(Up::ni) && dhatu.has_u("lagi~") {
+                // nIlaNgu (kutva and dirgha of the upasarga)
+                let i_upasarga = up.i_upasarga.expect("has upasarga");
+                up.add_with(UP("1.36"), |p| {
+                    p.set(i_upasarga, |t| t.set_text("nI"));
+                    p.set(i, |t| t.set_text("laNg"));
+                });
+            } else if dhatu.has_u("lage~") {
+                // ligu
+                up.add_with(UP("1.36"), set_text("lig"));
+            } else if dhatu.has_u("yA\\")
+                && up.has_upapada_in(&["mfga", "deva", "mitra", "kumAra", "jawA"])
+            {
+                // mfgayu, devayu, mitrayu, kumArayu, jawAyu
+                // (`mfgayvAdi` is an akrtigana. TODO: add more upapadas.)
+                up.add_with(UP("1.37"), set_text("y"));
             } else if dhatu.has_u("dru\\") {
                 if up.has_upapada_in(&["hari", "mita"]) {
                     // haridru, mitadru
@@ -472,7 +547,18 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             }
         }
         U::urac => {
-            if dhatu.has_u("vyaTa~\\") {
+            if dhatu.has_u_in(&["madi~\\", "vASf~\\", "maTe~", "cate~^", "caki~\\", "aki~\\"]) {
+                // mandura, vASura, maTura, catura, caNkura, aNkura
+                // (`caki~\\` is not in the Dhatupatha.)
+                up.add(UP("1.38"));
+            } else if dhatu.has_u("maki~\\") {
+                // mukura (nipatana)
+                up.add_with(UP("1.40"), set_text_no_guna("muk"));
+            } else if dhatu.has_u("dF") && dhatu.has_gana(Curadi) {
+                // dardura
+                // (`dF` is doubled, the abhyasa takes `ruk` and the dhatu loses its last vowel.)
+                up.add_with(UP("1.40"), set_text("dard"));
+            } else if dhatu.has_u("vyaTa~\\") {
                 // viTura
                 up.add_with(UP("1.39"), |p| {
                     p.set(i, |t| t.set_text("viT"));
@@ -501,6 +587,9 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             } else if dhatu.has_u("ru\\ha~") {
                 // rOhiza
                 up.add_with(UP("1.47"), set_text("rOh"));
+            } else if up.has_upapada("naY") && dhatu.has_u("vyaTa~\\") {
+                // avyaTiza
+                up.add(UP("1.49"));
             } else if dhatu.has_u("kila~") {
                 // kilbiza
                 up.add_with_agama(UP("1.50"), A::buk);

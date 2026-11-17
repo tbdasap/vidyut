@@ -87,7 +87,7 @@ fn unadi_1_10() {
     assert_has_krdanta(&[], &d("ha\\na~", Adadi), u, &["hanu"]);
     assert_has_krdanta(&[], &d("klidU~", Divadi), u, &["kledu"]);
     assert_has_krdanta(&[], &d("ba\\nDa~", Kryadi), u, &["banDu"]);
-    assert_has_krdanta(&[], &d("ma\\na~\\", Divadi), u, &["manu"]);
+    assert_has_krdanta(&[], &d("ma\\na~\\", Divadi), u, &["manu", "maDu"]);
 }
 
 #[test]
@@ -123,6 +123,17 @@ fn unadi_1_16() {
 #[test]
 fn unadi_1_17() {
     assert_has_krdanta(&["ni"], &d("ancu~^", Bhvadi), u, &["nyaNku"]);
+}
+
+#[test]
+fn unadi_1_18() {
+    use vidyut_prakriya::args::Sanadi;
+    assert_has_krdanta(&[], &d("Pala~", Bhvadi), u, &["Palgu"]);
+    let pawa = d("pawa~", Bhvadi).with_sanadi(&[Sanadi::Ric]);
+    assert_has_krdanta(&[], &pawa, u, &["pawu"]);
+    assert_has_krdanta(&[], &d("Ra\\ma~", Bhvadi), u, &["nAku"]);
+    assert_has_krdanta(&[], &d("ma\\na~\\", Divadi), u, &["manu", "maDu"]);
+    assert_has_krdanta(&[], &d("jana~", Juhotyadi), u, &["jatu"]);
 }
 
 #[test]
@@ -174,10 +185,9 @@ fn unadi_1_26() {
     assert_has_krdanta(&[], &d("rapa~", Bhvadi), ku, &["ripu"]);
 }
 
-#[ignore]
 #[test]
 fn unadi_1_27() {
-    assert_has_krdanta(&[], &d("arja~", Curadi), ku, &["fju"]);
+    assert_has_krdanta(&[], &d("fja~\\", Bhvadi), ku, &["fju"]);
     assert_has_krdanta(&[], &d("df\\Si~r", Bhvadi), ku, &["paSu"]);
     assert_has_krdanta(&[], &d("kamu~\\", Bhvadi), ku, &["kantu"]);
     assert_has_krdanta(&[], &d("ama~", Bhvadi), ku, &["anDu"]);
@@ -226,6 +236,58 @@ fn unadi_1_34() {
 fn unadi_1_35() {
     assert_has_krdanta(&["Sata"], &d("dru\\", Bhvadi), ku, &["Satadru"]);
     assert_has_krdanta(&[], &d("dru\\", Bhvadi), ku, &["dru"]);
+}
+
+#[test]
+fn unadi_1_36() {
+    assert_has_krdanta(&[], &d("Kanu~^", Bhvadi), ku, &["Karu"]);
+    assert_has_krdanta(&[], &d("Saki~\\", Bhvadi), ku, &["SaNku"]);
+    assert_has_krdanta(&[], &d("pA\\", Bhvadi), ku, &["pIyu"]);
+    assert_has_krdanta(&["ni"], &d("lagi~", Bhvadi), ku, &["nIlaNgu"]);
+    assert_has_krdanta(&[], &d("lage~", Bhvadi), ku, &["ligu"]);
+}
+
+#[test]
+fn unadi_1_37() {
+    let yA = d("yA\\", Adadi);
+    for (upapada, expected) in [
+        ("mfga", "mfgayu"),
+        ("deva", "devayu"),
+        ("mitra", "mitrayu"),
+        ("kumAra", "kumArayu"),
+        ("jawA", "jawAyu"),
+    ] {
+        assert_has_upapada_krdanta(upapada, &[], &yA, ku, &[expected]);
+    }
+    assert_has_krdanta(&[], &yA, ku, &[]);
+}
+
+#[test]
+fn unadi_1_38() {
+    assert_has_krdanta(&[], &d("madi~\\", Bhvadi), urac, &["mandura"]);
+    assert_has_krdanta(&[], &d("vASf~\\", Divadi), urac, &["vASura"]);
+    assert_has_krdanta(&[], &d("maTe~", Bhvadi), urac, &["maTura"]);
+    assert_has_krdanta(&[], &d("cate~^", Bhvadi), urac, &["catura"]);
+    // `caki~\` (tfptO) is not in the Dhatupatha.
+    assert_has_krdanta(&[], &d("caki~\\", Bhvadi), urac, &["caNkura"]);
+    assert_has_krdanta(&[], &d("aki~\\", Bhvadi), urac, &["aNkura"]);
+}
+
+#[test]
+fn unadi_1_40() {
+    // mukura (nipatana of maki~\)
+    assert_has_krdanta(&[], &d("maki~\\", Bhvadi), urac, &["mukura"]);
+    // dardura: `dF` (vidAraRe) is doubled, the abhyasa takes `ruk`, and the dhatu loses its vowel.
+    assert_has_krdanta(&[], &d("dF", Curadi), urac, &["dardura"]);
+    // The bhvadi `dF` (Baye) is a different dhatu.
+    assert_has_krdanta(&[], &d("dF", Bhvadi), urac, &[]);
+}
+
+#[test]
+fn unadi_1_49() {
+    assert_has_upapada_krdanta("naY", &[], &d("vyaTa~\\", Bhvadi), wizac, &["avyaTiza"]);
+    // Without `naY`.
+    assert_has_krdanta(&[], &d("vyaTa~\\", Bhvadi), wizac, &[]);
 }
 
 #[test]
