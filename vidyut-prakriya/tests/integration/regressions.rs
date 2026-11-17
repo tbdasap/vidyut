@@ -1020,6 +1020,7 @@ fn mit_dhatu_with_nic_hrasva_and_vrddhi() {
     );
     // kzE takes `pu~k` before the Ric: 6.4.92 shortens `kzA + p` and 7.2.116 lengthens it again
     // for `Rini` after the Ric is removed.
+    #[allow(non_snake_case)]
     let kzE = d("kzE\\", Bhvadi).with_sanadi(&[Sanadi::Ric]);
     let kzapin = krdanta(&[], &kzE, Krt::Rini);
     assert_has_sup_1s(&kzapin, Pum, &["kzApI"]);
