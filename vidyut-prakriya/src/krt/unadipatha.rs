@@ -662,9 +662,25 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             // TODO: SiSira, SiTila
         }
         U::ilac => {
-            if dhatu.has_u("kamu~\\") {
+            if dhatu.has_u_in(&[
+                "zala~", "kala", "ana~", "maha~", "bawa~", "Baqi~", "Saqi~\\", "piqi~", "tuqi~\\",
+                "kuka~\\", "BU",
+            ]) {
+                // salila, kalila, anila, mahila, baqila, BaRqila, SaRqila, piRqila, tuRqila, kokila,
+                // Bavila
+                up.add(UP("1.54"));
+            } else if dhatu.has_u("kamu~\\") {
                 // kapila
                 up.add_with(UP("1.55"), set_antya("p"));
+            } else if dhatu.has_u_in(&["gupU~", "tija~", "guhU~^"]) {
+                // gupila, tijila, guhila
+                up.add_with(UP("1.56"), |p| {
+                    if nau {
+                        // `tija~` is Curadi, so the Ric (and its guna) must be undone.
+                        ni_luk(p);
+                    }
+                    mark_as(T::kit)(p);
+                });
             } else if dhatu.has_text_in(&["maT", "paT"]) {
                 // miTilA, paTila
                 let is_math = dhatu.has_text("maT");
@@ -828,7 +844,59 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             }
         }
         U::U => {
-            if dhatu.has_u("mfjU~") {
+            if dhatu.has_u_in(&["adi~", "dfnPa~"]) {
+                // andU (`num` by 7.1.58), dfmPU (`dfnPa~` already has `n`)
+                up.add(UP("1.93"));
+            } else if dhatu.has_u("dfBI~") && dhatu.has_gana(Tudadi) {
+                // dfmBU
+                up.add_with(UP("1.93"), |p| {
+                    p.set(i, |t| {
+                        op::mit("n")(t);
+                        t.add_tag(T::FlagNum);
+                    });
+                });
+            } else if dhatu.has_u_in(&["jamu~", "kamu~\\"]) {
+                // jambU, kambU (`b` is added by `buk`)
+                up.add_with_agama(UP("1.93"), A::buk);
+            } else if dhatu.has_u("lA\\") && up.has_upapada("kaPa") {
+                // kaPelU (nipatana: the upapada becomes `kaPe`; kit drops the `A` of `lA`)
+                let i_upapada = up.i_upapada.expect("has upapada");
+                up.add_with(UP("1.93"), |p| {
+                    p.set(i_upapada, |t| t.set_text("kaPe"));
+                    mark_as(T::kit)(p);
+                });
+            } else if dhatu.has_u("quDA\\Y") && up.has_upapada("karka") {
+                // karkanDU (`nuw` is added before the dhatu)
+                let i_dhatu = up.i_dhatu;
+                let added = up.add_with(UP("1.93"), |p| {
+                    p.insert_after(i_dhatu - 1, A::nuw);
+                    mark_as(T::kit)(p);
+                });
+                if added {
+                    it_samjna::run(up.p, i_dhatu).expect("agama");
+                }
+            } else if dhatu.has_u("zo\\") && up.has_upapada("diDi") {
+                // diDizU (kit drops the final vowel of the dhatu)
+                up.add_with(UP("1.93"), mark_as(T::kit));
+            } else if up.has_upapada("naY") && dhatu.has_u("labi~\\") {
+                // alAbU
+                // `U` is Rit here by anuvrtti from 1.85 (Ritkasipadyarteh), which gives the vrddhi.
+                up.add_with(UP("1.87"), |p| {
+                    p.set(i, |t| t.set_text("lab"));
+                    mark_as(T::Rit)(p);
+                });
+            } else if up.has_upapada("ka") && dhatu.has_u("SF") {
+                // kaSerU
+                // The sutra says `eraN`, which stands for `erN`. Since it is Nit, it replaces only
+                // the last sound of the dhatu (1.1.53).
+                up.add_with(UP("1.88"), |p| {
+                    p.step("1.1.53");
+                    p.set(i, |t| t.set_antya("er"));
+                });
+            } else if dhatu.has_text_in(&["kfz", "cam", "tan", "Dan", "sarj", "Karj"]) {
+                // karzU, camU, tanU, DanU, sarjU, KarjU
+                up.add(UP("1.81"));
+            } else if dhatu.has_u("mfjU~") {
                 // marjU
                 up.add_with(UP("1.82"), set_text("marj"));
             } else if dhatu.has_u("va\\ha~^") {
@@ -842,6 +910,7 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
                 up.add_with(UP("1.85"), mark_as(T::Rit));
             } else if dhatu.has_u("aRa~") {
                 // AqU
+                // `U` is Rit here by anuvrtti from 1.85 (Ritkasipadyarteh).
                 up.add_with(UP("1.86"), |p| {
                     p.set(i, |t| t.set_text("aq"));
                     p.set(i + 1, |t| t.add_tag(T::Rit));

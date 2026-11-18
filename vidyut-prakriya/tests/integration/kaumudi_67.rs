@@ -390,8 +390,32 @@ fn unadi_1_53() {
 }
 
 #[test]
+fn unadi_1_54() {
+    assert_has_krdanta(&[], &d("zala~", Bhvadi), ilac, &["salila"]);
+    assert_has_krdanta(&[], &d("kala", Curadi), ilac, &["kalila"]);
+    assert_has_krdanta(&[], &d("ana~", Adadi), ilac, &["anila"]);
+    assert_has_krdanta(&[], &d("maha~", Bhvadi), ilac, &["mahila"]);
+    // `bawa` is sautrantika, i.e. it appears only in the Unadipatha.
+    assert_has_krdanta(&[], &d("bawa~", Bhvadi), ilac, &["bawila"]);
+    assert_has_krdanta(&[], &d("Baqi~", Curadi), ilac, &["BaRqila"]);
+    assert_has_krdanta(&[], &d("Saqi~\\", Bhvadi), ilac, &["SaRqila"]);
+    assert_has_krdanta(&[], &d("piqi~", Curadi), ilac, &["piRqila"]);
+    assert_has_krdanta(&[], &d("tuqi~\\", Bhvadi), ilac, &["tuRqila"]);
+    assert_has_krdanta(&[], &d("kuka~\\", Bhvadi), ilac, &["kokila"]);
+    assert_has_krdanta(&[], &d("BU", Bhvadi), ilac, &["Bavila"]);
+}
+
+#[test]
 fn unadi_1_55() {
     assert_has_krdanta(&[], &d("kamu~\\", Bhvadi), ilac, &["kapila"]);
+}
+
+#[test]
+fn unadi_1_56() {
+    // `gopAyela` is from the optional `Aya` of `gupU~` (3.1.28).
+    assert_has_krdanta(&[], &d("gupU~", Bhvadi), ilac, &["gupila", "gopAyela"]);
+    assert_has_krdanta(&[], &d("tija~", Curadi), ilac, &["tijila"]);
+    assert_has_krdanta(&[], &d("guhU~^", Bhvadi), ilac, &["guhila"]);
 }
 
 #[test]
@@ -544,14 +568,14 @@ fn unadi_1_80() {
     assert_has_krdanta(&[], &d("jIva~", Bhvadi), Atfkan, &["jEvAtfka"]);
 }
 
-#[ignore]
 #[test]
 fn unadi_1_81() {
     assert_has_krdanta(&[], &d("camu~", Bhvadi), U, &["camU"]);
     assert_has_krdanta(&[], &d("tanu~^", Tanadi), U, &["tanU"]);
     assert_has_krdanta(&[], &d("Dana~", Juhotyadi), U, &["DanU"]);
-    // TODO: where does "sarja" come from?
-    assert_has_krdanta(&[], &d("sarja~", Bhvadi), U, &["sarjU"]);
+    // "sarja" is `zarja~` in the Dhatupatha (zopadesha).
+    assert_has_krdanta(&[], &d("zarja~", Bhvadi), U, &["sarjU"]);
+    assert_has_krdanta(&[], &d("kf\\za~", Bhvadi), U, &["karzU"]);
     assert_has_krdanta(&[], &d("Karja~", Bhvadi), U, &["KarjU"]);
 }
 
@@ -583,6 +607,16 @@ fn unadi_1_86() {
 }
 
 #[test]
+fn unadi_1_87() {
+    assert_has_upapada_krdanta("naY", &[], &d("labi~\\", Bhvadi), U, &["alAbU"]);
+}
+
+#[test]
+fn unadi_1_88() {
+    assert_has_upapada_krdanta("ka", &[], &d("SF", Kryadi), U, &["kaSerU"]);
+}
+
+#[test]
 fn unadi_1_89() {
     assert_has_krdanta(&[], &d("tF", Bhvadi), U, &["tardU"]);
 }
@@ -601,6 +635,18 @@ fn unadi_1_91() {
 #[test]
 fn unadi_1_92() {
     assert_has_krdanta(&[], &d("fti", Bhvadi), kU, &["rantU"]);
+}
+
+#[test]
+fn unadi_1_93() {
+    assert_has_krdanta(&[], &d("adi~", Bhvadi), U, &["andU"]);
+    assert_has_krdanta(&[], &d("dfBI~", Tudadi), U, &["dfmBU"]);
+    assert_has_krdanta(&[], &d("dfnPa~", Tudadi), U, &["dfmPU"]);
+    assert_has_krdanta(&[], &d("jamu~", Bhvadi), U, &["jambU"]);
+    assert_has_krdanta(&[], &d("kamu~\\", Bhvadi), U, &["kambU"]);
+    assert_has_upapada_krdanta("kaPa", &[], &d("lA\\", Adadi), U, &["kaPelU"]);
+    assert_has_upapada_krdanta("karka", &[], &d("quDA\\Y", Juhotyadi), U, &["karkanDU"]);
+    assert_has_upapada_krdanta("diDi", &[], &d("zo\\", Divadi), U, &["diDizU"]);
 }
 
 #[test]
