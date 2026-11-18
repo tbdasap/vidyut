@@ -54,6 +54,9 @@ impl<'a> SanadiPrakriya<'a> {
                 }
             };
 
+            if aupadeshika == "Ric" {
+                p.set(i_base, |t| t.save_pre_ni_text());
+            }
             p.insert_after(i_base, sanadi);
             func(p);
 

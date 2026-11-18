@@ -62,6 +62,17 @@ fn set_text(text: &'static str) -> impl Fn(&mut Prakriya) {
     }
 }
 
+/// A helper function for sutras that say *Riluk* (1.98, 2.22, 2.23, 3.58). Deletes the dhatu's
+/// `Ric` pratyaya through luk and restores the dhatu's text to the state it had before the `Ric`
+/// was added. Because of luk, the `Ric` has no further effect on the dhatu (1.1.63).
+fn ni_luk(p: &mut Prakriya) {
+    let i_dhatu = p.find_first_where(|t| t.is_dhatu()).expect("ok");
+    p.set(i_dhatu, |t| t.restore_pre_ni_text());
+    if p.has(i_dhatu + 1, |t| t.is(S::Ric)) {
+        p.set(i_dhatu + 1, op::luk);
+    }
+}
+
 /// A helper function that replaces the dhatu's text.
 fn set_text_no_guna(text: &'static str) -> impl Fn(&mut Prakriya) {
     move |p| {
@@ -748,7 +759,9 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
                 up.add(UP("1.69"));
             } else if dhatu.has_u("pA\\") && dhatu.has_gana(Bhvadi) {
                 // pitu
-                up.add_with(UP("1.70"), mark_as(T::kit));
+                up.add_with(UP("1.70"), |p| {
+                    mark_as(T::kit)(p);
+                });
             }
         }
         U::kanyan => {
@@ -871,9 +884,7 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
                 up.add(UP("1.97"));
             } else if dhatu.has_u("taqa~") {
                 // taqit
-                up.add_with(UP("1.98"), |p| {
-                    p.set(i + 1, op::luk);
-                });
+                up.add_with(UP("1.98"), ni_luk);
             }
         }
         U::Qa => {
@@ -1218,12 +1229,8 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
                 // krUra
                 up.add_with(UP("2.21:2"), set_text("krU"));
             } else if dhatu.has_u("rudi~r") && up.p.has(up.i_dhatu + 1, |t| t.is_ni_pratyaya()) {
-                let i_dhatu = up.i_dhatu;
                 // rudra
-                up.add_with(UP("2.22"), |p| {
-                    p.set(i_dhatu, |t| t.set_text("rud"));
-                    p.set(i_dhatu + 1, op::luk);
-                });
+                up.add_with(UP("2.22"), ni_luk);
             } else if dhatu.has_text_in(&["jyA"]) {
                 // What is the dhatu here? sources disagree.
                 up.add(UP("2.24"));
@@ -1841,7 +1848,11 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
                 up.add_with(UP("3.57"), set_text("laS"));
             } else if dhatu.has_text("arj") {
                 // arjuna
-                up.add(UP("3.58"));
+                if nau {
+                    up.add_with(UP("3.58"), ni_luk);
+                } else {
+                    up.add(UP("3.58"));
+                }
                 up.add(UP("3.59"));
             } else if dhatu.has_u("f\\") {
                 // aruRa

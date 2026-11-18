@@ -88,6 +88,10 @@ pub struct Term {
     /// A hash of `text` from the moment this term became part of a finished base (see `seal`), or
     /// `0` if the term does not belong to one.
     sealed_hash: u64,
+    /// If this term is a dhatu that has taken a `Ric` pratyaya, the dhatu's text just before the
+    /// `Ric` was added. Used by sutras that delete the `Ric` through *luk* (e.g. uṇādi 1.98
+    /// *tAqerRiluk ca*), which must also undo the changes that the `Ric` caused.
+    pre_ni_text: Option<TermString>,
 }
 
 /// Models the svaras on a particular `Term`.
@@ -167,6 +171,7 @@ impl Term {
             morph: Morph::None,
             lakara: None,
             sealed_hash: 0,
+            pre_ni_text: None,
         }
     }
 
@@ -183,6 +188,7 @@ impl Term {
             morph: Morph::None,
             lakara: None,
             sealed_hash: 0,
+            pre_ni_text: None,
         }
     }
 
@@ -232,6 +238,21 @@ impl Term {
             }
         }
         ret
+    }
+
+    /// Saves the current text as the text from before a `Ric` pratyaya was added. Does nothing if
+    /// a value is already saved.
+    pub fn save_pre_ni_text(&mut self) {
+        if self.pre_ni_text.is_none() {
+            self.pre_ni_text = Some(self.text.clone());
+        }
+    }
+
+    /// Restores the text that this dhatu had before a `Ric` pratyaya was added, if known.
+    pub fn restore_pre_ni_text(&mut self) {
+        if let Some(text) = &self.pre_ni_text {
+            self.text.replace_range(.., text);
+        }
     }
 
     pub fn sthanivat(&self) -> &TermString {

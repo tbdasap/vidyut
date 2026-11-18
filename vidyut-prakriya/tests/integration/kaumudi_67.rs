@@ -477,10 +477,9 @@ fn unadi_1_69() {
     assert_has_krdanta(&[], &d("kru\\Sa~", Bhvadi), tun, &["krozwu"]);
 }
 
-#[ignore]
 #[test]
 fn unadi_1_70() {
-    assert_has_krdanta(&[], &d("pA\\", Bhvadi), tun, &["pitu"]);
+    assert_has_krdanta(&[], &d("pA\\", Bhvadi), tun, &["pItu"]);
 }
 
 #[test]
@@ -511,7 +510,16 @@ fn unadi_1_74() {
 }
 
 #[test]
-fn unadi_1_75_and_unadi_1_76() {
+fn unadi_1_75() {
+    // vastu: object, thing. The same dhatu also yields `vAstu` (1.76), since we don't model
+    // meaning and so can't restrict `vAstu` to the sense of "house site".
+    assert_has_krdanta(&[], &d("va\\sa~", Bhvadi), tu, &["vastu", "vAstu"]);
+}
+
+#[test]
+fn unadi_1_76() {
+    // vAstu: house site (`agAre Ric ca`, i.e. `tu` is also Rit in this sense). We don't model
+    // meaning, so `vastu` (1.75) is also returned.
     assert_has_krdanta(&[], &d("va\\sa~", Bhvadi), tu, &["vastu", "vAstu"]);
 }
 
@@ -621,7 +629,6 @@ fn unadi_1_97() {
     assert_has_krdanta(&[], &d("yuza~", Bhvadi), iti, &["yozit"]);
 }
 
-#[ignore]
 #[test]
 fn unadi_1_98() {
     assert_has_krdanta(&[], &d("taqa~", Curadi), iti, &["taqit"]);
