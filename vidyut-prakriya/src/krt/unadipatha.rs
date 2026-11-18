@@ -1072,8 +1072,15 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             }
         }
         U::qa => {
-            if dhatu.has_antya(NAM) {
+            let is_kvadi = dhatu.has_adi(s(&["ku~"]));
+            if dhatu.has_antya(NAM) && !is_kvadi{
+                // daRqa, ...
                 up.add(UP("1.111"));
+            } else if is_kvadi {
+                // kvAdi dhatus
+                up.add_with(UP("1.112"), |p| {
+                    p.set(i, |t| t.add_tag(T::FlagGunaApavada));
+                });
             } else if dhatu.has_u("UrRuY") {
                 // UrRA
                 // `qa` is exempt from 1.3.7 because `q` stays in the words of 1.111. Here the `q`

@@ -766,10 +766,20 @@ fn unadi_1_110() {
 }
 
 #[test]
-fn unadi_1_111() {
-    assert_has_krdanta(&[], &d("damu~", Divadi), qa, &["daRqa"]);
+fn unadi_1_112() {
+    // `kvAdi` means dhatus that start with a ku-varga sound.
+    assert_has_krdanta(&[], &d("kuRa~", Tudadi), qa, &["kuRqa"]);
     assert_has_krdanta(&[], &d("ra\\ma~\\", Bhvadi), qa, &["raRqa"]);
     assert_has_krdanta(&[], &d("Kanu~^", Bhvadi), qa, &["KaRqa"]);
+    // Not nasal-final.
+    assert_has_krdanta(&[], &d("gu\\N", Bhvadi), qa, &["guqa"]);
+
+}
+
+#[test]
+fn unadi_1_111() {
+    assert_has_krdanta(&[], &d("damu~", Divadi), qa, &["daRqa"]);
+
     assert_has_krdanta(&[], &d("BaRa~", Bhvadi), qa, &["BaRqa"]);
     assert_has_krdanta(&[], &d("wuvama~", Bhvadi), qa, &["vaRqa"]);
     assert_has_krdanta(&[], &d("ama~", Bhvadi), qa, &["aRqa"]);
