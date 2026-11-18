@@ -337,6 +337,21 @@ fn sutra_3_1_28() {
 }
 
 #[test]
+fn sutra_3_1_28_with_sanadi() {
+    let gup = d("gupU~", Bhvadi);
+    // `yaN` applies to the bare ekac dhatu, so `Aya` is skipped.
+    assert_has_ta(&[], &yan(&gup), Lat, &["jogupyate"]);
+    assert_has_tip(&[], &yan_luk(&gup), Lat, &["jogupIti", "jogopti"]);
+    // `san` is ardhadhatuka, so `Aya` is optional (3.1.31).
+    assert_has_tip(
+        &[],
+        &san(&gup),
+        Lat,
+        &["jugupizati", "jugopizati", "jugupsati", "jugopAyizati"],
+    );
+}
+
+#[test]
 fn sutra_3_1_29() {
     assert_has_ta(&[], &d("fti", Bhvadi), Lat, &["ftIyate"]);
 }

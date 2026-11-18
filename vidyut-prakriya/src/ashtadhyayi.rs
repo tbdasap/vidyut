@@ -206,7 +206,7 @@ fn prepare_dhatu_inner(p: &mut Prakriya, dhatu: &Dhatu, args: MainArgs) -> Resul
         }
     }
 
-    sanadi::try_add_required(p, is_ardhadhatuka);
+    sanadi::try_add_required(p, is_ardhadhatuka, dhatu.sanadi().first().copied());
     if p.terms().last().expect("ok").is_pratyaya() {
         samjna::run(p);
         run_prepare_dhatu_rules(p, Some(dhatu), args);
