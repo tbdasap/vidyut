@@ -579,6 +579,13 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             } else if dhatu.has_u("masI~") {
                 // masura
                 up.add(UP("1.43"));
+            } else if dhatu.has_u("aSU~\\") && up.has_upapada_in(&["Su", "ASu"]) {
+                // SvaSura
+                // (`Su` is a short form of `ASu`, as in `Su iti ASvarTe`, so `ASu` becomes `Su`.)
+                let i_upapada = up.i_upapada.expect("has upapada");
+                up.add_with(UP("1.44"), |p| {
+                    p.set(i_upapada, |t| t.set_text("Su"));
+                });
             }
         }
         U::wizac => {

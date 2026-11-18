@@ -286,18 +286,6 @@ fn unadi_1_40() {
     assert_has_krdanta(&[], &d("dF", Bhvadi), urac, &[]);
 }
 
-#[test]
-fn unadi_1_48() {
-    assert_has_krdanta(&[], &d("tu\\", Adadi), wizac, &["taviza", "tAviza"]);
-}
-
-#[test]
-fn unadi_1_49() {
-    assert_has_upapada_krdanta("naY", &[], &d("vyaTa~\\", Bhvadi), wizac, &["avyaTiza"]);
-    // Without `naY`.
-    assert_has_krdanta(&[], &d("vyaTa~\\", Bhvadi), wizac, &[]);
-}
-
 
 
 #[test]
@@ -308,6 +296,15 @@ fn unadi_1_42() {
 #[test]
 fn unadi_1_43() {
     assert_has_krdanta(&[], &d("masI~", Divadi), uran, &["masura"]);
+}
+
+#[test]
+fn unadi_1_44() {
+    let aS = d("aSU~\\", Svadi);
+    assert_has_upapada_krdanta("Su", &[], &aS, uran, &["SvaSura"]);
+    assert_has_upapada_krdanta("ASu", &[], &aS, uran, &["SvaSura"]);
+    // Without the upapada.
+    assert_has_krdanta(&[], &aS, uran, &[]);
 }
 
 #[test]
@@ -325,6 +322,19 @@ fn unadi_1_46() {
 #[test]
 fn unadi_1_47() {
     assert_has_krdanta(&[], &d("ru\\ha~", Bhvadi), wizac, &["rOhiza"]);
+}
+
+
+#[test]
+fn unadi_1_48() {
+    assert_has_krdanta(&[], &d("tu\\", Adadi), wizac, &["taviza", "tAviza"]);
+}
+
+#[test]
+fn unadi_1_49() {
+    assert_has_upapada_krdanta("naY", &[], &d("vyaTa~\\", Bhvadi), wizac, &["avyaTiza"]);
+    // Without `naY`.
+    assert_has_krdanta(&[], &d("vyaTa~\\", Bhvadi), wizac, &[]);
 }
 
 #[test]
