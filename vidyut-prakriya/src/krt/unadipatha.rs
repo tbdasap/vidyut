@@ -626,7 +626,14 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             }
         }
         U::kirac => {
-            if dhatu.has_text("aS") {
+            if dhatu.has_u_in(&[
+                "iza~", "madI~", "muda~\\", "Ki\\da~", "Ci\\di~^r", "Bi\\di~^r", "madi~\\", "cadi~",
+                "tima~", "mi\\ha~", "mu\\ha~", "mu\\cx~^", "ruca~\\", "ru\\Di~^r", "ba\\nDa~", "Su\\za~",
+            ]) {
+                // izira, madira, mudira, Kidira, cCidira, Bidira, mandira, candira, timira, mihira,
+                // muhira, mucira, rucira, ruDira, baDira (6.4.24), Suzira
+                up.add(UP("1.51"));
+            } else if dhatu.has_text("aS") {
                 // ASira
                 up.add_with(UP("1.52"), mark_as(T::Rit));
             } else if dhatu.has_u("zWA\\") {

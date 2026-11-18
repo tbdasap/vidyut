@@ -247,6 +247,7 @@ fn unadi_1_36() {
 
 #[test]
 fn unadi_1_37() {
+    #[allow(non_snake_case)]
     let yA = d("yA\\", Adadi);
     for (upapada, expected) in [
         ("mfga", "mfgayu"),
@@ -308,6 +309,7 @@ fn unadi_1_43() {
 
 #[test]
 fn unadi_1_44() {
+    #[allow(non_snake_case)]
     let aS = d("aSU~\\", Svadi);
     assert_has_upapada_krdanta("Su", &[], &aS, uran, &["SvaSura"]);
     assert_has_upapada_krdanta("ASu", &[], &aS, uran, &["SvaSura"]);
@@ -350,7 +352,29 @@ fn unadi_1_50() {
     assert_has_krdanta(&[], &d("kila~", Tudadi), wizac, &["kilbiza"]);
 }
 
-#[ignore]
+#[test]
+fn unadi_1_51() {
+    let check = |upadesha: &str, gana, expected: &str| {
+        assert_has_krdanta(&[], &d(upadesha, gana), kirac, &[expected]);
+    };
+    check("iza~", Divadi, "izira");
+    check("madI~", Divadi, "madira");
+    check("muda~\\", Bhvadi, "mudira");
+    check("Ki\\da~", Tudadi, "Kidira");
+    check("Ci\\di~^r", Rudhadi, "Cidira");
+    check("Bi\\di~^r", Rudhadi, "Bidira");
+    check("madi~\\", Bhvadi, "mandira");
+    check("cadi~", Bhvadi, "candira");
+    check("tima~", Divadi, "timira");
+    check("mi\\ha~", Bhvadi, "mihira");
+    check("mu\\ha~", Divadi, "muhira");
+    check("mu\\cx~^", Tudadi, "mucira");
+    check("ruca~\\", Bhvadi, "rucira");
+    check("ru\\Di~^r", Rudhadi, "ruDira");
+    check("ba\\nDa~", Kryadi, "baDira");
+    check("Su\\za~", Divadi, "Suzira");
+}
+
 #[test]
 fn unadi_1_52() {
     assert_has_krdanta(&[], &d("aSU~\\", Svadi), kirac, &["ASira"]);

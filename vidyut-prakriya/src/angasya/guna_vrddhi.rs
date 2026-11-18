@@ -108,7 +108,10 @@ impl<'a> GunaVrddhiPrakriya<'a> {
         }) && n.has_tag(T::Ardhadhatuka)
         {
             self.try_block("1.1.4");
-        } else if n.is_knit() {
+        } else if n.is_knit() && !(n.has_tag(T::Rit) && is_non_ik_upadha(anga)) {
+            // 1.1.5 blocks only the guna/vrddhi of `ik` vowels (1.1.3). The `a --> A` of 7.2.116
+            // is not an `ik` change, so a `Rit` pratyaya such as the kirac of `ASira` (1.52)
+            // can still cause it even though it is kit.
             self.try_block("1.1.5");
         } else if anga.is_any_u(&[Au::dIDIN, Au::vevIN]) || anga.is_it_agama() {
             self.try_block("1.1.6");
@@ -137,6 +140,12 @@ impl<'a> GunaVrddhiPrakriya<'a> {
             self.locked = ran;
         }
     }
+}
+
+/// Returns whether the anga ends in a consonant and has `a` as its upadha, so that only the `a -->
+/// A` of 7.2.116 (not an `ik` change) is possible.
+fn is_non_ik_upadha(anga: &Term) -> bool {
+    anga.has_upadha('a') && anga.has_antya(HAL)
 }
 
 /// Tries rules that cause vrddhi when a taddhita-pratyaya follows.
