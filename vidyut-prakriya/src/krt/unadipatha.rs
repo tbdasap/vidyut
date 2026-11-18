@@ -457,7 +457,11 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
                 up.add_with(UP("1.24"), set_antya("ur"));
             } else if dhatu.has_u("zWA\\") && has_upasarga_in(&[Up::apa, Up::dus, Up::su]) {
                 // apazWu, ...
-                up.add(UP("1.25"));
+                // 8.3.65 does not apply after `apa`. Here, `sT --> zT` is recorded under 8.3.98
+                // (suzAmAdizu ca) as a log step. 8.3.98 itself is not otherwise implemented.
+                up.add_with(UP("1.25"), |p| {
+                    p.run_at("8.3.98", i, |t| t.set_text("zT"));
+                });
             } else if dhatu.has_u("rapa~") {
                 // ripu
                 up.add_with(UP("1.26"), set_text("rip"));
@@ -587,6 +591,10 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             } else if dhatu.has_u("ru\\ha~") {
                 // rOhiza
                 up.add_with(UP("1.47"), set_text("rOh"));
+            } else if dhatu.has_u("tu\\") {
+                // tAviza (Rit), taviza
+                up.optional_add_with(UP("1.48"), mark_as(T::Rit));
+                up.add(UP("1.48"));
             } else if up.has_upapada("naY") && dhatu.has_u("vyaTa~\\") {
                 // avyaTiza
                 up.add(UP("1.49"));

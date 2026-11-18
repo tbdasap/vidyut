@@ -190,6 +190,8 @@ pub fn run_after_it_agama_karya_and_dvitva_karya(p: &mut Prakriya, i: usize) -> 
         && !p.has(i + 1, |t| t.is(S::Ric))
         && !n.last().is(V::aN)
         && !n.last().is_sup()
+        // 6.4.143 (`Ti`) applies instead before a qit pratyaya (AKu), as the later rule.
+        && !n.has_tag(T::qit)
     {
         // jagmatuH, jaGnatuH, jajJe, ...
         p.run_at("6.4.98", i, op::upadha_lopa);
