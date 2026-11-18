@@ -787,6 +787,13 @@ fn unadi_1_111() {
 }
 
 #[test]
+fn unadi_1_113() {
+    assert_has_krdanta(&[], &d("zWA\\", Bhvadi), Alac, &["sTAla"]);
+    assert_has_krdanta(&[], &d("cate~^", Bhvadi), vAlac, &["catvAla"]);
+    assert_has_krdanta(&[], &d("mfjU~", Adadi), AlIyac, &["mArjAlIya"]);
+}
+
+#[test]
 fn unadi_1_114() {
     assert_has_krdanta(&[], &d("patx~", Bhvadi), AlaY, &["pAtAla"]);
     assert_has_krdanta(&[], &d("caqi~\\", Bhvadi), AlaY, &["caRqAla"]);
@@ -804,33 +811,37 @@ fn unadi_1_117() {
 }
 
 #[test]
+fn unadi_1_118() {
+    assert_has_krdanta(&[], &d("biqa~", Bhvadi), aNgac, &["viqaNga", "biqaNga"]);
+    assert_has_krdanta(&[], &d("mfda~", Kryadi), aNgac, &["mfdaNga"]);
+    assert_has_krdanta(&[], &d("kF", Kryadi), aNgac, &["kuraNga"]);
+}
+
+#[test]
 fn unadi_1_119() {
     assert_has_krdanta(&[], &d("sf\\", Bhvadi), aNgac, &["sAraNga"]);
     assert_has_krdanta(&[], &d("vfY", Svadi), aNgac, &["vAraNga"]);
 }
 
-#[ignore]
 #[test]
 fn unadi_1_120() {
-    // TODO: where does strI come from?
+    // `gaNgA` is strI by `wAp` (4.1.4). `adga` is not.
     assert_has_krdanta(&[], &d("ga\\mx~", Bhvadi), gan, &["gaNgA"]);
     assert_has_krdanta(&[], &d("a\\da~", Adadi), gan, &["adga"]);
 }
 
-#[ignore]
 #[test]
 fn unadi_1_121() {
     assert_has_krdanta(&[], &d("Co\\", Divadi), gan, &["CAga"]);
     assert_has_krdanta(&[], &d("pUN", Bhvadi), gan, &["pUga"]);
+    assert_has_krdanta(&[], &d("Kaqa~", Curadi), gan, &["Kaqga"]);
 }
 
-#[ignore]
 #[test]
 fn unadi_1_122() {
     assert_has_krdanta(&[], &d("Bf\\Y", Bhvadi), gan, &["BfNga"]);
 }
 
-#[ignore]
 #[test]
 fn unadi_1_123() {
     assert_has_krdanta(&[], &d("SF", Kryadi), gan, &["SfNga"]);

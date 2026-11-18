@@ -1092,6 +1092,24 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
                 up.p.add_tag(PT::Stri);
             }
         }
+        U::Alac => {
+            if dhatu.has_u("zWA\\") {
+                // sTAla
+                up.add(UP("1.113"));
+            }
+        }
+        U::vAlac => {
+            if dhatu.has_u("cate~^") {
+                // catvAla
+                up.add(UP("1.113"));
+            }
+        }
+        U::AlIyac => {
+            if dhatu.has_u("mfjU~") {
+                // mArjAlIya
+                up.add(UP("1.113"));
+            }
+        }
         U::AlaY => {
             if dhatu.has_text_in(&["pat", "canq"]) {
                 // pAtAla, caRqAla
@@ -1110,26 +1128,53 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             } else if dhatu.has_text_in(&["tF", "lU"]) {
                 // taraNga, lavaNga
                 up.add(UP("1.117"));
+            } else if dhatu.has_u("biqa~") {
+                // viqaNga, biqaNga (the `b` is sometimes `v`)
+                up.optional_add_with(UP("1.118"), |p| {
+                    p.set(i, |t| t.set_adi("v"));
+                    mark_as(T::kit)(p);
+                });
+                up.add_with(UP("1.118"), mark_as(T::kit));
+            } else if dhatu.has_u("mfda~") {
+                // mfdaNga
+                up.add_with(UP("1.118"), mark_as(T::kit));
+            } else if dhatu.has_u("kF") {
+                // kuraNga (`F` becomes `ur`)
+                up.add_with(UP("1.118"), |p| {
+                    p.set(i, |t| t.set_antya("ur"));
+                    mark_as(T::kit)(p);
+                });
             } else if dhatu.has_u_in(&["sf\\", "vfY"]) {
                 // sAraNga, vAraNga
                 up.add_with(UP("1.119"), mark_as(T::Rit));
             }
         }
         U::gan => {
-            if dhatu.has_text("Bf") {
-                // BfNga
-                // TODO: model agama properly.
-                up.add_with(UP("1.122"), |p| {
-                    p.set(i, |t| t.set_text("Bfn"));
-                    p.set(i + 1, |t| t.add_tag(T::kit));
+            if dhatu.has_u("ga\\mx~") {
+                // gaNgA (the strI-pratyaya `wAp` is added by 4.1.4)
+                up.add(UP("1.120"));
+                up.p.add_tag(PT::Stri);
+            } else if dhatu.has_u("a\\da~") {
+                // adga
+                up.add(UP("1.120"));
+            } else if dhatu.has_u_in(&["Co\\", "pUN", "Kaqa~"]) {
+                // CAga, pUga, Kaqga
+                up.add_with(UP("1.121"), |p| {
+                    if nau {
+                        // `Kaqa~` is Curadi, so the Ric (and its vrddhi) must be undone.
+                        ni_luk(p);
+                    }
+                    mark_as(T::kit)(p);
                 });
+            } else if dhatu.has_text("Bf") {
+                // BfNga (`nuw` Agama; the pratyaya is kit)
+                up.add_with_agama(UP("1.122"), A::nuw);
+                up.p.set(i + 2, |t| t.add_tag(T::kit));
             } else if dhatu.has_text("SF") {
-                // SfNga
-                // TODO: model agama properly.
-                up.add_with(UP("1.123"), |p| {
-                    p.set(i, |t| t.set_text("Sfn"));
-                    p.set(i + 1, |t| t.add_tag(T::kit));
-                });
+                // SfNga (`nuw` Agama, the dhatu is shortened; the pratyaya is kit)
+                up.add_with_agama(UP("1.123"), A::nuw);
+                up.p.set(i, |t| t.set_antya("f"));
+                up.p.set(i + 2, |t| t.add_tag(T::kit));
             }
         }
         U::gaR => {
