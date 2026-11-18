@@ -289,6 +289,14 @@ fn unadi_1_40() {
 
 
 #[test]
+fn unadi_1_41() {
+    assert_has_krdanta(&[], &d("madI~", Divadi), urac, &["madgura"]);
+    assert_has_krdanta(&[], &d("kabf~\\", Bhvadi), urac, &["karbura"]);
+    assert_has_krdanta(&[], &d("ba\\nDa~", Kryadi), urac, &["banDura"]);
+    assert_has_krdanta(&[], &d("kuka~\\", Bhvadi), urac, &["kukkura", "kukura"]);
+}
+
+#[test]
 fn unadi_1_42() {
     assert_has_krdanta(&[], &d("asa~", Adadi), uran, &["asura", "Asura"]);
 }

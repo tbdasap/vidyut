@@ -555,6 +555,21 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
                 // mandura, vASura, maTura, catura, caNkura, aNkura
                 // (`caki~\\` is not in the Dhatupatha.)
                 up.add(UP("1.38"));
+            } else if dhatu.has_u("madI~") && dhatu.has_gana(Divadi) {
+                // madgura (guk)
+                up.add_with_agama(UP("1.41"), A::guk);
+            } else if dhatu.has_u("kabf~\\") {
+                // karbura (rum, a mit agama that goes after the last vowel by 1.1.47)
+                up.add_with(UP("1.41"), |p| p.set(i, op::mit("r")));
+            } else if dhatu.has_u("ba\\nDa~") {
+                // banDura
+                // TODO: banDUra (by the Kajurasi-gana rule).
+                up.add(UP("1.41"));
+            } else if dhatu.has_u("kuka~\\") {
+                // kukkura, kukura (kuk)
+                up.optional_add_with_agama(UP("1.41"), A::kuk);
+                // No guna, since the vrtti has `kukura` (not `kokura`).
+                up.add_with(UP("1.41"), set_text_no_guna("kuk"));
             } else if dhatu.has_u("maki~\\") {
                 // mukura (nipatana)
                 up.add_with(UP("1.40"), set_text_no_guna("muk"));
