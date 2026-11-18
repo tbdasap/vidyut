@@ -712,8 +712,36 @@ fn unadi_1_103() {
 }
 
 #[test]
+fn unadi_1_104() {
+    assert_has_krdanta(&[], &d("tfpa~", Svadi), kala, &["tfpala"]);
+    // Only the Svadi `tfpa~` (5.28) is used here, per the kosha.
+    assert_has_krdanta(&[], &d("tfpa~", Tudadi), kala, &[]);
+    assert_has_krdanta(&[], &d("tfpa~", Curadi), kala, &[]);
+}
+
+#[test]
 fn unadi_1_105() {
     assert_has_krdanta(&[], &d("Sa\\pa~^", Bhvadi), kala, &["Sabala"]);
+}
+
+#[test]
+fn unadi_1_106() {
+    // `vfza~` is not in the Dhatupatha. (TODO: confirm the dhatu.)
+    assert_has_krdanta(&[], &d("vfza~", Bhvadi), kala, &["vfzala"]);
+    assert_has_krdanta(&[], &d("kuSa~", Divadi), kala, &["kuSala"]);
+    assert_has_krdanta(&[], &d("pala~", Bhvadi), kala, &["palala"]);
+    assert_has_krdanta(&[], &d("divu~", Divadi), kala, &["devala"]);
+    assert_has_krdanta(&[], &d("sf\\", Bhvadi), kala, &["sarala"]);
+    assert_has_krdanta(&[], &d("tF", Bhvadi), kala, &["tarala"]);
+    assert_has_krdanta(&[], &d("kamu~\\", Bhvadi), kala, &["kambala"]);
+    assert_has_krdanta(&[], &d("lagi~", Bhvadi), kala, &["lANgala"]);
+    assert_has_krdanta(&[], &d("kuwa~", Tudadi), kala, &["kuwmala"]);
+    assert_has_krdanta(&[], &d("kuqa~", Tudadi), kala, &["kuqmala"]);
+    assert_has_krdanta(&[], &d("ku\\", Adadi), kala, &["komala"]);
+    assert_has_krdanta(&[], &d("kaSa~\\", Adadi), kala, &["kaSmala"]);
+    assert_has_krdanta(&[], &d("DAvu~^", Bhvadi), kala, &["Davala"]);
+    assert_has_krdanta(&[], &d("kevf~\\", Bhvadi), kala, &["kevala"]);
+    assert_has_krdanta(&[], &d("musa~", Divadi), kala, &["musala"]);
 }
 
 #[test]

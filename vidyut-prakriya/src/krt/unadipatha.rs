@@ -1006,21 +1006,66 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             }
         }
         U::kala => {
-            if dhatu.has_text("Sap") {
+            if dhatu.has_u("tfpa~") && dhatu.has_gana(Svadi) {
+                // tfpala
+                up.add(UP("1.104"));
+            } else if dhatu.has_u("kamu~\\") {
+                // kambala
+                up.add_with_agama(UP("1.106"), A::buk);
+                up.p.set(i + 2, |t| t.add_tag(T::cit));
+            } else if dhatu.has_u("lagi~") {
+                // lANgala (vrddhi of the dhatu, before `num` is added)
+                up.add_with(UP("1.106"), |p| {
+                    mark_as(T::cit)(p);
+                    p.set(i, |t| {
+                        op::upadha("A")(t);
+                        op::mit("n")(t);
+                        t.add_tag(T::FlagNum);
+                    });
+                });
+            } else if dhatu.has_u("ku\\") {
+                // komala (guna applies, so the kit samjna is removed as for devala)
+                up.add_with_agama(UP("1.106"), A::muw);
+                up.p.set(i + 2, |t| {
+                    t.add_tag(T::cit);
+                    t.remove_tag(T::kit);
+                });
+            } else if (dhatu.has_u("kuwa~") && dhatu.has_gana(Tudadi))
+                || dhatu.has_u_in(&["kuqa~", "kaSa~\\"])
+            {
+                // kuwmala, kuqmala, kaSmala
+                up.add_with_agama(UP("1.106"), A::muw);
+                up.p.set(i + 2, |t| t.add_tag(T::cit));
+            } else if dhatu.has_u_in(&["divu~", "sf\\", "tF"]) {
+                // devala, sarala, tarala
+                // The `k` of `kala` is an anubandha, so 1.1.5 would block guna. Here guna is
+                // seen (per the examples), so we remove the kit samjna.
+                up.add_with(UP("1.106"), mark_as(T::cit));
+                up.p.set(i + 1, |t| t.remove_tag(T::kit));
+            } else if dhatu.has_u("DAvu~^") {
+                // Davala (the `A` of the dhatu is shortened)
+                up.add_with(UP("1.106"), |p| {
+                    mark_as(T::cit)(p);
+                    p.set(i, op::upadha("a"));
+                });
+            } else if dhatu.has_u_in(&["vfza~", "kuSa~", "pala~", "kevf~\\", "musa~"]) {
+                // vfzala, kuSala, palala, kevala, musala
+                up.add_with(UP("1.106"), mark_as(T::cit));
+            } else if dhatu.has_text("Sap") {
                 // Sabala
                 up.add_with(UP("1.105"), set_antya("b"));
             } else if dhatu.has_text("mfj") {
                 // mala
-                up.add_with(UP("1.105"), set_text("m"));
+                up.add_with(UP("1.107"), set_text("m"));
             } else if dhatu.has_text("cup") {
                 // capala
-                up.add_with(UP("1.106"), set_text("cap"));
+                up.add_with(UP("1.108"), set_text("cap"));
             } else if dhatu.has_text_in(&["Sak", "Sam"]) {
                 // Sakala, Samala
-                up.add_with(UP("1.106"), mark_as(T::nit));
+                up.add_with(UP("1.109"), mark_as(T::nit));
             } else if dhatu.has_text("Co") {
                 // TODO: model agama properly.
-                up.add_with(UP("1.107"), set_text("Cag"));
+                up.add_with(UP("1.110"), set_text("Cag"));
             } else if dhatu.has_text("puz") {
                 // puzkala
                 up.add_with(UP("4.6"), mark_as(T::kit));
