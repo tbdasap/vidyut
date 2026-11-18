@@ -44,7 +44,9 @@ fn is_exempt_from_cutu(t: &Term) -> bool {
     // those rules will become vyartha.
     if t.has_adi(CUTU_EXCEPTION) {
         true
-    } else if t.is_any_unadi(&[U::Ru, U::cik, U::wan]) {
+    } else if t.is_any_unadi(&[U::Ru, U::cik, U::wan, U::qa]) {
+        // unAdayo bahulam --> bahulavacanAt itsaMjYAnizeDaH
+        // See Unadi-5.47 vs Unadi-1.111 for bahulam arbitrariness examples
         true
     } else {
         t.is_any_taddhita(&[

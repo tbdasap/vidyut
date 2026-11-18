@@ -765,7 +765,6 @@ fn unadi_1_110() {
     assert_has_krdanta(&[], &d("Co\\", Divadi), kala, &["Cagala"]);
 }
 
-#[ignore]
 #[test]
 fn unadi_1_111() {
     assert_has_krdanta(&[], &d("damu~", Divadi), qa, &["daRqa"]);
@@ -774,11 +773,7 @@ fn unadi_1_111() {
     assert_has_krdanta(&[], &d("BaRa~", Bhvadi), qa, &["BaRqa"]);
     assert_has_krdanta(&[], &d("wuvama~", Bhvadi), qa, &["vaRqa"]);
     assert_has_krdanta(&[], &d("ama~", Bhvadi), qa, &["aRqa"]);
-    assert_has_krdanta(&[], &d("", Bhvadi), qa, &["zaRqa"]);
-    assert_has_krdanta(&[], &d("", Bhvadi), qa, &["SaRqa"]);
-    assert_has_krdanta(&[], &d("", Bhvadi), qa, &["gaRqa"]);
-    assert_has_krdanta(&[], &d("", Bhvadi), qa, &["caRqa"]);
-    assert_has_krdanta(&[], &d("", Bhvadi), qa, &["paRqa"]);
+    // TODO: add dhatus for zaRqa, SaRqa, gaRqa, caRqa, paRqa.
 }
 
 #[test]

@@ -1076,7 +1076,12 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
                 up.add(UP("1.111"));
             } else if dhatu.has_u("UrRuY") {
                 // UrRA
-                up.add(UP("5.47"));
+                // `qa` is exempt from 1.3.7 because `q` stays in the words of 1.111. Here the `q`
+                // is an anubandha, so we apply it manually.
+                up.add_with(UP("5.47"), |p| {
+                    p.set(i + 1, |t| t.set_text("a"));
+                    p.set(i + 1, |t| t.add_tag(T::qit));
+                });
                 up.p.add_tag(PT::Stri);
             }
         }
