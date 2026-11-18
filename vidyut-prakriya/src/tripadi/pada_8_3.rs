@@ -40,6 +40,12 @@ fn is_inku_for_shatva(t: &Term) -> bool {
     t.has_antya(IN_KU) || (t.is_upasarga() && t.has_upadha(IN_KU) && t.has_antya(SHAR_VISARGA))
 }
 
+/// Returns whether a pada boundary of a vakya lies between the term at `i_nimitta` and the later
+/// term at `i_term`. The `iR`/`ku` nimitta of the shatva rules must be in the same pada as the `s`.
+fn crosses_pada(p: &Prakriya, i_nimitta: usize, i_term: usize) -> bool {
+    p.pada_ends().iter().any(|&i_end| i_end >= i_nimitta && i_end < i_term)
+}
+
 fn do_ru_adesha(rule: impl Into<Rule>, p: &mut Prakriya, i: usize) {
     p.run_at(rule, i, |t| {
         t.set_antya("ru~");
@@ -432,13 +438,6 @@ impl<'a> ShaPrakriya<'a> {
         }
     }
 
-    fn prev(&self) -> Option<&Term> {
-        let i_prev = self
-            .p
-            .find_prev_where(self.index.i_term, |t| !t.is_empty())?;
-        self.p.get(i_prev)
-    }
-
     /// Returns a reference to the current term.
     fn term(&self) -> &Term {
         self.p.get(self.index.i_term).expect("ok")
@@ -810,9 +809,11 @@ fn run_shatva_rules_at_char_index(sp: &mut ShaPrakriya) -> Option<()> {
         Some(v) => v.last().has_tag_in(&[T::Pratyaya, T::FlagSaAdeshadi]),
         None => false,
     };
-    let in_koh = match sp.prev() {
-        Some(t) => t.has_antya(IN_KU),
-        None => false,
+    let in_koh = match sp.p.find_prev_where(i_term, |t| !t.is_empty()) {
+        Some(i_prev) if !crosses_pada(sp.p, i_prev, i_term) => {
+            sp.p.has(i_prev, |t| t.has_antya(IN_KU))
+        }
+        _ => false,
     };
     if in_koh && is_apadanta && adesha_pratyaya {
         const SVIDI_SVADI: &[&str] = &[
@@ -854,6 +855,9 @@ fn run_shatva_rules_at_char_index(sp: &mut ShaPrakriya) -> Option<()> {
     }
     let mut is_num_visarjaniya_shar = false;
     let inku = match sp.p.prev_char_index(&sp.index) {
+        // The nimitta must be in the same pada as the `s` (e.g. not the `e` of `guRe` before the
+        // `s` of `asmin` in `guRe'smin`).
+        Some(i_y) if crosses_pada(sp.p, i_y.i_term, i_term) => false,
         Some(i_y) => {
             let y = sp.p.char_at_index(&i_y)?;
             if IN_KU.contains(y) {

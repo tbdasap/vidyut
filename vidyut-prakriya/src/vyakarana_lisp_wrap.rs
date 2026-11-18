@@ -5387,6 +5387,17 @@ mod tests {
     }
 
     #[test]
+    fn vakya_has_no_shatva_across_a_pada_boundary() {
+        // The `s` of `asmin` follows `a` in its own pada, so the `e` of `guRe` is not the nimitta
+        // of 8.3.59. (After 6.1.109 drops the `a`, `e` is the sound before the `s`.)
+        let forms = derived_forms(
+            "(vAkya (:sup (:prAtipadika guRa) puM saptamI eka) \
+                    (:sup (:prAtipadika idam) puM saptamI eka))",
+        );
+        assert_eq!(forms, vec!["guRe'smin"]);
+    }
+
+    #[test]
     fn vakya_has_purvarupa_of_e_and_o_before_a() {
         // 6.1.109: an avagraha replaces the `a`.
         let forms = derived_forms(
