@@ -744,6 +744,16 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             if dhatu.has_u_in(&["kaWa~", "caka~"]) {
                 // kaWora, cakora
                 up.add(UP("1.64"));
+            } else if up.has_upapada("kim") && dhatu.has_u("SF") {
+                // kiSora (`m` of `kim` and the `ti` of `SF` are elided)
+                let i_upapada = up.i_upapada.expect("has upapada");
+                up.add_with(UP("1.65"), |p| {
+                    p.set(i_upapada, |t| t.set_antya(""));
+                    p.set(i, op::ti(""));
+                });
+            } else if dhatu.has_u("zaha~\\") {
+                // sahora
+                up.add(UP("1.65"));
             }
         }
         U::Uran => {

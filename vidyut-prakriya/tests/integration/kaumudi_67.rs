@@ -469,6 +469,12 @@ fn unadi_1_64() {
 }
 
 #[test]
+fn unadi_1_65() {
+    assert_has_upapada_krdanta("kim", &[], &d("SF", Kryadi), oran, &["kiSora"]);
+    assert_has_krdanta(&[], &d("zaha~\\", Bhvadi), oran, &["sahora"]);
+}
+
+#[test]
 fn unadi_1_66() {
     assert_has_krdanta(&[], &d("kapi~\\", Bhvadi), olac, &["kapola"]);
     assert_has_krdanta(&[], &d("gaqa~", Bhvadi), olac, &["gaqola"]);
