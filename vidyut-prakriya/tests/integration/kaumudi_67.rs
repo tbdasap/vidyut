@@ -1021,7 +1021,33 @@ fn unadi_1_149() {
 #[test]
 fn unadi_1_150() {
     assert_has_krdanta(&[], &d("i\\R", Adadi), van, &["eva"]);
-    assert_has_krdanta(&[], &d("SIN", Adadi), van, &["Seva"]);
+    assert_has_krdanta(&[], &d("SIN", Adadi), van, &["Seva", "Siva"]);
+}
+
+#[test]
+fn unadi_1_151() {
+    assert_has_krdanta(&[], &d("sf\\", Bhvadi), van, &["sarva"]);
+    assert_has_krdanta(&["ni"], &d("Gfzu~", Bhvadi), van, &["niGfzva"]);
+    assert_has_krdanta(&[], &d("riza~", Bhvadi), van, &["rizva"]);
+    assert_has_krdanta(&[], &d("riza~", Divadi), van, &["rizva"]);
+    assert_has_krdanta(&[], &d("laza~^", Bhvadi), van, &["lazva", "lizva"]);
+    assert_has_krdanta(&[], &d("SIN", Adadi), van, &["Seva", "Siva"]);
+    assert_has_krdanta(&[], &d("pawa~", Bhvadi), van, &["pawva"]);
+    assert_has_krdanta(&["pra"], &d("hve\\Y", Bhvadi), van, &["prahva"]);
+    assert_has_krdanta(&["pra"], &d("o~hA\\k", Juhotyadi), van, &["prahva"]);
+    assert_has_krdanta(&[], &d("Iza~\\", Bhvadi), van, &["Izva"]);
+    assert_has_krdanta(&[], &d("iza~", Divadi), van, &["izva"]);
+    assert_has_krdanta(&[], &d("hrasa~", Bhvadi), van, &["hrasva"]);
+}
+
+#[test]
+fn unadi_1_152() {
+    assert_has_krdanta(&[], &d("SIN", Adadi), vaR, &["Seva"]);
+    assert_has_krdanta(&[], &d("yA\\", Adadi), vaR, &["yahva"]);
+    assert_has_krdanta(&[], &d("li\\ha~^", Adadi), vaR, &["jihvA"]);
+    assert_has_krdanta(&[], &d("gF", Tudadi), vaR, &["grIvA", "glIvA"]);
+    assert_has_krdanta(&[], &d("A\\px~", Svadi), vaR, &["ApvA"]);
+    assert_has_krdanta(&[], &d("mI\\Y", Kryadi), vaR, &["mIvA"]);
 }
 
 #[test]

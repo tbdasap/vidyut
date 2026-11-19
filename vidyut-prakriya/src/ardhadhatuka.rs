@@ -185,6 +185,7 @@ fn try_aa_adesha(p: &mut Prakriya) -> Option<()> {
         && !n.last().is(Unadi::u)
         && !n.last().is(Unadi::Uran)
         && !n.last().is(Unadi::Aran)
+        && !n.last().is(Unadi::vaR)
         && will_cause_guna(&n)
     {
         p.run_at("6.1.50", i, op::antya("A"));
