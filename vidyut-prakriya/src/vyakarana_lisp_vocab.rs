@@ -790,7 +790,7 @@ pub(crate) const VOCAB: &[&str] = &[
     "Ba",
     "Ban",
     "mak",
-    "madik",
+    "madi~k",
     "man",
     "mani~",
     "mani~R",

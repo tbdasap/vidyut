@@ -914,7 +914,7 @@ sanskrit_enum!(Unadi, {
     Ba => "Ba",
     Ban => "Ban",
     mak => "mak",
-    madik => "madik",
+    madik => "madi~k",
     man => "man",
     mani => "mani~",
     maniR => "mani~R",

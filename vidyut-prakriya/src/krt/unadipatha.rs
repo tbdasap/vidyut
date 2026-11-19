@@ -1248,6 +1248,12 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
                 up.p.set(i, |t| t.set_antya("i"));
             }
         }
+        U::madik => {
+            if dhatu.has_u_in(&["yuza~", "asu~"]) {
+                // yuzmad, asmad
+                up.add(UP("1.136"));
+            }
+        }
         U::man => {
             if dhatu.has_text_in(&[
                 "f", "stu", "su", "hu", "sf", "Df", "kzu", "BA", "yA", "vA", "pad", "yakz", "nI",
@@ -1269,16 +1275,35 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             } else if dhatu.has_text("gras") {
                 // grAma
                 up.add_with(UP("1.140"), set_antya("A"));
-            } else if dhatu.has_text_in(&["av", "siv", "si", "Suz"]) {
+            } else if dhatu.has_text("av") {
+                // om (1.139: `wi` of the dhatu is dropped), or Uma (1.141)
+                let added = up.optional_add(UP("1.139"));
+                if added {
+                    // The `wi` of the pratyaya (`a` of `ma`) is dropped, after its it-samjna.
+                    up.p.set(i + 1, op::ti(""));
+                }
+                if !added {
+                    up.add_with(UP("1.141"), mark_as(T::kit));
+                }
+            } else if dhatu.has_text_in(&["siv", "si", "Suz"]) {
                 up.add_with(UP("1.141"), mark_as(T::kit));
             }
         }
         U::mak => {
             if dhatu.has_text_in(&["iz", "yuD", "inD", "das", "SyE", "DU", "sU"]) {
                 up.add(UP("1.142"));
-            } else if dhatu.has_text_in(&["yuj", "ruc", "tij"]) {
-                // TODO: kuSca?
-                up.add(UP("1.143"));
+            } else if dhatu.has_text_in(&["yuj", "ruc"]) || dhatu.has_u("tija~") {
+                // yugma, rukma, tigma. The final `c` or `j` of the dhatu is replaced by a `ku`
+                // sound (`kuS`). `tija~` (10.154) is Curadi, so its Ric must be undone.
+                up.add_with(UP("1.143"), |p| {
+                    if nau {
+                        ni_luk(p);
+                    }
+                    p.set(i, |t| {
+                        let sub = if t.has_antya('c') { "k" } else { "g" };
+                        t.set_antya(sub);
+                    });
+                });
             } else if dhatu.has_text("han") {
                 // hima
                 up.add_with(UP("1.144"), set_text("hi"));
