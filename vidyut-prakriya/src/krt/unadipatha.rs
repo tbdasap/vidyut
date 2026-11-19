@@ -1119,6 +1119,16 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
         U::kAlan => {
             if dhatu.has_text_in(&["tam", "viS", "biq", "mfR", "kul", "kap", "pal", "paYc"]) {
                 up.add(UP("1.115"));
+            } else if dhatu.has_u("kapi~\\") {
+                // kapAla (the nasal of the dhatu is dropped)
+                up.add_with(UP("1.115"), set_text("kap"));
+            } else if dhatu.has_u_in(&["paci~\\", "paci~"]) {
+                // paYcAla (the nasal of the dhatu is added later by `num`)
+                up.add_with(UP("1.115"), |p| {
+                    if nau {
+                        ni_luk(p);
+                    }
+                });
             }
         }
         U::aNgac => {
@@ -1434,12 +1444,61 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             } else if dhatu.has_u("o~hA\\k") {
                 // ahan
                 up.add(UP("1.156"));
-            } else if dhatu.has_u_in(&[
-                "wuo~Svi", "ukza~", "pUza~", "pliha~\\", "klidU~", "zRi\\ha~", "mA\\N",
-            ]) {
-                // ukzA pUza etc.
-                // Todo: Add mUrdhan onwards
+            } else if dhatu.has_u_in(&["ukza~", "pUza~", "mA\\N"]) {
+                // ukzan, pUzan, aryaman (with an upapada)
                 up.add(UP("1.157"));
+            } else if dhatu.has_u("wuma\\sjo~") {
+                // majjan
+                up.add(UP("1.157"));
+            } else if dhatu.has_u("maha") {
+                // maGavan: the Ric is undone, which restores the `a` of `maha` (6.4.48 had dropped
+                // it). The penultimate `h` becomes `G`, and there is a `vuk` Agama.
+                let added = up.add_with(UP("1.157"), |p| {
+                    if nau {
+                        ni_luk(p);
+                    }
+                    p.set(i, |t| t.set_upadha("G"));
+                    p.insert_after(i, A::vuk);
+                });
+                if added {
+                    it_samjna::run(up.p, i + 1).expect("agama");
+                }
+            } else if dhatu.has_u("janI~\\") && has_upasarga_in(&[Up::pari]) {
+                // parijman (the upadha is dropped, and the last sound becomes `m`)
+                up.add_with(UP("1.157"), |p| {
+                    p.set(i, |t| {
+                        t.set_upadha("");
+                        t.set_antya("m");
+                    });
+                });
+            } else if dhatu.has_u("psA\\") && up.has_upapada("viSva") {
+                // viSvapsan
+                up.add(UP("1.157"));
+            } else if dhatu.has_u("mu\\ha~") {
+                // mUrDan: the upadha is lengthened, the last sound becomes `D`, and the `ram`
+                // Agama is added after the last vowel (modelled in the text, as for `num`).
+                up.add_with(UP("1.157"), |p| {
+                    p.set(i, |t| {
+                        t.set_upadha("U");
+                        t.set_antya("D");
+                        op::mit("r")(t);
+                    });
+                });
+            } else if dhatu.has_u("wuo~Svi") && up.has_upapada("mAtari") {
+                // mAtariSvan
+                up.add_with(UP("1.157"), set_text("Sv"));
+                up.p.set(i + 1, |t| t.remove_tag(T::kit));
+            } else if dhatu.has_u("wuo~Svi") {
+                // Svan (the kit samjna is removed, or 6.1.15 would make `Suvan`)
+                up.add_with(UP("1.157"), set_text("Sv"));
+                up.p.set(i + 1, |t| t.remove_tag(T::kit));
+            } else if dhatu.has_u("pliha~\\") {
+                // plIhan
+                up.add_with(UP("1.157"), set_upadha("I"));
+            } else if dhatu.has_u_in(&["klidU~", "zRi\\ha~"]) {
+                // kledan, snehan (guna applies, so the kit samjna is removed)
+                up.add_with(UP("1.157"), |_| {});
+                up.p.set(i + 1, |t| t.remove_tag(T::kit));
             }
         }
         // TODO: not in ashtadhyayi.com's Unadipatha, but mentioned in KV 1.1.60.

@@ -924,6 +924,18 @@ fn unadi_1_136() {
 }
 
 #[test]
+fn unadi_1_115() {
+    assert_has_krdanta(&[], &d("tamu~", Divadi), kAlan, &["tamAla"]);
+    assert_has_krdanta(&[], &d("vi\\Sa~", Tudadi), kAlan, &["viSAla"]);
+    assert_has_krdanta(&[], &d("biqa~", Bhvadi), kAlan, &["biqAla"]);
+    assert_has_krdanta(&[], &d("mfRa~", Tudadi), kAlan, &["mfRAla"]);
+    assert_has_krdanta(&[], &d("kula~", Bhvadi), kAlan, &["kulAla"]);
+    assert_has_krdanta(&[], &d("kapi~\\", Bhvadi), kAlan, &["kapAla"]);
+    assert_has_krdanta(&[], &d("pala~", Bhvadi), kAlan, &["palAla"]);
+    assert_has_krdanta(&[], &d("paci~\\", Bhvadi), kAlan, &["paYcAla"]);
+}
+
+#[test]
 fn unadi_1_137() {
     assert_has_krdanta(&[], &d("f\\", Bhvadi), man, &["arma"]);
     assert_has_krdanta(&[], &d("zwu\\Y", Adadi), man, &["stoma"]);
@@ -1078,6 +1090,23 @@ fn unadi_1_155() {
 #[test]
 fn unadi_1_156() {
     assert_has_krdanta(&["naY"], &d("o~hA\\k", Juhotyadi), kanin, &["ahan"]);
+}
+
+#[test]
+fn unadi_1_157() {
+    assert_has_krdanta(&[], &d("wuo~Svi", Bhvadi), kanin, &["Svan"]);
+    assert_has_krdanta(&[], &d("ukza~", Bhvadi), kanin, &["ukzan"]);
+    assert_has_krdanta(&[], &d("pUza~", Bhvadi), kanin, &["pUzan"]);
+    assert_has_krdanta(&[], &d("pliha~\\", Bhvadi), kanin, &["plIhan"]);
+    assert_has_krdanta(&[], &d("klidU~", Divadi), kanin, &["kledan"]);
+    assert_has_krdanta(&[], &d("zRi\\ha~", Divadi), kanin, &["snehan"]);
+    assert_has_krdanta(&[], &d("mu\\ha~", Divadi), kanin, &["mUrDan"]);
+    assert_has_krdanta(&[], &d("wuma\\sjo~", Tudadi), kanin, &["majjan"]);
+    assert_has_krdanta(&["pari"], &d("janI~\\", Divadi), kanin, &["parijman"]);
+    assert_has_krdanta(&[], &d("maha", Curadi), kanin, &["maGavan"]);
+    assert_has_upapada_krdanta("arya", &[], &d("mA\\N", Bhvadi), kanin, &["aryaman"]);
+    assert_has_upapada_krdanta("mAtari", &[], &d("wuo~Svi", Bhvadi), kanin, &["mAtariSvan"]);
+    assert_has_upapada_krdanta("viSva", &[], &d("psA\\", Adadi), kanin, &["viSvapsan"]);
 }
 
 #[test]
