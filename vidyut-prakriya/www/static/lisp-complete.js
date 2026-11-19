@@ -12,8 +12,12 @@
 
 const HEAD_ALIASES = {
     ':dhatu': ':DAtu',
-    ':krdanta': ':kfdanta',
+    ':krt': ':kft',
+    ':kfdanta': ':kft',
+    ':krdanta': ':kft',
     'krt': 'kft',
+    ':taddhita': ':tadDita',
+    ':tadDitAnta': ':tadDita',
     'taddhita': 'tadDita',
     ':namadhatu': ':nAmaDAtu',
     ':nAmaDatu': ':nAmaDAtu',
@@ -26,7 +30,7 @@ const HEAD_ALIASES = {
 const COMMANDS = ['tiN', 'kft', 'tadDita', 'sup', 'samAsa', 'strI', 'vAkya'];
 const VAKYA_PADAS = [':sup', ':tiN'];
 const DHATU_HEADS = [':DAtu', ':nAmaDAtu'];
-const PRATI_HEADS = [':prAtipadika', ':avyaya', ':nyAp', ':kfdanta', ':tadDitAnta', ':samAsa', ':strI'];
+const PRATI_HEADS = [':prAtipadika', ':avyaya', ':nyAp', ':kft', ':tadDita', ':samAsa', ':strI'];
 // The flag of a `sup`, a bare word after the linga: `(sup (:prAtipadika BUri) napuMsaka BAzitapuMska
 // caturTI eka)`. It is for a pratipadika that is also used in the masculine (7.1.74).
 const SUP_FLAGS = ['BAzitapuMska'];
@@ -169,11 +173,11 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
                 heads = pi >= 1 ? VAKYA_PADAS : null;
                 break;
             case 'kft':
-            case ':kfdanta':
+            case ':kft':
                 heads = pi === 1 ? DHATU_HEADS : pi >= 3 ? KRT_OPTIONS : null;
                 break;
             case 'tadDita':
-            case ':tadDitAnta':
+            case ':tadDita':
                 heads = pi === 1 ? PRATI_HEADS : pi >= 3 ? TADDHITA_OPTIONS : null;
                 break;
             case 'sup':
@@ -213,12 +217,12 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
         case 'vAkya':
             return { kind: 'heads', heads: VAKYA_PADAS, atHead: false };
         case 'kft':
-        case ':kfdanta':
+        case ':kft':
             if (i === 1) return { kind: 'dhatu-expr', heads: DHATU_HEADS };
             if (i === 2) return { kind: 'enum', key: 'krts' };
             return { kind: 'heads', heads: KRT_OPTIONS, atHead: false };
         case 'tadDita':
-        case ':tadDitAnta':
+        case ':tadDita':
             if (i === 1) return { kind: 'prati-expr', heads: PRATI_HEADS };
             if (i === 2) return { kind: 'enum', key: 'taddhitas' };
             return { kind: 'heads', heads: TADDHITA_OPTIONS, atHead: false };
@@ -270,10 +274,10 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
             if (parentHead === ':DAtu') {
                 return { kind: 'enum', key: 'dhatuArthas' };
             }
-            if (parentHead === 'kft' || parentHead === ':kfdanta') {
+            if (parentHead === 'kft' || parentHead === ':kft') {
                 return { kind: 'enum', key: 'krtArthas' };
             }
-            if (parentHead === 'tadDita' || parentHead === ':tadDitAnta') {
+            if (parentHead === 'tadDita' || parentHead === ':tadDita') {
                 return { kind: 'enum', key: 'taddhitaArthas' };
             }
             if (parentHead === 'strI' || parentHead === ':strI') {

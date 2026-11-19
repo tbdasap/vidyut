@@ -337,7 +337,7 @@ const EXAMPLES: &[Example] = &[
     Example {
         head: "tadDita",
         description: "A taddhitanta on a taddhitanta",
-        expr: "(tadDita (:tadDitAnta (:prAtipadika upagu) aR) tva)",
+        expr: "(tadDita (:tadDita (:prAtipadika upagu) aR) tva)",
     },
     Example {
         head: "sup",

@@ -56,8 +56,8 @@
 //!              | (:prAtipadika EXPRESSION)                            ; its derived text, as a basic stem
 //!              | (:avyaya TEXT)
 //!              | (:nyAp TEXT)                                         ; a stem that ends in a nyAp-pratyaya
-//!              | (:kfdanta DHATU KRT KRT_OPTION*)                    ; a krdanta as a base
-//!              | (:tadDitAnta PRATIPADIKA TADDHITA TADDHITA_OPTION*) ; a taddhitanta as a base
+//!              | (:kft DHATU KRT KRT_OPTION*)                         ; a krdanta as a base
+//!              | (:tadDita PRATIPADIKA TADDHITA TADDHITA_OPTION*)    ; a taddhitanta as a base
 //!              | (:samAsa SAMASA_TYPE SUP SUP+ SAMASA_OPTION*)        ; a samasa as a base
 //!              | (:strI PRATIPADIKA)                                  ; the feminine stem
 //! KRT_OPTION := (arTa KRT_ARTHA)     ; e.g. (arTa kartA)
@@ -78,9 +78,9 @@
 //! Rust variant names (`Karta`, `TasyaApatyam`) are accepted as aliases, matched exactly.
 //!
 //! Chaining: a krdanta or taddhitanta can be the base of another derivation, e.g.
-//! `(tadDita (:tadDitAnta (:prAtipadika upagu) aR) tva)`. A `:nAmaDAtu` base may be either a
+//! `(tadDita (:tadDita (:prAtipadika upagu) aR) tva)`. A `:nAmaDAtu` base may be either a
 //! bare text (`putra`) or a pratipadika expression, e.g.
-//! `(:nAmaDAtu (:kfdanta (:DAtu (aSa~ BvAdi)) lyuw) kyac)`.
+//! `(:nAmaDAtu (:kft (:DAtu (aSa~ BvAdi)) lyuw) kyac)`.
 //!
 //! In `sup`, an omitted `VIBHAKTI` and/or `VACANA` expands to all of its values, so
 //! `(sup (:prAtipadika rAma) puM)` prints the whole paradigm (24 forms). They are told apart by
@@ -89,11 +89,11 @@
 //!
 //! The tool warns on stderr if an expression derives 50 or more results.
 //!
-//! A nested `:tadDitAnta` can derive several forms. The outer derivation is applied to each
+//! A nested `:tadDita` can derive several forms. The outer derivation is applied to each
 //! distinct form, and every result is printed (nothing is filtered).
 //!
-//! Head aliases: `:dhatu` for `:DAtu`, `:krdanta` for `:kfdanta`, `krt` for `kft`,
-//! `taddhita` for `tadDita`, `:stri` for `:strI`, and `:namadhatu` for `:nAmaDAtu`. The options `sanadi`, `artha` and
+//! Head aliases: `:dhatu` for `:DAtu`, `:krt`, `:kfdanta` and `:krdanta` for `:kft`, `krt` for
+//! `kft`, `:taddhita` and `:tadDitAnta` for `:tadDita`, `taddhita` for `tadDita`, `:stri` for `:strI`, and `:namadhatu` for `:nAmaDAtu`. The options `sanadi`, `artha` and
 //! `lakara` are aliases of `sanAdi`, `arTa` and `lakAra`.
 //!
 //! Every option is a parenthesized list that starts with its name, e.g. `(sanAdi san)`. A
@@ -343,8 +343,9 @@ fn single_expr<'a>(name: &str, values: &[&'a Sexp]) -> Result<&'a Sexp, String> 
 /// Maps an alias of an expression head to its canonical spelling, and leaves other heads as-is.
 ///
 /// - `:dhatu` is `:DAtu`
-/// - `:krdanta` is `:kfdanta`
+/// - `:krt`, `:kfdanta` and `:krdanta` are `:kft`
 /// - `krt` is `kft`
+/// - `:taddhita` and `:tadDitAnta` are `:tadDita`
 /// - `taddhita` is `tadDita`
 /// - `:namadhatu` and `:nAmaDatu` are `:nAmaDAtu`
 /// - `:stri` is `:strI`
@@ -354,8 +355,9 @@ const BHASHITA_PUMSKA: &str = "BAzitapuMska";
 pub(crate) fn canonical_head(head: &str) -> &str {
     match head {
         ":dhatu" => ":DAtu",
-        ":krdanta" => ":kfdanta",
+        ":krt" | ":kfdanta" | ":krdanta" => ":kft",
         "krt" => "kft",
+        ":taddhita" | ":tadDitAnta" => ":tadDita",
         "taddhita" => "tadDita",
         ":namadhatu" | ":nAmaDatu" => ":nAmaDAtu",
         ":stri" => ":strI",
@@ -1148,7 +1150,7 @@ impl<'a> LispEvaluator<'a> {
 
     /// Evaluates `(:nAmaDAtu PRATIPADIKA [NAMA_SANADI] OPTION*)`.
     ///
-    /// Returns one `Dhatu` per variant of the base (a `:tadDitAnta` base can have several forms).
+    /// Returns one `Dhatu` per variant of the base (a `:tadDita` base can have several forms).
     pub fn eval_namadhatu(&self, sexp: &Sexp) -> Result<Vec<Dhatu>, String> {
         let items = sexp.as_list()?;
         expect_head(items, ":nAmaDAtu")?;
@@ -1194,8 +1196,8 @@ impl<'a> LispEvaluator<'a> {
             .any(|p| !matches!(p, Pratipadika::Basic(_) | Pratipadika::Krdanta(_)))
         {
             return Err(
-                "a `:nAmaDAtu` base must be a plain pratipadika or a `:kfdanta`; \
-                 a `:tadDitAnta` base is not supported"
+                "a `:nAmaDAtu` base must be a plain pratipadika or a `:kft`; \
+                 a `:tadDita` base is not supported"
                     .to_string(),
             );
         }
@@ -1323,12 +1325,12 @@ impl<'a> LispEvaluator<'a> {
     /// PRATIPADIKA := (:prAtipadika TEXT)
     ///              | (:prAtipadika EXPRESSION)    ; the derived text(s) of the expression
     ///              | (:avyaya TEXT)
-    ///              | (:kfdanta DHATU KRT OPTION*)
-    ///              | (:tadDitAnta PRATIPADIKA TADDHITA OPTION*)
+    ///              | (:kft DHATU KRT OPTION*)
+    ///              | (:tadDita PRATIPADIKA TADDHITA OPTION*)
     ///              | (:strI PRATIPADIKA)
     /// ```
     ///
-    /// Returns one pratipadika per possible form of the base. A `:tadDitAnta` can derive several
+    /// Returns one pratipadika per possible form of the base. A `:tadDita` can derive several
     /// forms (e.g. `kanizWa` and `yavizWa`), and the outer derivation is applied to each of them.
     pub fn eval_pratipadika(&self, sexp: &Sexp) -> Result<Vec<Pratipadika>, String> {
         let items = sexp.as_list()?;
@@ -1371,12 +1373,12 @@ impl<'a> LispEvaluator<'a> {
                 [_, text] => Ok(vec![Pratipadika::nyap(slp1(text.as_atom()?)?)]),
                 _ => Err("expected `(:nyAp TEXT)`".to_string()),
             },
-            ":kfdanta" => Ok(self
+            ":kft" => Ok(self
                 .eval_krdanta(sexp)?
                 .into_iter()
                 .map(|k| Pratipadika::Krdanta(Box::new(k)))
                 .collect()),
-            ":tadDitAnta" => Ok(self
+            ":tadDita" => Ok(self
                 .eval_taddhitanta(sexp)?
                 .into_iter()
                 .flat_map(|t| self.pin_each_form(t))
@@ -1397,19 +1399,19 @@ impl<'a> LispEvaluator<'a> {
             },
             other => Err(format!(
                 "unknown pratipadika type: `{}` (expected `:prAtipadika`, `:avyaya`, `:nyAp`, \
-                 `:kfdanta`, `:tadDitAnta`, `:samAsa` or `:strI`)",
+                 `:kft`, `:tadDita`, `:samAsa` or `:strI`)",
                 other
             )),
         }
     }
 
-    /// Evaluates `(kft DHATU KRT OPTION*)` or `(:kfdanta DHATU KRT OPTION*)`.
+    /// Evaluates `(kft DHATU KRT OPTION*)` or `(:kft DHATU KRT OPTION*)`.
     ///
     /// Returns one `Krdanta` per variant of the dhatu.
     pub fn eval_krdanta(&self, sexp: &Sexp) -> Result<Vec<Krdanta>, String> {
         let items = sexp.as_list()?;
         match items.first().map(|x| x.as_atom().map(canonical_head)) {
-            Some(Ok("kft")) | Some(Ok(":kfdanta")) => {}
+            Some(Ok("kft")) | Some(Ok(":kft")) => {}
             _ => return Err("expected `(kft DHATU KRT OPTION*)`".to_string()),
         }
         if items.len() < 3 {
@@ -1454,13 +1456,13 @@ impl<'a> LispEvaluator<'a> {
         Ok(ret)
     }
 
-    /// Evaluates `(tadDita PRATIPADIKA TADDHITA OPTION*)` or `(:tadDitAnta ...)`.
+    /// Evaluates `(tadDita PRATIPADIKA TADDHITA OPTION*)` or `(:tadDita ...)`.
     ///
     /// Returns one `Taddhitanta` per variant of the base.
     pub fn eval_taddhitanta(&self, sexp: &Sexp) -> Result<Vec<Taddhitanta>, String> {
         let items = sexp.as_list()?;
         match items.first().map(|x| x.as_atom().map(canonical_head)) {
-            Some(Ok("tadDita")) | Some(Ok(":tadDitAnta")) => {}
+            Some(Ok("tadDita")) | Some(Ok(":tadDita")) => {}
             _ => return Err("expected `(tadDita PRATIPADIKA TADDHITA OPTION*)`".to_string()),
         }
         if items.len() < 3 {
@@ -4323,16 +4325,27 @@ mod tests {
         let want = forms("(kft (:DAtu (BU BvAdi)) tavya)");
         assert!(!want.is_empty());
         assert_eq!(forms("(krt (:dhatu (BU BvAdi)) tavya)"), want);
-        // `:kfdanta`/`:krdanta`, and `taddhita` for `tadDita`
-        let want = forms("(tadDita (:kfdanta (:DAtu (dfha~ BvAdi)) kta) izWan)");
+        // `:kft`, with `:krt`, `:kfdanta` and `:krdanta` as aliases, and `taddhita` for `tadDita`
+        let want = forms("(tadDita (:kft (:DAtu (dfha~ BvAdi)) kta) izWan)");
         assert!(!want.is_empty());
-        assert_eq!(
-            forms("(tadDita (:krdanta (:DAtu (dfha~ BvAdi)) kta) izWan)"),
-            want
-        );
-        let want = forms("(tadDita (:tadDitAnta (:prAtipadika upagu) aR) tva)");
+        for alias in [":krt", ":kfdanta", ":krdanta"] {
+            assert_eq!(
+                forms(&format!("(tadDita ({alias} (:DAtu (dfha~ BvAdi)) kta) izWan)")),
+                want,
+                "{alias}"
+            );
+        }
+        // `:tadDita`, with `:taddhita` and `:tadDitAnta` as aliases.
+        let want = forms("(tadDita (:tadDita (:prAtipadika upagu) aR) tva)");
         assert!(!want.is_empty());
-        // `:tadDitAnta` is no longer a head.
+        for alias in [":taddhita", ":tadDitAnta"] {
+            assert_eq!(
+                forms(&format!("(tadDita ({alias} (:prAtipadika upagu) aR) tva)")),
+                want,
+                "{alias}"
+            );
+        }
+        // `:taddhitanta` is not a head.
         assert!(lisp()
             .evaluate_str("(tadDita (:taddhitanta (:prAtipadika upagu) aR) tva)")
             .is_err());

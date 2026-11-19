@@ -139,8 +139,8 @@ OPTION      := (sanAdi SANADI+)        ; e.g. (sanAdi Ric san)
 PRATIPADIKA := (:prAtipadika TEXT)
              | (:avyaya TEXT)
              | (:nyAp TEXT)
-             | (:kfdanta DHATU KRT KRT_OPTION*)
-             | (:tadDitAnta PRATIPADIKA TADDHITA TADDHITA_OPTION*)
+             | (:kft DHATU KRT KRT_OPTION*)
+             | (:tadDita PRATIPADIKA TADDHITA TADDHITA_OPTION*)
              | (:samAsa SAMASA_TYPE SUP SUP+ SAMASA_OPTION*)       ; a samasa as a base
              | (:strI PRATIPADIKA STRI_OPTION*)                   ; a stem with a strI-pratyaya
 
@@ -168,7 +168,8 @@ A `dvigu` needs a numeral as its first member (2.1.52). A `samAhAradvigu` is a g
 `trilokam`: it is always neuter and singular (2.4.17, 2.4.1), whatever linga the outer `sup` asks for,
 and it has no plural.
 
-Head aliases: `:dhatu` is the same as `:DAtu`, `:krdanta` as `:kfdanta`, `krt` as `kft`,
+Head aliases: `:dhatu` is the same as `:DAtu`; `:krt`, `:kfdanta` and `:krdanta` are the same as
+`:kft`; `:taddhita` and `:tadDitAnta` are the same as `:tadDita`; `krt` as `kft`,
 `taddhita` as `tadDita`, and `:namadhatu` (or `:nAmaDatu`) as
 `:nAmaDAtu`, and `:stri` as `:strI`. The options `sanadi`, `artha` and `lakara` are the same as `sanAdi`, `arTa` and `lakAra`. The pratipadika head is
 `:prAtipadika`; the older `:pratipadika` is not accepted. For example, `(krt (:DAtu (BU BvAdi)) tavya)` is
@@ -442,7 +443,7 @@ vacana are given. Otherwise they print a table of just the forms, with vacanas a
 - A vibhakti but no vacana: one row.
 - A vacana but no vibhakti: one column, with all rows.
 - Several forms in one cell (variants) are joined with ` / `, and an empty cell is `-`.
-- A nested base that derives several forms (such as a `:tadDitAnta`) prints one table per form,
+- A nested base that derives several forms (such as a `:tadDita`) prints one table per form,
   under a `===== FORM =====` title.
 - The same holds for `tiN`, with the three purushas (praTama, maDyama, uttama) as the rows.
 - `tiN` derives each pada separately. A dhatu that takes both padas gets two tables, parasmaipada
@@ -474,8 +475,8 @@ taddhitanta whose pratyaya makes avyayas by 1.1.38 (such as `cvi~`, `tasil`, `Sa
 | Expression | Forms |
 |---|---|
 | [`(sup (:avyaya ca))`](index.html?tab=advanced&lisp=%28sup%20%28%3Aavyaya%20ca%29%29) | `ca` |
-| [`(sup (:kfdanta (:DAtu (BU BvAdi)) ktvA))`](index.html?tab=advanced&lisp=%28sup%20%28%3Akfdanta%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20ktvA%29%29) | `BUtvA` |
-| [`(sup (:tadDitAnta (:prAtipadika Sukla) cvi~))`](index.html?tab=advanced&lisp=%28sup%20%28%3AtadDitAnta%20%28%3AprAtipadika%20Sukla%29%20cvi~%29%29) | `SuklI` |
+| [`(sup (:kft (:DAtu (BU BvAdi)) ktvA))`](index.html?tab=advanced&lisp=%28sup%20%28%3Akft%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20ktvA%29%29) | `BUtvA` |
+| [`(sup (:tadDita (:prAtipadika Sukla) cvi~))`](index.html?tab=advanced&lisp=%28sup%20%28%3AtadDita%20%28%3AprAtipadika%20Sukla%29%20cvi~%29%29) | `SuklI` |
 
 ### nyāp stems
 
@@ -549,7 +550,7 @@ artha is what 6.3.4 (`manasAdatta`) and 6.3.9 (`araRyetilaka`) need for their al
 | Expression | Forms |
 |---|---|
 | [`(samAsa tatpuruza (:sup (:prAtipadika rAjan) puM zazWI eka) (:sup (:prAtipadika puruza) puM praTamA eka))`](index.html?tab=advanced&lisp=%28samAsa%20tatpuruza%20%28%3Asup%20%28%3AprAtipadika%20rAjan%29%20puM%20zazWI%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20puruza%29%20puM%20praTamA%20eka%29%29) | `rAjapuruza` |
-| [`(samAsa tatpuruza (:sup (:tadDitAnta (:prAtipadika Sukla) cvi~)) (:sup (:kfdanta (:DAtu (qukf\Y tanAdi)) ktvA)))`](index.html?tab=advanced&lisp=%28samAsa%20tatpuruza%20%28%3Asup%20%28%3AtadDitAnta%20%28%3AprAtipadika%20Sukla%29%20cvi~%29%29%20%28%3Asup%20%28%3Akfdanta%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20ktvA%29%29%29) | `SuklIkftya` |
+| [`(samAsa tatpuruza (:sup (:tadDita (:prAtipadika Sukla) cvi~)) (:sup (:kft (:DAtu (qukf\Y tanAdi)) ktvA)))`](index.html?tab=advanced&lisp=%28samAsa%20tatpuruza%20%28%3Asup%20%28%3AtadDita%20%28%3AprAtipadika%20Sukla%29%20cvi~%29%29%20%28%3Asup%20%28%3Akft%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20ktvA%29%29%29) | `SuklIkftya` |
 | [`(samAsa bahuvrIhi (:sup (:prAtipadika padma) napuMsaka praTamA eka) (:sup (:prAtipadika nABa) puM praTamA eka))`](index.html?tab=advanced&lisp=%28samAsa%20bahuvrIhi%20%28%3Asup%20%28%3AprAtipadika%20padma%29%20napuMsaka%20praTamA%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20nABa%29%20puM%20praTamA%20eka%29%29) | `padmanABa`, `padmanABaka` |
 | [`(samAsa bahuvrIhi (:sup (:prAtipadika padma) napuMsaka praTamA eka) (:sup (:prAtipadika nABa) puM praTamA eka) (arTa saMjYAyAm))`](index.html?tab=advanced&lisp=%28samAsa%20bahuvrIhi%20%28%3Asup%20%28%3AprAtipadika%20padma%29%20napuMsaka%20praTamA%20eka%29%20%28%3Asup%20%28%3AprAtipadika%20nABa%29%20puM%20praTamA%20eka%29%20%28arTa%20saMjYAyAm%29%29) | `padmanABa` |
 | [`(samAsa avyayIBAva (:sup (:avyaya upa)) (:sup (:prAtipadika agni) puM praTamA eka))`](index.html?tab=advanced&lisp=%28samAsa%20avyayIBAva%20%28%3Asup%20%28%3Aavyaya%20upa%29%29%20%28%3Asup%20%28%3AprAtipadika%20agni%29%20puM%20praTamA%20eka%29%29) | `upAgni` |
@@ -598,26 +599,26 @@ the cross product of the forms of every pada.
 
 ## Chaining
 
-A kṛdanta or taddhitānta can be the base of another derivation. Use `(:kfdanta ...)` or
-`(:tadDitAnta ...)` where a pratipādika is expected.
+A kṛdanta or taddhitānta can be the base of another derivation. Use `(:kft ...)` or
+`(:tadDita ...)` where a pratipādika is expected.
 (See `create_krdanta` and `create_taddhitanta` in `test_utils`, used by `kashika_1_2.rs`.)
 
 | Expression | Forms |
 |---|---|
-| [`(tadDita (:tadDitAnta (:prAtipadika upagu) aR) tva)`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AtadDitAnta%20%28%3AprAtipadika%20upagu%29%20aR%29%20tva%29) | `Opagavatva` |
-| [`(tadDita (:kfdanta (:DAtu (qukf\Y tanAdi)) tfc) tva)`](index.html?tab=advanced&lisp=%28tadDita%20%28%3Akfdanta%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20tfc%29%20tva%29) | `kartftva` |
-| [`(tiN (:nAmaDAtu (:kfdanta (:DAtu (aSa~ BvAdi)) lyuw) kyac) (la~w kartari Prathama eka))`](index.html?tab=advanced&lisp=%28tiN%20%28%3AnAmaDAtu%20%28%3Akfdanta%20%28%3ADAtu%20%28aSa~%20BvAdi%29%29%20lyuw%29%20kyac%29%20%28la~w%20kartari%20Prathama%20eka%29%29) | `aSanIyati`, `aSanAyati` |
+| [`(tadDita (:tadDita (:prAtipadika upagu) aR) tva)`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AtadDita%20%28%3AprAtipadika%20upagu%29%20aR%29%20tva%29) | `Opagavatva` |
+| [`(tadDita (:kft (:DAtu (qukf\Y tanAdi)) tfc) tva)`](index.html?tab=advanced&lisp=%28tadDita%20%28%3Akft%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20tfc%29%20tva%29) | `kartftva` |
+| [`(tiN (:nAmaDAtu (:kft (:DAtu (aSa~ BvAdi)) lyuw) kyac) (la~w kartari Prathama eka))`](index.html?tab=advanced&lisp=%28tiN%20%28%3AnAmaDAtu%20%28%3Akft%20%28%3ADAtu%20%28aSa~%20BvAdi%29%29%20lyuw%29%20kyac%29%20%28la~w%20kartari%20Prathama%20eka%29%29) | `aSanIyati`, `aSanAyati` |
 
-If a nested `:tadDitAnta` derives several forms, the outer derivation is applied to **each** of
+If a nested `:tadDita` derives several forms, the outer derivation is applied to **each** of
 them and every result is printed:
 
 | Expression | Forms |
 |---|---|
-| [`(tadDita (:tadDitAnta (:prAtipadika yuvan) izWan) tva)`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AtadDitAnta%20%28%3AprAtipadika%20yuvan%29%20izWan%29%20tva%29) | `yavizWatva`, `kanizWatva` |
-| [`(sup (:tadDitAnta (:prAtipadika yuvan) izWan) puM praTamA eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3AtadDitAnta%20%28%3AprAtipadika%20yuvan%29%20izWan%29%20puM%20praTamA%20eka%29) | `yavizWaH`, `kanizWaH` |
+| [`(tadDita (:tadDita (:prAtipadika yuvan) izWan) tva)`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AtadDita%20%28%3AprAtipadika%20yuvan%29%20izWan%29%20tva%29) | `yavizWatva`, `kanizWatva` |
+| [`(sup (:tadDita (:prAtipadika yuvan) izWan) puM praTamA eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3AtadDita%20%28%3AprAtipadika%20yuvan%29%20izWan%29%20puM%20praTamA%20eka%29) | `yavizWaH`, `kanizWaH` |
 
 `(:samAsa SAMASA_TYPE SUP SUP+ SAMASA_OPTION*)` is a samāsa used as a pratipādika, with the same
-arguments as `samAsa`. Like `:kfdanta` and `:tadDitAnta`, it is a base that another derivation
+arguments as `samAsa`. Like `:kft` and `:tadDita`, it is a base that another derivation
 completes, so tripadi runs once, on the final word, rather than on the samāsa alone. The history
 shows the samāsa's own derivation first, then a `base derived` line, then the derivation of the
 final word:
@@ -645,7 +646,7 @@ and 5.4.156 in a bahuvrīhi). Each distinct base becomes one base:
 | [`(sup (:strI (:prAtipadika nara)) strI tftIyA eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3AstrI%20%28%3AprAtipadika%20nara%29%29%20strI%20tftIyA%20eka%29) | `narayA` |
 | [`(sup (:strI (:prAtipadika kumAra) (arTa vayasi-praTame)) strI tftIyA eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3AstrI%20%28%3AprAtipadika%20kumAra%29%20%28arTa%20vayasi-praTame%29%29%20strI%20tftIyA%20eka%29) | `kumAryA` |
 | [`(sup (:strI (:prAtipadika deva)) strI saptamI eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3AstrI%20%28%3AprAtipadika%20deva%29%29%20strI%20saptamI%20eka%29) | `devAyAm` |
-| [`(sup (:strI (:kfdanta (:DAtu (BU BvAdi)) tavya)) strI zazWI eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3AstrI%20%28%3Akfdanta%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20tavya%29%29%20strI%20zazWI%20eka%29) | `BavitavyAyAH` |
+| [`(sup (:strI (:kft (:DAtu (BU BvAdi)) tavya)) strI zazWI eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3AstrI%20%28%3Akft%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20tavya%29%29%20strI%20zazWI%20eka%29) | `BavitavyAyAH` |
 | [`(samAsa karmaDAraya (:sup (:prAtipadika mahat) strI praTamA eka) (:sup (:strI (:prAtipadika nara)) strI praTamA eka))`](index.html?tab=advanced&lisp=%28samAsa%20karmaDAraya%20%28%3Asup%20%28%3AprAtipadika%20mahat%29%20strI%20praTamA%20eka%29%20%28%3Asup%20%28%3AstrI%20%28%3AprAtipadika%20nara%29%29%20strI%20praTamA%20eka%29%29) | `mahAnarA` |
 
 Only `sup` and `samAsa` were checked with this base. Use `strI` as the linga.
@@ -656,7 +657,7 @@ is a finished pada.
 
 ### How a base is derived
 
-A `(:kfdanta ...)` or `(:tadDitAnta ...)` base is derived on its own before the expression that
+A `(:kft ...)` or `(:tadDita ...)` base is derived on its own before the expression that
 uses it starts:
 
 1. The base's rules run to completion in a separate derivation that contains only the base's own
@@ -669,7 +670,7 @@ uses it starts:
    history, and adds its own pratyaya. The `tadDita`, `sup` or `samAsa` expression is the
    command, and it runs sandhi and the tripāḍī once at the end.
 
-So `(tadDita (:kfdanta (:DAtu (dfha~ BvAdi)) kta) izWan)` first derives `dfh + i + ta`, then adds
+So `(tadDita (:kft (:DAtu (dfha~ BvAdi)) kta) izWan)` first derives `dfh + i + ta`, then adds
 `izWan`, and `dfh` becomes `dfQ` only when the tripāḍī runs at the end. Rules that were already
 applied inside the base (such as guṇa) are not applied again to the same terms. Rules that the new
 pratyaya triggers, such as the ṭi-lopa for `izWan`, still apply to the base's terms.
@@ -678,23 +679,23 @@ Chains that work through `sup`:
 
 | Expression | Forms |
 |---|---|
-| [`(sup (:kfdanta (:DAtu (qukf\Y tanAdi)) tfc) puM praTamA eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3Akfdanta%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20tfc%29%20puM%20praTamA%20eka%29) | `kartA` |
-| [`(sup (:tadDitAnta (:prAtipadika upagu) aR) puM praTamA eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3AtadDitAnta%20%28%3AprAtipadika%20upagu%29%20aR%29%20puM%20praTamA%20eka%29) | `OpagavaH` |
+| [`(sup (:kft (:DAtu (qukf\Y tanAdi)) tfc) puM praTamA eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3Akft%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20tfc%29%20puM%20praTamA%20eka%29) | `kartA` |
+| [`(sup (:tadDita (:prAtipadika upagu) aR) puM praTamA eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3AtadDita%20%28%3AprAtipadika%20upagu%29%20aR%29%20puM%20praTamA%20eka%29) | `OpagavaH` |
 
 ### Using a derived text as a plain stem
 
 `(:prAtipadika EXPRESSION)` derives any `tiN`, `kft`, `tadDita`, `sup`, `samAsa` or `strI`
-expression and uses each distinct resulting text as a basic stem. This differs from `:kfdanta`
-and `:tadDitAnta`, which keep the derivation history, so later rules still see a krdanta:
+expression and uses each distinct resulting text as a basic stem. This differs from `:kft`
+and `:tadDita`, which keep the derivation history, so later rules still see a krdanta:
 
 | Expression | Forms |
 |---|---|
-| [`(tadDita (:kfdanta (:DAtu (dfha~ BvAdi)) kta) izWan)`](index.html?tab=advanced&lisp=%28tadDita%20%28%3Akfdanta%20%28%3ADAtu%20%28dfha~%20BvAdi%29%29%20kta%29%20izWan%29) | `dfhitezWa`, `dfQezWa` |
+| [`(tadDita (:kft (:DAtu (dfha~ BvAdi)) kta) izWan)`](index.html?tab=advanced&lisp=%28tadDita%20%28%3Akft%20%28%3ADAtu%20%28dfha~%20BvAdi%29%29%20kta%29%20izWan%29) | `dfhitezWa`, `dfQezWa` |
 | [`(tadDita (:prAtipadika (kft (:DAtu (dfha~ BvAdi)) kta)) izWan)`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AprAtipadika%20%28kft%20%28%3ADAtu%20%28dfha~%20BvAdi%29%29%20kta%29%29%20izWan%29) | `dfhitizWa`, `draQizWa` |
 | [`(sup (:prAtipadika (kft (:DAtu (BU BvAdi)) tavya)) puM 1 eka)`](index.html?tab=advanced&lisp=%28sup%20%28%3AprAtipadika%20%28kft%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20tavya%29%29%20puM%201%20eka%29) | `BavitavyaH` |
 
 An expression with several results becomes several stems, and each is derived in turn. Prefer
-`:kfdanta` and `:tadDitAnta` when the base's own derivation matters.
+`:kft` and `:tadDita` when the base's own derivation matters.
 
 When a prakriyā is printed with its history, the derivation of the stem comes first, then a marker
 line, then the derivation built on it:
@@ -720,7 +721,7 @@ The history is only expanded in the printed output, so the stem is matched by it
 - An unknown enum value, option or head is an error and exits with status 1, e.g.
   `error: invalid krt value: nosuch`.
 - If a derivation produces nothing, the tool prints `warning: no forms were derived.` and exits 0.
-- A `:nAmaDAtu` base must be a plain pratipadika or a `:kfdanta`. A `:tadDitAnta` base is not
+- A `:nAmaDAtu` base must be a plain pratipadika or a `:kft`. A `:tadDita` base is not
   supported by the library, and the tool reports an error instead of passing it on.
 - There is no `require` option. Results are never filtered.
 - `kft` and `tadDita` take no `sanAdi` or `upasarga` option. Put them on the `(:DAtu ...)` inside.

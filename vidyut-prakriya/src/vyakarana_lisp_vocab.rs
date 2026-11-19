@@ -23,8 +23,8 @@ pub(crate) const VOCAB: &[&str] = &[
     ":sup",
     ":avyaya",
     ":nyAp",
-    ":kfdanta",
-    ":tadDitAnta",
+    ":kft",
+    ":tadDita",
     ":samAsa",
     ":strI",
     // options

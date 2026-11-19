@@ -177,7 +177,7 @@ describe("grammar slots", () => {
   it("offers only pratipadika heads after (:nAmaDAtu", () => {
     const r = at("(tiN (:nAmaDAtu ");
     expect(r.slot.kind).toBe("prati-expr");
-    expect(labels(r)).toEqual([":prAtipadika", ":avyaya", ":nyAp", ":kfdanta", ":tadDitAnta", ":samAsa", ":strI"]);
+    expect(labels(r)).toEqual([":prAtipadika", ":avyaya", ":nyAp", ":kft", ":tadDita", ":samAsa", ":strI"]);
     expect(r.items.every((i) => !i.label.includes("dhatu"))).toBe(true);
   });
 
@@ -258,6 +258,13 @@ describe("grammar slots", () => {
   it("accepts the head aliases", () => {
     expect(labels(at("(krt (:dhatu (BU BvAdi)) kt"))).toEqual(["kta", "ktavatu", "ktvA"]);
     expect(labels(at("(taddhita (:prAtipadika upagu) "))).toEqual(["aR", "izWan", "tva"]);
+    // The nested heads are `:kft` and `:tadDita`, with the older spellings as aliases.
+    for (const head of [":kft", ":krt", ":kfdanta", ":krdanta"]) {
+      expect(labels(at(`(tadDita (${head} (:dhatu (BU BvAdi)) kt`))).toEqual(["kta", "ktavatu", "ktvA"]);
+    }
+    for (const head of [":tadDita", ":taddhita", ":tadDitAnta"]) {
+      expect(labels(at(`(tadDita (${head} (:prAtipadika upagu) `))).toEqual(["aR", "izWan", "tva"]);
+    }
   });
 
   it("offers nothing outside parentheses or in free text", () => {

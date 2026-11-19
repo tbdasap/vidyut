@@ -400,12 +400,12 @@ mod tests {
 
     /// The number of entries of `VOCAB` that are frozen, and the digest of those entries.
     const FROZEN_WORDS: usize = 940;
-    const FROZEN_DIGEST: &str = "17d67b9aba758057df5af8220c8bb2498d7b2e8f4d37e4f6c6b1c63cd4ff7325";
+    const FROZEN_DIGEST: &str = "41d48b7c84b5c24d00635264d2b690459d74f0ba97d2ce76da28711a0e9cc5fc";
 
     const SAMPLE: &str = "(tiN (:DAtu (BU BvAdi)) (la~w kartari praTama eka))";
-    const LONG: &str = "(sup (:samAsa karmaDAraya (:sup (:samAsa tatpuruza (:sup (:tadDitAnta \
+    const LONG: &str = "(sup (:samAsa karmaDAraya (:sup (:samAsa tatpuruza (:sup (:tadDita \
         (:prAtipadika (kft (:DAtu (qukf\\Y tanAdi) (sanAdi Ric)) lyu~w)) cvi~)) \
-        (:sup (:kfdanta (:DAtu (BU BvAdi)) kta) puM praTamA eka)) puM praTamA eka) \
+        (:sup (:kft (:DAtu (BU BvAdi)) kta) puM praTamA eka)) puM praTamA eka) \
         (:sup (:prAtipadika rajas) puM praTamA eka)) puM)";
 
     /// Makes a string with a valid tag around `tokens`, as the real encoder would.
@@ -528,6 +528,26 @@ mod tests {
                     "`{w}` is not in VOCAB: append it (it still encodes, but as bytes)"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn head_aliases_encode_like_the_canonical_head() {
+        let canonical = encode_expression("(tadDita (:kft (:DAtu (BU BvAdi)) kta) izWan)").unwrap();
+        for input in [
+            "(tadDita (:krt (:DAtu (BU BvAdi)) kta) izWan)",
+            "(tadDita (:kfdanta (:DAtu (BU BvAdi)) kta) izWan)",
+            "(tadDita (:krdanta (:DAtu (BU BvAdi)) kta) izWan)",
+            "(taddhita (:kft (:DAtu (BU BvAdi)) kta) izWan)",
+        ] {
+            assert_eq!(encode_expression(input).unwrap(), canonical, "{input}");
+        }
+        let canonical = encode_expression("(tadDita (:tadDita (:prAtipadika upagu) aR) tva)").unwrap();
+        for input in [
+            "(tadDita (:taddhita (:prAtipadika upagu) aR) tva)",
+            "(tadDita (:tadDitAnta (:prAtipadika upagu) aR) tva)",
+        ] {
+            assert_eq!(encode_expression(input).unwrap(), canonical, "{input}");
         }
     }
 
