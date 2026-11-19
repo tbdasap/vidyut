@@ -109,7 +109,14 @@ pub fn try_avyaya_rules(p: &mut Prakriya, i: usize) -> Option<()> {
 
 fn try_run_for_pratipadika(p: &mut Prakriya) {
     for i in 0..p.terms().len() {
-        if p.has(i, |t| t.is_pratipadika()) {
+        // Only the last pratipadika before the sup is the stem. An earlier one is a member of the
+        // stem: the upasarga of a krdanta (`ni` in `nizad`) or its upapada (`agni` in `agnizad`).
+        // Its final `i` or `u` must not make the whole stem nadI (1.4.6) or ghi (1.4.7).
+        let is_last = !p.terms()[i + 1..]
+            .iter()
+            .take_while(|t| !(t.is_sup() && !t.is_lupta()))
+            .any(|t| t.is_pratipadika());
+        if is_last && p.has(i, |t| t.is_pratipadika()) {
             try_run_for_pratipadika_at_index(p, i);
         }
     }

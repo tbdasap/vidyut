@@ -2824,6 +2824,28 @@ mod tests {
     }
 
     #[test]
+    fn upasarga_of_a_krdanta_does_not_make_the_stem_nadi() {
+        // `ni` ends in `i`, but it is only the upasarga of `nizad`, so 1.4.6 does not apply.
+        let s = subantas(
+            "(sup (:kfdanta (:DAtu (za\\dx~ tudAdi) (upasarga ni)) kvi~p) strI caturTI eka)",
+        )
+        .expect("ok");
+        assert_eq!(sup_forms(&s), vec!["nizade".to_string()]);
+    }
+
+    #[test]
+    fn upapada_of_a_krdanta_does_not_make_the_stem_nadi() {
+        // `agni` and `Denu` end in `i` and `u`, but they are only the upapada of the stem.
+        for upapada in ["agni", "Denu"] {
+            let input = format!(
+                "(sup (:kfdanta (:DAtu (za\\dx~ tudAdi)) kvi~p (upapada {upapada})) strI caturTI eka)"
+            );
+            let s = subantas(&input).expect("ok");
+            assert_eq!(sup_forms(&s), vec![format!("{upapada}zade")], "{upapada}");
+        }
+    }
+
+    #[test]
     fn sup_single_form() {
         let s = subantas("(sup (:prAtipadika bahu) puM praTamA bahu)").expect("ok");
         assert_eq!(s.len(), 1);
