@@ -1226,15 +1226,26 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             }
         }
         U::aji => {
-            if dhatu.has_text("BI") {
-                // Bizaj
-                // TODO: support agama.
-                up.add_with(UP("1.132"), |p| {
-                    p.set(i, |t| {
-                        t.set_text("Biz");
-                        t.add_tag(T::FlagGunaApavada);
-                    });
+            if dhatu.has_u("praTa~\\") {
+                // pfTaj/pfTak (samprasarana; the pratyaya is kit)
+                up.add_with(UP("1.134"), |p| {
+                    p.set(i, |t| t.set_text("pfT"));
+                    mark_as(T::kit)(p);
+                    // The word is an avyaya, so it is a pada (its sup is elided) and 8.2.30 applies.
+                    mark_as(T::Avyaya)(p);
+                    mark_as(T::Pada)(p);
                 });
+            } else if dhatu.has_u("pAra") {
+                // pAraj (`pAra` is Curadi, so the Ric must be undone)
+                up.add_with(UP("1.133"), |p| {
+                    if nau {
+                        ni_luk(p);
+                    }
+                });
+            } else if dhatu.has_u("YiBI\\") {
+                // Bizaj (`zuk` Agama, and the dhatu is shortened)
+                up.add_with_agama(UP("1.135"), A::zuk);
+                up.p.set(i, |t| t.set_antya("i"));
             }
         }
         U::man => {

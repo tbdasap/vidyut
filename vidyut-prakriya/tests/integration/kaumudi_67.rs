@@ -902,6 +902,16 @@ fn unadi_1_132() {
 }
 
 #[test]
+fn unadi_1_133() {
+    assert_has_krdanta(&[], &d("pAra", Curadi), aji, &["pAraj"]);
+}
+
+#[test]
+fn unadi_1_134() {
+    assert_has_krdanta(&[], &d("praTa~\\", Bhvadi), aji, &["pfTak", "pfTag"]);
+}
+
+#[test]
 fn unadi_1_135() {
     assert_has_krdanta(&[], &d("YiBI\\", Juhotyadi), aji, &["Bizaj"]);
 }
