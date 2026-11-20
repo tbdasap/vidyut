@@ -96,6 +96,25 @@ pub fn run(tp: &mut TaddhitaPrakriya) {
             tp.try_add("5.2.102", ini);
         }
 
+        // sEkata, SArkara, sikatila, Sarkarila, and sikatA, SarkarA with lup.
+        if tp.prati().has_text_in(&["sikatA", "SarkarA"]) {
+            let i_prati = tp.i_prati;
+            let added = tp.try_add("5.2.104", aR)
+                || tp.try_add("5.2.105", ilac)
+                || tp.try_add("5.2.94", matup);
+            if added {
+                // 5.2.105: lup of the pratyaya (optional, so it may also stay).
+                // TODO: restrict this to a name of a place (`deSe`).
+                tp.p.optional_run_at("5.2.105", i_prati + 1, op::lup);
+            }
+        }
+
+        // dantura
+        // `unnata` ("projecting") describes the word, not the taddhita artha, so it is not checked.
+        if tp.prati().has_text("danta") {
+            tp.try_add("5.2.106", urac);
+        }
+
         // tApasa, sAhasra
         if tp.prati().has_text_in(&["tapas", "sahasra"]) {
             tp.try_add("5.2.103", aR);

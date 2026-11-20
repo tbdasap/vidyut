@@ -299,6 +299,8 @@ pub enum Taddhita {
     yan,
     /// -yu
     yus,
+    /// -ura
+    urac,
     /// -ra
     ra,
     /// -rUpa
@@ -517,6 +519,7 @@ sanskrit_enum!(Taddhita, {
     yus => "yus",
     ra => "ra",
     rhil => "rhil",
+    urac => "urac",
     rUpya => "rUpya",
     lac => "lac",
     rUpap => "rUpap",

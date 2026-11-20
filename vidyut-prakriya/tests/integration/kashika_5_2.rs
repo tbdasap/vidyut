@@ -477,6 +477,33 @@ fn sutra_5_2_103_v1() {
 }
 
 #[test]
+fn sutra_5_2_104() {
+    let artha = TadAsyaAstiAsmin;
+    // `sikatA` and `SarkarA` are from lup (5.2.105).
+    assert_has_artha_taddhita("sikatA", artha, T::aR, &["sEkata", "sikatA"]);
+    assert_has_artha_taddhita("SarkarA", artha, T::aR, &["SArkara", "SarkarA"]);
+}
+
+#[test]
+fn sutra_5_2_105() {
+    let artha = TadAsyaAstiAsmin;
+    // lup
+    assert_has_artha_taddhita("sikatA", artha, T::aR, &["sEkata", "sikatA"]);
+    assert_has_artha_taddhita("SarkarA", artha, T::aR, &["SArkara", "SarkarA"]);
+    assert_has_artha_taddhita("sikatA", artha, T::matup, &["sikatAvat", "sikatA"]);
+    assert_has_artha_taddhita("SarkarA", artha, T::matup, &["SarkarAvat", "SarkarA"]);
+    // ilac
+    assert_has_artha_taddhita("sikatA", artha, T::ilac, &["sikatila", "sikatA"]);
+    assert_has_artha_taddhita("SarkarA", artha, T::ilac, &["Sarkarila", "SarkarA"]);
+}
+
+#[test]
+fn sutra_5_2_106() {
+    let artha = TadAsyaAstiAsmin;
+    assert_has_artha_taddhita("danta", artha, T::urac, &["dantura"]);
+}
+
+#[test]
 fn sutra_5_2_107() {
     let artha = TadAsyaAstiAsmin;
     assert_has_artha_taddhita("Uza", artha, T::ra, &["Uzara"]);
