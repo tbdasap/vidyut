@@ -1256,6 +1256,38 @@ impl<'a> LispEvaluator<'a> {
             .collect()
     }
 
+    /// Returns `krdanta` pinned to each form it derives, if it is an unadi. Any other krdanta is
+    /// returned as it is.
+    ///
+    /// An unadi word (`mahat`, from `maha~` and `ati~`) is a finished noun, so the outer derivation
+    /// must use its finished form, as it does for a nested taddhitanta (see `pin_each_form`).
+    /// Otherwise the krdanta's own steps run late: the `Sap` is still in place when the sup is
+    /// added, and `mahat` gives `mahan` instead of `mahAn`.
+    ///
+    /// A base krt is not pinned. The base must stay open so that the pratyaya that follows can
+    /// act on it (`han` and `Satf` before `NIp` give `hantI`, 7.1.80).
+    fn pin_unadi_krdanta(&self, krdanta: Krdanta) -> Vec<Krdanta> {
+        if !matches!(krdanta.krt(), Krt::Unadi(_)) {
+            return vec![krdanta];
+        }
+        let v = self.v;
+        let mut forms: Vec<String> = Vec::new();
+        for p in v.derive_krdantas(&krdanta) {
+            let text = p.text();
+            if !forms.contains(&text) {
+                forms.push(text);
+            }
+        }
+        if forms.is_empty() {
+            // Nothing derives. Keep the krdanta so that the error is reported as before.
+            return vec![krdanta];
+        }
+        forms
+            .into_iter()
+            .map(|form| krdanta.clone().with_require(form))
+            .collect()
+    }
+
     /// Derives `sexp` (a `tiN`, `kft`, `tadDita`, `sup`, `samAsa` or `strI` expression) and returns
     /// the distinct resulting texts, in derivation order.
     fn derived_texts(&self, sexp: &Sexp) -> Result<Vec<String>, String> {
@@ -1376,6 +1408,7 @@ impl<'a> LispEvaluator<'a> {
             ":kft" => Ok(self
                 .eval_krdanta(sexp)?
                 .into_iter()
+                .flat_map(|k| self.pin_unadi_krdanta(k))
                 .map(|k| Pratipadika::Krdanta(Box::new(k)))
                 .collect()),
             ":tadDita" => Ok(self
@@ -3190,6 +3223,28 @@ mod tests {
         assert!(eval("(sup (:prAtipadika rAma) puM tftIyA eka)")
             .vigraha
             .is_empty());
+    }
+
+    #[test]
+    fn an_unadi_krdanta_base_gives_mahan_in_the_sup_the_samasa_and_the_vigraha() {
+        // `mahat` is the unadi `ati~` after `maha~`. A plain `(:prAtipadika mahat)` has no `num`.
+        let mahat = "(:sup (:kft (:DAtu (maha~ BvAdi)) ati~) puM praTamA eka)";
+        assert_eq!(
+            derived_forms("(sup (:kft (:DAtu (maha~ BvAdi)) ati~) puM praTamA eka)"),
+            vec!["mahAn"]
+        );
+
+        // The samasa has `mahA` (6.3.46), and the vigraha has the word `mahAn`.
+        let input = format!(
+            "(samAsa bahuvrIhi {mahat} \
+             (:sup (:kft (:DAtu (svana~ BvAdi)) ap) puM praTamA eka))"
+        );
+        let forms = derived_forms(&input);
+        assert!(forms.contains(&"mahAsvana".to_string()), "{forms:?}");
+        let steps = lisp()
+            .derive_vigraha_steps(&parse(&input).expect("ok"))
+            .expect("ok");
+        assert_eq!(steps[0].vigrahas, vec!["mahAn svanaH yasya saH".to_string()]);
     }
 
     #[test]

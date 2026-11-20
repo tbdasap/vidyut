@@ -248,6 +248,25 @@ fn try_devata_dvandva(p: &mut Prakriya) -> Option<()> {
     Some(())
 }
 
+/// Returns the index of the last term of the first member if the whole member is `mahat`.
+///
+/// The member may have several terms: a `mahat` that is derived from `maha~` and the unadi `ati~`
+/// is `mah` and `at`.
+fn mahat_end(p: &Prakriya) -> Option<usize> {
+    // A single term: `mahat` as a basic pratipadika.
+    if p.has(0, |t| t.has_text("mahat")) {
+        return Some(0);
+    }
+    // Several terms: the first member ends at its sup, even if that sup was elided.
+    let i_sup = p.terms().iter().position(|t| t.is_sup())?;
+    let text: String = p.terms()[..i_sup].iter().map(|t| t.text.as_str()).collect();
+    if text == "mahat" {
+        p.terms()[..i_sup].iter().rposition(|t| !t.is_empty())
+    } else {
+        None
+    }
+}
+
 /// Runs rules that apply when an uttarapada is present.
 pub fn run(p: &mut Prakriya) -> Option<()> {
     p.debug("==== uttarapade ====");
@@ -278,6 +297,7 @@ pub fn run(p: &mut Prakriya) -> Option<()> {
     } else {
         None
     };
+    let i_mahat = mahat_end(p);
     let purva = p.get(i_purva)?;
     let uttara = p.get(i_uttara)?;
 
@@ -402,10 +422,10 @@ pub fn run(p: &mut Prakriya) -> Option<()> {
     {
         // kaRWekAla, urasiloma, udaremaRi
         p.add_tag_at("6.3.12", i_purva_sup, T::Aluk);
-    } else if purva.has_text("mahat")
+    } else if i_mahat.is_some()
         && (p.has_tag_in(&[PT::Karmadharaya, PT::Bahuvrihi]) || uttara.has_text("jAtIya"))
     {
-        p.run_at("6.3.46", i_purva, |t| t.set_antya("A"));
+        p.run_at("6.3.46", i_mahat.expect("checked"), |t| t.set_antya("A"));
     } else if purva.has_text_in(&["dvi", "azwan"])
         && uttara.has_tag(T::Sankhya)
         && !p.has_tag(PT::Bahuvrihi)

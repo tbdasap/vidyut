@@ -165,7 +165,7 @@ impl Samasa {
 
 impl<'a> TermView<'a> {
     /// Creates a view over a subanta starting at `i_start`.
-    fn pratipadika_view(p: &'a Prakriya, i_start: usize) -> Option<Self> {
+    pub(crate) fn pratipadika_view(p: &'a Prakriya, i_start: usize) -> Option<Self> {
         let maybe_i_end = p.find_next_where(i_start, |t| t.is_sup() && !t.has_tag(T::Luk));
 
         match maybe_i_end {
