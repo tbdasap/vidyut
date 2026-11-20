@@ -1402,6 +1402,8 @@ pub enum PyTaddhita {
     yan,
     /// -yu
     yus,
+    /// -ura
+    urac,
     /// -ra
     ra,
     /// -rUpa
@@ -1412,6 +1414,8 @@ pub enum PyTaddhita {
     rUpya,
     /// -la
     lac,
+    /// -va
+    va,
     /// -vat
     vati,
     /// -vat
@@ -1489,8 +1493,8 @@ py_aupadeshika!(
         tarap, tal, tasi, tasil, ti, tikan, tIya, tyak, tyakan, tyap, tyu, tyul, tral, trA, tva,
         Tamu, Tyan, TAl, daGnac, dA, dAnIm, deSya, deSIyar, dvayasac, DA, na, naY, nAwac, Pak, PaY,
         PiY, bahuc, biqac, birIsac, Baktal, Brawac, ma, matup, map, mayaw, mAtrac, pASap, piwac,
-        ya, yak, yaY, yat, yan, yus, ra, rUpap, rhil, rUpya, lac, vati, vatup, vaya, valac, vini,
-        viDal, vuk, vuY, vun, vyat, vyan, Sa, SaNkawac, SAlac, Sas, za, zac, zkan, zwarac, zWac, zWan,
+        ya, yak, yaY, yat, yan, yus, urac, ra, rUpap, rhil, rUpya, lac, va, vati, vatup, vaya,
+        valac, vini, viDal, vuk, vuY, vun, vyat, vyan, Sa, SaNkawac, SAlac, Sas, za, zac, zkan, zwarac, zWac, zWan,
         zWal, zPak, zyaN, zyaY, sa, sna, sAti, suc, snaY, ha
     ]
 );
