@@ -583,3 +583,84 @@ fn a_dvigu_step_has_the_linga_that_the_sutras_give() {
         Some(Linga::Pum)
     );
 }
+
+/// A neuter pada in the nominative singular.
+fn neuter_pada(text: &str) -> Subanta {
+    Subanta::new(
+        SafePratipadika::from(text).0,
+        Linga::Napumsaka,
+        Vibhakti::Prathama,
+        Vacana::Eka,
+    )
+}
+
+#[test]
+fn bahuvrihi_vigraha_keeps_a_member_that_2_2_24_2_deletes() {
+    use Vibhakti::*;
+    // `naY vidyamAna putra` can derive `aputra`, but the vigraha has every member.
+    let s = samasa(
+        vec![avyaya("naY"), pum("vidyamAna", Prathama), pum("putra", Prathama)],
+        SamasaType::Bahuvrihi,
+    );
+    assert_vigraha(&s, &["na vidyamAnaH putraH yasya saH"]);
+}
+
+#[test]
+fn bahuvrihi_vigraha_keeps_the_iva_that_2_2_24_3_deletes() {
+    // `puzkara iva akzan` derives `puzkarAkza`, but the vigraha has `iva`.
+    //
+    // TODO: the vigraha should follow the linga and the vacana in each sup. For now, give the
+    // padas as neuter.
+    let s = samasa(
+        vec![neuter_pada("puzkara"), avyaya("iva"), neuter_pada("akzan")],
+        SamasaType::Bahuvrihi,
+    );
+    // The pratipadika is `akzan`, which declines like `karman`, so the vigraha has `akza`.
+    assert_vigraha(&s, &["puzkaram iva akza yasya saH"]);
+}
+
+#[test]
+fn bahuvrihi_vigraha_has_every_one_of_three_members() {
+    use Vibhakti::*;
+    let s = samasa(
+        vec![pum("dIrGa", Prathama), pum("bAhu", Prathama), pum("kuRqala", Prathama)],
+        SamasaType::Bahuvrihi,
+    );
+    assert_vigraha(&s, &["dIrGaH bAhuH kuRqalaH yasya saH"]);
+}
+
+#[test]
+fn feminine_bahuvrihi_vigraha_has_every_one_of_three_members() {
+    use Vibhakti::*;
+    let s = samasa(
+        vec![pum("dIrGa", Prathama), pum("bAhu", Prathama), pum("kuRqala", Prathama)],
+        SamasaType::Bahuvrihi,
+    )
+    .with_stri(true);
+    assert_vigraha(&s, &["dIrGaH bAhuH kuRqalaH yasyAH sA"]);
+}
+
+#[test]
+fn the_vigraha_does_not_depend_on_what_the_derivation_deletes() {
+    use Vibhakti::*;
+    let v = Vyakarana::new();
+    let s = samasa(
+        vec![avyaya("naY"), pum("vidyamAna", Prathama), pum("putra", Prathama)],
+        SamasaType::Bahuvrihi,
+    );
+    // The derivation has a form without `vidyamAna` and a form with it.
+    let mut forms: Vec<_> = v.derive_samasas(&s).iter().map(|p| p.text()).collect();
+    forms.sort();
+    assert!(forms.contains(&"aputra".to_string()));
+    assert!(forms.contains(&"avidyamAnaputra".to_string()));
+    // The vigraha is the same either way, and it is the same after the derivation.
+    assert_vigraha(&s, &["na vidyamAnaH putraH yasya saH"]);
+
+    let s = samasa(
+        vec![neuter_pada("puzkara"), avyaya("iva"), neuter_pada("akzan")],
+        SamasaType::Bahuvrihi,
+    );
+    let forms: Vec<_> = v.derive_samasas(&s).iter().map(|p| p.text()).collect();
+    assert!(forms.contains(&"puzkarAkza".to_string()));
+    assert_vigraha(&s, &["puzkaram iva akza yasya saH"]);
+}

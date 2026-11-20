@@ -1252,6 +1252,37 @@ pub fn assert_has_artha_bahuvrihi(
     assert_has_samasas(&args, expected);
 }
 
+/// Creates a bahuvrihi of any number of members (2.2.24 *anekam*). The members `naY` and `iva` are avyayas.
+fn bahuvrihi_of(items: &[&str]) -> Samasa {
+    let padas = items
+        .iter()
+        .map(|s| {
+            let pratipadika = Pratipadika::basic((*s).try_into().expect("ok"));
+            if ["naY", "iva"].contains(s) {
+                Subanta::avyaya(pratipadika)
+            } else {
+                pum_b(pratipadika, Vibhakti::Prathama)
+            }
+        })
+        .collect();
+    Samasa::builder()
+        .padas(padas)
+        .samasa_type(SamasaType::Bahuvrihi)
+        .build()
+        .unwrap()
+}
+
+/// Checks a bahuvrihi of all of `items`, which may be more than two.
+pub fn assert_has_bahuvrihi_of(items: &[&str], expected: &[&str]) {
+    assert_has_samasas(&bahuvrihi_of(items), expected);
+}
+
+/// Like `assert_has_bahuvrihi_of`, but the bahuvrihi is not a name, so it has no *kap* (5.4.155).
+pub fn assert_has_bahuvrihi_of_no_kap(items: &[&str], expected: &[&str]) {
+    let args = bahuvrihi_of(items).with_artha(SamasaArtha::Samjnayam);
+    assert_has_samasas(&args, expected);
+}
+
 /// Checks a bahuvrihi of `first` and `second` that is not a name, so it has no *kap* (5.4.155).
 ///
 /// This has the same signature as `assert_has_bahuvrihi`, and it is a shorthand for

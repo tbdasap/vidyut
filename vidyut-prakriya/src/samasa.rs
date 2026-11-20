@@ -270,6 +270,10 @@ pub(crate) const PATRADI: &[&str] = &["pAtra", "yuga", "Buvana"];
 /// nAnAkftya, dviDAkftya).
 const AVYAYA_UPAPADAS: &[&str] = &["pArSvataH", "nAnA", "dviDA"];
 
+/// Words with the sense of "exists" (*astyartha*) that can follow `naY` in a bahuvrihi (2.2.24.2).
+// TODO: add the other astyartha words.
+const ASTYARTHA: &[&str] = &["vidyamAna"];
+
 /// Decides on the samasa type that best applies to `p`.
 ///
 /// Returns: whether or not `p` contains a samasa.
@@ -494,6 +498,36 @@ fn decide_samasa_type(p: &mut Prakriya, args: &Samasa) -> Option<bool> {
         // nEka, ...
         sp.mark_kevala("2.1.4");
     } else if args.is_bahuvrihi() {
+        // Read the members first: the rules below change the terms.
+        let is_multiple = args.padas().len() >= 3;
+        let is_nan_astyartha =
+            is_multiple && purva.has_u("naY") && uttara.has_text_in(ASTYARTHA);
+        let is_upamana = is_multiple && uttara.has_text("iva");
+        // The second member and its sup.
+        let start = uttara.start();
+        let mut end = uttara.end() + 1;
+        while sp.p.has(end, |t| t.is_sup()) {
+            end += 1;
+        }
+
+        // 2.2.24.2 naYo'styarTAnAM vAcyo vA cottarapadalopaH: in `naY vidyamAna putra`, the
+        // astyartha member may be deleted, leaving `naY putra` (aputra).
+        if is_nan_astyartha {
+            sp.p.optionally(Varttika("2.2.24.2"), |rule, p| {
+                p.run(rule, |p| {
+                    p.terms_mut().drain(start..end);
+                });
+            });
+        }
+
+        // 2.2.24.3 saptamyupamAnapUrvapadasyottarapadalopaSca: in `puzkara iva akzan`, the
+        // upamana marker `iva` is deleted (puzkarAkza). This is not optional.
+        // TODO: the saptami case.
+        if is_upamana {
+            sp.p.run(Varttika("2.2.24.3"), |p| {
+                p.terms_mut().drain(start..end);
+            });
+        }
         sp.mark_bahuvrihi("2.2.24");
     } else if args.is_dvandva() {
         // "samAhAra" is not provided explictly, so reuse the same rule.

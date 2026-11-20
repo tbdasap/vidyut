@@ -72,6 +72,28 @@ fn sutra_2_2_24() {
     assert_has_bahuvrihi_no_kap("upagfta", "paSu", &["upagftapaSu"]);
     assert_has_bahuvrihi_no_kap("udDfta", "odana", &["udDftOdana"]);
     assert_has_bahuvrihi_no_kap("citra", "go", &["citragu"]);
+    assert_has_bahuvrihi_no_kap("naY", "putra", &["aputra"]);
+}
+
+#[test]
+fn sutra_2_2_24_v2() {
+    // More than two members (*anekam*).
+    assert_has_bahuvrihi_of_no_kap(&["dIrGa", "bAhu", "kuRqala"], &["dIrGabAhukuRqala"]);
+
+    // 2.2.24.2: the astyartha member may be deleted after `naY`.
+    assert_has_bahuvrihi_of_no_kap(
+        &["naY", "vidyamAna", "putra"],
+        &["aputra", "avidyamAnaputra"],
+    );
+    assert_has_bahuvrihi_of_no_kap(
+        &["naY", "vidyamAna", "udara"],
+        &["anudara", "avidyamAnodara"],
+    );
+
+    assert_has_bahuvrihi_of_no_kap(
+        &["puzkara", "iva", "akzan"],
+        &["puzkarAkza"],
+    );
 }
 
 #[test]
