@@ -179,6 +179,12 @@ pub fn run(tp: &mut TaddhitaPrakriya) {
             tp.try_add("5.2.108", ma);
         }
 
+        // gARqIva, ajagava
+        // TODO: restrict this to names (`saMjYAyAm`).
+        if tp.prati().has_text_in(&["gARqI", "ajaga"]) {
+            tp.try_add("5.2.110", va);
+        }
+
         // keSava, ...
         if tp.prati().has_text("keSa") {
             tp.optional_try_add("5.2.109", va);

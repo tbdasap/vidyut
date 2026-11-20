@@ -535,6 +535,13 @@ fn sutra_5_2_109() {
 }
 
 #[test]
+fn sutra_5_2_110() {
+    let artha = TadAsyaAstiAsmin;
+    assert_has_artha_taddhita("gARqI", artha, T::va, &["gARqIva"]);
+    assert_has_artha_taddhita("ajaga", artha, T::va, &["ajagava"]);
+}
+
+#[test]
 fn sutra_5_2_112() {
     let artha = TadAsyaAstiAsmin;
     assert_has_artha_taddhita("rajas", artha, T::valac, &["rajasvala"]);
