@@ -3193,6 +3193,25 @@ mod tests {
     }
 
     #[test]
+    fn saptami_bahuvrihi_deletes_the_krdanta_member_but_keeps_it_in_the_vigraha() {
+        // 2.2.24.3: after a saptami first member, the krdanta second member is deleted.
+        let input = "(samAsa bahuvrIhi \
+                     (:sup (:prAtipadika kaRWa) puM saptamI eka) \
+                     (:sup (:kft (:DAtu (zWA\\ BvAdi)) kta) puM praTamA eka) \
+                     (:sup (:prAtipadika kAla) puM praTamA eka))";
+        let forms = derived_forms(input);
+        assert!(forms.contains(&"kaRWekAla".to_string()), "{forms:?}");
+        // No form keeps the deleted member.
+        assert!(forms.iter().all(|f| !f.contains("sTita")), "{forms:?}");
+
+        // The vigraha has every member.
+        let steps = lisp()
+            .derive_vigraha_steps(&parse(input).expect("ok"))
+            .expect("ok");
+        assert_eq!(steps[0].vigrahas, vec!["kaRWe sTitaH kAlaH yasya saH".to_string()]);
+    }
+
+    #[test]
     fn vigraha_pada_chooses_the_form_of_yad() {
         let vigraha = |pada: &str, extra: &str| {
             let input = format!(

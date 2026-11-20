@@ -503,6 +503,10 @@ fn decide_samasa_type(p: &mut Prakriya, args: &Samasa) -> Option<bool> {
         let is_nan_astyartha =
             is_multiple && purva.has_u("naY") && uttara.has_text_in(ASTYARTHA);
         let is_upamana = is_multiple && uttara.has_text("iva");
+        // A saptami first member and a krdanta second member (kaRWe sTitaH kAlaH yasya saH).
+        let is_saptami_krt = is_multiple
+            && purva.sup().is_some_and(|t| t.has_tag(T::V7))
+            && uttara.is_krt();
         // The second member and its sup.
         let start = uttara.start();
         let mut end = uttara.end() + 1;
@@ -521,9 +525,10 @@ fn decide_samasa_type(p: &mut Prakriya, args: &Samasa) -> Option<bool> {
         }
 
         // 2.2.24.3 saptamyupamAnapUrvapadasyottarapadalopaSca: in `puzkara iva akzan`, the
-        // upamana marker `iva` is deleted (puzkarAkza). This is not optional.
-        // TODO: the saptami case.
-        if is_upamana {
+        // upamana marker `iva` is deleted (puzkarAkza). After a saptami first member, the
+        // krdanta second member is deleted (kaRWe sTitaH kAlaH yasya saH gives kaRWekAla).
+        // This is not optional.
+        if is_upamana || is_saptami_krt {
             sp.p.run(Varttika("2.2.24.3"), |p| {
                 p.terms_mut().drain(start..end);
             });
