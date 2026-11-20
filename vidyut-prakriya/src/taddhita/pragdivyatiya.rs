@@ -17,6 +17,26 @@ use crate::taddhita::utils::TaddhitaPrakriya;
 
 const UU: Set = s(&["u"]);
 
+/// Returns whether the stem is `mAtf` after a saMKyA, `sam` or `Badra` (4.1.115).
+///
+/// In a samasa, `purva` has the saMKyA samjYA (1.1.23) if it is a numeral. Otherwise, the stem is a
+/// single pratipadika, so check its text.
+fn is_matf_after_samkhya_sam_or_bhadra(tp: &TaddhitaPrakriya) -> bool {
+    const PREFIXES: &[&str] = &[
+        "dvi", "tri", "catur", "paYca", "zaR", "zaz", "sapta", "azwa", "nava", "daSa", "sam", "Badra",
+    ];
+    let prati = tp.prati();
+    if !prati.has_suffix_in(&["mAtf"]) {
+        return false;
+    }
+    if tp.i_prati > 0 {
+        let purva = &tp.p.terms()[0];
+        purva.has_tag(T::Sankhya) || purva.has_text_in(&["sam", "Badra"])
+    } else {
+        PREFIXES.iter().any(|x| prati.text.strip_suffix("mAtf") == Some(*x))
+    }
+}
+
 /// Tries various exceptional sutras, which take priority over all other prAgdIvyatIya pratyayas.
 fn try_exceptions(tp: &mut TaddhitaPrakriya, _rule: &'static str) {
     // TODO: use `_rule` as well -- this should be simultaneous application.
@@ -236,6 +256,11 @@ pub fn run(tp: &mut TaddhitaPrakriya) {
         // Keeps aR regardless of rules below.
         if prati.has_text_in(gana::SHIVADI) {
             tp.try_add("4.1.112", aR);
+        } else if is_matf_after_samkhya_sam_or_bhadra(tp) {
+            // dvEmAtura, zARmAtura, BAdramAtura
+            tp.try_add_with("4.1.115", aR, |p| {
+                p.set(i_prati, |t| t.set_antya("ur"));
+            });
         } else if prati.has_text("kanyA") {
             tp.try_add_with("4.1.116", aR, |p| {
                 p.set(i_prati, |t| t.set_text("kanIna"));

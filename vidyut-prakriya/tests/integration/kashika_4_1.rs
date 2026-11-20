@@ -704,6 +704,18 @@ fn sutra_4_1_112() {
 }
 
 #[test]
+fn sutra_4_1_115() {
+    assert_has_taddhita("dvimAtf", T::aR, &["dvEmAtura"]);
+    assert_has_taddhita("zaRmAtf", T::aR, &["zARmAtura"]);
+    assert_has_taddhita("BadramAtf", T::aR, &["BAdramAtura"]);
+
+    // The stem can also be a samasa.
+    assert_has_taddhita(&dvigu("dvi", "mAtf", false), T::aR, &["dvEmAtura"]);
+    assert_has_taddhita(&dvigu("zaz", "mAtf", false), T::aR, &["zARmAtura"]);
+    assert_has_taddhita(&karmadharaya("Badra", "mAtf"), T::aR, &["BAdramAtura"]);
+}
+
+#[test]
 fn sutra_4_1_116() {
     assert_has_taddhita("kanyA", T::aR, &["kAnIna"]);
 }
