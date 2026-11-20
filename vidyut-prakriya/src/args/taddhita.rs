@@ -273,6 +273,8 @@ pub enum Taddhita {
     Brawac,
     /// -ma
     ma,
+    /// -va
+    va,
     /// -mat
     matup,
     /// -ma
@@ -492,6 +494,7 @@ sanskrit_enum!(Taddhita, {
     nAwac => "nAwac",
     naY => "naY",
     ma => "ma",
+    va => "va",
     matup => "matu~p",
     map => "map",
     mayaw => "mayaw",

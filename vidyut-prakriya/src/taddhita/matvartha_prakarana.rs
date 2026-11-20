@@ -87,8 +87,26 @@ pub fn run(tp: &mut TaddhitaPrakriya) {
     with_context_simple(tp, "5.2.91", &["sAkzAt"], Drashtari, ini);
 
     tp.with_context(TadAsyaAstiAsmin, |tp| {
+        // tapasvin, sahasrin
+        // (This is before the rules below so that they do not take `ini` first.)
         let prati = tp.prati();
+        if prati.has_text("tapas") {
+            tp.try_add("5.2.102", vini);
+        } else if prati.has_text("sahasra") {
+            tp.try_add("5.2.102", ini);
+        }
 
+        // tApasa, sAhasra
+        if tp.prati().has_text_in(&["tapas", "sahasra"]) {
+            tp.try_add("5.2.103", aR);
+        }
+
+        // jyOtsna, ...
+        if tp.prati().has_text_in(gana::JYOTSNADI) {
+            tp.try_add(Varttika("5.2.103.1"), aR);
+        }
+
+        let prati = tp.prati();
         if prati.has_text_in(gana::RASADI) {
             tp.try_add("5.2.95", matup);
         } else if prati.has_antya('A') {
@@ -125,6 +143,26 @@ pub fn run(tp: &mut TaddhitaPrakriya) {
             let code = "5.2.115";
             tp.optional_try_add(code, ini);
             tp.optional_try_add(code, Wan);
+        }
+
+        // prAjYa, SrAdDa, Arca
+        if tp.prati().has_text_in(&["prajYA", "SradDA", "arcA"]) {
+            tp.try_add("5.2.101", Ra);
+        }
+
+        // Uzara, suzira, muzkara, maDura
+        if tp.prati().has_text_in(&["Uza", "suzi", "muzka", "maDu"]) {
+            tp.try_add("5.2.107", ra);
+        }
+
+        // dyuma, druma
+        if tp.prati().has_text_in(&["dyu", "dru"]) {
+            tp.try_add("5.2.108", ma);
+        }
+
+        // keSava, ...
+        if tp.prati().has_text("keSa") {
+            tp.optional_try_add("5.2.109", va);
         }
 
         // BrAtfvala, ...
