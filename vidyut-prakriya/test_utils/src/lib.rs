@@ -1252,6 +1252,18 @@ pub fn assert_has_artha_bahuvrihi(
     assert_has_samasas(&args, expected);
 }
 
+/// Checks a bahuvrihi of `first` and `second` that is not a name, so it has no *kap* (5.4.155).
+///
+/// This has the same signature as `assert_has_bahuvrihi`, and it is a shorthand for
+/// `assert_has_artha_bahuvrihi` with `SamasaArtha::Samjnayam`.
+pub fn assert_has_bahuvrihi_no_kap(
+    first: impl Into<SafePratipadika>,
+    second: impl Into<SafePratipadika>,
+    expected: &[&str],
+) {
+    assert_has_artha_bahuvrihi(first, second, SamasaArtha::Samjnayam, expected);
+}
+
 /// Checks a tatpurusha of `first` and `second` that has the given samasa artha.
 pub fn assert_has_artha_tatpurusha(
     first: impl Into<SafePratipadika>,

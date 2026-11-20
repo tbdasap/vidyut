@@ -61,3 +61,22 @@ pub fn run_napumsaka_rules(p: &mut Prakriya) -> Option<()> {
     }
     None
 }
+
+/// Runs 1.2.48 *gostriyor upasarjanasya* for a bahuvrihi, whose members are all upasarjana.
+///
+/// The rule shortens a final `go` or a final feminine vowel (citragu, ...). It runs before the
+/// samasanta rules so that a samasanta pratyaya such as `kap` sees the shortened ending.
+pub fn run_gostriyor_upasarjanasya(p: &mut Prakriya) -> Option<()> {
+    if !p.has_tag(PT::Bahuvrihi) {
+        return None;
+    }
+    let i_last = p.find_last_where(|t| !t.is_empty() && !t.is_sup())?;
+    let t = p.get(i_last)?;
+    let is_go = t.has_text("go");
+    let is_stri = t.has_tag(T::StriNyap) && (t.has_antya('A') || t.has_antya('I') || t.has_antya('U'));
+    if is_go || is_stri {
+        let sub = al::to_hrasva(t.antya()?)?;
+        p.run_at("1.2.48", i_last, op::antya_char(&sub));
+    }
+    None
+}

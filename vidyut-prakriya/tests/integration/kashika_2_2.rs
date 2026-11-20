@@ -66,13 +66,12 @@ fn sasthi_tatpurusha_deletes_n_before_vowel_sandhi() {
     assert_has_sasthi_tatpurusha("rAjan", "puruza", &["rAjapuruza"]);
 }
 
-#[ignore]
 #[test]
 fn sutra_2_2_24() {
-    assert_has_bahuvrihi("UQa", "raTa", &["UQaraTa"]);
-    assert_has_bahuvrihi("upagfta", "paSu", &["upagftapaSu"]);
-    assert_has_bahuvrihi("udDfta", "odana", &["udDftOdana"]);
-    assert_has_bahuvrihi("citra", "go", &["citragu"]);
+    assert_has_bahuvrihi_no_kap("UQa", "raTa", &["UQaraTa"]);
+    assert_has_bahuvrihi_no_kap("upagfta", "paSu", &["upagftapaSu"]);
+    assert_has_bahuvrihi_no_kap("udDfta", "odana", &["udDftOdana"]);
+    assert_has_bahuvrihi_no_kap("citra", "go", &["citragu"]);
 }
 
 #[test]
