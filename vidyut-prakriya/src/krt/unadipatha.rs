@@ -2984,8 +2984,8 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
         U::kuzan => {
             if dhatu.has_u("pura~") {
                 // puruza, pUruza
-                up.optional_add_with(UP("4.73:2"), set_text("pUr"));
-                up.add(UP("4.73:1"));
+                up.optional_add_with(UP("4.74:2"), set_text("pUr"));
+                up.add(UP("4.74:1"));
             }
         }
         U::uzac => {
