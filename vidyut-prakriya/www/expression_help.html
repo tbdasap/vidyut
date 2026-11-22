@@ -156,7 +156,7 @@ let lisp = LispEvaluator::new(&amp;v, &amp;dhatupatha);
 let result = lisp.evaluate_str(&quot;(sup (:prAtipadika rAma) puM tftIyA eka)&quot;)?;
 </code></pre>
 <h2 id="expression-types">Expression types<a class="headerlink" href="#expression-types" title="Permanent link">¶</a></h2>
-<pre><code class="language-text">(tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]))
+<pre><code class="language-text">(tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]) TIN_OPTION*)
 (kft DHATU KRT KRT_OPTION*)
 (tadDita PRATIPADIKA TADDHITA TADDHITA_OPTION*)
 (sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA] [BAzitapuMska])
@@ -182,6 +182,7 @@ PRATIPADIKA := (:prAtipadika TEXT)
              | (:samAsa SAMASA_TYPE SUP SUP+ SAMASA_OPTION*)       ; a samasa as a base
              | (:strI PRATIPADIKA STRI_OPTION*)                   ; a stem with a strI-pratyaya
 
+TIN_OPTION      := (mANyoge true)      ; 6.4.74: skip the aT and AT agamas (mA BUt)
 KRT_OPTION      := (arTa KRT_ARTHA)    ; e.g. (arTa kartA)
                  | (lakAra LAKARA)      ; Satf and SAnac only
                  | (prayoga PRAYOGA)    ; Satf and SAnac only
@@ -376,6 +377,33 @@ table, under a button with the form's name and an "x". Click the button to go ba
 <p><code>NAMA_SANADI</code> is only for the pratyaya the nāma-dhātu is made with. To add a sanādi <em>after</em> it,
 use <code>(sanAdi ...)</code>. The library does not yet apply a further sanādi after a nāma-dhātu's own
 pratyaya, so such options currently have no effect on the forms.</p>
+<h3 id="manyoge-no-at-mā-bhūt"><code>mANyoge</code>: no <code>aT</code> (mā bhūt)<a class="headerlink" href="#manyoge-no-at-mā-bhūt" title="Permanent link">¶</a></h3>
+<p><code>(mANyoge true)</code> follows the parameter list and skips the <em>aṭ</em> and <em>āṭ</em> āgamas, as rule 6.4.74
+<em>na māṅyoge</em> does after <code>mA</code>. It is the same as the "skip aṭ-āgama" box of the Basic tab. The <code>mA</code>
+itself is not added to the output. <code>(mANyoge false)</code> is the same as leaving it out, and the option
+changes nothing for a lakāra that has no <em>aṭ</em>. It also works in a <code>(:tiN ...)</code> pada of a <code>vAkya</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Expression</th>
+<th>Forms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>(tiN (:DAtu (BU BvAdi)) (lu~N kartari praTama eka))</code></td>
+<td><code>aBUt</code>, <code>aBUd</code></td>
+</tr>
+<tr>
+<td><code>(tiN (:DAtu (BU BvAdi)) (lu~N kartari praTama eka) (mANyoge true))</code></td>
+<td><code>BUt</code>, <code>BUd</code></td>
+</tr>
+<tr>
+<td><code>(tiN (:DAtu (BU BvAdi)) (laN kartari praTama eka) (mANyoge true))</code></td>
+<td><code>Bavat</code>, <code>Bavad</code></td>
+</tr>
+</tbody>
+</table>
 <h3 id="ric-on-a-pratipādika-ṇāv-iṣṭhavat"><code>Ric</code> on a pratipādika (ṇāv iṣṭhavat)<a class="headerlink" href="#ric-on-a-pratipādika-ṇāv-iṣṭhavat" title="Permanent link">¶</a></h3>
 <p>With <code>Ric</code>, the pratipādika behaves as if <code>izWan</code> follows (vārttika 6.4.155.1). Selected examples
 from <code>regressions.rs</code> (<code>test_nama_dhatu_Ric</code>, <code>kaumudi_2677__test</code>) and <code>kaumudi_52.rs</code>
@@ -848,7 +876,7 @@ a-ending stem gives only the <em>wAp</em> form. <code>artha</code> is an alias o
 <pre><code class="language-text">(vAkya PADA PADA+)
 
 PADA := SUP                                           ; a full (:sup ...) component
-      | (:tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]))
+      | (:tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]) TIN_OPTION*)
 </code></pre>
 <p>Derives a sentence from two or more padas (<code>Vyakarana::derive_vakyas</code>) and joins them in order, applying the sandhi rules between them (here 6.1.114: <em>rāmaḥ bhavati</em> → <em>rāmo bhavati</em>). A pada is treated as sentence-internal, so only the last pada gets its pausa form (e.g. a final visarga). The result has a space between the padas. The derivation of each pada on its own is shown first (as <code>bases</code>), followed by the steps that join the padas. A pada with several forms gives one sentence per form. A vowel sandhi that joins two padas writes them without a separator (<em>latā</em> + <em>indraḥ</em> is <code>latendraH</code>, <em>latā</em> + <em>āgamyamānam</em> is <code>latAgamyamAnam</code>); padas that stay apart (a hiatus, as in <em>rāma āgacchati</em>) are separated by a space. When an initial <code>a</code> is dropped after <code>o</code> (6.1.113), an avagraha replaces the space (<em>rāmo 'nugacchati</em> is <code>rAmo'nugacCati</code>). The same happens for a final <code>e</code> or <code>o</code> before <code>a</code> (6.1.109: <em>hare 'tra</em> is <code>hare'tra</code>). A <code>:sup</code> needs every slot (an avyaya needs none), as in <code>samAsa</code>. A <code>:tiN</code> is the
 same as <code>tiN</code>; if a purusha or vacana is omitted it expands to all of its values, and the result is

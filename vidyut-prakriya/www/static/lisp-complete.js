@@ -34,6 +34,8 @@ const PRATI_HEADS = [':prAtipadika', ':avyaya', ':nyAp', ':kft', ':tadDita', ':s
 // The flag of a `sup`, a bare word after the linga: `(sup (:prAtipadika BUri) napuMsaka BAzitapuMska
 // caturTI eka)`. It is for a pratipadika that is also used in the masculine (7.1.74).
 const SUP_FLAGS = ['BAzitapuMska'];
+// The option of a `tiN`, after the parameter list: `(mANyoge true)` (6.4.74) skips the aT agama.
+const TIN_OPTIONS = ['mANyoge'];
 const KRT_OPTIONS = ['arTa', 'lakAra', 'prayoga', 'upapada'];
 const TADDHITA_OPTIONS = ['arTa'];
 const STRI_OPTIONS = ['arTa'];
@@ -167,7 +169,7 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
         switch (ph) {
             case 'tiN':
             case ':tiN':
-                heads = pi === 1 ? DHATU_HEADS : null;
+                heads = pi === 1 ? DHATU_HEADS : pi >= 3 ? TIN_OPTIONS : null;
                 break;
             case 'vAkya':
                 heads = pi >= 1 ? VAKYA_PADAS : null;
@@ -213,7 +215,8 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
     switch (h) {
         case 'tiN':
         case ':tiN':
-            return i === 1 ? { kind: 'dhatu-expr', heads: DHATU_HEADS } : { kind: 'none' };
+            if (i === 1) return { kind: 'dhatu-expr', heads: DHATU_HEADS };
+            return i >= 3 ? { kind: 'heads', heads: TIN_OPTIONS, atHead: false } : { kind: 'none' };
         case 'vAkya':
             return { kind: 'heads', heads: VAKYA_PADAS, atHead: false };
         case 'kft':
@@ -246,6 +249,7 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
             if (i === 1) return { kind: 'prati-expr', heads: PRATI_HEADS };
             return { kind: 'heads', heads: STRI_OPTIONS, atHead: false };
         case 'anuSatikAdi':
+        case 'mANyoge':
             return { kind: 'words', words: ['true', 'false'] };
         case 'samAsa':
         case ':samAsa':
@@ -702,7 +706,7 @@ export function matchingParen(text, cursor) {
 // The option names, for colouring: `(sanAdi san)`, `(arTa kartA)` and so on. (`strI` is also the
 // option of `samAsa`; `headKind` tells it from the command by its parent.)
 const OPTION_NAMES = new Set([
-    ...KRT_OPTIONS, ...TADDHITA_OPTIONS, ...DHATU_OPTIONS, ...NAMA_OPTIONS, ...SAMASA_FLAGS,
+    ...TIN_OPTIONS, ...KRT_OPTIONS, ...TADDHITA_OPTIONS, ...DHATU_OPTIONS, ...NAMA_OPTIONS, ...SAMASA_FLAGS,
     'vigraha-pada',
     ...Object.entries(HEAD_ALIASES).filter(([, v]) => !v.startsWith(':') && !COMMANDS.includes(v)).map(([k]) => k),
 ]);

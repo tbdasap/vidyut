@@ -25,7 +25,7 @@
 //! ### Grammar
 //!
 //! ```text
-//! (tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]))
+//! (tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]) TIN_OPTION*)
 //! (kft DHATU KRT KRT_OPTION*)
 //! (tadDita PRATIPADIKA TADDHITA TADDHITA_OPTION*)
 //! (sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA] [BAzitapuMska])
@@ -35,7 +35,7 @@
 //! (vAkya PADA PADA+)
 //!
 //! PADA := SUP
-//!       | (:tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]))
+//!       | (:tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]) TIN_OPTION*)
 //! SUP := (:sup PRATIPADIKA LINGA VIBHAKTI VACANA [BAzitapuMska])   ; all slots required
 //!      | (:sup PRATIPADIKA)                         ; PRATIPADIKA is an avyaya
 //!      | (:avyaya TEXT)                             ; in a samAsa or vAkya: same as (:sup (:avyaya TEXT))
@@ -60,6 +60,7 @@
 //!              | (:tadDita PRATIPADIKA TADDHITA TADDHITA_OPTION*)    ; a taddhitanta as a base
 //!              | (:samAsa SAMASA_TYPE SUP SUP+ SAMASA_OPTION*)        ; a samasa as a base
 //!              | (:strI PRATIPADIKA)                                  ; the feminine stem
+//! TIN_OPTION := (mANyoge true)       ; 6.4.74: skip the aT and AT agamas (mA BUt)
 //! KRT_OPTION := (arTa KRT_ARTHA)     ; e.g. (arTa kartA)
 //!             | (lakAra LAKARA)       ; Satf and SAnac only
 //!             | (prayoga PRAYOGA)     ; Satf and SAnac only
@@ -1907,12 +1908,28 @@ impl<'a> LispEvaluator<'a> {
         pada: Option<DhatuPada>,
     ) -> Result<Vec<Tinanta>, String> {
         let items = sexp.as_list()?;
-        if items.len() != 3 {
-            return Err("expected `(tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]))`".to_string());
+        if items.len() < 3 {
+            return Err(
+                "expected `(tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]) OPTION*)`".to_string(),
+            );
         }
 
         let dhatus = self.eval_any_dhatu(&items[1])?;
         let (lakara, prayoga, purushas, vacanas) = eval_params(&items[2])?;
+
+        // 6.4.74 na mANyoge: the `aT` and `AT` agamas are skipped (mA BUt).
+        let mut skip_at_agama = None;
+        for (name, values) in collect_options(&items[3..])? {
+            match (name, values.as_slice()) {
+                ("mANyoge", ["true"]) if skip_at_agama.is_none() => skip_at_agama = Some(true),
+                ("mANyoge", ["false"]) if skip_at_agama.is_none() => skip_at_agama = Some(false),
+                ("mANyoge", [_]) | ("mANyoge", []) if skip_at_agama.is_none() => {
+                    return Err("`mANyoge` must be `(mANyoge true)` or `(mANyoge false)`".to_string())
+                }
+                ("mANyoge", _) => return Err("`mANyoge` was given more than once".to_string()),
+                (other, _) => return Err(format!("unknown tiN option: `{}`", other)),
+            }
+        }
 
         let mut all_args = Vec::new();
         for dhatu in &dhatus {
@@ -1926,6 +1943,9 @@ impl<'a> LispEvaluator<'a> {
                         .vacana(vacana);
                     if let Some(pada) = pada {
                         builder = builder.pada(pada);
+                    }
+                    if let Some(skip) = skip_at_agama {
+                        builder = builder.skip_at_agama(skip);
                     }
                     let args = builder.build().map_err(|e| format!("{:?}", e))?;
                     all_args.push(args);
@@ -3223,6 +3243,52 @@ mod tests {
         assert!(eval("(sup (:prAtipadika rAma) puM tftIyA eka)")
             .vigraha
             .is_empty());
+    }
+
+    #[test]
+    fn manyoge_skips_the_at_agama() {
+        // 6.4.74 na mANyoge: no `aT` before the ending of luN and laN.
+        assert_eq!(
+            derived_forms("(tiN (:DAtu (BU BvAdi)) (lu~N kartari praTama eka))"),
+            vec!["aBUt", "aBUd"]
+        );
+        assert_eq!(
+            derived_forms("(tiN (:DAtu (BU BvAdi)) (lu~N kartari praTama eka) (mANyoge true))"),
+            vec!["BUt", "BUd"]
+        );
+        assert_eq!(
+            derived_forms("(tiN (:DAtu (BU BvAdi)) (laN kartari praTama eka) (mANyoge true))"),
+            vec!["Bavat", "Bavad"]
+        );
+        // `false` is the same as no option.
+        assert_eq!(
+            derived_forms("(tiN (:DAtu (BU BvAdi)) (lu~N kartari praTama eka) (mANyoge false))"),
+            vec!["aBUt", "aBUd"]
+        );
+        // A lakara with no `aT` is not changed.
+        assert_eq!(
+            derived_forms("(tiN (:DAtu (BU BvAdi)) (la~w kartari praTama eka) (mANyoge true))"),
+            derived_forms("(tiN (:DAtu (BU BvAdi)) (la~w kartari praTama eka))")
+        );
+    }
+
+    #[test]
+    fn manyoge_applies_to_a_tinanta_in_a_vakya() {
+        let forms = derived_forms(
+            "(vAkya (:avyaya mA) (:tiN (:DAtu (BU BvAdi)) (lu~N kartari praTama eka) (mANyoge true)))",
+        );
+        assert!(forms.iter().any(|f| f.contains("BUt") || f.contains("BUd")), "{forms:?}");
+        assert!(forms.iter().all(|f| !f.contains("aBU")), "{forms:?}");
+    }
+
+    #[test]
+    fn manyoge_rejects_bad_options() {
+        let err = |input: &str| lisp().evaluate_str(input).map(|_| ()).unwrap_err();
+        let base = "(tiN (:DAtu (BU BvAdi)) (lu~N kartari praTama eka)";
+        assert!(err(&format!("{base} (mANyoge maybe))")).contains("mANyoge"));
+        assert!(err(&format!("{base} (mANyoge))")).contains("mANyoge"));
+        assert!(err(&format!("{base} (mANyoge true) (mANyoge false))")).contains("more than once"));
+        assert!(err(&format!("{base} (nothing true))")).contains("unknown tiN option"));
     }
 
     #[test]

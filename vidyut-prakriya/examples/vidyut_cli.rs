@@ -390,13 +390,13 @@ const EXAMPLES: &[Example] = &[
 
 /// Grammar summary per head, shown by `help <head>`.
 const GRAMMARS: &[(&str, &str)] = &[
-    ("tiN", "(tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]))"),
+    ("tiN", "(tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]) [(mANyoge true)])"),
     ("kft", "(kft DHATU KRT KRT_OPTION*)"),
     ("tadDita", "(tadDita PRATIPADIKA TADDHITA TADDHITA_OPTION*)"),
     ("sup", "(sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA])"),
     ("samAsa", "(samAsa SAMASA_TYPE SUP SUP+ [(strI true)])"),
     ("strI", "(strI PRATIPADIKA STRI_OPTION*)"),
-    ("vAkya", "(vAkya PADA PADA+)  ; PADA := SUP | (:tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]))"),
+    ("vAkya", "(vAkya PADA PADA+)  ; PADA := SUP | (:tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]) [(mANyoge true)])"),
 ];
 
 const HEADS: &[&str] = &["tiN", "kft", "tadDita", "sup", "samAsa", "strI", "vAkya"];

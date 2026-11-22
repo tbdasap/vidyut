@@ -115,7 +115,7 @@ let result = lisp.evaluate_str("(sup (:prAtipadika rAma) puM tftIyA eka)")?;
 ## Expression types
 
 ```text
-(tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]))
+(tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]) TIN_OPTION*)
 (kft DHATU KRT KRT_OPTION*)
 (tadDita PRATIPADIKA TADDHITA TADDHITA_OPTION*)
 (sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA] [BAzitapuMska])
@@ -144,6 +144,7 @@ PRATIPADIKA := (:prAtipadika TEXT)
              | (:samAsa SAMASA_TYPE SUP SUP+ SAMASA_OPTION*)       ; a samasa as a base
              | (:strI PRATIPADIKA STRI_OPTION*)                   ; a stem with a strI-pratyaya
 
+TIN_OPTION      := (mANyoge true)      ; 6.4.74: skip the aT and AT agamas (mA BUt)
 KRT_OPTION      := (arTa KRT_ARTHA)    ; e.g. (arTa kartA)
                  | (lakAra LAKARA)      ; Satf and SAnac only
                  | (prayoga PRAYOGA)    ; Satf and SAnac only
@@ -297,6 +298,19 @@ A `:nAmaDAtu` makes a verb from a pratipādika. Give the pratyaya explicitly (`k
 `NAMA_SANADI` is only for the pratyaya the nāma-dhātu is made with. To add a sanādi *after* it,
 use `(sanAdi ...)`. The library does not yet apply a further sanādi after a nāma-dhātu's own
 pratyaya, so such options currently have no effect on the forms.
+
+### `mANyoge`: no `aT` (mā bhūt)
+
+`(mANyoge true)` follows the parameter list and skips the *aṭ* and *āṭ* āgamas, as rule 6.4.74
+*na māṅyoge* does after `mA`. It is the same as the "skip aṭ-āgama" box of the Basic tab. The `mA`
+itself is not added to the output. `(mANyoge false)` is the same as leaving it out, and the option
+changes nothing for a lakāra that has no *aṭ*. It also works in a `(:tiN ...)` pada of a `vAkya`.
+
+| Expression | Forms |
+|---|---|
+| `(tiN (:DAtu (BU BvAdi)) (lu~N kartari praTama eka))` | `aBUt`, `aBUd` |
+| `(tiN (:DAtu (BU BvAdi)) (lu~N kartari praTama eka) (mANyoge true))` | `BUt`, `BUd` |
+| `(tiN (:DAtu (BU BvAdi)) (laN kartari praTama eka) (mANyoge true))` | `Bavat`, `Bavad` |
 
 ### `Ric` on a pratipādika (ṇāv iṣṭhavat)
 
@@ -586,7 +600,7 @@ a-ending stem gives only the *wAp* form. `artha` is an alias of `arTa`, and the 
 (vAkya PADA PADA+)
 
 PADA := SUP                                           ; a full (:sup ...) component
-      | (:tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]))
+      | (:tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]) TIN_OPTION*)
 ```
 
 Derives a sentence from two or more padas (`Vyakarana::derive_vakyas`) and joins them in order, applying the sandhi rules between them (here 6.1.114: *rāmaḥ bhavati* → *rāmo bhavati*). A pada is treated as sentence-internal, so only the last pada gets its pausa form (e.g. a final visarga). The result has a space between the padas. The derivation of each pada on its own is shown first (as `bases`), followed by the steps that join the padas. A pada with several forms gives one sentence per form. A vowel sandhi that joins two padas writes them without a separator (*latā* + *indraḥ* is `latendraH`, *latā* + *āgamyamānam* is `latAgamyamAnam`); padas that stay apart (a hiatus, as in *rāma āgacchati*) are separated by a space. When an initial `a` is dropped after `o` (6.1.113), an avagraha replaces the space (*rāmo 'nugacchati* is `rAmo'nugacCati`). The same happens for a final `e` or `o` before `a` (6.1.109: *hare 'tra* is `hare'tra`). A `:sup` needs every slot (an avyaya needs none), as in `samAsa`. A `:tiN` is the

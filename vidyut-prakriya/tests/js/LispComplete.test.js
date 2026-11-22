@@ -139,6 +139,14 @@ describe("dhatu pickers", () => {
     ]);
   });
 
+  it("completes the mANyoge option of a tiN and its values", () => {
+    const head = "(tiN (:DAtu (BU BvAdi)) (lu~N kartari praTama eka) ";
+    expect(labels(at(head + "(mA"))).toEqual(["mANyoge"]);
+    expect(labels(at(head + "(mANyoge "))).toEqual(["true", "false"]);
+    // Also for a tiN inside a vAkya.
+    expect(labels(at("(vAkya (:tiN (:DAtu (BU BvAdi)) (lu~N kartari praTama eka) (mA"))).toEqual(["mANyoge"]);
+  });
+
   it("completes the options of a samAsa and their values", () => {
     const pada = "(:sup (:prAtipadika a) puM praTamA eka)";
     const head = `(samAsa bahuvrIhi ${pada} ${pada} (`;

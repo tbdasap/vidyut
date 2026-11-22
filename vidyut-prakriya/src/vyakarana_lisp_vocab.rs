@@ -1044,6 +1044,8 @@ pub(crate) const VOCAB: &[&str] = &[
     "AkroSa",
     // samasa option (appended later)
     "anuSatikAdi",
+    // tiN option (appended later)
+    "mANyoge",
     // dhatu artha (appended later)
     "viDUnane",
     "snehavipAtane",
