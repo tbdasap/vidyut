@@ -361,9 +361,17 @@ fn try_lopa_of_samyoganta_and_s(p: &mut Prakriya) {
                     });
                 }
                 let view = p.view(0, i)?;
-                if view
-                    .last()
-                    .has_tag_in(&[T::FlagAntyaAcSandhi, T::FlagPratipadikaTiLopa])
+                // An ekAdeza of this term's final vowel with the next term's initial vowel (6.1.87)
+                // empties the vowel's term, which comes after this one. The ekAdeza is part of
+                // this pada (6.1.85 antAdivacca), so this term does not end in a consonant.
+                let lost_final_vowel = p.terms()[i + 1..]
+                    .iter()
+                    .take_while(|t| t.is_empty())
+                    .any(|t| t.has_tag(T::FlagAntyaAcSandhi));
+                if lost_final_vowel
+                    || view
+                        .last()
+                        .has_tag_in(&[T::FlagAntyaAcSandhi, T::FlagPratipadikaTiLopa])
                 {
                     // This term doesn't actually end in a final consonant, so it is not in scope.
                     break;

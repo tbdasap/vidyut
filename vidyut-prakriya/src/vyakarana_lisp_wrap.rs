@@ -3246,6 +3246,19 @@ mod tests {
     }
 
     #[test]
+    fn an_ekadesha_of_the_final_vowel_keeps_the_first_member_from_being_pada_final() {
+        // 6.1.87 joins the `a` of `ka` with the `i` of `idam`. The ekAdeza `e` is part of the first
+        // member (6.1.85), so 8.2.23 does not drop the `T` of `sT`, and 8.3.65 gives `zW`.
+        let forms = derived_forms(
+            "(samAsa karmaDAraya \
+               (:sup (:kft (:DAtu (zWA\\ BvAdi) (upasarga ni)) ka) napuMsaka praTamA eka) \
+               (:sup (:tadDita (:prAtipadika idam) tva) napuMsaka praTamA eka))",
+        );
+        assert!(forms.contains(&"nizWedantva".to_string()), "{forms:?}");
+        assert!(forms.iter().all(|f| !f.starts_with("nire")), "{forms:?}");
+    }
+
+    #[test]
     fn manyoge_skips_the_at_agama() {
         // 6.4.74 na mANyoge: no `aT` before the ending of luN and laN.
         assert_eq!(
