@@ -10,7 +10,8 @@
 //! is in `AVYAYIBHAVA_VIGRAHAS`. Every other type has no vigraha yet.
 
 use crate::args::{
-    Linga, Pratipadika, Samasa, SamasaType, Slp1String, Subanta, Vacana, Vibhakti, VigrahaStep,
+    Krdanta, Lakara, Linga, Pratipadika, Prayoga, Purusha, Samasa, SamasaType, Slp1String, Subanta,
+    Tinanta, Vacana, Vibhakti, VigrahaStep,
 };
 use crate::Vyakarana;
 
@@ -424,4 +425,54 @@ pub(crate) fn derive_vigraha_steps(
     let mut steps = Vec::new();
     collect(v, samasa, linga, &mut steps)?;
     Some(steps)
+}
+
+/// Returns the step for a krdanta that compounds with its upapada (2.2.19), such as
+/// `kumBakAra: kumBaM karoti`, or `None` if it has no such vigraha yet.
+///
+/// The compound is a nitya samasa, so its vigraha is a paraphrase: the upapada, in the vibhakti
+/// that it was given with, and the tinanta of the dhatu in laT, kartari, prathama, eka. An
+/// ubhayapadi dhatu has a tinanta in each pada, and so gives one vigraha for each.
+///
+/// Only a krdanta in kartari prayoga that is not an avyaya, with an upapada that is not an avyaya,
+/// has a vigraha.
+pub(crate) fn derive_krdanta_vigraha_step(v: &Vyakarana, krdanta: &Krdanta) -> Option<VigrahaStep> {
+    let upapada = krdanta.upapada()?;
+    let kartari = matches!(krdanta.prayoga(), None | Some(Prayoga::Kartari));
+    if !kartari || krdanta.krt().is_avyaya() || upapada.is_avyaya() {
+        return None;
+    }
+
+    let tin = Tinanta::builder()
+        .dhatu(krdanta.dhatu().clone())
+        .prayoga(Prayoga::Kartari)
+        .lakara(Lakara::Lat)
+        .purusha(Purusha::Prathama)
+        .vacana(Vacana::Eka)
+        .build()
+        .ok()?;
+    let mut tin_forms: Vec<String> = v.derive_tinantas(&tin).iter().map(|p| p.text()).collect();
+    tin_forms.sort();
+    tin_forms.dedup();
+
+    let mut vigrahas = Vec::new();
+    for upapada in pada_forms(v, upapada) {
+        for tin in &tin_forms {
+            vigrahas.push(format!("{} {}", upapada, tin));
+        }
+    }
+    vigrahas.sort();
+    vigrahas.dedup();
+
+    let mut texts: Vec<String> = v.derive_krdantas(krdanta).iter().map(|p| p.text()).collect();
+    texts.sort();
+    texts.dedup();
+    if vigrahas.is_empty() || texts.is_empty() {
+        return None;
+    }
+    Some(VigrahaStep {
+        samasa: texts,
+        vigrahas,
+        linga: None,
+    })
 }

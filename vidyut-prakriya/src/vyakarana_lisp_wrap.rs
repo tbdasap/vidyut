@@ -1778,6 +1778,8 @@ impl<'a> LispEvaluator<'a> {
             .first()
             .ok_or_else(|| "empty expression".to_string())?
             .as_atom()?;
+        // The krdantas that compound with their upapada, whose own vigraha comes first.
+        let mut krdantas: Vec<Krdanta> = Vec::new();
         // Each samasa, with the linga that it was given with (a bare `(samAsa ...)` has none).
         let samasas: Vec<(Samasa, Option<Linga>)> = match canonical_head(head) {
             "samAsa" => self
@@ -1789,6 +1791,11 @@ impl<'a> LispEvaluator<'a> {
             "sup" | ":sup" => self
                 .eval_sup(sexp, canonical_head(head) == ":sup")?
                 .iter()
+                .inspect(|s| {
+                    if let Pratipadika::Krdanta(k) = s.pratipadika() {
+                        krdantas.push((**k).clone());
+                    }
+                })
                 .filter_map(|s| match s.pratipadika() {
                     Pratipadika::Samasa(samasa) => Some(((**samasa).clone(), Some(s.linga()))),
                     // A samasa under a taddhita or strI-pratyaya is not in the linga of the sup.
@@ -1806,15 +1813,20 @@ impl<'a> LispEvaluator<'a> {
                 .filter_map(|s| samasa_under(s.pratipadika()).map(|s| (s, None)))
                 .collect(),
             // The samasa in the upapada, which is a subanta and so has its own linga.
-            "kft" | ":kft" => self
-                .eval_krdanta(sexp)?
-                .iter()
-                .filter_map(|k| k.upapada())
-                .filter_map(|u| match u.pratipadika() {
-                    Pratipadika::Samasa(samasa) => Some(((**samasa).clone(), Some(u.linga()))),
-                    other => samasa_under_with_linga(other),
-                })
-                .collect(),
+            "kft" | ":kft" => {
+                let found = self.eval_krdanta(sexp)?;
+                krdantas.extend(found.iter().cloned());
+                found
+                    .iter()
+                    .filter_map(|k| k.upapada())
+                    .filter_map(|u| match u.pratipadika() {
+                        Pratipadika::Samasa(samasa) => {
+                            Some(((**samasa).clone(), Some(u.linga())))
+                        }
+                        other => samasa_under_with_linga(other),
+                    })
+                    .collect()
+            }
             "vAkya" => {
                 // The steps of each pada that is a samasa (or has one).
                 let mut steps: Vec<VigrahaStep> = Vec::new();
@@ -1840,6 +1852,13 @@ impl<'a> LispEvaluator<'a> {
         };
 
         let mut steps: Vec<VigrahaStep> = Vec::new();
+        for krdanta in &krdantas {
+            if let Some(step) = self.v.derive_krdanta_vigraha_step(krdanta) {
+                if !steps.contains(&step) {
+                    steps.push(step);
+                }
+            }
+        }
         for (samasa, linga) in &samasas {
             let found = match linga {
                 Some(linga) => self.v.derive_vigraha_steps_with_linga(samasa, *linga),
@@ -3359,9 +3378,10 @@ mod tests {
             (:sup (:prAtipadika jagat) napuMsaka zazWI eka)
             (:sup (:prAtipadika Adi) puM praTamA eka)) puM saptamI eka)))";
         let steps = lisp().derive_vigraha_steps(&parse(expr).unwrap()).unwrap();
-        assert_eq!(steps.len(), 1);
-        assert_eq!(steps[0].samasa, vec!["jagadAdi"]);
-        assert!(!steps[0].vigrahas.is_empty());
+        // The krdanta comes first, then the samasa in its upapada.
+        assert_eq!(steps.len(), 2);
+        assert_eq!(steps[1].samasa, vec!["jagadAdi"]);
+        assert_eq!(steps[1].vigrahas, vec!["jagataH AdiH"]);
 
         // The same krdanta as the base of a sup, and as a pada of a vakya.
         let sup = format!("(:sup {} puM praTamA eka)", expr.replacen("(kft", "(:kft", 1));

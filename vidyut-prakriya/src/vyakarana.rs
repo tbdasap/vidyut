@@ -570,6 +570,16 @@ impl Vyakarana {
         crate::vigraha::derive_vigraha_steps(self, samasa, None)
     }
 
+    /// (Experimental) Returns the *vigraha-vākya* of a krdanta that compounds with its upapada
+    /// (2.2.19), or `None` if `krdanta` has no such vigraha yet.
+    ///
+    /// The vigraha is the upapada in its vibhakti and the tinanta of the dhatu in laT (`kumBaM
+    /// karoti`). An ubhayapadi dhatu gives one vigraha for each pada. A krdanta with no upapada,
+    /// an avyaya upapada or krt, or a prayoga other than kartari has none.
+    pub fn derive_krdanta_vigraha_step(&self, krdanta: &Krdanta) -> Option<VigrahaStep> {
+        crate::vigraha::derive_krdanta_vigraha_step(self, krdanta)
+    }
+
     /// (Experimental) Like `derive_vigraha_steps`, for a samasa that was given with `linga`.
     ///
     /// The first step has that linga unless the sutras for the samasa decide it (as for a dvigu),
