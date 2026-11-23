@@ -305,11 +305,15 @@ fn try_natva_for_span(
 /// (8.4.12). `i_y` is the term that contains the `n`.
 ///
 /// The uttarapada can have several terms (`ni + vAs`), so we must check all of them and not
-/// just the term that contains the `n`. Its pratyayas are not counted: `hari + mAn + Rini` is
-/// still ekAc, and a sup, tin or taddhita (such as the samasanta `kap`) is never part of it.
-/// A term (an upasarga) whose vowel has merged into the purvapada (`sura + A + nand` -> `surA + nand`) is
-/// still part of the uttarapada, so it counts as one vowel.
+/// just the term that contains the `n`. The upasarga, the dhatu and the krt pratyayas before the
+/// `n` are counted. If the `n` is in the upasarga, a krt that follows is counted too, since it is
+/// part of the same uttarapada: `ni + sT + a` (`nizWa`) is not ekAc, so `vyaktimAtra + nizWa` has
+/// no Natva. In any other case, a pratyaya after the `n` is not counted (`Slezma + Gn + a` is still
+/// ekAc in the code, as the Kashika has `SlezmaGna`). A sup, tin or taddhita (such as the samasanta
+/// `kap`) is never part of the uttarapada, so it ends the count. An upapada is a purvapada
+/// (`kzIra` in `kzIrapa`), so it comes before `i_x` and is not counted.
 fn is_ekac_uttarapada(p: &Prakriya, i_x: usize, i_y: usize) -> bool {
+    let n_in_upasarga = p.get(i_y).is_some_and(|t| t.is_upasarga());
     let mut num_vowels = 0;
     for (i, t) in p.terms().iter().enumerate().skip(i_x + 1) {
         if t.is_empty() {
@@ -322,7 +326,11 @@ fn is_ekac_uttarapada(p: &Prakriya, i_x: usize, i_y: usize) -> bool {
             continue;
         }
         if i > i_y && (t.is_pratyaya() || t.has_tag_in(&[T::Sup, T::Tin])) {
-            break;
+            // A krt of the same krdanta, after the `n` of its upasarga, is part of the uttarapada.
+            let krt_after_upasarga = n_in_upasarga && t.is_krt() && !t.has_tag_in(&[T::Sup, T::Tin]);
+            if !krt_after_upasarga {
+                break;
+            }
         }
         num_vowels += t.num_vowels();
     }

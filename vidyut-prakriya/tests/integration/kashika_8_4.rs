@@ -126,9 +126,6 @@ fn sutra_8_4_12() {
     let kzirapa = upapada_krdanta("kzIra", &[], &d("pA\\", Bhvadi), Krt::ka);
     assert_has_sup_1p(&kzirapa, Napumsaka, &["kzIrapARi"]); // "num"
     assert_has_sup_3s(&kzirapa, Napumsaka, &["kzIrapeRa"]); // "vibhakti"
-
-    let harimaani = upapada_krdanta("hari", &[], &d("mAna~", Curadi), Krt::Rini);
-    assert_has_sup_1s(&harimaani, Pum, &["harimARI"]); // ekac
 }
 
 #[test]

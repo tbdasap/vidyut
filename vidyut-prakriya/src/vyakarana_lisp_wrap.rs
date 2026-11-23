@@ -3327,6 +3327,37 @@ mod tests {
     }
 
     #[test]
+    fn a_krdanta_with_an_upasarga_is_not_an_ekac_uttarapada_for_8_4_12() {
+        // `nizWa` is `ni + sT + a`, with two vowels, so the `n` of `ni` does not get Natva.
+        let nizwa = "(:sup (:kft (:DAtu (zWA\\ BvAdi) (upasarga ni)) ka) napuMsaka praTamA eka)";
+        let saptami = |first: &str, linga: &str| {
+            format!("(samAsa tatpuruza (:sup (:prAtipadika {first}) {linga} saptamI eka) {nizwa})")
+        };
+        assert_eq!(derived_forms(&saptami("vyaktimAtra", "napuMsaka")), vec!["vyaktimAtranizWa"]);
+        assert_eq!(derived_forms(&saptami("grAma", "puM")), vec!["grAmanizWa"]);
+        let with_kala = format!(
+            "(samAsa karmaDAraya (:sup (:samAsa tatpuruza (:sup (:prAtipadika vyaktimAtra) \
+             napuMsaka saptamI eka) {nizwa}) napuMsaka praTamA eka) \
+             (:sup (:prAtipadika kAla) napuMsaka praTamA eka))"
+        );
+        assert_eq!(derived_forms(&with_kala), vec!["vyaktimAtranizWakAla"]);
+        // The vigraha has the same compound text.
+        let steps = lisp()
+            .derive_vigraha_steps(&parse(&saptami("vyaktimAtra", "napuMsaka")).expect("ok"))
+            .expect("ok");
+        assert_eq!(steps[0].samasa, vec!["vyaktimAtranizWa".to_string()]);
+    }
+
+    #[test]
+    fn an_upapada_krdanta_is_still_an_ekac_uttarapada_for_8_4_12() {
+        // The `mAn` of `harimAn` has the Natva of 8.4.12 (the `ni` rule above does not apply).
+        assert_eq!(
+            derived_forms("(strI (:kft (:DAtu (ma\\na~\\ divAdi)) kvi~p (upapada hari)))"),
+            vec!["harimARI"]
+        );
+    }
+
+    #[test]
     fn manyoge_skips_the_at_agama() {
         // 6.4.74 na mANyoge: no `aT` before the ending of luN and laN.
         assert_eq!(
