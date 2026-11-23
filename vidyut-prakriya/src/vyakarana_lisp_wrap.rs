@@ -1257,38 +1257,6 @@ impl<'a> LispEvaluator<'a> {
             .collect()
     }
 
-    /// Returns `krdanta` pinned to each form it derives, if it is an unadi. Any other krdanta is
-    /// returned as it is.
-    ///
-    /// An unadi word (`mahat`, from `maha~` and `ati~`) is a finished noun, so the outer derivation
-    /// must use its finished form, as it does for a nested taddhitanta (see `pin_each_form`).
-    /// Otherwise the krdanta's own steps run late: the `Sap` is still in place when the sup is
-    /// added, and `mahat` gives `mahan` instead of `mahAn`.
-    ///
-    /// A base krt is not pinned. The base must stay open so that the pratyaya that follows can
-    /// act on it (`han` and `Satf` before `NIp` give `hantI`, 7.1.80).
-    fn pin_unadi_krdanta(&self, krdanta: Krdanta) -> Vec<Krdanta> {
-        if !matches!(krdanta.krt(), Krt::Unadi(_)) {
-            return vec![krdanta];
-        }
-        let v = self.v;
-        let mut forms: Vec<String> = Vec::new();
-        for p in v.derive_krdantas(&krdanta) {
-            let text = p.text();
-            if !forms.contains(&text) {
-                forms.push(text);
-            }
-        }
-        if forms.is_empty() {
-            // Nothing derives. Keep the krdanta so that the error is reported as before.
-            return vec![krdanta];
-        }
-        forms
-            .into_iter()
-            .map(|form| krdanta.clone().with_require(form))
-            .collect()
-    }
-
     /// Derives `sexp` (a `tiN`, `kft`, `tadDita`, `sup`, `samAsa` or `strI` expression) and returns
     /// the distinct resulting texts, in derivation order.
     fn derived_texts(&self, sexp: &Sexp) -> Result<Vec<String>, String> {
@@ -1365,7 +1333,28 @@ impl<'a> LispEvaluator<'a> {
     ///
     /// Returns one pratipadika per possible form of the base. A `:tadDita` can derive several
     /// forms (e.g. `kanizWa` and `yavizWa`), and the outer derivation is applied to each of them.
+    ///
+    /// A nested `:tadDita` is left open here, so the outer derivation derives it itself. Only the
+    /// base of another taddhita is pinned (see `eval_pratipadika_of_taddhita`).
     pub fn eval_pratipadika(&self, sexp: &Sexp) -> Result<Vec<Pratipadika>, String> {
+        self.eval_pratipadika_pinning(sexp, false)
+    }
+
+    /// Evaluates the base of a taddhita. A nested taddhitanta is pinned to each form that it derives
+    /// (see `pin_each_form`), which a taddhita needs for its base (`upagu` + `aR` + `tva`).
+    ///
+    /// Any other outer derivation (a sup, a samasa, a strI-pratyaya) derives a nested taddhitanta
+    /// itself. Pinning there would make one derivation per form that differs only by an optional
+    /// rule of the tripadi, and `use_pinned_base` cannot find such a form (`idaMtva`, `idantva`).
+    fn eval_pratipadika_of_taddhita(&self, sexp: &Sexp) -> Result<Vec<Pratipadika>, String> {
+        self.eval_pratipadika_pinning(sexp, true)
+    }
+
+    fn eval_pratipadika_pinning(
+        &self,
+        sexp: &Sexp,
+        pin_taddhitanta: bool,
+    ) -> Result<Vec<Pratipadika>, String> {
         let items = sexp.as_list()?;
         let head = items
             .first()
@@ -1409,13 +1398,18 @@ impl<'a> LispEvaluator<'a> {
             ":kft" => Ok(self
                 .eval_krdanta(sexp)?
                 .into_iter()
-                .flat_map(|k| self.pin_unadi_krdanta(k))
                 .map(|k| Pratipadika::Krdanta(Box::new(k)))
                 .collect()),
             ":tadDita" => Ok(self
                 .eval_taddhitanta(sexp)?
                 .into_iter()
-                .flat_map(|t| self.pin_each_form(t))
+                .flat_map(|t| {
+                    if pin_taddhitanta {
+                        self.pin_each_form(t)
+                    } else {
+                        vec![t]
+                    }
+                })
                 .map(|t| Pratipadika::Taddhitanta(Box::new(t)))
                 .collect()),
             ":samAsa" => Ok(self
@@ -1503,7 +1497,7 @@ impl<'a> LispEvaluator<'a> {
             return Err("expected `(tadDita PRATIPADIKA TADDHITA OPTION*)`".to_string());
         }
 
-        let pratipadikas = self.eval_pratipadika(&items[1])?;
+        let pratipadikas = self.eval_pratipadika_of_taddhita(&items[1])?;
         let taddhita = parse_enum!(Taddhita, items[2].as_atom()?)?;
 
         let mut artha = None;
@@ -1774,8 +1768,9 @@ impl<'a> LispEvaluator<'a> {
                 .into_iter()
                 .map(|s| (s, None))
                 .collect(),
-            "sup" => self
-                .eval_sup(sexp, false)?
+            // A `(:sup ...)` pada of a vakya is the nested form.
+            "sup" | ":sup" => self
+                .eval_sup(sexp, canonical_head(head) == ":sup")?
                 .iter()
                 .filter_map(|s| match s.pratipadika() {
                     Pratipadika::Samasa(samasa) => Some(((**samasa).clone(), Some(s.linga()))),
@@ -1793,6 +1788,27 @@ impl<'a> LispEvaluator<'a> {
                 .iter()
                 .filter_map(|s| samasa_under(s.pratipadika()).map(|s| (s, None)))
                 .collect(),
+            "vAkya" => {
+                // The steps of each pada that is a samasa (or has one).
+                let mut steps: Vec<VigrahaStep> = Vec::new();
+                for pada in &sexp.as_list()?[1..] {
+                    let is_sup = pada
+                        .as_list()
+                        .ok()
+                        .and_then(|l| l.first())
+                        .and_then(|h| h.as_atom().ok())
+                        .is_some_and(|h| canonical_head(h) == ":sup");
+                    if !is_sup {
+                        continue;
+                    }
+                    for step in self.derive_vigraha_steps(pada)? {
+                        if !steps.contains(&step) {
+                            steps.push(step);
+                        }
+                    }
+                }
+                return Ok(steps);
+            }
             _ => Vec::new(),
         };
 
@@ -2962,10 +2978,24 @@ mod tests {
     fn sup_expands_each_form_of_a_nested_base() {
         let s =
             subantas("(sup (:tadDitAnta (:prAtipadika yuvan) izWan) puM praTamA eka)").expect("ok");
-        assert_eq!(s.len(), 2);
+        // The sup derives the nested base itself, so there is one subanta for both forms.
         let forms = sup_forms(&s);
         assert!(forms.contains(&"yavizWaH".to_string()));
         assert!(forms.contains(&"kanizWaH".to_string()));
+    }
+
+    #[test]
+    fn a_nested_taddhitanta_in_a_samasa_gives_one_vigraha_step() {
+        // `idam` + `tva` has two forms by the optional 8.4.59. A pin for each form would make a
+        // second samasa that derives nothing, and a second step with an empty text.
+        let eval = |input: &str| lisp().derive_vigraha_steps(&parse(input).expect("ok")).expect("ok");
+        let steps = eval(
+            "(samAsa karmaDAraya (:sup (:prAtipadika nIla) napuMsaka praTamA eka) \
+             (:sup (:tadDita (:prAtipadika idam) tva) napuMsaka praTamA eka))",
+        );
+        assert_eq!(steps.len(), 1, "{steps:?}");
+        assert_eq!(steps[0].samasa, vec!["nIledaMtva".to_string(), "nIledantva".to_string()]);
+        assert_eq!(steps[0].vigrahas, vec!["nIlam ca ( tad / tat ) ( idaMtvam / idantvam ) ca".to_string()]);
     }
 
     #[test]
@@ -3181,6 +3211,44 @@ mod tests {
 
         // A taddhita over a pratipadika that is not a samasa has none.
         assert!(eval("(tadDita (:prAtipadika rAma) aR)").is_empty());
+    }
+
+    #[test]
+    fn a_vakya_has_the_vigraha_of_the_samasas_of_its_padas() {
+        let eval = |input: &str| lisp().derive_vigraha_steps(&parse(input).expect("ok")).expect("ok");
+        let nizwa = "(:samAsa karmaDAraya \
+               (:sup (:kft (:DAtu (zWA\\ BvAdi) (upasarga ni)) ka) napuMsaka praTamA eka) \
+               (:sup (:tadDita (:prAtipadika idam) tva) napuMsaka praTamA eka))";
+        let avacchinna = "(:sup (:kft (:DAtu (Ci\\di~^r ruDAdi) (upasarga ava)) kta) \
+                          napuMsaka praTamA eka)";
+        let steps = eval(&format!("(vAkya (:sup {nizwa} napuMsaka tftIyA eka) {avacchinna})"));
+        assert_eq!(steps.len(), 1, "{steps:?}");
+        assert_eq!(steps[0].samasa, vec!["nizWedaMtva".to_string(), "nizWedantva".to_string()]);
+        // It is the vigraha of the samasa alone.
+        assert_eq!(steps, eval(&format!("(sup {nizwa} napuMsaka tftIyA eka)")));
+
+        // A vakya with no samasa has none, and a tiN pada is skipped.
+        assert!(eval(&format!("(vAkya {avacchinna} {avacchinna})")).is_empty());
+        let tin = "(:tiN (:DAtu (BU BvAdi)) (la~w kartari praTama eka))";
+        assert_eq!(
+            eval(&format!("(vAkya (:sup {nizwa} napuMsaka tftIyA eka) {tin})")),
+            steps
+        );
+    }
+
+    #[test]
+    fn a_nasal_from_8_4_58_is_not_the_final_n_of_a_pratipadika_in_a_vakya() {
+        // `idam` + `tva` gives `idantva` by 8.4.58, which comes after 8.2.7 and 8.3.7. The vakya
+        // runs the tripadi again, and must not drop the `n` (8.2.7) or give `ru` (8.3.7).
+        let forms = derived_forms(
+            "(vAkya (:sup (:samAsa karmaDAraya \
+               (:sup (:kft (:DAtu (zWA\\ BvAdi) (upasarga ni)) ka) napuMsaka praTamA eka) \
+               (:sup (:tadDita (:prAtipadika idam) tva) napuMsaka praTamA eka)) napuMsaka tftIyA eka) \
+             (:sup (:kft (:DAtu (Ci\\di~^r ruDAdi) (upasarga ava)) kta) napuMsaka praTamA eka))",
+        );
+        let mut forms = forms;
+        forms.sort();
+        assert_eq!(forms, vec!["nizWedaMtvenAvacCinnam", "nizWedantvenAvacCinnam"]);
     }
 
     #[test]

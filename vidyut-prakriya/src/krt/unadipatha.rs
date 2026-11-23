@@ -1818,9 +1818,10 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
                         }
                         t.add_tag(T::FlagGunaApavada);
                     });
-                    // Satfvat, so add Sit and fdit.
+                    // Satfvat, so add fdit (7.1.70). Not Sit: `ati~` is not a Sit pratyaya, so
+                    // 3.4.113 and 3.1.68 must not give it a `Sap`.
                     if p.has(i_dhatu, |t| t.has_text("mah")) {
-                        p.set(i_dhatu + 1, |t| t.add_tags(&[T::Sit, T::fdit]));
+                        p.set(i_dhatu + 1, |t| t.add_tags(&[T::fdit]));
                     }
                 });
             } else if (up.has_upasarga(Up::sam) && dhatu.has_text("ci"))

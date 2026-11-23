@@ -635,7 +635,11 @@ fn try_to_savarna(ip: &mut IndexPrakriya) {
                 false
             };
             if !blocked {
+                let at_term_end = ip.is_term_end(i_x);
                 ip.run_for_char("8.4.58", i_x, sub);
+                if at_term_end && sub == "n" {
+                    ip.p.set(i_x.i_term, |t| t.add_tag(T::FlagAntyaParasavarna));
+                }
             }
         } else if TU.contains(x) && y == 'l' {
             if x == 'n' {

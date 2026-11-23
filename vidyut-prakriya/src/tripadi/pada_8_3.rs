@@ -72,6 +72,8 @@ fn try_na_adesha(p: &mut Prakriya) -> Option<()> {
             && n.has_adi(CHAV)
             && n.has_at(1, AM)
             && !c.has_text("praSAn")
+            // The `n` of 8.4.58 comes after 8.3.7 in the tripadi, so 8.3.7 cannot see it.
+            && !c.has_tag(T::FlagAntyaParasavarna)
         {
             do_ru_adesha("8.3.7", p, i);
         } else {

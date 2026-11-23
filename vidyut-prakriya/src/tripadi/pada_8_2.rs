@@ -59,6 +59,7 @@ pub(crate) fn try_na_lopa(p: &mut Prakriya) -> Option<()> {
         if (prati.is_pratipadika() || is_kvip_prati)
             && prati.has_antya('n')
             && !after_ac_sandhi
+            && !prati.has_tag(T::FlagAntyaParasavarna)
             && is_pada()
         {
             if prati.has_u("ahan") {

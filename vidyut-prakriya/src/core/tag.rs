@@ -286,6 +286,9 @@ pub enum Tag {
     /// 6.4.48.
     FlagAkLopa,
     FlagAntyaAcSandhi,
+    /// Marks a term whose final `n` came from 8.4.58 (the anusvara before a consonant). It is not
+    /// the final `n` of a prAtipadika for 8.2.7, which is earlier in the tripadi.
+    FlagAntyaParasavarna,
     /// Marks a term whose final sound is the `ay`, `av`, `Ay` or `Av` of 6.1.78 (ecoyavAyAvaH).
     /// 8.3.19 can delete the `y` or `v` of such a term at the end of a pada.
     FlagEcYavayav,
