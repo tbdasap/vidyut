@@ -32,6 +32,15 @@ impl Krt {
     }
 }
 
+/// Returns the index of the first term of the dhatu that a krt is added to.
+///
+/// An upapada ends with its sup, and it can itself contain a dhatu (as in a krdanta or an unadi
+/// word such as `jagat`), so the dhatu is the first one after the last sup.
+pub(crate) fn first_dhatu(p: &Prakriya) -> Option<usize> {
+    let start = p.find_last_where(|t| t.has_tag(T::Sup)).map_or(0, |i| i + 1);
+    (start..p.terms().len()).find(|&i| p.has(i, |t| t.is_dhatu()))
+}
+
 /// Wrapper for `Prakriya` with the following features:
 ///
 /// - remembers which `krt` pratyaya the caller wishes to add, which simplifies the calling API.
@@ -55,7 +64,7 @@ pub(crate) struct KrtPrakriya<'a> {
 impl<'a> KrtPrakriya<'a> {
     /// Creates a new `KrtPrakriya` struct.
     pub fn new(p: &'a mut Prakriya, krt: BaseKrt) -> Self {
-        let i_dhatu = p.find_first_where(|t| t.is_dhatu()).unwrap_or(0);
+        let i_dhatu = first_dhatu(p).unwrap_or(0);
         let i_dhatu_end = p.find_last_where(|t| t.is_dhatu()).unwrap_or(0);
         KrtPrakriya {
             p,

@@ -3395,6 +3395,17 @@ mod tests {
     }
 
     #[test]
+    fn an_upapada_that_contains_a_dhatu_does_not_hide_the_dhatu_of_the_krt() {
+        // `jagat` is itself a krdanta (an unadi word), so its `jag` is a dhatu before the real one.
+        let forms = derived_forms(
+            r"(kft (:DAtu (janI~\ divAdi)) qa (upapada (:sup (:samAsa tatpuruza
+                (:sup (:kft (:DAtu (ga\mx~ BvAdi)) ati~) napuMsaka zazWI eka)
+                (:sup (:prAtipadika Adi) puM praTamA eka)) puM saptamI eka)))",
+        );
+        assert_eq!(forms, vec!["jagadAdija"]);
+    }
+
+    #[test]
     fn a_samasa_upapada_gives_the_krt_that_needs_its_vibhakti() {
         // 3.2.97 needs the saptami of the upapada, which comes after the last member of the samasa.
         let forms = derived_forms(

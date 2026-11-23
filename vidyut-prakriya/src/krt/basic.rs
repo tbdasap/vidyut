@@ -65,7 +65,7 @@ use crate::args::{BaseKrt, Gana, Lakara, Taddhita};
 use crate::core::operators as op;
 use crate::core::{Prakriya, PrakriyaTag as PT, Rule, Tag as T, Term};
 use crate::it_samjna;
-use crate::krt::utils::KrtPrakriya;
+use crate::krt::utils::{first_dhatu, KrtPrakriya};
 use crate::sounds::{s, Set, AC, HAL, IK};
 use crate::stem_gana::TYAD_ADI;
 use crate::Rule::Varttika;
@@ -577,7 +577,7 @@ fn try_add_upapada_krt(kp: &mut KrtPrakriya) -> Option<bool> {
         "AQya", "suBaga", "sTUla", "palita", "nagna", "anDa", "priya",
     ];
 
-    let i_dhatu = kp.p.find_first_where(|t| t.is_dhatu())?;
+    let i_dhatu = first_dhatu(kp.p)?;
     let dhatu = kp.dhatu_end();
 
     // The upapada is the last member if it is a samasa, and an upasarga may come between it and
