@@ -533,6 +533,8 @@ no linga to give, so a line shows none unless a sūtra decides it. A `tadDita` o
 whose base is a samāsa (and a `sup` of one) shows the vigraha of that samāsa, with no linga:
 `(tadDita (:samAsa tatpuruza (:avyaya anu) (:sup (:prAtipadika yoga) puM praTamA eka)) Wak)` shows
 `anuyoga: anu yogaH`.
+A `kft` expression whose `(upapada ...)` is a samāsa shows the vigraha of that samāsa, in the linga of
+the upapada: the upapada `jagadAdi` shows `jagadAdi: jagataH AdiH`.
 A short form that cannot be declined is written as a full word in the vigraha, and the samāsa
 itself still uses the short form. `su` is written as `SoBana` (an adjective that agrees with the
 next member in linga, vibhakti and vacana) or as the avyaya `suzWu`, `ku` as `kutsita` and `dur`

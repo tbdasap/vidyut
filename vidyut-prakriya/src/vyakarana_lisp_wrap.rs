@@ -373,7 +373,24 @@ fn samasa_under(pratipadika: &Pratipadika) -> Option<Samasa> {
         Pratipadika::Samasa(samasa) => Some((**samasa).clone()),
         Pratipadika::Taddhitanta(t) => samasa_under(t.pratipadika()),
         Pratipadika::Stryanta(s) => samasa_under(s.pratipadika()),
+        // A samasa in the upapada of a krdanta.
+        Pratipadika::Krdanta(k) => k.upapada().and_then(|u| samasa_under(u.pratipadika())),
         _ => None,
+    }
+}
+
+/// Like `samasa_under`, with the linga of the samasa if its pada says so: a samasa that is the
+/// upapada of a krdanta is in the linga of that upapada. Another samasa has none.
+fn samasa_under_with_linga(pratipadika: &Pratipadika) -> Option<(Samasa, Option<Linga>)> {
+    match pratipadika {
+        Pratipadika::Krdanta(k) => {
+            let upapada = k.upapada()?;
+            match upapada.pratipadika() {
+                Pratipadika::Samasa(samasa) => Some(((**samasa).clone(), Some(upapada.linga()))),
+                other => samasa_under_with_linga(other),
+            }
+        }
+        other => samasa_under(other).map(|samasa| (samasa, None)),
     }
 }
 
@@ -1775,7 +1792,7 @@ impl<'a> LispEvaluator<'a> {
                 .filter_map(|s| match s.pratipadika() {
                     Pratipadika::Samasa(samasa) => Some(((**samasa).clone(), Some(s.linga()))),
                     // A samasa under a taddhita or strI-pratyaya is not in the linga of the sup.
-                    other => samasa_under(other).map(|samasa| (samasa, None)),
+                    other => samasa_under_with_linga(other),
                 })
                 .collect(),
             "tadDita" => self
@@ -1787,6 +1804,16 @@ impl<'a> LispEvaluator<'a> {
                 .eval_stri(sexp)?
                 .iter()
                 .filter_map(|s| samasa_under(s.pratipadika()).map(|s| (s, None)))
+                .collect(),
+            // The samasa in the upapada, which is a subanta and so has its own linga.
+            "kft" | ":kft" => self
+                .eval_krdanta(sexp)?
+                .iter()
+                .filter_map(|k| k.upapada())
+                .filter_map(|u| match u.pratipadika() {
+                    Pratipadika::Samasa(samasa) => Some(((**samasa).clone(), Some(u.linga()))),
+                    other => samasa_under_with_linga(other),
+                })
                 .collect(),
             "vAkya" => {
                 // The steps of each pada that is a samasa (or has one).
@@ -3324,6 +3351,27 @@ mod tests {
         );
         assert!(forms.contains(&"nizWedantva".to_string()), "{forms:?}");
         assert!(forms.iter().all(|f| !f.starts_with("nire")), "{forms:?}");
+    }
+
+    #[test]
+    fn a_samasa_in_an_upapada_has_its_vigraha() {
+        let expr = r"(kft (:DAtu (janI~\ divAdi)) qa (upapada (:sup (:samAsa tatpuruza
+            (:sup (:prAtipadika jagat) napuMsaka zazWI eka)
+            (:sup (:prAtipadika Adi) puM praTamA eka)) puM saptamI eka)))";
+        let steps = lisp().derive_vigraha_steps(&parse(expr).unwrap()).unwrap();
+        assert_eq!(steps.len(), 1);
+        assert_eq!(steps[0].samasa, vec!["jagadAdi"]);
+        assert!(!steps[0].vigrahas.is_empty());
+
+        // The same krdanta as the base of a sup, and as a pada of a vakya.
+        let sup = format!("(:sup {} puM praTamA eka)", expr.replacen("(kft", "(:kft", 1));
+        assert_eq!(lisp().derive_vigraha_steps(&parse(&sup).unwrap()).unwrap(), steps);
+        let vakya = format!("(vAkya {})", sup);
+        assert_eq!(lisp().derive_vigraha_steps(&parse(&vakya).unwrap()).unwrap(), steps);
+
+        // A one-word upapada has no vigraha.
+        let simple = r"(kft (:DAtu (janI~\ divAdi)) qa (upapada jagat))";
+        assert!(lisp().derive_vigraha_steps(&parse(simple).unwrap()).unwrap().is_empty());
     }
 
     #[test]
