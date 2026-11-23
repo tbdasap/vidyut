@@ -580,11 +580,16 @@ fn try_add_upapada_krt(kp: &mut KrtPrakriya) -> Option<bool> {
     let i_dhatu = kp.p.find_first_where(|t| t.is_dhatu())?;
     let dhatu = kp.dhatu_end();
 
-    let upapada = match kp.p.get_if(0, |t| t.has_tag(T::Pratipadika)) {
+    // The upapada is the last member if it is a samasa, and an upasarga may come between it and
+    // the dhatu, so use the last pratipadika before the dhatu rather than the first term.
+    let i_upapada = kp
+        .p
+        .find_prev_where(i_dhatu, |t| t.has_tag(T::Pratipadika));
+    let upapada = match i_upapada.and_then(|i| kp.p.get(i)) {
         Some(t) => t,
         None => EMPTY_TERM.get_or_init(|| Term::make_text("")),
     };
-    let upapade = kp.p.has(0, |t| t.has_tag(T::Pratipadika));
+    let upapade = i_upapada.is_some();
 
     let nau = kp.p.has(i_dhatu + 1, |t| t.is(S::Ric));
     let upasarge = kp.p.has_prev_non_empty(i_dhatu, |t| t.is_upasarga());
@@ -833,7 +838,9 @@ fn try_add_upapada_krt(kp: &mut KrtPrakriya) -> Option<bool> {
                 }
             } else if dhatu.has_u("janI~\\") {
                 // The upapada is followed by its (empty) sup, which carries the vibhakti.
-                let has_vibhakti = |kp: &KrtPrakriya, tag| kp.p.has(1, |t| t.has_tag(tag));
+                let has_vibhakti = |kp: &KrtPrakriya, tag| {
+                    i_upapada.is_some_and(|i| kp.p.has(i + 1, |t| t.has_tag(tag)))
+                };
                 if kp.p.has_prev_non_empty(i_dhatu, |t| t.has_text("anu")) {
                     // TODO: restrict the upapada to a karman such as `pums` or `strI`.
                     kp.try_add("3.2.100", krt);
