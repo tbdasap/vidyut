@@ -150,6 +150,7 @@ KRT_OPTION      := (arTa KRT_ARTHA)    ; e.g. (arTa kartA)
                  | (prayoga PRAYOGA)    ; Satf and SAnac only
                  | (upapada TEXT)       ; a basic pratipadika used as puM prathama ekavacana
                  | (upapada SUP)        ; a full (:sup ...) component
+                 | (upapada (:avyaya TEXT))   ; same as (upapada (:sup (:avyaya TEXT)))
 TADDHITA_OPTION := (arTa TADDHITA_ARTHA)   ; e.g. (arTa tasya-apatyam)
 STRI_OPTION     := (arTa STRI_ARTHA)       ; e.g. (arTa vayasi-praTame)
 SAMASA_OPTION   := (strI true) | (arTa SAMASA_ARTHA)   ; e.g. (arTa saMjYAyAm), (arTa AkroSa)
@@ -369,7 +370,8 @@ derived.` For example, `uR` with `kf\Y` (rather than `qukf\Y`) gives no forms, b
 not the one the sutra names. A misspelled label is an error (`invalid krt value`).
 
 An `upapada` is given as plain text, which is used as a masculine, prathamā, singular subanta.
-To choose the linga, vibhakti and vacana, give a full `(:sup ...)` component instead:
+An avyaya upapada can be written `(:avyaya TEXT)`, which means `(:sup (:avyaya TEXT))`. To choose the
+linga, vibhakti and vacana, give a full `(:sup ...)` component instead:
 
 | Expression | Forms |
 |---|---|

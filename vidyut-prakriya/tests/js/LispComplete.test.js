@@ -194,6 +194,17 @@ describe("grammar slots", () => {
     expect(r.items).toEqual([]);
   });
 
+  it("offers :sup and :avyaya for the upapada of a kft", () => {
+    const head = "(kft (:DAtu (BU BvAdi)) aR (upapada ";
+    expect(labels(at(head))).toEqual([":sup", ":avyaya"]);
+    expect(labels(at(head + "(:s"))).toEqual([":sup"]);
+    expect(labels(at(head + "(:a"))).toEqual([":avyaya"]);
+    // Plain text is also allowed.
+    expect(at(head + "kumB").items).toEqual([]);
+    // Inside (:sup, the pratipadika heads.
+    expect(labels(at(head + "(:sup "))).toContain(":prAtipadika");
+  });
+
   it("leaves (:prAtipadika TEXT) open-ended", () => {
     expect(at("(sup (:prAtipadika ra").items).toEqual([]);
   });

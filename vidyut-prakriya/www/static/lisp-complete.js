@@ -29,6 +29,8 @@ const HEAD_ALIASES = {
 
 const COMMANDS = ['tiN', 'kft', 'tadDita', 'sup', 'samAsa', 'strI', 'vAkya'];
 const VAKYA_PADAS = [':sup', ':tiN'];
+// The lists that `(upapada ...)` takes (`eval_upapada`): plain text is also allowed.
+const UPAPADA_HEADS = [':sup', ':avyaya'];
 const DHATU_HEADS = [':DAtu', ':nAmaDAtu'];
 const PRATI_HEADS = [':prAtipadika', ':avyaya', ':nyAp', ':kft', ':tadDita', ':samAsa', ':strI'];
 // The flag of a `sup`, a bare word after the linga: `(sup (:prAtipadika BUri) napuMsaka BAzitapuMska
@@ -174,6 +176,9 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
             case 'vAkya':
                 heads = pi >= 1 ? VAKYA_PADAS : null;
                 break;
+            case 'upapada':
+                heads = pi === 1 ? UPAPADA_HEADS : null;
+                break;
             case 'kft':
             case ':kft':
                 heads = pi === 1 ? DHATU_HEADS : pi >= 3 ? KRT_OPTIONS : null;
@@ -248,6 +253,9 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
         case ':strI':
             if (i === 1) return { kind: 'prati-expr', heads: PRATI_HEADS };
             return { kind: 'heads', heads: STRI_OPTIONS, atHead: false };
+        case 'upapada':
+            // Plain text is also allowed, so a bare word has no list to pick from.
+            return i === 1 ? { kind: 'prati-expr', heads: UPAPADA_HEADS } : { kind: 'none' };
         case 'anuSatikAdi':
         case 'mANyoge':
             return { kind: 'words', words: ['true', 'false'] };

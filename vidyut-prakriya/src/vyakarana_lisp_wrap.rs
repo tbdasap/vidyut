@@ -66,6 +66,7 @@
 //!             | (prayoga PRAYOGA)     ; Satf and SAnac only
 //!             | (upapada TEXT)        ; a basic pratipadika, used as puM prathama ekavacana
 //!             | (upapada SUP)         ; a full (:sup ...) component
+//!             | (upapada (:avyaya TEXT))  ; same as (upapada (:sup (:avyaya TEXT)))
 //! TADDHITA_OPTION := (arTa TADDHITA_ARTHA)  ; e.g. (arTa tasya-apatyam)
 //! SAMASA_OPTION := (strI true) | (arTa SAMASA_ARTHA)  ; e.g. (arTa saMjYAyAm), (arTa AkroSa)
 //!               | (anuSatikAdi true)                 ; 7.3.20
@@ -1602,7 +1603,8 @@ impl<'a> LispEvaluator<'a> {
         Ok(ret)
     }
 
-    /// Evaluates the value of `(upapada ...)`: either plain text or a `(:sup ...)` component.
+    /// Evaluates the value of `(upapada ...)`: either plain text, a `(:sup ...)` component, or a bare
+/// `(:avyaya TEXT)` (shorthand for `(:sup (:avyaya TEXT))`).
     ///
     /// Plain text is a basic pratipadika used as a masculine, prathama, singular subanta.
     pub fn eval_upapada(&self, sexp: &Sexp) -> Result<Subanta, String> {
@@ -1614,7 +1616,7 @@ impl<'a> LispEvaluator<'a> {
                 Vacana::Eka,
             )),
             Sexp::List(_) => {
-                let mut subantas = self.eval_sup(sexp, true)?;
+                let mut subantas = self.eval_sup(&expand_avyaya_component(sexp), true)?;
                 if subantas.len() != 1 {
                     return Err(format!(
                         "`upapada` needs exactly one subanta, but its base has {} forms",
@@ -3422,6 +3424,14 @@ mod tests {
                 (:sup (:prAtipadika parRa) napuMsaka praTamA bahu) (arTa saMjYAyAm))",
         );
         assert_eq!(forms, vec!["praparRa", "prapatitaparRa"]);
+    }
+
+    #[test]
+    fn an_avyaya_upapada_can_omit_the_sup() {
+        let longer = derived_forms(r"(kft (:DAtu (qukf\Y tanAdi)) ktvA (upapada (:sup (:avyaya nAnA))))");
+        assert_eq!(longer, vec!["nAnAkftya"]);
+        let shorter = derived_forms(r"(kft (:DAtu (qukf\Y tanAdi)) ktvA (upapada (:avyaya nAnA)))");
+        assert_eq!(shorter, longer);
     }
 
     #[test]
