@@ -479,6 +479,8 @@ const STYLE = `
 .vw .vw-vigraha { margin: .5rem 0 1rem; }
 .vw .vw-vigraha-title { font-weight: 700; font-size: 1.5rem; line-height: 2rem; }
 .vw .vw-vigraha table { font-size: 1.25rem; line-height: 1.75rem; }
+.vw .vw-vigraha table { table-layout: fixed; width: 100%; }
+.vw .vw-vigraha td { overflow-wrap: anywhere; }
 .vw .vw-vigraha td.vw-rowlabel { width: 33%; }
 .vw .vw-back { background: #475569; color: #fff; border: 0; border-radius: .25rem; padding: .5rem; cursor: pointer; margin: .5rem 0; }
 .vw .vw-back:hover { background: #1e293b; }

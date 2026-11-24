@@ -508,9 +508,9 @@
             <tbody>
               <template x-for="(step, i) in lispResult.vigraha" :key="i">
                 <tr class="hover:bg-sky-50 border-b">
-                  <td class="py-2 px-4 bg-slate-50 text-slate-700 w-1/3"
+                  <td class="py-2 px-4 bg-slate-50 text-slate-700 w-1/3" style="overflow-wrap: anywhere;"
                     x-text="step.samasa.map(x => deva(x)).join(' / ') + (step.linga ? ' (' + deva(step.linga) + ')' : '')"></td>
-                  <td class="py-2 px-4" x-text="step.vigrahas.map(x => devaVigraha(x)).join(' / ')"></td>
+                  <td class="py-2 px-4" style="overflow-wrap: anywhere;" x-text="step.vigrahas.map(x => devaVigraha(x)).join(' / ')"></td>
                 </tr>
               </template>
             </tbody>
