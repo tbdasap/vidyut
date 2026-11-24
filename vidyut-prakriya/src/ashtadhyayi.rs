@@ -1325,7 +1325,14 @@ pub(crate) fn derive_vakya_pada_forms(
 /// Derives a vakya from padas that have already been derived (see `derive_vakya_pada_forms`).
 pub(crate) fn derive_vakya(mut prakriya: Prakriya, padas: &[VakyaPada]) -> Result<Prakriya> {
     for pada in padas {
+        let start = prakriya.terms().len();
         prakriya.extend(&pada.terms);
+        if pada.prakriya.is_some() {
+            // The pada is finished, so only its edges take part in the sandhi of the vakya.
+            for t in &mut prakriya.terms_mut()[start..] {
+                t.add_tag(Tag::FlagInDerivedPada);
+            }
+        }
         prakriya.mark_pada_end();
         if let Some(p) = &pada.prakriya {
             prakriya.add_pada_prakriya(p.clone());

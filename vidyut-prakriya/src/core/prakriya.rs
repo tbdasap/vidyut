@@ -762,10 +762,60 @@ impl Prakriya {
 
     pub(crate) fn insert(&mut self, i: usize, t: impl Into<Term>) {
         self.terms.insert(i, t.into());
+        self.shift_term_indexes(i);
     }
 
     pub(crate) fn insert_after(&mut self, i: usize, t: impl Into<Term>) {
-        self.terms.insert(i + 1, t.into());
+        self.insert(i + 1, t);
+    }
+
+    /// Inserts `t` at `i`, the first term of a pada of a vakya, as the last term of the pada
+    /// before it. Use this for an augment that belongs to the preceding pada ("pUrvAnta"), such
+    /// as the `kuk` of 8.3.28, so that the augment is not counted in the following pada.
+    pub(crate) fn insert_ending_pada(&mut self, i: usize, t: impl Into<Term>) {
+        self.insert(i, t);
+        if let Some(end) = self.pada_ends.iter_mut().rev().find(|e| **e < i) {
+            *end = i;
+        }
+    }
+
+    /// Updates the term indexes that this prakriya stores after a term was inserted at `i`.
+    fn shift_term_indexes(&mut self, i: usize) {
+        for index in self
+            .pada_ends
+            .iter_mut()
+            .chain(self.avagraha_at.iter_mut())
+            .chain(self.joined_at.iter_mut())
+        {
+            if *index >= i {
+                *index += 1;
+            }
+        }
+    }
+
+    /// Returns whether the term at `i_term` belongs to a pada of a vakya that was derived on its
+    /// own (see `FlagInDerivedPada`).
+    pub(crate) fn is_in_derived_pada(&self, i_term: usize) -> bool {
+        self.stage == Stage::Vakya && self.has(i_term, |t| t.has_tag(Tag::FlagInDerivedPada))
+    }
+
+    /// Returns whether the sound at the term `i_term` is inside a pada of a vakya that was derived
+    /// on its own: a sound that is not the last sound of the pada. `at_term_end` says whether the
+    /// sound is the last one of its term.
+    ///
+    /// Such a pada is finished, so its own rules do not apply again in the vakya. Its edges can
+    /// still change, as sandhi with the neighboring pada.
+    pub(crate) fn is_inside_derived_pada(&self, i_term: usize, at_term_end: bool) -> bool {
+        if self.stage != Stage::Vakya || !self.has(i_term, |t| t.has_tag(Tag::FlagInDerivedPada)) {
+            return false;
+        }
+        if !at_term_end {
+            return true;
+        }
+        match self.pada_ends.iter().copied().find(|&e| e >= i_term) {
+            Some(end) => (i_term + 1..=end).any(|j| self.has(j, |t| !t.is_empty())),
+            None => false,
+        }
     }
 
     /// Creates an empty prakriya that can derive a base (kṛdanta, taddhitānta, ...) in isolation.

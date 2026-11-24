@@ -354,6 +354,10 @@ fn run_natva_rules(ip: &mut IndexPrakriya) {
 
         if RS.contains(c) {
             i_rs = Some(i.clone());
+        } else if c == 'n' && ip.p.is_in_derived_pada(i.i_term) {
+            // By 8.4.1 the `r` or `z` and the `n` must be in the same pada, and a pada of a vakya
+            // that was derived on its own had its natva rules in its own derivation.
+            i_rs = None;
         } else if c == 'n' {
             if let Some(i_rasha) = i_rs {
                 // `n` is also last if it ends a pada that is followed by another pada or by an
@@ -628,7 +632,7 @@ fn try_to_savarna(ip: &mut IndexPrakriya) {
         let i_y = ip.next(i_x)?;
         let y = ip.char_at(&i_y);
 
-        if x == 'M' && YAY.contains(y) {
+        if x == 'M' && YAY.contains(y) && !ip.p.is_inside_derived_pada(i_x.i_term, ip.is_term_end(i_x)) {
             let sub = match y {
                 'k' | 'K' | 'g' | 'G' | 'N' => "N",
                 'c' | 'C' | 'j' | 'J' | 'Y' => "Y",
@@ -643,11 +647,7 @@ fn try_to_savarna(ip: &mut IndexPrakriya) {
                 false
             };
             if !blocked {
-                let at_term_end = ip.is_term_end(i_x);
                 ip.run_for_char("8.4.58", i_x, sub);
-                if at_term_end && sub == "n" {
-                    ip.p.set(i_x.i_term, |t| t.add_tag(T::FlagAntyaParasavarna));
-                }
             }
         } else if TU.contains(x) && y == 'l' {
             if x == 'n' {

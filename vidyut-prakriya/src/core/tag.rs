@@ -286,9 +286,10 @@ pub enum Tag {
     /// 6.4.48.
     FlagAkLopa,
     FlagAntyaAcSandhi,
-    /// Marks a term whose final `n` came from 8.4.58 (the anusvara before a consonant). It is not
-    /// the final `n` of a prAtipadika for 8.2.7, which is earlier in the tripadi.
-    FlagAntyaParasavarna,
+    /// Marks a term of a pada of a vakya that was derived on its own, with its own tripadi. Its
+    /// interior is finished, so only the sounds at the edges of the pada take part in the sandhi
+    /// of the vakya (see `Prakriya::is_inside_derived_pada`).
+    FlagInDerivedPada,
     /// Marks a term whose final sound is the `ay`, `av`, `Ay` or `Av` of 6.1.78 (ecoyavAyAvaH).
     /// 8.3.19 can delete the `y` or `v` of such a term at the end of a pada.
     FlagEcYavayav,

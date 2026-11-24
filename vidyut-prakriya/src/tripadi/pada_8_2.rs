@@ -59,7 +59,8 @@ pub(crate) fn try_na_lopa(p: &mut Prakriya) -> Option<()> {
         if (prati.is_pratipadika() || is_kvip_prati)
             && prati.has_antya('n')
             && !after_ac_sandhi
-            && !prati.has_tag(T::FlagAntyaParasavarna)
+            // A finished pada of a vakya keeps the `n` that is inside it.
+            && !p.is_inside_derived_pada(i_prati, true)
             && is_pada()
         {
             if prati.has_u("ahan") {

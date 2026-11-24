@@ -3300,6 +3300,61 @@ mod tests {
     }
 
     #[test]
+    fn an_augment_of_a_pada_final_consonant_ends_the_first_pada_of_a_vakya() {
+        // The `wuk` of 8.3.28 belongs to the preceding pada ("pUrvAnta"), so the space comes after
+        // it: `sugaRw Sete`, not `sugaR wSe te`.
+        let mut forms = derived_forms(
+            r"(vAkya (:sup (:prAtipadika sugaR) puM praTamA eka)
+                (:tiN (:DAtu (SIN adAdi)) (la~w kartari praTama eka)))",
+        );
+        forms.sort();
+        assert_eq!(
+            forms,
+            vec!["sugaR Sete", "sugaRW Cete", "sugaRW Sete", "sugaRw Cete", "sugaRw Sete"]
+        );
+
+        // An `nuw` before a vowel (8.3.32) is in the first pada too.
+        let forms = derived_forms(
+            r"(vAkya (:tiN (:DAtu (BU BvAdi)) (laN kartari praTama bahu))
+                (:sup (:prAtipadika indra) puM praTamA eka))",
+        );
+        assert!(forms.iter().any(|f| f == "aBavann indraH"), "{:?}", forms);
+    }
+
+    #[test]
+    fn a_derived_pada_keeps_its_interior_in_a_vakya() {
+        // `kurvanti` has no natva (8.4.2). Its `n` must not be seen as a new `n` that follows `r`.
+        let mut forms = derived_forms(
+            r"(vAkya (:tiN (:DAtu (qukf\Y tanAdi)) (la~w kartari praTama bahu))
+                (:sup (:prAtipadika kamala) napuMsaka praTamA eka))",
+        );
+        forms.sort();
+        assert_eq!(forms, vec!["kurvanti kamalam", "kurvate kamalam"]);
+
+        // The rules for an `n` or `m` before a jhal (8.3.24, 8.4.58) are not run again on the
+        // inside of a pada that is finished: the steps of the vakya itself have none of them.
+        let count = |input: &str| -> usize {
+            let r = lisp().evaluate_str(input).unwrap();
+            let mut n = 0;
+            for block in &r.blocks {
+                for section in &block.sections {
+                    if let SectionBody::Derivations(ds) = &section.body {
+                        n += ds[0].steps.iter().filter(|s| s.code == "8.3.24").count();
+                    }
+                }
+            }
+            n
+        };
+        let pada = count("(sup (:prAtipadika candra) puM praTamA eka)");
+        let vakya = count(
+            "(vAkya (:sup (:prAtipadika rAma) puM praTamA eka) \
+               (:sup (:prAtipadika candra) puM praTamA eka))",
+        );
+        assert_eq!(pada, 1);
+        assert_eq!(vakya, 0);
+    }
+
+    #[test]
     fn a_vigraha_step_has_the_linga_of_its_samasa() {
         let eval = |input: &str| lisp().derive_vigraha_steps(&parse(input).expect("ok")).expect("ok");
         let lingas = |input: &str| -> Vec<Option<Linga>> {

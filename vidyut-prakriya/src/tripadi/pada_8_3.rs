@@ -72,8 +72,8 @@ fn try_na_adesha(p: &mut Prakriya) -> Option<()> {
             && n.has_adi(CHAV)
             && n.has_at(1, AM)
             && !c.has_text("praSAn")
-            // The `n` of 8.4.58 comes after 8.3.7 in the tripadi, so 8.3.7 cannot see it.
-            && !c.has_tag(T::FlagAntyaParasavarna)
+            // A finished pada of a vakya keeps the `n` that is inside it.
+            && !p.is_inside_derived_pada(i, true)
         {
             do_ru_adesha("8.3.7", p, i);
         } else {
@@ -218,6 +218,7 @@ fn try_mn_to_anusvara(p: &mut Prakriya) -> Option<()> {
             let t_x = ip.term_at(i_x);
 
             if t_x.is_pada() && ip.is_term_end(i_x)
+                || ip.p.is_inside_derived_pada(i_x.i_term, ip.is_term_end(i_x))
                 || t_x.is(Unadi::qumsun)
                 || t_x.has_text("pums") && !ip.p.has(i_x.i_term + 1, |t| t.is_pada())
             {
@@ -257,7 +258,7 @@ fn try_add_dhut_agama(p: &mut Prakriya) -> Option<()> {
             continue;
         };
         p.optionally(rule, |rule, p| {
-            p.insert(j, A::Duw);
+            p.insert_ending_pada(j, A::Duw);
             p.step(rule);
             it_samjna::run(p, j).ok();
         });
@@ -293,7 +294,7 @@ fn try_nuw_agama(p: &mut Prakriya) -> Option<()> {
         let text: String = p.terms()[..=i].iter().map(|t| t.text.as_str()).collect();
         let is_hrasva_before = text.chars().rev().nth(1).is_some_and(al::is_hrasva);
         if is_hrasva_before {
-            p.insert(j, agama);
+            p.insert_ending_pada(j, agama);
             p.step("8.3.32");
             it_samjna::run(p, j).ok();
         }
@@ -316,7 +317,7 @@ fn try_tuk_agama(p: &mut Prakriya) -> Option<()> {
         // The `S` must begin a following pada, so a pratyaya does not count.
         if p.is_pada(i) && x.has_antya('n') && y.has_adi('S') && !y.is_pratyaya() {
             p.optionally("8.3.31", |rule, p| {
-                p.insert(j, A::tuk);
+                p.insert_ending_pada(j, A::tuk);
                 p.step(rule);
                 if let Some(t) = p.get_mut(j) {
                     t.add_tag(T::Pada);
@@ -352,7 +353,7 @@ fn try_kuk_wuk_agama(p: &mut Prakriya) -> Option<()> {
             continue;
         };
         let added = p.optionally("8.3.28", |rule, p| {
-            p.insert(j, agama);
+            p.insert_ending_pada(j, agama);
             p.step(rule);
             // The augment is part of the preceding pada ("pUrvAnta").
             if let Some(t) = p.get_mut(j) {
