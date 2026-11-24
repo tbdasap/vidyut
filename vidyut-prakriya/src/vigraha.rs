@@ -13,6 +13,8 @@ use crate::args::{
     Krdanta, Lakara, Linga, Pratipadika, Prayoga, Purusha, Samasa, SamasaType, Slp1String, Subanta,
     Tinanta, Vacana, Vibhakti, VigrahaStep,
 };
+use crate::args::BaseKrt;
+use crate::core::{Prakriya, Rule};
 use crate::Vyakarana;
 
 /// The word that follows each member of a dvandva (`rAmaH ca kfzRaH ca`).
@@ -431,7 +433,8 @@ pub(crate) fn derive_vigraha_steps(
 /// `kumBakAra: kumBaM karoti`, or `None` if it has no such vigraha yet.
 ///
 /// The compound is a nitya samasa, so its vigraha is a paraphrase: the upapada, in the vibhakti
-/// that it was given with, and the tinanta of the dhatu in laT, kartari, prathama, eka. An
+/// that it was given with, and the tinanta of the dhatu in laT, kartari, prathama, eka. A krdanta
+/// in 3.2.78 (habit) has `<dhatu>+tumun SIlam asya` instead. An
 /// ubhayapadi dhatu has a tinanta in each pada, and so gives one vigraha for each.
 ///
 /// Only a krdanta in kartari prayoga that is not an avyaya, with an upapada that is not an avyaya,
@@ -443,22 +446,49 @@ pub(crate) fn derive_krdanta_vigraha_step(v: &Vyakarana, krdanta: &Krdanta) -> O
         return None;
     }
 
-    let tin = Tinanta::builder()
-        .dhatu(krdanta.dhatu().clone())
-        .prayoga(Prayoga::Kartari)
-        .lakara(Lakara::Lat)
-        .purusha(Purusha::Prathama)
-        .vacana(Vacana::Eka)
-        .build()
-        .ok()?;
-    let mut tin_forms: Vec<String> = v.derive_tinantas(&tin).iter().map(|p| p.text()).collect();
-    tin_forms.sort();
-    tin_forms.dedup();
+    let prakriyas = v.derive_krdantas(krdanta);
+    // A krdanta in 3.2.78 (uzRaBojin) has the sense of habit: `uzRam Boktum SIlam asya`. Any
+    // other upapada-krdanta is a paraphrase with the tinanta of its dhatu.
+    let is_tacchilya = |p: &Prakriya| {
+        p.history()
+            .iter()
+            .any(|s| s.rule() == Rule::Ashtadhyayi("3.2.78"))
+    };
+    let tacchilya = !prakriyas.is_empty() && prakriyas.iter().all(is_tacchilya);
+
+    let predicates: Vec<String> = if tacchilya {
+        let tumun = Krdanta::builder()
+            .dhatu(krdanta.dhatu().clone())
+            .krt(BaseKrt::tumun)
+            .build()
+            .ok()?;
+        let mut forms: Vec<String> = v
+            .derive_krdantas(&tumun)
+            .iter()
+            .map(|p| format!("{} SIlam asya", p.text()))
+            .collect();
+        forms.sort();
+        forms.dedup();
+        forms
+    } else {
+        let tin = Tinanta::builder()
+            .dhatu(krdanta.dhatu().clone())
+            .prayoga(Prayoga::Kartari)
+            .lakara(Lakara::Lat)
+            .purusha(Purusha::Prathama)
+            .vacana(Vacana::Eka)
+            .build()
+            .ok()?;
+        let mut forms: Vec<String> = v.derive_tinantas(&tin).iter().map(|p| p.text()).collect();
+        forms.sort();
+        forms.dedup();
+        forms
+    };
 
     let mut vigrahas = Vec::new();
     for upapada in pada_forms(v, upapada) {
-        for tin in &tin_forms {
-            vigrahas.push(format!("{} {}", upapada, tin));
+        for predicate in &predicates {
+            vigrahas.push(format!("{} {}", upapada, predicate));
         }
     }
     vigrahas.sort();

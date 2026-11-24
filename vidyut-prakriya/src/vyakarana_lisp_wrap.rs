@@ -5940,4 +5940,39 @@ mod tests {
         );
         assert_eq!(forms, vec!["avacCinnaBU"]);
     }
+
+    #[test]
+    fn a_rini_krdanta_of_3_2_78_has_the_vigraha_of_habit() {
+        // uzRaBojin: `uzRam Boktum SIlam asya`, not the laT of the dhatu.
+        let steps = lisp()
+            .derive_vigraha_steps(
+                &parse(r"(kft (:DAtu (Bu\ja~ ruDAdi)) Rini~ (upapada (:sup (:prAtipadika uzRa) napuMsaka dvitIyA eka)))")
+                    .unwrap(),
+            )
+            .unwrap();
+        assert_eq!(steps.len(), 1);
+        assert_eq!(steps[0].samasa, vec!["uzRaBojin"]);
+        assert_eq!(steps[0].vigrahas, vec!["uzRam Boktum SIlam asya"]);
+
+        // A dhatu with an upasarga keeps it in the tumun.
+        let steps = lisp()
+            .derive_vigraha_steps(
+                &parse(r"(kft (:DAtu (Ci\di~^r ruDAdi) (upasarga ava)) Rini~ (upapada (:sup (:prAtipadika kAzWa) napuMsaka dvitIyA eka)))")
+                    .unwrap(),
+            )
+            .unwrap();
+        assert_eq!(steps[0].vigrahas, vec!["kAzWam avacCettum SIlam asya"]);
+    }
+
+    #[test]
+    fn a_rini_krdanta_of_another_rule_keeps_the_vigraha_of_the_tinanta() {
+        // kumAraGAtin comes from 3.2.51, which is not about habit.
+        let steps = lisp()
+            .derive_vigraha_steps(
+                &parse(r"(kft (:DAtu (ha\na~ adAdi)) Rini~ (upapada (:sup (:prAtipadika kumAra) puM dvitIyA eka)))")
+                    .unwrap(),
+            )
+            .unwrap();
+        assert_eq!(steps[0].vigrahas, vec!["kumAram hanti"]);
+    }
 }
