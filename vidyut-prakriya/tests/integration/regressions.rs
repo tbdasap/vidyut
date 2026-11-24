@@ -481,7 +481,8 @@ fn sutra_5_4_124_with_a_krdanta_uttarapada() {
         &ucCitti,
         &Darma,
         SamasaArtha::Samjnayam,
-        &["ucCittiDarman"],
+        // 2.2.24.1 may delete the dhatu and the krt after the prAdi `ud`.
+        &["ucCittiDarman", "udDarman"],
     );
 }
 

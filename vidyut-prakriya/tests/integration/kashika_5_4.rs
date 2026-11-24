@@ -448,7 +448,8 @@ fn sutra_5_4_151() {
 
     assert_has_bahuvrihi("vyUQa", "uras", &["vyUQoraska"]);
     assert_has_bahuvrihi("priya", &sarpis, &["priyasarpizka"]);
-    assert_has_bahuvrihi(avamukta, &upanah, &["avamuktopAnatka"]);
+    // 2.2.24.1 may delete the dhatu and the krt after the prAdi `ava`.
+    assert_has_bahuvrihi(avamukta, &upanah, &["avamuktopAnatka", "avopAnatka"]);
 
     // Use ekavacana to trigger the kap pratyaya
     assert_has_samasas(&bahuvrihi("priya", "payas", true), &["priyapayaska"]);

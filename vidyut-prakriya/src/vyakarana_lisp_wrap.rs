@@ -3406,6 +3406,25 @@ mod tests {
     }
 
     #[test]
+    fn a_dhatuja_member_after_a_pradi_may_be_deleted_by_2_2_24_1() {
+        // `pra` is a member of its own.
+        let forms = derived_forms(
+            r"(samAsa bahuvrIhi (:avyaya pra)
+                (:sup (:kft (:DAtu (patx~ BvAdi)) kta) puM praTamA bahu)
+                (:sup (:prAtipadika parRa) napuMsaka praTamA bahu) (arTa saMjYAyAm))",
+        );
+        assert_eq!(forms, vec!["praparRa", "prapatitaparRa"]);
+
+        // `pra` is the upasarga of the dhatu.
+        let forms = derived_forms(
+            r"(samAsa bahuvrIhi
+                (:sup (:kft (:DAtu (patx~ BvAdi) (upasarga pra)) kta) puM praTamA bahu)
+                (:sup (:prAtipadika parRa) napuMsaka praTamA bahu) (arTa saMjYAyAm))",
+        );
+        assert_eq!(forms, vec!["praparRa", "prapatitaparRa"]);
+    }
+
+    #[test]
     fn a_samasa_upapada_gives_the_krt_that_needs_its_vibhakti() {
         // 3.2.97 needs the saptami of the upapada, which comes after the last member of the samasa.
         let forms = derived_forms(

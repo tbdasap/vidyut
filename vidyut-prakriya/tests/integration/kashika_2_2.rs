@@ -3,7 +3,9 @@ use test_utils::*;
 use vidyut_prakriya::args::BaseKrt as Krt;
 use vidyut_prakriya::args::Gana::*;
 use vidyut_prakriya::args::Taddhita as T;
-use vidyut_prakriya::args::{Samasa, SamasaType, Subanta, Vibhakti};
+use vidyut_prakriya::args::{
+    Linga, Pratipadika, Samasa, SamasaArtha, SamasaType, Slp1String, Subanta, Vacana, Vibhakti,
+};
 
 #[test]
 fn sutra_2_2_6() {
@@ -94,6 +96,70 @@ fn sutra_2_2_24_v2() {
         &["puzkara", "iva", "akzan"],
         &["puzkarAkza"],
     );
+}
+
+/// Returns a bahuvrihi with no *kap* whose members are in the prathama bahuvacana.
+fn bahuvrihi_of_padas(padas: Vec<Subanta>) -> Samasa {
+    Samasa::builder()
+        .padas(padas)
+        .samasa_type(SamasaType::Bahuvrihi)
+        .build()
+        .unwrap()
+        .with_artha(SamasaArtha::Samjnayam)
+}
+
+fn prathama_bahu(p: impl Into<Pratipadika>, linga: Linga) -> Subanta {
+    Subanta::new(p.into(), linga, Vibhakti::Prathama, Vacana::Bahu)
+}
+
+fn basic(text: &str) -> Pratipadika {
+    Pratipadika::basic(Slp1String::from(text).expect("ok"))
+}
+
+#[test]
+fn sutra_2_2_24_v1() {
+    let pat = d("patx~", Bhvadi);
+
+    // A dhatuja member after a prAdi member may be deleted: pra patita parRa.
+    let patita = krdanta(&[], &pat, Krt::kta);
+    let pra = Subanta::avyaya(basic("pra"));
+    let samasa = bahuvrihi_of_padas(vec![
+        pra.clone(),
+        prathama_bahu(patita.clone(), Linga::Pum),
+        prathama_bahu(basic("parRa"), Linga::Napumsaka),
+    ]);
+    assert_has_samasas(&samasa, &["praparRa", "prapatitaparRa"]);
+
+    // The dhatu has the prAdi as an upasarga: only the dhatu and the krt are deleted.
+    let prapatita = krdanta(&["pra"], &pat, Krt::kta);
+    let samasa = bahuvrihi_of_padas(vec![
+        prathama_bahu(prapatita, Linga::Pum),
+        prathama_bahu(basic("parRa"), Linga::Napumsaka),
+    ]);
+    assert_has_samasas(&samasa, &["praparRa", "prapatitaparRa"]);
+
+    // No prAdi first member.
+    let samasa = bahuvrihi_of_padas(vec![
+        prathama_bahu(basic("kumBa"), Linga::Pum),
+        prathama_bahu(patita.clone(), Linga::Pum),
+        prathama_bahu(basic("parRa"), Linga::Napumsaka),
+    ]);
+    assert_has_samasas(&samasa, &["kumBapatitaparRa"]);
+
+    // The second member is not a krdanta.
+    let samasa = bahuvrihi_of_padas(vec![
+        pra,
+        prathama_bahu(basic("kuRqala"), Linga::Napumsaka),
+        prathama_bahu(basic("parRa"), Linga::Napumsaka),
+    ]);
+    assert_has_samasas(&samasa, &["prakuRqalaparRa"]);
+
+    // A krdanta with no upasarga has nothing to keep.
+    let samasa = bahuvrihi_of_padas(vec![
+        prathama_bahu(patita, Linga::Pum),
+        prathama_bahu(basic("parRa"), Linga::Napumsaka),
+    ]);
+    assert_has_samasas(&samasa, &["patitaparRa"]);
 }
 
 #[test]

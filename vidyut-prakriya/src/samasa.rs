@@ -514,6 +514,39 @@ fn decide_samasa_type(p: &mut Prakriya, args: &Samasa) -> Option<bool> {
             end += 1;
         }
 
+        // 2.2.24.1 prAdiByo DAtujasya vAcyo vA cottarapadalopaH: a dhatuja (krdanta) member after a
+        // prAdi may be deleted. Either a krdanta member follows a prAdi member (`pra patita
+        // parRa`), or the first member is a krdanta whose dhatu has a prAdi upasarga
+        // (`prapatita parRa`); then only the dhatu and the krt are deleted, which leaves the prAdi.
+        let is_other_varttika = is_nan_astyartha || is_upamana || is_saptami_krt;
+        let pradi_then_krdanta =
+            is_multiple && purva.has_text_in(gana::PRADI) && uttara.is_krt();
+        let i_purva_dhatu = purva
+            .terms()
+            .iter()
+            .position(|t| t.is_dhatu())
+            .filter(|&i| i > 0)
+            .map(|i| purva.start() + i);
+        let upasarga_then_krdanta = i_purva_dhatu.is_some()
+            && purva.first().is_upasarga()
+            && purva.first().has_text_in(gana::PRADI)
+            && purva.last().is_krt();
+        if !is_other_varttika && pradi_then_krdanta {
+            sp.p.optionally(Varttika("2.2.24.1"), |rule, p| {
+                p.run(rule, |p| {
+                    p.terms_mut().drain(start..end);
+                });
+            });
+        } else if !is_other_varttika && upasarga_then_krdanta {
+            let i_dhatu = i_purva_dhatu.expect("checked above");
+            let i_krt = purva.end();
+            sp.p.optionally(Varttika("2.2.24.1"), |rule, p| {
+                p.run(rule, |p| {
+                    p.terms_mut().drain(i_dhatu..=i_krt);
+                });
+            });
+        }
+
         // 2.2.24.2 naYo'styarTAnAM vAcyo vA cottarapadalopaH: in `naY vidyamAna putra`, the
         // astyartha member may be deleted, leaving `naY putra` (aputra).
         if is_nan_astyartha {
