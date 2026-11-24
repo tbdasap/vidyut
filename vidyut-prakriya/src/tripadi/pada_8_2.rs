@@ -635,8 +635,16 @@ fn per_term_1b(p: &mut Prakriya) -> Option<()> {
 
 /// Runs rules that affect the "t" of a `Nistha` pratyaya.
 /// (8.2.42 - 8.2.61)
-fn run_rules_for_nistha_t(p: &mut Prakriya) -> Option<()> {
-    let i_d = p.find_last_with_tag(T::Dhatu)?;
+fn run_rules_for_nistha_t(p: &mut Prakriya) {
+    // An upapada can be a krdanta of its own (avacCinna + BU), so there can be several dhatus.
+    for i_d in 0..p.terms().len() {
+        if p.has(i_d, |t| t.has_tag(T::Dhatu)) {
+            run_rules_for_nistha_t_at(p, i_d);
+        }
+    }
+}
+
+fn run_rules_for_nistha_t_at(p: &mut Prakriya, i_d: usize) -> Option<()> {
     let i_k = i_d + 1;
 
     let k = p.pratyaya(i_k)?;

@@ -5928,4 +5928,16 @@ mod tests {
         forms.sort();
         assert_eq!(forms, vec!["utsuka"]);
     }
+
+    #[test]
+    fn a_nistha_in_the_upapada_gets_na_from_8_2_42() {
+        // The dhatu of the upapada (Cid + kta) is not the last dhatu of the prakriya. The `ta` of
+        // its kta still becomes `na`: avacCinna + BU -> avacCinnaBU.
+        let forms = derived_forms(
+            r"(kft (:DAtu (BU BvAdi)) kvi~p
+                (upapada (:sup (:kft (:DAtu (Ci\di~^r ruDAdi) (upasarga ava)) kta)
+                               napuMsaka praTamA eka)))",
+        );
+        assert_eq!(forms, vec!["avacCinnaBU"]);
+    }
 }
