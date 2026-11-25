@@ -254,7 +254,7 @@ describe("grammar slots", () => {
   });
 
   it("offers option heads in the option positions", () => {
-    expect(labels(at("(:DAtu (BU BvAdi) ("))).toEqual(["sanAdi", "upasarga", "antargana", "arTa"]);
+    expect(labels(at("(:DAtu (BU BvAdi) ("))).toEqual(["sanAdi", "upasarga", "antargana", "arTa", "vyatyAsa"]);
     expect(labels(at("(:DAtu (BU BvAdi) (sanAdi "))).toEqual(
       ["kAmyac", "kyaN", "kyac", "Ric", "yaN", "san"]);
     expect(labels(at("(:DAtu (BU BvAdi) (antargana "))).toEqual(["GawAdi", "kuwAdi"]);

@@ -287,6 +287,8 @@ struct DhatuOptions {
     prefixes: Vec<String>,
     antargana: Option<Antargana>,
     artha: Option<DhatuArtha>,
+    /// `(vyatyAsa)`: use the upadesha as written, without looking it up in the dhatupatha.
+    as_written: bool,
 }
 
 /// Normalizes trailing options into `(name, values)` pairs, keeping each value as an expression.
@@ -1103,8 +1105,14 @@ impl<'a> LispEvaluator<'a> {
         let mut prefixes = Vec::new();
         let mut antargana = None;
         let mut artha = None;
+        let mut as_written = false;
         for (name, values) in options {
             match name {
+                "vyatyAsa" => match values.as_slice() {
+                    [] | ["true"] => as_written = true,
+                    ["false"] => as_written = false,
+                    _ => return Err("`vyatyAsa` takes no value, or `true` or `false`".to_string()),
+                },
                 "sanAdi" | "sanadi" => {
                     for v in values {
                         sanadi.push(parse_enum!(Sanadi, v)?);
@@ -1121,8 +1129,8 @@ impl<'a> LispEvaluator<'a> {
                 },
                 other => {
                     return Err(format!(
-                        "unknown dhatu option: `{}` (expected sanAdi, upasarga, antargana \
-                         or arTa)",
+                        "unknown dhatu option: `{}` (expected sanAdi, upasarga, antargana, \
+                         arTa or vyatyAsa)",
                         other
                     ))
                 }
@@ -1134,6 +1142,7 @@ impl<'a> LispEvaluator<'a> {
             prefixes,
             antargana,
             artha,
+            as_written,
         })
     }
 
@@ -1150,10 +1159,15 @@ impl<'a> LispEvaluator<'a> {
             return Err("expected `(UPADESHA GANA)` after `:DAtu`".to_string());
         }
         let gana = parse_enum!(Gana, base[1].as_atom()?)?;
-        let upadesha = self.resolve_upadesha(base[0].as_atom()?, gana)?;
+        let options = self.parse_options(&items[2..])?;
+        // With `(vyatyAsa)`, the upadesha is not corrected from the dhatupatha: a what-if.
+        let upadesha = if options.as_written {
+            base[0].as_atom()?.to_string()
+        } else {
+            self.resolve_upadesha(base[0].as_atom()?, gana)?
+        };
         let upadesha = slp1(&upadesha)?;
 
-        let options = self.parse_options(&items[2..])?;
         let dhatu = match options.antargana {
             Some(a) => Dhatu::mula_with_antargana(upadesha, gana, a),
             None => Dhatu::mula(upadesha, gana),
@@ -2363,6 +2377,34 @@ impl<'a> LispEvaluator<'a> {
         self.evaluate(&parse(input)?)
     }
 
+    /// Adds a warning for each `(:DAtu ... (vyatyAsa))` whose upadesha and gana are not in the
+    /// dhatupatha: such a dhatu is derived as written.
+    fn warn_about_unlisted_dhatus(&self, sexp: &Sexp, result: &mut Evaluation) {
+        let Sexp::List(items) = sexp else { return };
+        if items.first().and_then(|x| x.as_atom().ok()) == Some(":DAtu") {
+            if let (Some(Sexp::List(base)), Ok(options)) =
+                (items.get(1), self.parse_options(items.get(2..).unwrap_or(&[])))
+            {
+                if let ([Sexp::Atom(upadesha), Sexp::Atom(gana)], true) =
+                    (base.as_slice(), options.as_written)
+                {
+                    let listed = parse_enum!(Gana, gana)
+                        .map(|g| self.dhatus.iter().any(|(u, dg)| u == upadesha && *dg == g))
+                        .unwrap_or(true);
+                    if !listed {
+                        result.warnings.push(format!(
+                            "`{} {}` is not in the dhatupatha. It is derived as written.",
+                            upadesha, gana
+                        ));
+                    }
+                }
+            }
+        }
+        for item in items {
+            self.warn_about_unlisted_dhatus(item, result);
+        }
+    }
+
     /// Evaluates the full expression and returns the derived forms.
     ///
     /// - `tiN` and `sup` return tables unless every slot is given (see `Table`). A `tiN` is
@@ -2507,6 +2549,7 @@ impl<'a> LispEvaluator<'a> {
             }
         };
         let mut result = result;
+        self.warn_about_unlisted_dhatus(sexp, &mut result);
         // A samasa type with no vigraha yet has none. That is not an error.
         result.vigraha = self.derive_vigraha_steps(sexp).unwrap_or_default();
         Ok(result)
@@ -4667,7 +4710,7 @@ mod tests {
         let b = dhatu("(:DAtu (jYA\\ kryAdi) (sanadi san))").expect("ok");
         assert_eq!(a, b);
         let e = dhatu("(:DAtu (BU BvAdi) (bogus san))").unwrap_err();
-        assert!(e.contains("expected sanAdi, upasarga, antargana or arTa"), "{e}");
+        assert!(e.contains("expected sanAdi, upasarga, antargana, arTa or vyatyAsa"), "{e}");
     }
 
     #[test]
@@ -5981,5 +6024,27 @@ mod tests {
         // sat + su -> sant + su -> san. The 6.4.111 that comes after 7.1.70 must not delete the `s`.
         let forms = derived_forms(r"(sup (:kft (:DAtu (asa~ adAdi)) Satf~) puM praTamA eka)");
         assert_eq!(forms, vec!["san"]);
+    }
+
+    #[test]
+    fn a_dhatu_written_as_is_is_not_corrected_from_the_dhatupatha() {
+        // `aSU~` alone is taken to be `aSU~\`, which is Atmanepada.
+        let corrected = derived_forms("(tiN (:DAtu (aSU~ svAdi)) (la~w kartari praTama eka))");
+        assert_eq!(corrected, vec!["aSnute"]);
+
+        let as_written =
+            lisp().evaluate_str("(tiN (:DAtu (aSU~ svAdi) (vyatyAsa)) (la~w kartari praTama eka))").unwrap();
+        // The dhatu is in the dhatupatha only as `aSU~\`, so there is a warning.
+        assert_eq!(as_written.warnings.len(), 1, "{:?}", as_written.warnings);
+        assert!(as_written.warnings[0].contains("aSU~ svAdi"));
+        let forms = derived_forms("(tiN (:DAtu (aSU~ svAdi) (vyatyAsa)) (la~w kartari praTama eka))");
+        assert_eq!(forms, vec!["aSnoti"]);
+
+        // With the exact upadesha there is nothing to warn about.
+        let exact = lisp()
+            .evaluate_str("(tiN (:DAtu (aSU~\\ svAdi) (vyatyAsa)) (la~w kartari praTama eka))")
+            .unwrap();
+        assert!(exact.warnings.is_empty(), "{:?}", exact.warnings);
+        assert!(lisp().evaluate_str("(tiN (:DAtu (BU BvAdi) (vyatyAsa true)) (la~w kartari))").is_ok());
     }
 }

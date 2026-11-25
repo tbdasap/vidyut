@@ -53,7 +53,7 @@ const YAD_FORMS = [
     'yA', 'yAH', 'yAm', 'yayA', 'yAbhiH', 'yasyE', 'yAByaH', 'yasyAH', 'yAsAm', 'yasyAm', 'yAsu',
     'yat', 'yAni',
 ];
-const DHATU_OPTIONS = ['sanAdi', 'upasarga', 'antargana', 'arTa'];
+const DHATU_OPTIONS = ['sanAdi', 'upasarga', 'antargana', 'arTa', 'vyatyAsa'];
 const NAMA_OPTIONS = ['sanAdi', 'upasarga'];
 
 // The upasargas (for `(upasarga ...)`).

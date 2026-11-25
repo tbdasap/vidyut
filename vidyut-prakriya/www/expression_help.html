@@ -173,6 +173,7 @@ OPTION      := (sanAdi SANADI+)        ; e.g. (sanAdi Ric san)
              | (upasarga PREFIX+)      ; e.g. (upasarga pra upa)
              | (antargana ANTARGANA)   ; :DAtu only, e.g. (antargana Kutadi)
              | (arTa DHATU_ARTHA)      ; :DAtu only: the sense, e.g. (arTa hetuBaye)
+             | (vyatyAsa)              ; :DAtu only: use the upadesha as written (what-if)
 
 PRATIPADIKA := (:prAtipadika TEXT)
              | (:avyaya TEXT)
@@ -225,6 +226,10 @@ aupadeśika form of a dhātu or the spelling of a pratyaya.</p>
   aupadeśika form with its svaras and the gana, such as <code>zwu\Y adAdi</code>, and the <code>(antargana ...)</code> that
   a ghaṭādi or curādi dhātu needs. A word typed where a DHATU goes, such as <code>(tiN aSa</code>, offers the
   same list and inserts a whole <code>(:DAtu (aSa~ kryAdi))</code>.</li>
+<li><strong>What-if.</strong> A dhātu is looked up in the dhātupāṭha, which also fills in svaras that were left
+  out: <code>aSU~</code> becomes <code>aSU~\</code>, which is Ātmanepada. Add <code>(vyatyAsa)</code> to use the text as written:
+  <code>(:DAtu (aSU~ svAdi) (vyatyAsa))</code> is parasmaipada. A dhātu that is not in the dhātupāṭha with that
+  gaṇa gets a warning.</li>
 <li><strong>The grammar.</strong> Each position offers only what the grammar accepts there: the heads of a list
   (after <code>(:nAmaDAtu</code>, only the pratipādika heads), krt and taddhita pratyayas, linga, vibhakti,
   vacana, the <code>BAzitapuMska</code> flag of a <code>sup</code>, lakāra and prayoga, sanādis, ganas, upasargas and the <code>(arTa ...)</code> values of the krt, taddhita or <code>strI</code>
