@@ -74,7 +74,15 @@
     <li><a class="py-2 mr-4" href="#" :class="tab('namadhatu')"
            @click.prevent="setTab('namadhatu')" x-text="deva('nAmaDAtavaH')"></a></li>
     <li><a class="py-2 mr-4" href="#" :class="tab('advanced')"
-        @click.prevent="setTab('advanced')">Advanced</a></li>
+        title="Experimental: Lisp expressions and their output may change."
+        @click.prevent="setTab('advanced')">Advanced
+        <!-- A flask, for "experimental". It takes the color of the tab. -->
+        <svg class="inline-block w-4 h-4 align-text-bottom" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true">
+          <path d="M9 3h6M10 3v6L4.5 19a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 9V3M7.5 15h9"/>
+        </svg>
+        <span class="sr-only">(experimental)</span></a></li>
     <li><a class="py-2 mr-4" href="#" :class="tab('about')" @click.prevent="setTab('about')">About</a></li>
     <!-- <li><a class="py-2 mr-4" href="#" :class="tab('taddhita')"
         @click.prevent="setTab('taddhita')"
