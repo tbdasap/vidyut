@@ -343,7 +343,11 @@ fn try_run_kniti_sarvadhatuke(p: &mut Prakriya, i: usize) -> Option<()> {
             t.find_and_replace_text("na", "n");
         });
     } else if anga.is_u(Au::asa) {
-        p.run_at("6.4.111", i, op::adi(""));
+        // This rule can run again after the `a` is gone (sat + su -> sant + su), and then it must
+        // not delete the `s`.
+        if anga.has_adi('a') {
+            p.run_at("6.4.111", i, op::adi(""));
+        }
     } else {
         try_run_kniti_sarvadhatuke_for_shna_and_abhyasta(p, i);
     }

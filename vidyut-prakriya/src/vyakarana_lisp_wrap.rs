@@ -5975,4 +5975,11 @@ mod tests {
             .unwrap();
         assert_eq!(steps[0].vigrahas, vec!["kumAram hanti"]);
     }
+
+    #[test]
+    fn the_a_of_as_is_dropped_only_once_before_a_sarvadhatuka_nit() {
+        // sat + su -> sant + su -> san. The 6.4.111 that comes after 7.1.70 must not delete the `s`.
+        let forms = derived_forms(r"(sup (:kft (:DAtu (asa~ adAdi)) Satf~) puM praTamA eka)");
+        assert_eq!(forms, vec!["san"]);
+    }
 }
