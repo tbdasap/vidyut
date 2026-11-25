@@ -250,8 +250,22 @@ function parseStepText(input) {
 // The widget of the Subantani tab. It is kept out of the Alpine state, which would wrap it.
 let subantaHandle = null;
 
+// The tab named in the URL, so that the page opens on it. Waiting for `readUrlState` would show
+// the default tab until the WASM module and the data have loaded, which is slow on a slow network.
+function tabFromUrl() {
+    try {
+        const tab = new URLSearchParams(window.location.search).get(Params.Tab);
+        return tab || 'about';
+    } catch (e) {
+        return 'about';
+    }
+}
+
 const App = () => ({
-    activeTab: 'about',
+    activeTab: tabFromUrl(),
+
+    // Whether the WASM module and the data are still loading, and the URL's state is not applied.
+    loading: true,
 
     // The selected pada for the selected dhatu/pratipadika.
     activePada: null,
@@ -358,6 +372,7 @@ const App = () => ({
         // TODO: set state earlier. But, our current implemenation needs to
         // wait for the dhatus to load so that we can set activeDhatu.
         this.readUrlState();
+        this.loading = false;
 
         // Save important properties to the URL when they change.
         const watched = ['activeDhatu', 'activeNamadhatu', 'activeTab', 'sanadi', 'prayoga', 'upasarga', 'activePada', 'skipAtAgama', 'subantaStem'];
@@ -430,7 +445,8 @@ const App = () => ({
                 const shown = this.lispShow(decoded.value);
                 this.lispInput = this.lispLayOut(shown) ?? shown;
                 this.lispFitRows(this.lispInput);
-                this.evaluateLisp();
+                // Open the link at its results, not at the editor.
+                this.evaluateLisp(true);
             } else {
                 this.lispFormatError = 'Cannot open this link: ' + decoded.error + '.';
             }
@@ -686,8 +702,8 @@ const App = () => ({
     },
 
     // Evaluates the expression in the text area and shows the result below it.
-    // If `scroll` is true, moves the page to the results afterwards (for Evaluate, not for the
-    // evaluation that opens a shared link).
+    // If `scroll` is true, moves the page to the results afterwards (for Evaluate and for a valid
+    // compact link, not for the plain `lisp` parameter).
     evaluateLisp(scroll = false) {
         this.lispError = null;
         this.lispResult = null;

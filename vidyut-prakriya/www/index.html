@@ -11,6 +11,8 @@
   <script type="module" src="static/vidyut-prakriya-app.js"></script>
   <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
   <style type="text/css">
+    /* Hide what Alpine controls until it has started, so that the sections are not all shown. */
+    [x-cloak] { display: none !important; }
     .a-underline a {
         text-decoration: underline;
     }
@@ -18,7 +20,7 @@
 </head>
 
 <body>
-<article x-data="app" class="">
+<article x-data="app" x-cloak class="">
 
 <!-- Header -->
 <header class="py-4 bg-slate-100 text-center">
@@ -29,6 +31,13 @@
    Please file bugs <a class="underline" href="https://github.com/ambuda-org/vidyut/issues" target="_blank">here</a>.)
   </p>
 </header>
+
+<!-- Shown until the WASM module and the data have loaded and the link's state is applied. -->
+<div x-show="loading" role="status" aria-live="polite"
+     class="max-w-4xl mx-auto my-2 p-2 text-center text-sky-800 bg-sky-50 border border-sky-200 rounded">
+  <span class="inline-block w-4 h-4 mr-2 align-middle border-2 border-sky-600 border-t-transparent rounded-full animate-spin"></span>
+  Loading&hellip;
+</div>
 
 <!-- Script select -->
 <div class="max-w-4xl mx-auto text-right p-1">
