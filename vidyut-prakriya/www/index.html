@@ -64,7 +64,9 @@
   </span>
 </div>
 
-<div class="max-w-4xl mx-auto my-2 p-2">
+<!-- The prakriya tables are wider than the forms, so those tabs get a wider container. -->
+<div class="mx-auto my-2 p-2"
+     :class="['dhatu', 'namadhatu', 'advanced'].includes(activeTab) ? 'max-w-6xl' : 'max-w-4xl'">
   <!-- Tab select -->
   <ul class="flex my-4">
     <li><a class="py-2 mr-4" href="#" :class="tab('subanta')"
@@ -155,7 +157,8 @@
 
         <template x-if="dhatuPrakriya">
           <div>
-            <table class="border table-auto w-full">
+            <table class="border table-fixed w-full">
+              <colgroup><col class="w-[38%] sm:w-[30%]"><col class="sm:w-[60%]"><col class="w-16 sm:w-[10%]"></colgroup>
               <caption class="font-bold text-2xl text-left mb-2" x-text="deva(dhatuPrakriya?.text ?? '')"></caption>
               <thead class="font-bold text-left border-b">
                 <tr class="bg-slate-100">
@@ -167,7 +170,7 @@
                 <template x-for="step in dhatuPrakriya.history">
                   <tr :class="stepClasses(step)">
                     <td class="py-2 px-4 text-xl border-r" x-html="renderStepResult(step)"></td>
-                    <td class="py-2 px-4 text-lg" x-html="renderStepRule(step.rule)"></td>
+                    <td class="py-2 px-4 text-lg break-words" x-html="renderStepRule(step.rule)"></td>
                     <td class="text-sm text-right">
                       <a class="text-blue-500 hover:text-blue-900 underline py-2 pr-4 block"
                           x-text="renderStepRuleLinkText(step.rule)"
@@ -476,7 +479,8 @@
               &times; <span x-text="deva(lispActiveForm?.text ?? '')"></span>
             </button>
             <template x-for="part in lispChain(lispActiveForm)">
-              <table class="border table-auto w-full my-6">
+              <table class="border table-fixed w-full my-6">
+                <colgroup><col class="w-[38%] sm:w-[30%]"><col class="sm:w-[60%]"><col class="w-16 sm:w-[10%]"></colgroup>
                 <caption class="font-bold text-2xl text-left mb-2" x-text="part.caption"></caption>
                 <thead class="font-bold text-left border-b">
                   <tr class="bg-slate-100">
@@ -496,7 +500,7 @@
                     </td></tr>
                     <tr class="hover:bg-sky-50" :class="lispStepClasses(row.step)">
                       <td class="py-2 px-4 text-xl border-r" x-html="renderStepResult(row.step)"></td>
-                      <td class="py-2 px-4 text-lg" x-html="renderStepRule(row.step.rule)"></td>
+                      <td class="py-2 px-4 text-lg break-words" x-html="renderStepRule(row.step.rule)"></td>
                       <td class="text-sm text-right">
                         <a class="text-blue-500 hover:text-blue-900 underline py-2 pr-4 block"
                             x-text="renderStepRuleLinkText(row.step.rule)"
@@ -580,7 +584,8 @@
                     <template x-for="d in section.derivations">
                       <div>
                         <template x-for="part in lispChain(d)">
-                          <table class="border table-auto w-full mb-6">
+                          <table class="border table-fixed w-full mb-6">
+                            <colgroup><col class="w-[38%] sm:w-[30%]"><col class="sm:w-[60%]"><col class="w-16 sm:w-[10%]"></colgroup>
                             <caption class="font-bold text-2xl text-left mb-2" x-text="part.caption"></caption>
                             <thead class="font-bold text-left border-b">
                               <tr class="bg-slate-100">
@@ -600,7 +605,7 @@
                     </td></tr>
                                 <tr class="hover:bg-sky-50" :class="lispStepClasses(row.step)">
                                   <td class="py-2 px-4 text-xl border-r" x-html="renderStepResult(row.step)"></td>
-                                  <td class="py-2 px-4 text-lg" x-html="renderStepRule(row.step.rule)"></td>
+                                  <td class="py-2 px-4 text-lg break-words" x-html="renderStepRule(row.step.rule)"></td>
                                   <td class="text-sm text-right">
                                     <a class="text-blue-500 hover:text-blue-900 underline py-2 pr-4 block"
                                         x-text="renderStepRuleLinkText(row.step.rule)"
