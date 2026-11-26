@@ -547,11 +547,29 @@ fn use_pinned_base(
     Err(Error::Abort(p.rule_choices().to_vec()))
 }
 
+/// Removes the sup that an avyayibhava has as a word of its own. Inside a taddhitanta, the base
+/// is only a pratipadika (2.4.71).
+fn remove_base_sup(p: &mut Prakriya) {
+    if p.terms().last().is_some_and(|t| t.is_sup()) {
+        p.run("2.4.71", |p| {
+            while p.terms().last().is_some_and(|t| t.is_sup()) {
+                p.terms_mut().pop();
+            }
+        });
+    }
+}
+
 /// Adds the basic terms necessary to create a krdanta.
 fn prepare_taddhitanta(p: &mut Prakriya, args: &Taddhitanta) -> Result<()> {
     let taddhita = args.taddhita();
 
     prepare_pratipadika(p, args.pratipadika())?;
+    if matches!(
+        args.pratipadika(),
+        Pratipadika::Samasa(s) if s.samasa_type() == crate::args::SamasaType::Avyayibhava
+    ) {
+        remove_base_sup(p);
+    }
     samjna::run(p);
 
     // If defined, set the meaning condition that this prakriya must follow.

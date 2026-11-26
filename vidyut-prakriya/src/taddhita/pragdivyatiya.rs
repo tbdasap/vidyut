@@ -756,7 +756,15 @@ pub fn run(tp: &mut TaddhitaPrakriya) {
 
     tp.with_context(TatraBhava, |tp| {
         let prati = tp.prati();
-        if prati.has_text_in(gana::DIGADI) {
+        // The word `samAna`, or a compound whose first member it is.
+        let is_samana = tp.p.has(0, |t| t.has_text("samAna"));
+        if is_samana {
+            // samAnaSabdAw WaY vaktavyaH, tadAdeSca (sAmAnika, sAmAnagrAmika)
+            tp.try_add(Varttika("4.3.60.1"), WaY);
+        } else if tp.p.is_avyayibhava() && tp.p.has(0, |t| t.has_text("aDi")) {
+            // aDyAtmAdeH: an avyayibhava with `aDi` (AdhyAtmika).
+            tp.try_add(Varttika("4.3.60.2"), WaY);
+        } else if prati.has_text_in(gana::DIGADI) {
             tp.try_add("4.3.54", yat);
         } else if prati.has_text_in(&["dfti", "kukzi", "kalaSi", "vasti", "asti", "ahi"]) {
             tp.try_add("4.3.56", QaY);

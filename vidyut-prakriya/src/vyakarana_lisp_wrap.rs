@@ -6087,4 +6087,54 @@ mod tests {
             vec!["upakumAri"]
         );
     }
+
+    #[test]
+    fn taddhita_on_an_avyayibhava_with_adhi_takes_than_by_4_3_60_2() {
+        let forms = |pada: &str, option: &str, rest: &str| {
+            let mut f = derived_forms(&format!(
+                "(tadDita (:samAsa avyayIBAva {} (:avyaya aDi) \
+                 (:sup (:prAtipadika {}) puM saptamI eka)) {})",
+                option, pada, rest
+            ));
+            f.sort();
+            f.dedup();
+            f
+        };
+        let marked = "(anuSatikAdi true)";
+        assert_eq!(forms("Atman", "", "WaY"), vec!["ADyAtmika"]);
+        assert_eq!(forms("Atman", marked, "WaY"), vec!["ADyAtmika"]);
+        assert_eq!(forms("deva", marked, "WaY"), vec!["ADidEvika"]);
+        // Only in the sense of `tatra bhavaH`.
+        assert_eq!(forms("Atman", "", "WaY (arTa tatra-BavaH)"), vec!["ADyAtmika"]);
+        assert!(forms("Atman", "", "WaY (arTa tata-Agata)").is_empty());
+        // The base has no sup of its own inside the taddhitanta (2.4.71).
+        assert_eq!(forms("Atman", "", "aR"), vec!["ADyAtma"]);
+    }
+
+    #[test]
+    fn taddhita_on_an_avyayibhava_with_no_matching_rule_derives_nothing() {
+        let forms = derived_forms(
+            "(tadDita (:samAsa avyayIBAva (:avyaya upa) \
+             (:sup (:prAtipadika kfzRa) puM zazWI eka)) WaY)",
+        );
+        assert!(forms.is_empty());
+    }
+
+    #[test]
+    fn samana_takes_than_by_4_3_60_1() {
+        let forms = |base: &str, rest: &str| {
+            let mut f = derived_forms(&format!("(tadDita {} {})", base, rest));
+            f.sort();
+            f.dedup();
+            f
+        };
+        let word = "(:prAtipadika samAna)";
+        let compound = "(:samAsa karmaDAraya (:sup (:prAtipadika samAna) puM praTamA eka) \
+                        (:sup (:prAtipadika grAma) puM praTamA eka))";
+        for (base, expected) in [(word, "sAmAnika"), (compound, "sAmAnagrAmika")] {
+            assert_eq!(forms(base, "WaY"), vec![expected]);
+            assert_eq!(forms(base, "WaY (arTa tatra-BavaH)"), vec![expected]);
+            assert!(forms(base, "WaY (arTa tata-Agata)").is_empty());
+        }
+    }
 }
