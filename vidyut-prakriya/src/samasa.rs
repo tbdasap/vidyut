@@ -44,6 +44,21 @@ impl SamasaPrakriya<'_> {
         self.mark_as_type(rule.into(), PT::Tatpurusha);
     }
 
+    /// 1.1.30 *tRtIyAsamAse*: a sarvAdi word in a 2.1.31 samasa is not a sarvanAma
+    /// (mAsapUrvAya).
+    fn try_trtiya_samasa_sarvanama(&mut self) {
+        if self.p.terms().iter().any(|t| t.has_tag(T::Sarvanama)) {
+            self.p.run("1.1.30", |p| {
+                for t in p.terms_mut() {
+                    if t.has_tag(T::Sarvanama) {
+                        t.remove_tag(T::Sarvanama);
+                        t.add_tag(T::FlagTrtiyaSamasaSarvadi);
+                    }
+                }
+            });
+        }
+    }
+
     fn mark_kevala(&mut self, rule: impl Into<Rule>) {
         self.mark_as_type(rule.into(), PT::Kevala);
     }
@@ -112,6 +127,17 @@ impl SamasaPrakriya<'_> {
             }
             p.terms_mut().last_mut().expect("ok").add_tag(T::Samasa);
         });
+        // 1.1.31 *dvandve ca*: a sarvAdi word in a dvandva is not a sarvanAma.
+        if self.p.terms().iter().any(|t| t.has_tag(T::Sarvanama)) {
+            self.p.run("1.1.31", |p| {
+                for t in p.terms_mut() {
+                    if t.has_tag(T::Sarvanama) {
+                        t.remove_tag(T::Sarvanama);
+                        t.add_tag(T::FlagDvandvaSarvadi);
+                    }
+                }
+            });
+        }
         self.done = true;
     }
 }
@@ -343,6 +369,7 @@ fn decide_samasa_type(p: &mut Prakriya, args: &Samasa) -> Option<bool> {
             ]) {
                 // TODO: artha
                 sp.mark_tatpurusha("2.1.31");
+                sp.try_trtiya_samasa_sarvanama();
             } else if (purva.has_text("ahi") && uttara.has_text("hata"))
                 || (purva.has_text("naKa") && uttara.has_text("nirBinna"))
                 || (purva.has_text("paraSu") && uttara.has_text("Cinna"))

@@ -17,7 +17,7 @@ use crate::args::Taddhita as D;
 use crate::args::Vikarana as V;
 use crate::core::Rule::Varttika;
 use crate::core::{operators as op, Tag};
-use crate::core::{Morph, Prakriya, PrakriyaTag as PT, Rule, Tag as T, Term};
+use crate::core::{Morph, Prakriya, PrakriyaTag as PT, Rule, Tag as T, Term, TermView};
 use crate::it_samjna;
 use crate::samjna;
 use crate::sounds as al;
@@ -261,6 +261,13 @@ fn try_sup_adesha(p: &mut Prakriya, i_anga: usize, i_sup: usize) -> Option<()> {
         } else if is_sarvanama && sup.is(Sup::jas) {
             // te, sarve
             op::adesha("7.1.17", p, i_sup, "SI");
+        } else if sup.is(Sup::jas)
+            && p.has(i_anga, |t| t.has_tag(T::FlagDvandvaSarvadi))
+        {
+            // 1.1.32 viBAzA jasi: katarakatame, katarakatamAH
+            if p.optional_run("1.1.32", |_| {}) {
+                op::adesha("7.1.17", p, i_sup, "SI");
+            }
         }
     } else if anga.is_any_phit(&["yuzmad", "asmad"]) {
         // TODO: old function had a comment that this must follow 7.1.52 for "sAm". Is that still true?
@@ -797,7 +804,7 @@ fn try_agamas_for_aluk_members(p: &mut Prakriya) -> Option<()> {
         }
 
         let anga = p.nyapu_pratipadika(i_anga)?;
-        let is_sarvanama = anga.first().is_sarvanama();
+        let is_sarvanama = ends_in_sarvanama(&anga);
         let is_hrasva_etc =
             anga.is_hrasva() || anga.has_tag(T::Nadi) || anga.last().is_aap_pratyaya();
         let is_zat = anga.has_tag(T::zaw) || anga.has_u_in(&["tri", "catur"]);
@@ -819,6 +826,15 @@ fn try_agamas_for_aluk_members(p: &mut Prakriya) -> Option<()> {
         }
     }
     Some(())
+}
+
+/// Returns whether the stem `anga` ends in a sarvanama, perhaps followed by a stri pratyaya
+/// (sarvAsAm). An earlier member of a compound does not count (sarvagatAnAm).
+fn ends_in_sarvanama(anga: &TermView) -> bool {
+    anga.slice()
+        .iter()
+        .rfind(|t| !t.is_stri_pratyaya())
+        .is_some_and(|t| t.is_sarvanama())
 }
 
 pub fn run_before_stritva(p: &mut Prakriya) -> Option<()> {
@@ -878,7 +894,7 @@ pub fn run_before_stritva(p: &mut Prakriya) -> Option<()> {
 
         // Check for `Bahuvacana` explicitly to exclude the `Am`-adesha for mAlAyAm, etc.
         if sup.has_text("Am") && sup.has_tag(T::Bahuvacana) {
-            if anga.first().is_sarvanama() {
+            if ends_in_sarvanama(&anga) {
                 // sarvezAm, ...
                 op::insert_before("7.1.52", p, i_v, A::suw);
                 i_v += 1;

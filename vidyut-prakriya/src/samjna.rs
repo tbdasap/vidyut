@@ -173,6 +173,13 @@ fn try_run_for_pratipadika_at_index(p: &mut Prakriya, i: usize) -> Option<()> {
             // priyaviSvAya, ...
             p.step("1.1.29");
             sarvanama = false;
+        } else if prati.has_tag(T::FlagTrtiyaSamasaSarvadi) {
+            p.step("1.1.30");
+            sarvanama = false;
+        } else if p.has_tag(PT::Dvandva) || prati.has_tag(T::FlagDvandvaSarvadi) {
+            p.step("1.1.31");
+            p.add_tag_at("1.1.31", i, T::FlagDvandvaSarvadi);
+            sarvanama = false;
         } else if prati.is_any_phit(PURVA_ADI) && jasi {
             sarvanama = !p.optional_run("1.1.34", |_| {});
         }

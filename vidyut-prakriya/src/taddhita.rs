@@ -77,11 +77,28 @@ pub fn run(prakriya: &mut Prakriya, taddhita: Taddhita) -> bool {
     svarthika_prakarana::run(tp);
 
     if tp.has_taddhita {
+        try_sarvanama_pratyaya(tp);
         try_saptami_aluk_before_gha_and_tana(tp);
         try_ap_aluk_before_yat_and_matup(tp);
     }
 
     tp.has_taddhita
+}
+
+/// Marks a pratyaya that leaves a sarvanama a sarvanama, so that the rules for the final part of
+/// a stem see it: `akac`, which is inside the word (sarvakasmE), and `qatara` and `qatama`, whose
+/// words are sarvAdi by 1.1.27 (katarasmE).
+fn try_sarvanama_pratyaya(tp: &mut utils::TaddhitaPrakriya) -> Option<()> {
+    let i_prati = tp.i_prati;
+    let p = &mut *tp.p;
+    let pratyaya = p.get(i_prati + 1)?;
+    let keeps = [Taddhita::akac, Taddhita::qatarac, Taddhita::qatamac]
+        .iter()
+        .any(|&t| pratyaya.is(t));
+    if keeps && p.has(i_prati, |t| t.is_sarvanama()) {
+        p.add_tag_at("1.1.27", i_prati + 1, T::Sarvanama);
+    }
+    Some(())
 }
 
 /// Keeps the plural saptami sup of `ap` before `yat` and `matup`.

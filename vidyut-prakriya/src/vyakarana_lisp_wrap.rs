@@ -6186,4 +6186,89 @@ mod tests {
             vec!["4.1.92:tasya-apatyam"]
         );
     }
+
+    #[test]
+    fn a_compound_is_a_sarvanama_only_through_its_final_member() {
+        let check = |input: String, expected: &[&str]| {
+            let mut f = derived_forms(&input);
+            f.sort();
+            f.dedup();
+            assert_eq!(f, expected, "{}", input);
+        };
+        let pada = |word: &str, vibhakti: &str| {
+            format!("(:sup (:prAtipadika {}) puM {} eka)", word, vibhakti)
+        };
+        let samasa = |kind: &str, a: &str, b: &str, end: &str| {
+            format!("(sup (:samAsa {} {} {}) puM {})", kind, a, b, end)
+        };
+        let sarva = pada("sarva", "praTamA");
+        let parama = pada("parama", "praTamA");
+
+        // A sarvanama that is not the final member.
+        check(
+            r"(sup (:kft (:DAtu (ga\mx~ BvAdi)) kta
+                (upapada (:sup (:prAtipadika sarva) puM dvitIyA eka))) puM zazWI bahu)"
+                .to_string(),
+            &["sarvagatAnAm"],
+        );
+        let sarvasya = pada("sarva", "zazWI");
+        let deva = pada("deva", "praTamA");
+        check(samasa("tatpuruza", &sarvasya, &deva, "zazWI bahu"), &["sarvadevAnAm"]);
+        // A sarvanama that is the final member.
+        check(samasa("karmaDAraya", &parama, &sarva, "zazWI bahu"), &["paramasarvezAm"]);
+        check(samasa("karmaDAraya", &parama, &sarva, "caturTI eka"), &["paramasarvasmE"]);
+
+        // 1.1.31 and 1.1.32: a dvandva.
+        let katara = pada("katara", "praTamA");
+        let katama = pada("katama", "praTamA");
+        let dvandva = |end: &str| samasa("dvandva", &katara, &katama, end);
+        check(dvandva("zazWI bahu"), &["katarakatamAnAm"]);
+        check(dvandva("caturTI eka"), &["katarakatamAya"]);
+        check(dvandva("praTamA bahu"), &["katarakatamAH", "katarakatame"]);
+
+        // A stri pratyaya, `akac`, `qatara` and `qatama` keep the samjna.
+        check("(sup (:prAtipadika sarva) strI zazWI bahu)".into(), &["sarvAsAm"]);
+        let akac = |end: &str| format!("(sup (:tadDitAnta (:prAtipadika sarva) akac) puM {})", end);
+        check(akac("zazWI bahu"), &["sarvakezAm"]);
+        check(akac("caturTI eka"), &["sarvakasmE"]);
+        check(akac("praTamA bahu"), &["sarvake"]);
+        let qatara = |end: &str| format!("(sup (:tadDitAnta (:prAtipadika kim) qatarac) puM {})", end);
+        check(qatara("zazWI bahu"), &["katarezAm"]);
+        check(qatara("caturTI eka"), &["katarasmE"]);
+        let qatama = "(sup (:tadDitAnta (:prAtipadika yad) qatamac) puM caturTI eka)";
+        check(qatama.into(), &["yatamasmE"]);
+    }
+
+    #[test]
+    fn a_2_1_31_samasa_is_not_a_sarvanama_by_1_1_30() {
+        let check = |input: String, expected: &[&str]| {
+            let mut f = derived_forms(&input);
+            f.sort();
+            f.dedup();
+            assert_eq!(f, expected, "{}", input);
+        };
+        let samasa = |first: &str, vibhakti: &str, last: &str, end: &str| {
+            format!(
+                "(sup (:samAsa tatpuruza (:sup (:prAtipadika {}) puM {} eka) \
+                 (:sup (:prAtipadika {}) puM praTamA eka)) puM {})",
+                first, vibhakti, last, end
+            )
+        };
+        for first in ["mAsa", "saMvatsara", "dvyaha", "tryaha"] {
+            let with = |end: &str| samasa(first, "tftIyA", "pUrva", end);
+            let form = |ending: &str| format!("{}pUrv{}", first, ending);
+            check(with("caturTI eka"), &[&form("Aya")]);
+            check(with("paYcamI eka"), &[&form("Ad"), &form("At")]);
+            check(with("saptamI eka"), &[&form("e")]);
+            check(with("praTamA bahu"), &[&form("AH")]);
+            check(with("zazWI bahu"), &[&form("ARAm")]);
+        }
+        check(samasa("mAsa", "tftIyA", "sama", "caturTI eka"), &["mAsasamAya"]);
+        // A samasa of another case is unchanged.
+        check(samasa("mAsa", "zazWI", "pUrva", "caturTI eka"), &["mAsapUrvasmE"]);
+        // So are the words on their own.
+        for (word, expected) in [("pUrva", "pUrvasmE"), ("sama", "samasmE")] {
+            check(format!("(sup (:prAtipadika {}) puM caturTI eka)", word), &[expected]);
+        }
+    }
 }

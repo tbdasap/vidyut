@@ -273,6 +273,13 @@ pub enum Tag {
     /// vrddhi to its first vowel before a taddhita with a `Yit`, `Rit` or `kit` marker.
     FlagAnushatikadiUttara,
 
+    /// A sarvAdi member of a dvandva. 1.1.31 takes away its sarvanama-samjna, but 1.1.32 can give
+    /// it back for the substitute of `jas`.
+    FlagDvandvaSarvadi,
+
+    /// A sarvAdi member of a 2.1.31 samasa, which is not a sarvanAma by 1.1.30.
+    FlagTrtiyaSamasaSarvadi,
+
     // Flags on the `Prakriya`.
     FlagNaAdeshadi,
     FlagSaAdeshadi,
