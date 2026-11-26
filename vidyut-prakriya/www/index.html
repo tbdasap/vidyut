@@ -498,7 +498,7 @@
                         <div><span x-text="devaNoSvara(d.upadesha)"></span> <span class="text-orange-500" x-text="devaVigraha(d.artha)"></span></div>
                       </template>
                     </td></tr>
-                    <tr class="hover:bg-sky-50" :class="lispStepClasses(row.step)">
+                    <tr class="hover:bg-sky-50" :class="lispStepClasses(row.step)" :title="arthaTitle(row.step)">
                       <td class="py-2 px-4 text-xl border-r" x-html="renderStepResult(row.step)"></td>
                       <td class="py-2 px-4 text-lg break-words" x-html="renderStepRule(row.step.rule)"></td>
                       <td class="text-sm text-right">
@@ -603,7 +603,7 @@
                         <div><span x-text="devaNoSvara(d.upadesha)"></span> <span class="text-orange-500" x-text="devaVigraha(d.artha)"></span></div>
                       </template>
                     </td></tr>
-                                <tr class="hover:bg-sky-50" :class="lispStepClasses(row.step)">
+                                <tr class="hover:bg-sky-50" :class="lispStepClasses(row.step)" :title="arthaTitle(row.step)">
                                   <td class="py-2 px-4 text-xl border-r" x-html="renderStepResult(row.step)"></td>
                                   <td class="py-2 px-4 text-lg break-words" x-html="renderStepRule(row.step.rule)"></td>
                                   <td class="text-sm text-right">

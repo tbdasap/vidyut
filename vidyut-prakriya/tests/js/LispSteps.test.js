@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstStepWith, isAlwaysShownStep, stepRows } from "../../www/static/lisp-steps.js";
+import { firstStepWith, isAlwaysShownStep, stepRows, withArthaHighlight } from "../../www/static/lisp-steps.js";
 
 // A step with the given terms. `extra` can set `fragmentStart` or `finishedBase`.
 const step = (code, terms, extra = {}) => ({
@@ -113,5 +113,18 @@ describe("isAlwaysShownStep", () => {
 
   it("is false for any other step", () => {
     expect(isAlwaysShownStep(step("8.4.68", ["BU"]), sutras)).toBe(false);
+  });
+});
+
+describe("withArthaHighlight", () => {
+  it("highlights and shows a step that added a taddhita in a sense", () => {
+    const marked = step("4.1.92", ["upagu", "aR"], { taddhitaArtha: "tasya-apatyam" });
+    expect(withArthaHighlight(marked, ["hidden"])).toEqual(["bg-amber-100"]);
+    expect(withArthaHighlight(marked, ["bg-lime-200", "opacity-40"])).toEqual(["opacity-40", "bg-amber-100"]);
+  });
+
+  it("keeps the classes of other steps", () => {
+    expect(withArthaHighlight(step("1.3.9", ["a"], { taddhitaArtha: null }), ["hidden"])).toEqual(["hidden"]);
+    expect(withArthaHighlight(step("1.3.9", ["a"]), [])).toEqual([]);
   });
 });

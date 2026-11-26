@@ -90,6 +90,9 @@ pub struct WebStep {
     /// If this step is the first after a samasa that was derived on its own, the text of that
     /// samasa.
     finishedBase: Option<String>,
+    /// If this step added a taddhita by a sutra or varttika that applies in a particular sense, the label of
+    /// that sense.
+    taddhitaArtha: Option<String>,
 }
 
 /// A lightweight `Prakriya` that exposes fewer private fields than the native `Prakriya` struct.
@@ -133,6 +136,7 @@ fn to_web_history(history: &[Step]) -> Vec<WebStep> {
             isChoice: false,
             fragmentStart: false,
             finishedBase: None,
+            taddhitaArtha: None,
         })
         .collect()
 }
@@ -317,6 +321,7 @@ fn to_web_derivation(d: &lisp::Derivation) -> WebDerivation {
                 isChoice: step.is_choice,
                 fragmentStart: step.fragment_start,
                 finishedBase: step.finished_base.clone(),
+                taddhitaArtha: step.taddhita_artha.clone(),
             })
             .collect(),
         bases: d.bases.iter().map(to_web_derivation).collect(),

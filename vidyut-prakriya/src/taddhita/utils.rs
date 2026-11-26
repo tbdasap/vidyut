@@ -116,11 +116,15 @@ impl<'a> TaddhitaPrakriya<'a> {
 
         self.had_match = true;
         if taddhita == self.taddhita && !self.has_taddhita {
-            self.p.run(rule, |p| {
+            let added = self.p.run(rule, |p| {
                 p.push(taddhita.into());
                 func(p);
             });
             if let Some(a) = self.rule_artha {
+                // Only a sutra or a varttika is marked, not another source.
+                if added && matches!(rule, Rule::Ashtadhyayi(_) | Rule::Varttika(_)) {
+                    self.p.mark_taddhita_artha(a);
+                }
                 self.p.set_artha(Artha::Taddhita(a));
             }
 

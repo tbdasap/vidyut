@@ -10,6 +10,17 @@ export function isAlwaysShownStep(step, alwaysShownSutras) {
 }
 
 /**
+ * Returns `classes` with the highlight of a step that added a taddhita by a sutra or varttika that
+ * applies in a particular sense (`taddhitaArtha`). Such a step is never hidden. Other steps keep `classes`.
+ */
+export function withArthaHighlight(step, classes) {
+  if (!step.taddhitaArtha) {
+    return classes;
+  }
+  return [...classes.filter(c => c !== "hidden" && !c.startsWith("bg-")), "bg-amber-100"];
+}
+
+/**
  * Returns the index of the first step of `history` that has a term with the text `upadesha`, or
  * `-1` if no step has one.
  */

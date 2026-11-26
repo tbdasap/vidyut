@@ -4,7 +4,7 @@ Manages the derivation state.
 Users interested in understanding this module should start by reading the comments on the
 `Prakriya` struct, which manages a derivation from start to finish.
 */
-use crate::args::Artha;
+use crate::args::{Artha, TaddhitaArtha};
 use crate::core::{PrakriyaTag, PrakriyaTag as PT, Tag, Term, TermView};
 use crate::sounds::Set;
 use enumset::{enum_set, EnumSet};
@@ -132,12 +132,19 @@ impl From<&'static str> for Rule {
 pub struct Step {
     rule: Rule,
     result: Vec<StepTerm>,
+    taddhita_artha: Option<TaddhitaArtha>,
 }
 
 impl Step {
     /// The rule that produced the current step.
     pub fn rule(&self) -> Rule {
         self.rule
+    }
+
+    /// If this step added a taddhita by a sutra or varttika that applies in a particular sense,
+    /// that sense.
+    pub fn taddhita_artha(&self) -> Option<TaddhitaArtha> {
+        self.taddhita_artha
     }
 
     /// The result of applying `rule`.
@@ -1248,9 +1255,17 @@ impl Prakriya {
         }
 
         self.history.push(Step {
+            taddhita_artha: None,
             rule: rule.into(),
             result,
         })
+    }
+
+    /// Records that the last step added a taddhita in the sense of `artha`.
+    pub(crate) fn mark_taddhita_artha(&mut self, artha: TaddhitaArtha) {
+        if let Some(step) = self.history.last_mut() {
+            step.taddhita_artha = Some(artha);
+        }
     }
 
     // Optional rules
@@ -1315,6 +1330,7 @@ impl Prakriya {
     #[cfg(debug_assertions)]
     pub(crate) fn debug(&mut self, text: impl AsRef<str>) {
         self.history.push(Step {
+            taddhita_artha: None,
             rule: Rule::Ashtadhyayi("    "),
             result: vec![StepTerm {
                 text: text.as_ref().to_string(),

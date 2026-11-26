@@ -18,7 +18,7 @@
  *   hacky way if that fixes the problem.
  */
 
-import { isAlwaysShownStep, stepRows } from './lisp-steps.js';
+import { isAlwaysShownStep, stepRows, withArthaHighlight } from './lisp-steps.js';
 import { VidyutWidget } from './vidyut-widget.js';
 import { parseShabdas, filterShabdas } from './shabdapatha.js';
 import { suggest, applySuggestion, caretPosition, parenSegments, newlineWithIndent, closeParenIndent, formatLisp } from "./lisp-complete.js";
@@ -1198,7 +1198,12 @@ const App = () => ({
     lispStepClasses(step) {
         const code = step.rule.code.trim();
         const hide = code !== '' && !isAlwaysShownStep(step, ALWAYS_SHOWN_SUTRAS) && this.stepHasNoChange(step);
-        return hide ? ['hidden'] : this.stepClasses(step);
+        return withArthaHighlight(step, hide ? ['hidden'] : this.stepClasses(step));
+    },
+
+    // The tooltip of a highlighted step, which names the arTa, or `null` for other steps.
+    arthaTitle(step) {
+        return step.taddhitaArtha ? `${this.deva('arTa')}: ${this.deva(step.taddhitaArtha)}` : null;
     },
 
     // The rows of a part's table in the Advanced tab: each step, whether a blank row goes before

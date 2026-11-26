@@ -951,6 +951,9 @@ pub struct Step {
     /// If this step is the first after a samasa that was derived on its own (a member of the
     /// word), the text of that samasa, such as `kAraRI + BU + ta`.
     pub finished_base: Option<String>,
+    /// If this step added a taddhita by a sutra or varttika that applies in a particular sense, the label of
+    /// that sense, such as `tasya-apatyam`.
+    pub taddhita_artha: Option<String>,
 }
 
 /// A dhatu that a derivation uses, with its meaning in the dhatupatha.
@@ -2171,6 +2174,9 @@ impl<'a> LispEvaluator<'a> {
                     code,
                     fragment_start: i > 0 && p.fragment_ends().contains(&i),
                     finished_base: None,
+                    taddhita_artha: step
+                        .taddhita_artha()
+                        .map(|a| taddhita_artha_label(a).to_string()),
                 }
             })
             .collect();
@@ -6136,5 +6142,48 @@ mod tests {
             assert_eq!(forms(base, "WaY (arTa tatra-BavaH)"), vec![expected]);
             assert!(forms(base, "WaY (arTa tata-Agata)").is_empty());
         }
+    }
+
+    #[test]
+    fn history_marks_the_sutra_that_added_a_taddhita_in_an_artha() {
+        // The marked steps of every derivation, as `code:artha`.
+        let marked = |input: &str| -> Vec<String> {
+            let r = lisp().evaluate_str(input).unwrap();
+            let mut ret = Vec::new();
+            for block in &r.blocks {
+                for section in &block.sections {
+                    if let SectionBody::Derivations(ds) = &section.body {
+                        for d in ds {
+                            ret.extend(d.steps.iter().filter_map(|s| {
+                                let a = s.taddhita_artha.as_ref()?;
+                                Some(format!("{}:{}", s.code, a))
+                            }));
+                        }
+                    }
+                }
+            }
+            ret.sort();
+            ret.dedup();
+            ret
+        };
+        assert_eq!(
+            marked("(tadDita (:prAtipadika upagu) aR (arTa tasya-apatyam))"),
+            vec!["4.1.92:tasya-apatyam"]
+        );
+        // With no `arTa`, the rule's own sense is named.
+        assert_eq!(
+            marked("(tadDita (:prAtipadika upagu) aR)"),
+            vec!["4.1.92:tasya-apatyam"]
+        );
+        // A varttika is marked too.
+        assert_eq!(
+            marked("(tadDita (:prAtipadika samAna) WaY)"),
+            vec!["4.3.60.1:tatra-BavaH"]
+        );
+        // The mark stays with its step when the taddhitanta is the base of a longer word.
+        assert_eq!(
+            marked("(sup (:tadDitAnta (:prAtipadika upagu) aR) puM praTamA eka)"),
+            vec!["4.1.92:tasya-apatyam"]
+        );
     }
 }
