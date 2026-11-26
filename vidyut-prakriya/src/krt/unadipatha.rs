@@ -1522,8 +1522,16 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
                 up.add(UP("2.3"));
             }
         }
-        U::sTan => {
-            if dhatu.has_text_in(&["uz", "kuz", "gA", "f"]) {
+        U::Tan => {
+            if dhatu.has_text("So") {
+                // SoTa. `So` is not in the sutra's list. The vritti has "bAhulakAt SoTaH", so this
+                // comes from 3.3.1 (uRAdayo bahulam). `Complete` blocks 6.1.45, which would turn
+                // the final `o` into `A`.
+                up.add_with(Rule::Ashtadhyayi("3.3.1"), |p| {
+                    let i_dhatu = p.find_first_where(|t| t.is_dhatu()).expect("ok");
+                    p.set(i_dhatu, |t| t.add_tag(T::Complete));
+                });
+            } else if dhatu.has_text_in(&["uz", "kuz", "gA", "f"]) {
                 // ozWa, ...
                 up.add(UP("2.4"));
             } else if dhatu.has_text("sf") {
@@ -1589,7 +1597,7 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             if dhatu.has_text_in(&["su", "sU", "DA", "gfD"]) {
                 // sura, ...
                 up.add(UP("2.25"));
-            } else if dhatu.has_text_in(&["Su", "si", "ci", "BI"]) {
+            } else if dhatu.has_text_in(&["Su", "si", "ci", "mI"]) {
                 // SUra, ...
                 up.add_with(UP("2.26"), |p| {
                     let t = p.get_mut(i_dhatu).expect("ok");
@@ -1613,6 +1621,21 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             if up.has_upasarga(Up::sam) && dhatu.has_text("kas") {
                 // saNkasuka
                 up.add(UP("2.30"));
+            }
+        }
+        U::Rukan => {
+            if dhatu.has_u("qupa\\ca~^z") {
+                // pAkuka. `ka` replaces the final `c`.
+                up.add_with(UP("2.31"), set_text("pak"));
+            } else if dhatu.has_u("Ra\\Sa~") {
+                // naMSuka. `num` is added after the vowel.
+                up.add_with(UP("2.31"), |p| {
+                    let i_dhatu = p.find_first_where(|t| t.is_dhatu()).expect("ok");
+                    p.set(i_dhatu, |t| {
+                        op::mit("n")(t);
+                        t.add_tag(T::FlagNum);
+                    });
+                });
             }
         }
         U::krukan => {
@@ -1681,7 +1704,7 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
                 up.add_with(UP("2.53"), set_text_no_guna(sub));
             } else if dhatu.has_text("garva") {
                 // gurviRa, gurviRI, ...
-                up.add_with(UP("2.55"), set_text("gurva"));
+                up.add_with(UP("2.55"), set_text("gurv"));
             } else if dhatu.has_text("ruh") {
                 // rohiRa, ...
                 up.add(UP("2.56"));
@@ -1902,7 +1925,7 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
                 up.add(UP("2.96"));
             } else if dhatu.has_u("yatI~\\") {
                 // yAtf
-                up.add_with(UP("2.98"), set_text("yAt"));
+                up.add_with(UP("2.97"), set_text("yAt"));
             }
         }
         U::f => {

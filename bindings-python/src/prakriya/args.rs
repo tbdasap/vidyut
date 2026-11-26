@@ -1077,8 +1077,8 @@ pub enum PyUnadi {
     sara,
     /// -sika
     sikan,
-    /// -sTa
-    sTan,
+    /// -Ta
+    Tan,
     /// -sma
     sman,
     /// -sya
@@ -1110,7 +1110,7 @@ py_aupadeshika!(
         tfc, tfn, tnaR, tyuk, tra, tran, trin, trip, tvan, Tak, da, dan, Duk, na, nak, ni, nu, pa,
         pAsa, Pak, ban, Ba, Ban, mak, madik, man, mani, maniR, manin, mi, min, muk, ya, yak, yat,
         yatuc, yuk, yuc, yun, ra, rak, ran, ru, lak, va, vaR, van, vanip, varaw, valaY, vAlac,
-        vAlan, vin, vun, Sak, Sun, SvaR, zivan, zwran, zvarac, sa, san, sara, sikan, sTan, sman,
+        vAlan, vin, vun, Sak, Sun, SvaR, zivan, zwran, zvarac, sa, san, sara, sikan, Tan, sman,
         sya, syan
     ]
 );

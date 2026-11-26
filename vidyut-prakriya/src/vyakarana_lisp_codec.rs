@@ -400,7 +400,7 @@ mod tests {
 
     /// The number of entries of `VOCAB` that are frozen, and the digest of those entries.
     const FROZEN_WORDS: usize = 940;
-    const FROZEN_DIGEST: &str = "41d48b7c84b5c24d00635264d2b690459d74f0ba97d2ce76da28711a0e9cc5fc";
+    const FROZEN_DIGEST: &str = "6fa402cce9c6ced0374cbe440e2ad5dc70bcc53a63de296f422b5c49cea99559";
 
     const SAMPLE: &str = "(tiN (:DAtu (BU BvAdi)) (la~w kartari praTama eka))";
     const LONG: &str = "(sup (:samAsa karmaDAraya (:sup (:samAsa tatpuruza (:sup (:tadDita \

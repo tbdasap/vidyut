@@ -636,7 +636,7 @@ pub enum Unadi {
     /// -sika
     sikan,
     /// -sTa
-    sTan,
+    Tan,
     /// -sma
     sman,
     /// -sya
@@ -954,7 +954,7 @@ sanskrit_enum!(Unadi, {
     san => "san",
     sara => "sara",
     sikan => "sikan",
-    sTan => "sTan",
+    Tan => "Tan",
     sman => "sman",
     sya => "sya",
     syan => "syan",

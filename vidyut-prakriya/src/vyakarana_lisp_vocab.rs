@@ -818,7 +818,7 @@ pub(crate) const VOCAB: &[&str] = &[
     "zvarac",
     "sara",
     "sikan",
-    "sTan",
+    "Tan",
     "sman",
     "sya",
     "syan",
