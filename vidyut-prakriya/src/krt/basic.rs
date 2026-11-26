@@ -1332,11 +1332,14 @@ fn try_add_krt(kp: &mut KrtPrakriya) -> Option<bool> {
 
         K::zvun | K::vun => {
             if dhatu.has_text_in(&["nft", "Kan", "ranj"]) {
-                kp.try_add_with("3.1.145", K::zvun, |p| {
-                    if p.has(i_dhatu, |t| t.has_text("ranj")) {
-                        // per kashika
-                        p.set(i_dhatu, |t| t.set_upadha(""));
-                    }
+                // Silpini zvun
+                kp.with_context(Shilpa, |kp| {
+                    kp.try_add_with("3.1.145", K::zvun, |p| {
+                        if p.has(i_dhatu, |t| t.has_text("ranj")) {
+                            // per kashika
+                            p.set(i_dhatu, |t| t.set_upadha(""));
+                        }
+                    });
                 });
             } else if dhatu.has_text_in(&["pru", "sf", "lU"]) {
                 kp.try_add("3.1.149", K::vun);

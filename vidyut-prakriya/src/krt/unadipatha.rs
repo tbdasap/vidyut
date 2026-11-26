@@ -34,6 +34,7 @@ use crate::args::Aupadeshika as Au;
 use crate::args::Gana::*;
 use crate::args::Sanadi as S;
 use crate::args::Unadi;
+use crate::args::{Artha, KrtArtha};
 use crate::args::Upasarga as Up;
 use crate::args::{Agama, Upasarga};
 use crate::core::Term;
@@ -242,6 +243,15 @@ impl<'a> UnadiPrakriya<'a> {
             self.p.has(i_upapada, |t| t.has_u_in(upadeshas))
         } else {
             false
+        }
+    }
+
+    /// Returns whether the prakriya's artha allows a rule for one of `arthas`. A prakriya with no
+    /// artha allows every rule.
+    fn allows_artha(&self, arthas: &[KrtArtha]) -> bool {
+        match self.p.artha() {
+            Some(Artha::Krt(a)) => arthas.contains(&a),
+            _ => true,
         }
     }
 
@@ -1645,7 +1655,12 @@ pub fn add_unadi(p: &mut Prakriya, krt: Unadi) -> Option<bool> {
             }
         }
         U::kvun => {
-            if dhatu.has_u("o~hA\\k") {
+            if dhatu.has_u_in(&["ra\\nja~^", "kuwwa~", "cara~", "caza~^", "Suna~", "Baza~"])
+                && up.allows_artha(&[KrtArtha::Shilpa, KrtArtha::Samjna])
+            {
+                // rajaka, ikzukuwwaka, caraka, cazaka, Sunaka, Bazaka
+                up.add(UP("2.33"));
+            } else if dhatu.has_u("o~hA\\k") {
                 // jahaka
                 up.add_with(UP("2.35"), set_text("jaha"));
             } else if dhatu.has_u("DmA\\") {

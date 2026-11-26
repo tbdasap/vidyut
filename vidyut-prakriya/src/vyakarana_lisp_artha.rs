@@ -16,6 +16,7 @@ pub const KRT_ARTHA_LABELS: &[(KrtArtha, &str)] = &[
     (KrtArtha::Murti, "mUrti"),
     (KrtArtha::Desha, "deSa"),
     (KrtArtha::Samjna, "saMjYA"),
+    (KrtArtha::Shilpa, "Silpam"),
     (KrtArtha::Karta, "kartA"),
     (KrtArtha::Karana, "karaRa"),
 ];

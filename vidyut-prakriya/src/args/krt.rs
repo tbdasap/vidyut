@@ -627,6 +627,8 @@ pub enum KrtArtha {
     Desha,
     /// Designation. (3.3.118)
     Samjna,
+    /// Craft: a craftsman's work. (3.1.145)
+    Shilpa,
     /// Agent. (3.4.67)
     Karta,
     /// Instrument. (3.3.117)
@@ -644,6 +646,7 @@ impl KrtArtha {
             KrtArtha::Murti,
             KrtArtha::Desha,
             KrtArtha::Samjna,
+            KrtArtha::Shilpa,
             KrtArtha::Karta,
             KrtArtha::Karana,
         ];

@@ -6047,4 +6047,26 @@ mod tests {
         assert!(exact.warnings.is_empty(), "{:?}", exact.warnings);
         assert!(lisp().evaluate_str("(tiN (:DAtu (BU BvAdi) (vyatyAsa true)) (la~w kartari))").is_ok());
     }
+
+    #[test]
+    fn shilpa_gates_zvun_of_3_1_145_and_kvun_of_2_33() {
+        let forms = |e: &str| {
+            let mut f = derived_forms(e);
+            f.sort();
+            f.dedup();
+            f
+        };
+        // No artha: allowed.
+        assert_eq!(forms(r"(kft (:DAtu (ra\nja~^ BvAdi)) zvun)"), vec!["rajaka"]);
+        assert_eq!(forms(r"(kft (:DAtu (ra\nja~^ BvAdi)) kvun)"), vec!["rajaka"]);
+        // Silpam: allowed.
+        assert_eq!(forms(r"(kft (:DAtu (ra\nja~^ BvAdi)) zvun (arTa Silpam))"), vec!["rajaka"]);
+        assert_eq!(forms(r"(kft (:DAtu (ra\nja~^ BvAdi)) kvun (arTa Silpam))"), vec!["rajaka"]);
+        // saMjYA: allowed for the unadi (2.33 says Silpi and saMjYA), not for 3.1.145.
+        assert_eq!(forms(r"(kft (:DAtu (ra\nja~^ BvAdi)) kvun (arTa saMjYA))"), vec!["rajaka"]);
+        assert!(forms(r"(kft (:DAtu (ra\nja~^ BvAdi)) zvun (arTa saMjYA))").is_empty());
+        // Any other artha: nothing.
+        assert!(forms(r"(kft (:DAtu (ra\nja~^ BvAdi)) zvun (arTa BAva))").is_empty());
+        assert!(forms(r"(kft (:DAtu (ra\nja~^ BvAdi)) kvun (arTa BAva))").is_empty());
+    }
 }
