@@ -53,7 +53,10 @@ pub fn add_krdanta(p0: &mut Prakriya, p1: &Box<Krdanta>) {
 pub fn run_napumsaka_rules(p: &mut Prakriya) -> Option<()> {
     if p.has_tag(PT::Napumsaka) {
         let i_last_not_empty = p.find_last_where(|t| !t.is_empty() && !t.is_sup())?;
-        let t = p.get_if(i_last_not_empty, |t| !t.is_avyaya())?;
+        // An avyayibhava marks all of its members as avyaya (2.4.17), but its last member is
+        // still shortened (aDinadi). Other avyayas are not.
+        let is_avyayibhava = p.is_avyayibhava();
+        let t = p.get_if(i_last_not_empty, |t| is_avyayibhava || !t.is_avyaya())?;
         let sub = al::to_hrasva(t.antya()?)?;
         if !t.has_antya(sub) {
             p.run_at("1.2.47", i_last_not_empty, op::antya_char(&sub));

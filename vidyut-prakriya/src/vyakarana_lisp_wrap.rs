@@ -6069,4 +6069,22 @@ mod tests {
         assert!(forms(r"(kft (:DAtu (ra\nja~^ BvAdi)) zvun (arTa BAva))").is_empty());
         assert!(forms(r"(kft (:DAtu (ra\nja~^ BvAdi)) kvun (arTa BAva))").is_empty());
     }
+
+    #[test]
+    fn avyayibhava_shortens_its_final_vowel_by_1_2_47() {
+        let forms = |e: &str| {
+            let mut f = derived_forms(e);
+            f.sort();
+            f.dedup();
+            f
+        };
+        assert_eq!(
+            forms("(samAsa avyayIBAva (:avyaya aDi) (:sup (:nyAp nadI) strI saptamI eka))"),
+            vec!["aDinadi"]
+        );
+        assert_eq!(
+            forms("(samAsa avyayIBAva (:avyaya upa) (:sup (:nyAp kumArI) strI dvitIyA eka))"),
+            vec!["upakumAri"]
+        );
+    }
 }

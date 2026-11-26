@@ -421,6 +421,8 @@ fn prepare_pratipadika_inner(p: &mut Prakriya, pratipadika: &Pratipadika) -> Res
                 if samasa.samasa_type() == SamasaType::Avyayibhava {
                     samjna::run(sub);
                     samasa::run_avyaya_sup_lopa(sub);
+                    // 2.4.17 makes the samasa neuter only now.
+                    pratipadika_karya::run_napumsaka_rules(sub);
                 }
                 samjna::try_decide_pratipadika(sub);
                 run_main_rules(
@@ -1241,6 +1243,8 @@ pub fn derive_samasa(mut prakriya: Prakriya, args: &Samasa) -> Result<Prakriya> 
     if args.samasa_type() == SamasaType::Avyayibhava {
         samjna::run(p);
         samasa::run_avyaya_sup_lopa(p);
+        // 2.4.17 makes the samasa neuter only now.
+        pratipadika_karya::run_napumsaka_rules(p);
     }
 
     samjna::try_decide_pratipadika(p);
