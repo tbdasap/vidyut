@@ -1,3 +1,4 @@
+use crate::core::PrakriyaTag as PT;
 use crate::args::Taddhita::*;
 use crate::args::TaddhitaArtha::*;
 use crate::core::Rule::Varttika;
@@ -223,5 +224,72 @@ pub fn run(tp: &mut TaddhitaPrakriya) {
         }
     });
 
+    try_qac(tp);
+
     // 5.4.68 starts the samAsAnta-prakarana.
+}
+
+/// The number words that can come before `guRa` in 5.4.59.
+const SANKHYA_BEFORE_GUNA: &[&str] = &[
+    "dvi", "tri", "catur", "paYca", "zaq", "sapta", "azwa", "nava", "daSa", "Sata", "sahasra",
+];
+
+/// Applies the rules that add `qAc` (5.4.57 - 5.4.67). They need the dhatu that follows, so they
+/// run only while a gati is derived.
+///
+/// The sense of each rule is not checked: asking for a `qAc` gati asks for that sense.
+fn try_qac(tp: &mut TaddhitaPrakriya) {
+    if !tp.p.has_tag(PT::KrBvastiYoga) {
+        return;
+    }
+
+    // 5.4.58 - 5.4.67 are only for `kf`.
+    if tp.p.has_tag(PT::KrYoga) {
+        let prati = tp.prati();
+        let rule = if prati.has_text_in(&["dvitIya", "tftIya", "Samba", "bIja"]) {
+            // kfzau
+            Some("5.4.58")
+        } else if prati
+            .text
+            .strip_suffix("guRa")
+            .is_some_and(|x| SANKHYA_BEFORE_GUNA.contains(&x))
+        {
+            // kfzau
+            Some("5.4.59")
+        } else if prati.has_text("samaya") {
+            // yApanAyAm
+            Some("5.4.60")
+        } else if prati.has_text_in(&["sapatra", "nizpatra"]) {
+            // ativyaTane
+            Some("5.4.61")
+        } else if prati.has_text("nizkula") {
+            // nizkozaRe
+            Some("5.4.62")
+        } else if prati.has_text_in(&["suKa", "priya"]) {
+            // Anulomye
+            Some("5.4.63")
+        } else if prati.has_text("duHKa") {
+            // prAtilomye
+            Some("5.4.64")
+        } else if prati.has_text("SUla") {
+            // pAke
+            Some("5.4.65")
+        } else if prati.has_text("satya") {
+            // aSapaTe
+            Some("5.4.66")
+        } else if prati.has_text("madra") {
+            // parivApaRe
+            Some("5.4.67")
+        } else {
+            None
+        };
+        if let Some(rule) = rule {
+            tp.try_add(rule, qAc);
+        }
+    }
+
+    // The default for any other word. 5.4.57 is about an imitative word (avyaktAnukaraRa) that
+    // meets a condition on its vowels and is not followed by `iti`. None of that is checked, and
+    // the word is not doubled (pawapawA).
+    tp.try_add("5.4.57", qAc);
 }

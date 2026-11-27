@@ -197,7 +197,7 @@ fn prepare_dhatu_inner(p: &mut Prakriya, dhatu: &Dhatu, args: MainArgs) -> Resul
             dhatu_karya::run(p, m)?;
         }
         Dhatu::Nama(n) => {
-            dhatu_karya::try_add_prefixes(p, n.prefixes());
+            dhatu_karya::try_add_prefixes(p, n.prefixes(), |i| dhatu.gati_kind(i))?;
             sanadi::try_create_namadhatu(p, n);
             if !p.terms().last().expect("ok").is_dhatu() {
                 p.stage = Stage::Error;
@@ -557,6 +557,36 @@ fn remove_base_sup(p: &mut Prakriya) {
             }
         });
     }
+}
+
+/// Derives `stem` with the pratyaya `taddhita` as the gati of a dhatu, such as `SuklI` or
+/// `duHKA`. `is_kr_yoga` says whether the dhatu is `kf`. The result is a fork of `p` that holds
+/// only the terms and history of the gati.
+pub(crate) fn derive_gati_stem(
+    p: &Prakriya,
+    stem: &str,
+    taddhita: crate::args::Taddhita,
+    is_kr_yoga: bool,
+) -> Result<Prakriya> {
+    let args = Taddhitanta::builder()
+        .pratipadika(Pratipadika::basic(crate::args::Slp1String::from(stem)?))
+        .taddhita(taddhita)
+        .build()?;
+    let mut sub = p.fork_for_gati();
+    sub.add_tag(PT::KrBvastiYoga);
+    if is_kr_yoga {
+        sub.add_tag(PT::KrYoga);
+    }
+    prepare_taddhitanta(&mut sub, &args)?;
+    run_base_rules(
+        &mut sub,
+        MainArgs {
+            is_base: true,
+            defer_sandhi: true,
+            ..MainArgs::default()
+        },
+    );
+    Ok(sub)
 }
 
 /// Adds the basic terms necessary to create a krdanta.

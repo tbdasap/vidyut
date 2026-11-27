@@ -241,6 +241,23 @@ pub enum DhatuArtha {
     Gati,
 }
 
+/// How a word that is added with a dhatu earns the gati-samjna (1.4.60).
+///
+/// Unlike a plain prefix, such a word is a gati only if a rule makes it one. If no rule does,
+/// nothing is derived.
+#[derive(Copy, Clone, Debug, Hash, Eq, Ord, PartialEq, PartialOrd)]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
+pub enum GatiKind {
+    /// A word of the *ūryādi* gaṇa, as in `UrI`. (1.4.61)
+    Uryadi,
+    /// A stem that takes `cvi` (5.4.50), as in `Sukla` -> `SuklI`. The dhatu is `kf`, `BU` or
+    /// `as`.
+    Cvi,
+    /// A stem that takes `qAc`, as in `duHKa` -> `duHKA` (5.4.57 - 5.4.67). The dhatu is `kf`,
+    /// `BU` or `as`.
+    DAc,
+}
+
 /// A *dhātu* from the Dhatupatha.
 #[derive(Clone, Debug, Hash, Eq, Ord, PartialEq, PartialOrd)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
@@ -250,6 +267,8 @@ pub struct Muladhatu {
     antargana: Option<Antargana>,
     sanadi: Vec<Sanadi>,
     prefixes: Vec<String>,
+    /// The index in `prefixes` and the kind of each prefix that has a `GatiKind`.
+    gatis: Vec<(usize, GatiKind)>,
     artha: Option<DhatuArtha>,
 }
 
@@ -262,6 +281,7 @@ impl Muladhatu {
             antargana: None,
             sanadi: Vec::new(),
             prefixes: Vec::new(),
+            gatis: Vec::new(),
             artha: None,
         }
     }
@@ -290,6 +310,11 @@ impl Muladhatu {
     /// The prefixes to use with this *dhātu*.
     pub fn prefixes(&self) -> &[String] {
         &self.prefixes
+    }
+
+    /// The `GatiKind` of the prefix at `index`, if it has one.
+    pub fn gati_kind(&self, index: usize) -> Option<GatiKind> {
+        self.gatis.iter().find(|x| x.0 == index).map(|x| x.1)
     }
 
     /// The sense in which this dhatu is used, if specified.
@@ -330,6 +355,7 @@ pub struct Namadhatu {
     nama_sanadi: Option<Sanadi>,
     other_sanadi: Vec<Sanadi>,
     pub(crate) prefixes: Vec<String>,
+    gatis: Vec<(usize, GatiKind)>,
 }
 
 impl Namadhatu {
@@ -570,6 +596,7 @@ impl Dhatu {
             nama_sanadi,
             other_sanadi: Vec::new(),
             prefixes: Vec::new(),
+            gatis: Vec::new(),
         })
     }
 
@@ -640,15 +667,51 @@ impl Dhatu {
         }
     }
 
+    /// The `GatiKind` of the prefix at `index`, if it has one.
+    pub fn gati_kind(&self, index: usize) -> Option<GatiKind> {
+        let gatis = match self {
+            Self::Mula(m) => &m.gatis,
+            Self::Nama(n) => &n.gatis,
+        };
+        gatis.iter().find(|x| x.0 == index).map(|x| x.1)
+    }
+
+    /// Adds a prefix after any prefixes that the dhatu already has.
+    pub fn with_prefix(mut self, value: &str) -> Self {
+        match self {
+            Self::Mula(ref mut m) => m.prefixes.push(value.to_string()),
+            Self::Nama(ref mut n) => n.prefixes.push(value.to_string()),
+        }
+        self
+    }
+
+    /// Adds a word that a rule must make a gati, after any prefixes that the dhatu already has.
+    /// `value` is the word before any pratyaya, such as `UrI`, `Sukla` or `duHKa`.
+    pub fn with_gati(mut self, kind: GatiKind, value: &str) -> Self {
+        match self {
+            Self::Mula(ref mut m) => {
+                m.gatis.push((m.prefixes.len(), kind));
+                m.prefixes.push(value.to_string());
+            }
+            Self::Nama(ref mut n) => {
+                n.gatis.push((n.prefixes.len(), kind));
+                n.prefixes.push(value.to_string());
+            }
+        }
+        self
+    }
+
     /// Sets the prefixes on the dhatu.
     pub fn with_prefixes(mut self, values: &[impl AsRef<str>]) -> Self {
         match self {
             Self::Mula(ref mut m) => {
+                m.gatis.clear();
                 m.prefixes.clear();
                 m.prefixes
                     .extend(values.iter().map(|x| String::from(x.as_ref())));
             }
             Self::Nama(ref mut n) => {
+                n.gatis.clear();
                 n.prefixes.clear();
                 n.prefixes
                     .extend(values.iter().map(|x| String::from(x.as_ref())));
@@ -750,6 +813,7 @@ impl DhatuBuilder {
             antargana: self.antargana,
             sanadi: self.sanadi,
             prefixes: self.prefixes,
+            gatis: Vec::new(),
             artha: self.artha,
         }))
     }

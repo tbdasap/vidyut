@@ -1051,4 +1051,8 @@ pub(crate) const VOCAB: &[&str] = &[
     "snehavipAtane",
     "hetuBaye",
     "gatO",
+    // the gati dhatu option and its pratyayas (appended later)
+    "gati",
+    "cvi",
+    "qAc",
 ];

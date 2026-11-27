@@ -9,7 +9,7 @@ Operations here include:
 - applying gana sutras
 */
 use crate::args::dhatu::Muladhatu;
-use crate::args::Sup;
+use crate::args::{GatiKind, Sup, Taddhita};
 use crate::args::Upasarga as U;
 use crate::args::{Antargana, DhatuArtha, Gana, Upasarga};
 use crate::core::errors::*;
@@ -19,7 +19,9 @@ use crate::core::Rule::Varttika;
 use crate::core::Term;
 use crate::core::{Prakriya, Rule};
 use crate::core::{PrakriyaTag as PT, Tag as T};
+use crate::ashtadhyayi;
 use crate::dhatu_gana as gana;
+use crate::ganapatha::URYADI;
 use crate::it_samjna;
 use crate::samjna;
 
@@ -268,21 +270,68 @@ fn try_add_num_agama(p: &mut Prakriya, i: usize) {
     }
 }
 
-/// Adds prefixes from `dhatu` into the prakriya.
-pub fn try_add_prefixes(p: &mut Prakriya, prefixes: &[String]) -> Option<()> {
+/// The dhatus that `cvi` and `qAc` go with (*kfBvasti-yoga*).
+const KR_BHU_AS: &[&str] = &["qukf\\Y", "BU", "asa~"];
+
+/// Adds a word that a rule must make a gati before the term at `i`, and returns its term. It
+/// returns `None` if no rule makes the word a gati.
+fn add_gati(p: &mut Prakriya, i: usize, kind: GatiKind, word: &str) -> Option<()> {
+    let (taddhita, allowed): (Taddhita, &[&str]) = match kind {
+        GatiKind::Uryadi => {
+            let t = Term::make_upadesha(word);
+            if !t.has_text_in(URYADI) {
+                return None;
+            }
+            p.insert(i, t);
+            // 1.4.61, then 1.4.80.
+            samjna::try_nipata_rules(p, i);
+            return Some(());
+        }
+        GatiKind::Cvi => (Taddhita::cvi, KR_BHU_AS),
+        GatiKind::DAc => (Taddhita::qAc, KR_BHU_AS),
+    };
+    // The dhatu that the gati goes with. A nama-dhatu has none yet.
+    let i_dhatu = p.find_first_with_tag(T::Dhatu)?;
+    if !p.has(i_dhatu, |t| t.has_u_in(allowed)) {
+        return None;
+    }
+    let is_kr_yoga = p.has(i_dhatu, |t| t.has_u("qukf\\Y"));
+
+    let sub = ashtadhyayi::derive_gati_stem(p, word, taddhita, is_kr_yoga).ok()?;
+    p.history_extend(sub.history());
+    let text: String = sub.terms().iter().map(|t| t.text.as_str()).collect();
+    p.insert(i, Term::make_upadesha(&text));
+    p.run_at("1.4.61", i, |t| t.add_tags(&[T::Gati, T::Nipata]));
+    p.step("1.4.80");
+    Some(())
+}
+
+/// Adds the prefixes of a dhatu into the prakriya. `gati_kind` gives the kind of the prefix at an
+/// index if a rule must make it a gati. If no rule does, the derivation is aborted.
+pub fn try_add_prefixes(
+    p: &mut Prakriya,
+    prefixes: &[String],
+    gati_kind: impl Fn(usize) -> Option<GatiKind>,
+) -> Result<()> {
     let mut i_offset = p.find_first_with_tag(T::Dhatu).unwrap_or(0);
 
     // TODO: prefixes that aren't upasargas?
-    for prefix in prefixes {
-        let mut t: Term = match prefix.parse::<Upasarga>() {
-            Ok(u) => u.into(),
-            _ => Term::make_upadesha(prefix),
-        };
-        // For now, assume all dhatu prefixes are gati.
-        t.add_tag(T::Gati);
+    for (index, prefix) in prefixes.iter().enumerate() {
+        if let Some(kind) = gati_kind(index) {
+            if add_gati(p, i_offset, kind, prefix).is_none() {
+                return Err(Error::Abort(p.rule_choices().to_vec()));
+            }
+        } else {
+            let mut t: Term = match prefix.parse::<Upasarga>() {
+                Ok(u) => u.into(),
+                _ => Term::make_upadesha(prefix),
+            };
+            // For now, assume all dhatu prefixes are gati.
+            t.add_tag(T::Gati);
 
-        p.insert(i_offset, t);
-        samjna::try_nipata_rules(p, i_offset);
+            p.insert(i_offset, t);
+            samjna::try_nipata_rules(p, i_offset);
+        }
 
         let mut su = Term::from(Sup::su);
         su.add_tags(&[T::Pada, T::V1, T::Ekavacana, T::Luk]);
@@ -291,15 +340,15 @@ pub fn try_add_prefixes(p: &mut Prakriya, prefixes: &[String]) -> Option<()> {
 
         // Don't run it-samjna-prakarana for other upasargas (e.g. sam, ud)
         // TODO: why run only for AN?
-        if prefix == "AN" {
-            it_samjna::run(p, i_offset).ok()?;
+        if prefix == "AN" && it_samjna::run(p, i_offset).is_err() {
+            return Err(Error::Abort(p.rule_choices().to_vec()));
         }
 
         // Add 1 for prefix and 1 for su~.
         i_offset += 2;
     }
 
-    Some(())
+    Ok(())
 }
 
 /// Adds a dhatu to the prakriya and runs various follow-up rules on it.
@@ -333,7 +382,7 @@ pub fn run(p: &mut Prakriya, dhatu: &Muladhatu) -> Result<()> {
     p.maybe_save_sthanivat();
 
     // Add upasargas now because certain gana-sUtras check for them.
-    try_add_prefixes(p, dhatu.prefixes());
+    try_add_prefixes(p, dhatu.prefixes(), |i| dhatu.gati_kind(i))?;
 
     // Update `i_dhatu` because we added upasargas above.
     let i_dhatu = p.terms().len() - 1;

@@ -185,6 +185,36 @@ fn sutra_5_4_55() {
 }
 
 #[test]
+fn sutra_5_4_64() {
+    use vidyut_prakriya::args::{Dhatu, GatiKind, Krdanta, Lakara, Prayoga, Slp1String, Tinanta};
+    use vidyut_prakriya::args::{Purusha, Vacana};
+
+    let kr = Dhatu::mula(Slp1String::from(r"qukf\Y").expect("ok"), Tanadi)
+        .with_gati(GatiKind::DAc, "duHKa");
+    let t = Tester::default();
+
+    let ktva = Krdanta::builder()
+        .dhatu(kr.clone())
+        .krt(Krt::ktvA)
+        .build()
+        .expect("ok");
+    assert_has_results(t.derive_krdantas(&ktva), &["duHKAkftya"]);
+
+    let lat = Tinanta::builder()
+        .dhatu(kr)
+        .lakara(Lakara::Lat)
+        .prayoga(Prayoga::Kartari)
+        .purusha(Purusha::Prathama)
+        .vacana(Vacana::Eka)
+        .build()
+        .expect("ok");
+    // The parasmaipada form. `kf` also has the atmanepada `duHKAkurute`.
+    let mut prakriyas = t.derive_tinantas(&lat);
+    prakriyas.retain(|p| !p.text().ends_with('e'));
+    assert_has_results(prakriyas, &["duHKAkaroti"]);
+}
+
+#[test]
 fn sutra_5_4_75() {
     assert_has_avyayibhava("prati", "sAman", &["pratisAmam"]);
     assert_has_avyayibhava("anu", "sAman", &["anusAmam"]);

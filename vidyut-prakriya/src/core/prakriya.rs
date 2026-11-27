@@ -830,6 +830,16 @@ impl Prakriya {
     /// The fork shares this prakriya's config, prakriya tags, artha, and decisions about optional
     /// rules, but it starts with no terms and no history. Pass the result to `absorb` when the
     /// base is complete.
+    /// Like `fork_for_base`, but for a word that is not a part of this derivation yet: it starts
+    /// with no tags and no artha of its own.
+    pub(crate) fn fork_for_gati(&self) -> Prakriya {
+        let mut p = self.fork_for_base();
+        p.stage = Stage::default();
+        p.tags = EnumSet::new();
+        p.artha = None;
+        p
+    }
+
     pub(crate) fn fork_for_base(&self) -> Prakriya {
         Prakriya {
             terms: Vec::new(),

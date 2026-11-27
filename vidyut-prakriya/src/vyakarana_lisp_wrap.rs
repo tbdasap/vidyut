@@ -50,6 +50,9 @@
 //!        | (:nAmaDAtu PRATIPADIKA [NAMA_SANADI] OPTION*)
 //! OPTION := (sanAdi SANADI+)         ; e.g. (sanAdi Ric san)
 //!         | (upasarga PREFIX+)       ; e.g. (upasarga pra upa)
+//!         | (gati WORD)              ; :DAtu only. A UryAdi word, e.g. (gati UrI)
+//!         | (gati cvi WORD)          ; 5.4.50, with kf, BU or as, e.g. (gati cvi Sukla)
+//!         | (gati qAc WORD)          ; 5.4.57 - 5.4.67, with kf, BU or as, e.g. (gati qAc duHKa)
 //!         | (antargana ANTARGANA)     ; :DAtu only, e.g. (antargana Kutadi)
 //!
 //! PRATIPADIKA := (:prAtipadika TEXT)
@@ -118,6 +121,7 @@
 //!
 //! `UPADESHA` must be the dhatu's aupadeshika form exactly as it appears in `dhatupatha.tsv`,
 //! including svaras (e.g. `jYA\`, not `jYA`). Mind your shell's quoting rules for `\`.
+use crate::args::GatiKind;
 use crate::args::*;
 use crate::core::{Decision, Rule};
 use crate::vyakarana_lisp_artha::*;
@@ -284,11 +288,35 @@ fn parse_prayoga(s: &str) -> Result<Prayoga, String> {
 #[derive(Default)]
 struct DhatuOptions {
     sanadi: Vec<Sanadi>,
-    prefixes: Vec<String>,
+    /// The prefixes in the order written, from `upasarga` and `gati` options. A `gati` has a
+    /// `GatiKind`.
+    prefixes: Vec<(String, Option<GatiKind>)>,
     antargana: Option<Antargana>,
     artha: Option<DhatuArtha>,
     /// `(vyatyAsa)`: use the upadesha as written, without looking it up in the dhatupatha.
     as_written: bool,
+}
+
+/// Parses the values of a `gati` option: a word of the UryAdi gana (`UrI`), or `cvi` or `qAc`
+/// and the word that takes it (`cvi Sukla`).
+fn parse_gati(values: &[&str]) -> Result<(String, Option<GatiKind>), String> {
+    let usage = "expected `(gati WORD)`, `(gati cvi WORD)` or `(gati qAc WORD)`. Write one gati \
+                 in each `(gati ...)`";
+    let is_pratyaya = |x: &str| x == "cvi" || x == "qAc";
+    match values {
+        [word] if !is_pratyaya(word) => Ok((word.to_string(), Some(GatiKind::Uryadi))),
+        ["cvi", word] => Ok((word.to_string(), Some(GatiKind::Cvi))),
+        ["qAc", word] => Ok((word.to_string(), Some(GatiKind::DAc))),
+        _ => Err(usage.to_string()),
+    }
+}
+
+/// Adds the prefixes of the `upasarga` and `gati` options to `dhatu`, in order.
+fn with_lisp_prefixes(dhatu: Dhatu, prefixes: &[(String, Option<GatiKind>)]) -> Dhatu {
+    prefixes.iter().fold(dhatu, |d, (word, gati)| match gati {
+        Some(kind) => d.with_gati(*kind, word),
+        None => d.with_prefix(word),
+    })
 }
 
 /// Normalizes trailing options into `(name, values)` pairs, keeping each value as an expression.
@@ -1121,7 +1149,8 @@ impl<'a> LispEvaluator<'a> {
                         sanadi.push(parse_enum!(Sanadi, v)?);
                     }
                 }
-                "upasarga" => prefixes.extend(values.iter().map(|x| x.to_string())),
+                "upasarga" => prefixes.extend(values.iter().map(|x| (x.to_string(), None))),
+                "gati" => prefixes.push(parse_gati(&values)?),
                 "antargana" => match values.as_slice() {
                     [v] => antargana = Some(parse_enum!(Antargana, v)?),
                     _ => return Err("`antargana` takes exactly one value".to_string()),
@@ -1132,7 +1161,7 @@ impl<'a> LispEvaluator<'a> {
                 },
                 other => {
                     return Err(format!(
-                        "unknown dhatu option: `{}` (expected sanAdi, upasarga, antargana, \
+                        "unknown dhatu option: `{}` (expected sanAdi, upasarga, gati, antargana, \
                          arTa or vyatyAsa)",
                         other
                     ))
@@ -1175,9 +1204,7 @@ impl<'a> LispEvaluator<'a> {
             Some(a) => Dhatu::mula_with_antargana(upadesha, gana, a),
             None => Dhatu::mula(upadesha, gana),
         };
-        let dhatu = dhatu
-            .with_sanadi(&options.sanadi)
-            .with_prefixes(&options.prefixes);
+        let dhatu = with_lisp_prefixes(dhatu.with_sanadi(&options.sanadi), &options.prefixes);
         Ok(match options.artha {
             Some(a) => dhatu.with_artha(a),
             None => dhatu,
@@ -1245,12 +1272,14 @@ impl<'a> LispEvaluator<'a> {
         if options.artha.is_some() {
             return Err("`arTa` is not supported on `:nAmaDAtu`".to_string());
         }
+        if options.prefixes.iter().any(|(_, gati)| gati.is_some()) {
+            return Err("`gati` is not supported on `:nAmaDAtu`".to_string());
+        }
         Ok(pratipadikas
             .into_iter()
             .map(|pratipadika| {
-                Dhatu::nama(pratipadika, nama_sanadi)
-                    .with_sanadi(&options.sanadi)
-                    .with_prefixes(&options.prefixes)
+                let dhatu = Dhatu::nama(pratipadika, nama_sanadi).with_sanadi(&options.sanadi);
+                with_lisp_prefixes(dhatu, &options.prefixes)
             })
             .collect())
     }
@@ -4716,7 +4745,7 @@ mod tests {
         let b = dhatu("(:DAtu (jYA\\ kryAdi) (sanadi san))").expect("ok");
         assert_eq!(a, b);
         let e = dhatu("(:DAtu (BU BvAdi) (bogus san))").unwrap_err();
-        assert!(e.contains("expected sanAdi, upasarga, antargana, arTa or vyatyAsa"), "{e}");
+        assert!(e.contains("expected sanAdi, upasarga, gati, antargana, arTa or vyatyAsa"), "{e}");
     }
 
     #[test]
@@ -6269,6 +6298,117 @@ mod tests {
         // So are the words on their own.
         for (word, expected) in [("pUrva", "pUrvasmE"), ("sama", "samasmE")] {
             check(format!("(sup (:prAtipadika {}) puM caturTI eka)", word), &[expected]);
+        }
+    }
+
+    #[test]
+    fn a_gati_option_is_a_gati_only_through_a_rule() {
+        let forms = |dhatu: &str, gati: &str| {
+            let mut f =
+                derived_forms(&format!("(kft (:DAtu ({}) {}) ktvA)", dhatu, gati));
+            f.sort();
+            f.dedup();
+            f
+        };
+        let kr = r"qukf\Y tanAdi";
+        assert_eq!(forms(kr, "(gati UrI)"), vec!["UrIkftya"]);
+        assert_eq!(forms(kr, "(gati sajUs)"), vec!["sajUHkftya"]);
+        assert_eq!(forms(kr, "(gati cvi Sukla)"), vec!["SuklIkftya"]);
+        assert_eq!(forms("BU BvAdi", "(gati cvi Sukla)"), vec!["SuklIBUya"]);
+        assert_eq!(forms(kr, "(gati qAc duHKa)"), vec!["duHKAkftya"]);
+        assert_eq!(forms(kr, "(gati UrI) (upasarga pra)"), vec!["UrIprakftya"]);
+
+        // No rule makes these a gati.
+        for gati in ["(gati abc)", "(gati pra)"] {
+            assert!(forms(kr, gati).is_empty(), "{}", gati);
+        }
+        assert!(forms(r"ga\mx~ BvAdi", "(gati qAc duHKa)").is_empty());
+        assert!(forms(r"ga\mx~ BvAdi", "(gati cvi Sukla)").is_empty());
+        for input in ["(gati sajUs UrI)", "(gati qAc)", "(gati cvi)"] {
+            let e = format!("(kft (:DAtu ({}) {}) ktvA)", kr, input);
+            assert!(lisp().evaluate_str(&e).is_err(), "{}", input);
+        }
+        // `qAc` needs the dhatu of a gati, so the taddhita on its own derives nothing.
+        assert!(derived_forms("(tadDita (:prAtipadika duHKa) qAc)").is_empty());
+
+        // The history shows how the gati was formed.
+        let r = lisp()
+            .evaluate_str(&format!("(kft (:DAtu ({}) (gati qAc duHKa)) ktvA)", kr))
+            .unwrap();
+        let mut codes = Vec::new();
+        for block in &r.blocks {
+            for section in &block.sections {
+                if let SectionBody::Derivations(ds) = &section.body {
+                    for d in ds {
+                        codes.extend(d.steps.iter().map(|s| s.code.clone()));
+                    }
+                }
+            }
+        }
+        for code in ["5.4.64", "6.4.143", "1.4.61", "7.1.37"] {
+            assert!(codes.iter().any(|c| c == code), "{}", code);
+        }
+    }
+
+    #[test]
+    fn qac_is_labelled_by_the_sutra_that_names_its_word() {
+        // The forms of a `qAc` gati, and the 5.4 sutras in their histories.
+        let derive = |dhatu: &str, word: &str| -> (Vec<String>, Vec<String>) {
+            let e = format!("(kft (:DAtu ({}) (gati qAc {})) ktvA)", dhatu, word);
+            let r = lisp().evaluate_str(&e).unwrap();
+            let (mut forms, mut codes) = (Vec::new(), Vec::new());
+            for block in &r.blocks {
+                for section in &block.sections {
+                    if let SectionBody::Derivations(ds) = &section.body {
+                        for d in ds {
+                            forms.push(d.text.clone());
+                            codes.extend(
+                                d.steps
+                                    .iter()
+                                    .map(|s| s.code.clone())
+                                    .filter(|c| c.starts_with("5.4.")),
+                            );
+                        }
+                    }
+                }
+            }
+            forms.sort();
+            forms.dedup();
+            codes.sort();
+            codes.dedup();
+            (forms, codes)
+        };
+        let kr = r"qukf\Y tanAdi";
+        for (word, code) in [
+            ("dvitIya", "5.4.58"),
+            ("tftIya", "5.4.58"),
+            ("Samba", "5.4.58"),
+            ("bIja", "5.4.58"),
+            ("dviguRa", "5.4.59"),
+            ("samaya", "5.4.60"),
+            ("sapatra", "5.4.61"),
+            ("nizpatra", "5.4.61"),
+            ("nizkula", "5.4.62"),
+            ("suKa", "5.4.63"),
+            ("priya", "5.4.63"),
+            ("duHKa", "5.4.64"),
+            ("SUla", "5.4.65"),
+            ("satya", "5.4.66"),
+            ("madra", "5.4.67"),
+            // The default.
+            ("kfzRa", "5.4.57"),
+            ("guRa", "5.4.57"),
+        ] {
+            let stem = word.strip_suffix('a').unwrap_or(word);
+            let (forms, codes) = derive(kr, word);
+            assert_eq!(forms, vec![format!("{}Akftya", stem)], "{}", word);
+            assert_eq!(codes, vec![code], "{}", word);
+        }
+        // With `BU` and `as`, every word takes the default.
+        for dhatu in ["BU BvAdi", r"asa~ adAdi"] {
+            let (forms, codes) = derive(dhatu, "suKa");
+            assert_eq!(forms, vec!["suKABUya"], "{}", dhatu);
+            assert_eq!(codes, vec!["5.4.57"], "{}", dhatu);
         }
     }
 }

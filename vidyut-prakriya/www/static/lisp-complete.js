@@ -53,7 +53,7 @@ const YAD_FORMS = [
     'yA', 'yAH', 'yAm', 'yayA', 'yAbhiH', 'yasyE', 'yAByaH', 'yasyAH', 'yAsAm', 'yasyAm', 'yAsu',
     'yat', 'yAni',
 ];
-const DHATU_OPTIONS = ['sanAdi', 'upasarga', 'antargana', 'arTa', 'vyatyAsa'];
+const DHATU_OPTIONS = ['sanAdi', 'upasarga', 'gati', 'antargana', 'arTa', 'vyatyAsa'];
 const NAMA_OPTIONS = ['sanAdi', 'upasarga'];
 
 // The upasargas (for `(upasarga ...)`).
@@ -276,6 +276,9 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
             return { kind: 'enum', key: 'sanadis' };
         case 'upasarga':
             return { kind: 'enum', key: 'upasargas' };
+        case 'gati':
+            // `(gati WORD)`, or `cvi` or `qAc` and then the word. The word itself is free text.
+            return i === 1 ? { kind: 'words', words: ['cvi', 'qAc'] } : { kind: 'none' };
         case 'antargana':
             return { kind: 'enum', key: 'antaganas' };
         case 'lakAra':

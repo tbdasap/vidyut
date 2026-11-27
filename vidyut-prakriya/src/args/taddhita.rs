@@ -111,6 +111,8 @@ pub enum Taddhita {
     cPaY,
     /// --
     cvi,
+    /// -A
+    qAc,
     /// -Iya
     Ca,
     /// -Iya
@@ -423,6 +425,7 @@ sanskrit_enum!(Taddhita, {
     cuYcup => "cuYcup",
     cPaY => "cPaY",
     cvi => "cvi~",
+    qAc => "qAc",
     Ca => "Ca",
     CaR => "CaR",
     Cas => "Cas",
@@ -622,7 +625,7 @@ impl Taddhita {
         use Taddhita::*;
         matches!(
             self,
-            tasi | tral | dA | vati | tasil | kftvasuc | suc | DA | Sas | cvi | sAti | trA
+            tasi | tral | dA | vati | tasil | kftvasuc | suc | DA | Sas | cvi | qAc | sAti | trA
         )
     }
 }

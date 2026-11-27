@@ -133,6 +133,9 @@ DHATU       := (:DAtu (UPADESHA GANA) OPTION*)
 
 OPTION      := (sanAdi SANADI+)        ; e.g. (sanAdi Ric san)
              | (upasarga PREFIX+)      ; e.g. (upasarga pra upa)
+             | (gati WORD)             ; :DAtu only: a UryAdi word, e.g. (gati UrI)
+             | (gati cvi WORD)         ; :DAtu only: 5.4.50, with kf, BU or as
+             | (gati qAc WORD)         ; :DAtu only: 5.4.57 - 5.4.67, with kf, BU or as
              | (antargana ANTARGANA)   ; :DAtu only, e.g. (antargana Kutadi)
              | (arTa DHATU_ARTHA)      ; :DAtu only: the sense, e.g. (arTa hetuBaye)
              | (vyatyAsa)              ; :DAtu only: use the upadesha as written (what-if)
@@ -278,6 +281,22 @@ Click an expression in any example table to open it in the Advanced tab of the w
 | [`(tiN (:DAtu (BU BvAdi) (upasarga pra)) (la~w kartari Prathama eka))`](index.html?tab=advanced&lisp=%28tiN%20%28%3ADAtu%20%28BU%20BvAdi%29%20%28upasarga%20pra%29%29%20%28la~w%20kartari%20Prathama%20eka%29%29) | `praBavati` |
 | [`(tiN (:DAtu (qukf\Y tanAdi)) (li~w kartari Prathama eka))`](index.html?tab=advanced&lisp=%28tiN%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%29%20%28li~w%20kartari%20Prathama%20eka%29%29) | `cakAra`, `cakre` |
 
+### Gati
+
+A `(gati ...)` word is added to the dhātu only if a rule makes it a gati. Otherwise, nothing is
+derived. (`upasarga` accepts any word.) Write one gati in each `(gati ...)`.
+
+`qAc` takes any word. With `kf`, the words that 5.4.58 - 5.4.67 name are labelled with their
+sutra. Every other case is labelled 5.4.57 as a default: its conditions are not checked, and the
+word is not doubled.
+
+| Expression | Forms |
+|---|---|
+| [`(kft (:DAtu (qukf\Y tanAdi) (gati UrI)) ktvA)`](index.html?tab=advanced&lisp=%28kft%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%20%28gati%20UrI%29%29%20ktvA%29) | `UrIkftya` |
+| [`(kft (:DAtu (qukf\Y tanAdi) (gati cvi Sukla)) ktvA)`](index.html?tab=advanced&lisp=%28kft%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%20%28gati%20cvi%20Sukla%29%29%20ktvA%29) | `SuklIkftya` |
+| [`(kft (:DAtu (qukf\Y tanAdi) (gati qAc duHKa)) ktvA)`](index.html?tab=advanced&lisp=%28kft%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%20%28gati%20qAc%20duHKa%29%29%20ktvA%29) | `duHKAkftya` |
+| [`(tiN (:DAtu (qukf\Y tanAdi) (gati qAc duHKa)) (la~w kartari Prathama eka))`](index.html?tab=advanced&lisp=%28tiN%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%20%28gati%20qAc%20duHKa%29%29%20%28la~w%20kartari%20Prathama%20eka%29%29) | `duHKAkaroti`, `duHKAkurute` |
+
 ### Sanādi pratyayas
 
 | Expression | Forms |
@@ -314,9 +333,9 @@ changes nothing for a lakāra that has no *aṭ*. It also works in a `(:tiN ...)
 
 | Expression | Forms |
 |---|---|
-| `(tiN (:DAtu (BU BvAdi)) (lu~N kartari praTama eka))` | `aBUt`, `aBUd` |
-| `(tiN (:DAtu (BU BvAdi)) (lu~N kartari praTama eka) (mANyoge true))` | `BUt`, `BUd` |
-| `(tiN (:DAtu (BU BvAdi)) (laN kartari praTama eka) (mANyoge true))` | `Bavat`, `Bavad` |
+| [`(tiN (:DAtu (BU BvAdi)) (lu~N kartari praTama eka))`](index.html?tab=advanced&lisp=%28tiN%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20%28lu~N%20kartari%20praTama%20eka%29%29) | `aBUt`, `aBUd` |
+| [`(tiN (:DAtu (BU BvAdi)) (lu~N kartari praTama eka) (mANyoge true))`](index.html?tab=advanced&lisp=%28tiN%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20%28lu~N%20kartari%20praTama%20eka%29%20%28mANyoge%20true%29%29) | `BUt`, `BUd` |
+| [`(tiN (:DAtu (BU BvAdi)) (laN kartari praTama eka) (mANyoge true))`](index.html?tab=advanced&lisp=%28tiN%20%28%3ADAtu%20%28BU%20BvAdi%29%29%20%28laN%20kartari%20praTama%20eka%29%20%28mANyoge%20true%29%29) | `Bavat`, `Bavad` |
 
 ### `Ric` on a pratipādika (ṇāv iṣṭhavat)
 
