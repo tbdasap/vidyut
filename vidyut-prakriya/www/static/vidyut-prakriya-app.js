@@ -205,7 +205,7 @@ function removeSlpSvaras(s) {
 }
 
 function fixSvaras(s) {
-    return s.replaceAll('^', " ̭");
+    return s.replaceAll('^', "̭");
 }
 
 // The height of the expression editor, in lines: at least the first, and at most the second once
@@ -524,9 +524,8 @@ const App = () => ({
         });
     },
 
-    // One SLP1 word in Devanagari. Not `deva`: it puts a space before the svarita to display it, and
-    // a space would split the word in two. Sanscript writes `^` as U+1CE1, but `lispToSlp1` reads
-    // U+0951, so use that.
+    // One SLP1 word in Devanagari. Not `deva`, which writes the svarita for display only.
+    // Sanscript writes `^` as U+1CE1, but `lispToSlp1` reads U+0951, so use that.
     lispWord(word) {
         return Sanscript.t(word, 'slp1_accented', 'devanagari').replace(/\u1CE1/g, '\u0951');
     },

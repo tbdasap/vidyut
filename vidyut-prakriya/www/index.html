@@ -494,7 +494,7 @@
                     <!-- The dhatus that start here, each with its artha. -->
                     <tr x-show="row.dhatus.length > 0"><td colspan="3" class="bg-slate-50 px-4 py-2 text-lg font-semibold">
                       <template x-for="d in row.dhatus">
-                        <div><span x-text="devaNoSvara(d.upadesha)"></span> <span class="text-orange-500" x-text="devaVigraha(d.artha)"></span></div>
+                        <div><span x-text="deva(d.upadesha)"></span> <span class="text-orange-500" x-text="devaVigraha(d.artha)"></span></div>
                       </template>
                     </td></tr>
                     <tr class="hover:bg-sky-50" :class="lispStepClasses(row.step)" :title="arthaTitle(row.step)">
@@ -599,7 +599,7 @@
                     <!-- The dhatus that start here, each with its artha. -->
                     <tr x-show="row.dhatus.length > 0"><td colspan="3" class="bg-slate-50 px-4 py-2 text-lg font-semibold">
                       <template x-for="d in row.dhatus">
-                        <div><span x-text="devaNoSvara(d.upadesha)"></span> <span class="text-orange-500" x-text="devaVigraha(d.artha)"></span></div>
+                        <div><span x-text="deva(d.upadesha)"></span> <span class="text-orange-500" x-text="devaVigraha(d.artha)"></span></div>
                       </template>
                     </td></tr>
                                 <tr class="hover:bg-sky-50" :class="lispStepClasses(row.step)" :title="arthaTitle(row.step)">
