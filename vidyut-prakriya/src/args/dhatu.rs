@@ -254,8 +254,9 @@ pub enum GatiKind {
     /// A stem that takes `cvi` (5.4.50), as in `Sukla` -> `SuklI`. The dhatu is `kf`, `BU` or
     /// `as`.
     Cvi,
-    /// A stem that takes `qAc`, as in `duHKa` -> `duHKA` (5.4.57 - 5.4.67). The dhatu is `kf`,
-    /// `BU` or `as`.
+    /// A stem that takes `qAc`, as in `pawat` -> `pawapawA` (5.4.57) or `duHKa` -> `duHKA`
+    /// (5.4.58 - 5.4.67 and 5.4.67.1). The dhatu is `kf`, `BU` or `as` for 5.4.57, and only `kf` for the
+    /// others.
     DAc,
 }
 

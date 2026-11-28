@@ -402,9 +402,9 @@ pub enum PrakriyaTag {
     AmAtmanepada,
     /// The stem being derived is a gati of the dhatu `kf`, `BU` or `as` (*kfBvasti-yoga*), as
     /// `qAc` needs.
-    KrBvastiYoga,
+    FlagKrBvastiYoga,
     /// The dhatu of such a gati is `kf`, as 5.4.58 - 5.4.67 need.
-    KrYoga,
+    FlagKrYogaOnly,
 
     Pum,
     Stri,

@@ -42,6 +42,11 @@ const completions = {
     { word: "UrI", sutra: "1.4.61" },
     { word: "urarI", sutra: "1.4.61" },
   ],
+  qacKrWords: [
+    { word: "dvitIya", sutra: "5.4.58" },
+    { word: "suKa", sutra: "5.4.63" },
+    { word: "duHKa", sutra: "5.4.64" },
+  ],
   striArthas: ["vayasi-praTame"],
   samasaArthas: ["saMjYAyAm"],
 };
@@ -531,7 +536,7 @@ describe("gati suggestions", () => {
   it("groups pratyayas, then padas, with their sutras", () => {
     expect(gati("").items.map((x) => [x.group, x.label, x.detail])).toEqual([
       ["pratyaya", "cvi", "5.4.50 · kf, BU, as"],
-      ["pratyaya", "qAc", "5.4.57-5.4.67 · kf, BU, as"],
+      ["pratyaya", "qAc", "5.4.57 · kf, BU, as · 5.4.58-5.4.67 · kf"],
       ["pada", "antar", "1.4.65"],
       ["pada", "UrI", "1.4.61"],
       ["pada", "urarI", "1.4.61"],
@@ -550,9 +555,34 @@ describe("gati suggestions", () => {
 
   it("asks for the word that takes a pratyaya", () => {
     expect(gati("cvi ").hint).toBe("Type the word that takes cvi, e.g. Sukla.");
-    expect(gati("qAc ").hint).toBe("Type the word that takes qAc, e.g. duHKa.");
     expect(gati("cvi Suk").hint).toBe("");
     expect(gati("cvi ").items).toEqual([]);
+  });
+
+  const qacHint = "Type a word of two or more vowels ending in t, e.g. pawat.";
+  const at = (text) => suggest(text, text.length, { dhatus, completions });
+
+  it("also lists the words of 5.4.58-5.4.67 for qAc with kf", () => {
+    const r = gati("qAc ");
+    expect(r.hint).toBe(`${qacHint} With kf, you can also pick a word below.`);
+    expect(r.items.map((x) => [x.label, x.detail])).toEqual([
+      ["dvitIya", "5.4.58"],
+      ["suKa", "5.4.63"],
+      ["duHKa", "5.4.64"],
+    ]);
+    expect(gati("qAc du").items.map((x) => x.label)).toEqual(["duHKa"]);
+    expect(gati("qAc pawat").items).toEqual([]);
+    // An earlier option does not hide the dhatu.
+    const later = at("(:DAtu (qukf\\Y tanAdi) (upasarga pra) (gati qAc ");
+    expect(later.items.length).toBe(3);
+  });
+
+  it("asks only for a word ending in t for qAc with another dhatu", () => {
+    for (const dhatu of ["BU BvAdi", "asa~ adAdi", "ga\\mx~ BvAdi"]) {
+      const r = at(`(:DAtu (${dhatu}) (gati qAc `);
+      expect(r.items).toEqual([]);
+      expect(r.hint).toBe(qacHint);
+    }
   });
 
   it("suggests nothing after a pada", () => {

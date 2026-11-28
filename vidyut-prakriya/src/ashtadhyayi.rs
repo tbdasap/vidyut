@@ -559,6 +559,23 @@ fn remove_base_sup(p: &mut Prakriya) {
     }
 }
 
+/// Joins the two halves of a word that was doubled before `qAc` (`pawat paw A` -> `pawapawA`).
+fn try_amredita_before_qac(p: &mut Prakriya) -> Option<()> {
+    let i_qac = p.find_last_where(|t| t.is(crate::args::Taddhita::qAc))?;
+    // The doubled word is the two terms before `qAc`. A word that is not doubled has one.
+    let i_first = i_qac.checked_sub(2)?;
+    // The last sound of the first half and the first sound of the second are replaced by the
+    // second one alone. Our first half ends in `t`, so this drops it.
+    if p.has(i_first, |t| t.has_antya('t')) {
+        p.run_at("6.1.100", i_first, |t| t.set_antya(""));
+    }
+    // A word that begins with a vowel now has a vowel on each side (`ana an A`). Each half is a
+    // pada, so 6.1.97 (`apadAntAt`) does not apply between them.
+    p.set(i_first, |t| t.add_tag(Tag::Pada));
+    ac_sandhi::apply_general_ac_sandhi(p, i_first, i_first + 1);
+    Some(())
+}
+
 /// Derives `stem` with the pratyaya `taddhita` as the gati of a dhatu, such as `SuklI` or
 /// `duHKA`. `is_kr_yoga` says whether the dhatu is `kf`. The result is a fork of `p` that holds
 /// only the terms and history of the gati.
@@ -573,9 +590,9 @@ pub(crate) fn derive_gati_stem(
         .taddhita(taddhita)
         .build()?;
     let mut sub = p.fork_for_gati();
-    sub.add_tag(PT::KrBvastiYoga);
+    sub.add_tag(PT::FlagKrBvastiYoga);
     if is_kr_yoga {
-        sub.add_tag(PT::KrYoga);
+        sub.add_tag(PT::FlagKrYogaOnly);
     }
     prepare_taddhitanta(&mut sub, &args)?;
     run_base_rules(
@@ -586,6 +603,7 @@ pub(crate) fn derive_gati_stem(
             ..MainArgs::default()
         },
     );
+    try_amredita_before_qac(&mut sub);
     Ok(sub)
 }
 

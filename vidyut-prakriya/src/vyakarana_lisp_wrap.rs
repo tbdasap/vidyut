@@ -52,7 +52,8 @@
 //!         | (upasarga PREFIX+)       ; e.g. (upasarga pra upa)
 //!         | (gati WORD)              ; :DAtu only. A UryAdi word or antar, e.g. (gati antar)
 //!         | (gati cvi WORD)          ; 5.4.50, with kf, BU or as, e.g. (gati cvi Sukla)
-//!         | (gati qAc WORD)          ; 5.4.57 - 5.4.67, with kf, BU or as, e.g. (gati qAc duHKa)
+//!         | (gati qAc WORD)          ; 5.4.57 with kf, BU or as, e.g. (gati qAc pawat);
+//!                                    ; 5.4.58 - 5.4.67 and 5.4.67.1 with kf, e.g. (gati qAc duHKa)
 //!         | (antargana ANTARGANA)     ; :DAtu only, e.g. (antargana Kutadi)
 //!
 //! PRATIPADIKA := (:prAtipadika TEXT)
@@ -548,6 +549,9 @@ pub struct Completions {
     pub samasa_arthas: Vec<String>,
     /// The words that `(gati WORD)` takes, each with the sūtra that makes it a gati.
     pub gati_padas: Vec<(String, String)>,
+    /// The words that `(gati qAc WORD)` takes with `kf` by 5.4.58 - 5.4.67 and the vārttika
+    /// 5.4.67.1, each with its rule.
+    pub qac_kr_words: Vec<(String, String)>,
 }
 
 /// Returns the values that the expression grammar accepts in its enum-valued slots.
@@ -607,6 +611,10 @@ pub fn completions() -> Completions {
             .collect(),
         gati_padas: crate::dhatu_karya::gati_padas()
             .map(|(word, sutra)| (word.to_string(), sutra.to_string()))
+            .collect(),
+        qac_kr_words: crate::taddhita::QAC_KR_WORDS
+            .iter()
+            .map(|(word, rule)| (word.to_string(), rule.code().to_string()))
             .collect(),
     }
 }
@@ -6400,21 +6408,78 @@ mod tests {
             ("SUla", "5.4.65"),
             ("satya", "5.4.66"),
             ("madra", "5.4.67"),
-            // The default.
-            ("kfzRa", "5.4.57"),
-            ("guRa", "5.4.57"),
+            ("Badra", "5.4.67.1"),
         ] {
             let stem = word.strip_suffix('a').unwrap_or(word);
             let (forms, codes) = derive(kr, word);
             assert_eq!(forms, vec![format!("{}Akftya", stem)], "{}", word);
             assert_eq!(codes, vec![code], "{}", word);
         }
-        // With `BU` and `as`, every word takes the default.
+        // These rules are only for `kf`, and these words do not meet 5.4.57.
         for dhatu in ["BU BvAdi", r"asa~ adAdi"] {
-            let (forms, codes) = derive(dhatu, "suKa");
-            assert_eq!(forms, vec!["suKABUya"], "{}", dhatu);
-            assert_eq!(codes, vec!["5.4.57"], "{}", dhatu);
+            for word in ["suKa", "Badra"] {
+                let (forms, _) = derive(dhatu, word);
+                assert!(forms.is_empty(), "{} {}", dhatu, word);
+            }
         }
+    }
+
+    #[test]
+    fn qac_of_5_4_57_doubles_a_word_that_ends_in_t() {
+        let forms = |dhatu: &str, word: &str| {
+            let e = format!("(kft (:DAtu ({}) (gati qAc {})) ktvA)", dhatu, word);
+            let mut f = derived_forms(&e);
+            f.sort();
+            f.dedup();
+            f
+        };
+        let kr = r"qukf\Y tanAdi";
+        for (word, stem) in [
+            ("pawat", "pawapawA"),
+            ("Karat", "KaraKarA"),
+            // A word that begins with a vowel has vowel sandhi between the halves.
+            ("anat", "anAnA"),
+            ("iwat", "iwewA"),
+        ] {
+            assert_eq!(forms(kr, word), vec![format!("{}kftya", stem)], "{}", word);
+            assert_eq!(forms("BU BvAdi", word), vec![format!("{}BUya", stem)], "{}", word);
+        }
+        assert_eq!(
+            derived_forms(
+                r"(tiN (:DAtu (asa~ adAdi) (gati qAc pawat)) (viDili~N kartari Prathama eka))"
+            ),
+            vec!["pawapawAsyAt", "pawapawAsyAd"]
+        );
+
+        // One vowel (`gat`), or no final `t`.
+        for word in ["gat", "kfzRa", "guRa", "pawad", "pawapawA"] {
+            for dhatu in [kr, "BU BvAdi"] {
+                assert!(forms(dhatu, word).is_empty(), "{} {}", dhatu, word);
+            }
+        }
+        // No other dhatu.
+        assert!(forms(r"ga\mx~ BvAdi", "pawat").is_empty());
+
+        // The word is doubled just after `qAc` is added, and the halves are joined after 6.4.143.
+        let r = lisp()
+            .evaluate_str(&format!("(kft (:DAtu ({}) (gati qAc pawat)) ktvA)", kr))
+            .unwrap();
+        let mut codes = Vec::new();
+        for block in &r.blocks {
+            for section in &block.sections {
+                if let SectionBody::Derivations(ds) = &section.body {
+                    for d in ds {
+                        codes.extend(d.steps.iter().map(|s| s.code.clone()));
+                    }
+                }
+            }
+        }
+        let order: Vec<usize> =
+            ["5.4.57", "8.1.12.1", "8.1.2", "1.3.7", "6.4.143", "6.1.100", "1.4.61"]
+                .iter()
+                .map(|x| codes.iter().position(|c| c == x).expect(x))
+                .collect();
+        assert!(order.windows(2).all(|w| w[0] < w[1]), "{:?}", codes);
     }
 
     #[test]
@@ -6455,6 +6520,16 @@ mod tests {
             derive(r"(tiN (:DAtu (ya\ma~ BvAdi) (sanAdi Ric) (gati antar)) (la~w kartari praTama eka))"),
             vec![one("antaryamayate"), one("antaryamayati")]
         );
+    }
+
+    #[test]
+    fn the_qac_word_completions_each_derive_with_kf() {
+        let words = completions().qac_kr_words;
+        assert_eq!(words.len(), 26);
+        for (word, sutra) in &words {
+            let e = format!(r"(kft (:DAtu (qukf\Y tanAdi) (gati qAc {})) ktvA)", word);
+            assert!(!derived_forms(&e).is_empty(), "{} {}", word, sutra);
+        }
     }
 
     #[test]

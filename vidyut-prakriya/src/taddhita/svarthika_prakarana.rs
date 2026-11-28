@@ -1,9 +1,11 @@
 use crate::core::PrakriyaTag as PT;
 use crate::args::Taddhita::*;
 use crate::args::TaddhitaArtha::*;
-use crate::core::Rule::Varttika;
+use crate::core::Rule;
+use crate::core::Rule::{Ashtadhyayi, Varttika};
 use crate::core::Tag as T;
 use crate::ganapatha as gana;
+use crate::sounds::AC;
 use crate::taddhita::utils::TaddhitaPrakriya;
 
 pub fn run(tp: &mut TaddhitaPrakriya) {
@@ -229,67 +231,94 @@ pub fn run(tp: &mut TaddhitaPrakriya) {
     // 5.4.68 starts the samAsAnta-prakarana.
 }
 
-/// The number words that can come before `guRa` in 5.4.59.
-const SANKHYA_BEFORE_GUNA: &[&str] = &[
-    "dvi", "tri", "catur", "paYca", "zaq", "sapta", "azwa", "nava", "daSa", "Sata", "sahasra",
+/// The words that 5.4.58 - 5.4.67 and the varttika on 5.4.67 name, each with its rule. These rules
+/// are only for `kf`.
+pub(crate) const QAC_KR_WORDS: &[(&str, Rule)] = &[
+    // kfzau
+    ("dvitIya", Ashtadhyayi("5.4.58")),
+    ("tftIya", Ashtadhyayi("5.4.58")),
+    ("Samba", Ashtadhyayi("5.4.58")),
+    ("bIja", Ashtadhyayi("5.4.58")),
+    // kfzau, a number word before `guRa`
+    ("dviguRa", Ashtadhyayi("5.4.59")),
+    ("triguRa", Ashtadhyayi("5.4.59")),
+    ("caturguRa", Ashtadhyayi("5.4.59")),
+    ("paYcaguRa", Ashtadhyayi("5.4.59")),
+    ("zaqguRa", Ashtadhyayi("5.4.59")),
+    ("saptaguRa", Ashtadhyayi("5.4.59")),
+    ("azwaguRa", Ashtadhyayi("5.4.59")),
+    ("navaguRa", Ashtadhyayi("5.4.59")),
+    ("daSaguRa", Ashtadhyayi("5.4.59")),
+    ("SataguRa", Ashtadhyayi("5.4.59")),
+    ("sahasraguRa", Ashtadhyayi("5.4.59")),
+    // yApanAyAm
+    ("samaya", Ashtadhyayi("5.4.60")),
+    // ativyaTane
+    ("sapatra", Ashtadhyayi("5.4.61")),
+    ("nizpatra", Ashtadhyayi("5.4.61")),
+    // nizkozaRe
+    ("nizkula", Ashtadhyayi("5.4.62")),
+    // Anulomye
+    ("suKa", Ashtadhyayi("5.4.63")),
+    ("priya", Ashtadhyayi("5.4.63")),
+    // prAtilomye
+    ("duHKa", Ashtadhyayi("5.4.64")),
+    // pAke
+    ("SUla", Ashtadhyayi("5.4.65")),
+    // aSapaTe
+    ("satya", Ashtadhyayi("5.4.66")),
+    // parivApaRe
+    ("madra", Ashtadhyayi("5.4.67")),
+    ("Badra", Varttika("5.4.67.1")),
 ];
 
-/// Applies the rules that add `qAc` (5.4.57 - 5.4.67). They need the dhatu that follows, so they
-/// run only while a gati is derived.
+/// Applies the rules that add `qAc` (5.4.57 - 5.4.67 and 5.4.67.1). They need the dhatu that
+/// follows, so they run only while a gati is derived. If none of them applies, the derivation is
+/// aborted.
 ///
 /// The sense of each rule is not checked: asking for a `qAc` gati asks for that sense.
 fn try_qac(tp: &mut TaddhitaPrakriya) {
-    if !tp.p.has_tag(PT::KrBvastiYoga) {
+    if !tp.p.has_tag(PT::FlagKrBvastiYoga) || tp.taddhita != qAc || tp.has_taddhita {
         return;
     }
 
-    // 5.4.58 - 5.4.67 are only for `kf`.
-    if tp.p.has_tag(PT::KrYoga) {
+    // The rules for named words are only for `kf`.
+    if tp.p.has_tag(PT::FlagKrYogaOnly) {
         let prati = tp.prati();
-        let rule = if prati.has_text_in(&["dvitIya", "tftIya", "Samba", "bIja"]) {
-            // kfzau
-            Some("5.4.58")
-        } else if prati
-            .text
-            .strip_suffix("guRa")
-            .is_some_and(|x| SANKHYA_BEFORE_GUNA.contains(&x))
-        {
-            // kfzau
-            Some("5.4.59")
-        } else if prati.has_text("samaya") {
-            // yApanAyAm
-            Some("5.4.60")
-        } else if prati.has_text_in(&["sapatra", "nizpatra"]) {
-            // ativyaTane
-            Some("5.4.61")
-        } else if prati.has_text("nizkula") {
-            // nizkozaRe
-            Some("5.4.62")
-        } else if prati.has_text_in(&["suKa", "priya"]) {
-            // Anulomye
-            Some("5.4.63")
-        } else if prati.has_text("duHKa") {
-            // prAtilomye
-            Some("5.4.64")
-        } else if prati.has_text("SUla") {
-            // pAke
-            Some("5.4.65")
-        } else if prati.has_text("satya") {
-            // aSapaTe
-            Some("5.4.66")
-        } else if prati.has_text("madra") {
-            // parivApaRe
-            Some("5.4.67")
-        } else {
-            None
-        };
-        if let Some(rule) = rule {
-            tp.try_add(rule, qAc);
+        let named = QAC_KR_WORDS.iter().find(|(word, _)| prati.has_text(word));
+        if let Some((_, rule)) = named {
+            tp.try_add(*rule, qAc);
+            return;
         }
     }
 
-    // The default for any other word. 5.4.57 is about an imitative word (avyaktAnukaraRa) that
-    // meets a condition on its vowels and is not followed by `iti`. None of that is checked, and
-    // the word is not doubled (pawapawA).
-    tp.try_add("5.4.57", qAc);
+    try_avyaktanukarana_qac(tp);
+}
+
+/// Applies 5.4.57, which adds `qAc` to an imitative word (avyaktAnukaraRa) with `kf`, `BU` or
+/// `as`. The word is then doubled, and a half must have two or more vowels (`pawat`, not `gat`).
+/// We accept only a word that ends in `t`. That the word imitates a sound and that `iti` does not
+/// follow it are not checked.
+fn try_avyaktanukarana_qac(tp: &mut TaddhitaPrakriya) {
+    let text = &tp.prati().text;
+    let num_vowels = text.chars().filter(|c| AC.contains(*c)).count();
+    if !text.ends_with('t') || num_vowels < 2 {
+        return;
+    }
+
+    tp.try_add_and_then("5.4.57", qAc, |_| {}, double_before_qac);
+}
+
+/// Doubles the word that `qAc` was added to (`pawat qAc` -> `pawat pawat qAc`). By the varttika,
+/// the doubling is due as soon as `qAc` is intended, so it comes before any other operation.
+fn double_before_qac(tp: &mut TaddhitaPrakriya) {
+    let i = tp.i_prati;
+    let copy = match tp.p.get(i) {
+        Some(t) => t.clone(),
+        None => return,
+    };
+    tp.p.run(Varttika("8.1.12.1"), |p| p.insert(i + 1, copy.clone()));
+    // The second one is the amredita.
+    tp.p.step("8.1.2");
+    tp.i_prati = i + 1;
 }

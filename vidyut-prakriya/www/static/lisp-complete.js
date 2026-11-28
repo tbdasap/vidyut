@@ -60,8 +60,11 @@ const NAMA_OPTIONS = ['sanAdi', 'upasarga'];
 // pratyaya goes with. `example` is a word that takes it.
 const GATI_PRATYAYAS = [
     { word: 'cvi', detail: '5.4.50 · kf, BU, as', example: 'Sukla' },
-    { word: 'qAc', detail: '5.4.57-5.4.67 · kf, BU, as', example: 'duHKa' },
+    { word: 'qAc', detail: '5.4.57 · kf, BU, as · 5.4.58-5.4.67 · kf', example: 'pawat' },
 ];
+
+// The upadesha of `kf`, the only dhatu of 5.4.58 - 5.4.67.
+const KR_UPADESHA = 'qukf\\Y';
 
 // The upasargas (for `(upasarga ...)`).
 export const UPASARGAS = [
@@ -143,7 +146,8 @@ function canon(head) {
  * - `{ kind: 'prati-expr', heads }`: a PRATIPADIKA expression. Free text is also allowed.
  * - `{ kind: 'words', words }`: a fixed set of words.
  * - `{ kind: 'gati' }`: the start of `(gati ...)`: a pratyaya or a pada.
- * - `{ kind: 'gati-word', pratyaya }`: the word that takes the pratyaya of a gati (free text).
+ * - `{ kind: 'gati-word', pratyaya, isKr }`: the word that takes the pratyaya of a gati (free
+ *   text). `isKr` is true if the gati is an option of a `:DAtu` of `kf`.
  */
 export function slotAt(ctx, toSlp1 = (s) => s) {
     const stack = ctx.stack;
@@ -291,7 +295,12 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
             const first = frame.items[1];
             const pratyaya = first && !first.list ? canon(toSlp1(first.text)) : null;
             const takesWord = i === 2 && GATI_PRATYAYAS.some((x) => x.word === pratyaya);
-            return takesWord ? { kind: 'gati-word', pratyaya } : { kind: 'none' };
+            if (!takesWord) return { kind: 'none' };
+            // `(:DAtu (UPADESHA GANA) ... (gati ...`: the head of the entry is the upadesha.
+            const entry = parentHead === ':DAtu' ? parent.items[1] : null;
+            const isKr = !!entry && !!entry.list && !!entry.head
+                && toSlp1(entry.head) === KR_UPADESHA;
+            return { kind: 'gati-word', pratyaya, isKr };
         }
         case 'antargana':
             return { kind: 'enum', key: 'antaganas' };
@@ -509,12 +518,22 @@ export function suggest(text, cursor, data) {
             addGroup('pada', '', padas);
             return { range, items, hint, total: items.length, slot };
         }
-        case 'gati-word':
+        case 'gati-word': {
+            // With `kf`, 5.4.58 - 5.4.67 name words that need no particular form.
+            const named = slot.pratyaya === 'qAc' && slot.isKr ? comp.qacKrWords || [] : [];
+            const bySutra = new Map(named.map((x) => [x.word, x.sutra]));
+            for (const w of filterWords([...bySutra.keys()], query, MAX_ITEMS)) {
+                items.push({ kind: 'word', label: w, detail: bySutra.get(w), insert: w });
+            }
             if (!query) {
                 const { example } = GATI_PRATYAYAS.find((x) => x.word === slot.pratyaya);
-                hint = `Type the word that takes ${slot.pratyaya}, e.g. ${example}.`;
+                hint = slot.pratyaya === 'qAc'
+                    ? `Type a word of two or more vowels ending in t, e.g. ${example}.`
+                    : `Type the word that takes ${slot.pratyaya}, e.g. ${example}.`;
+                if (named.length) hint += ' With kf, you can also pick a word below.';
             }
             break;
+        }
         default:
             break;
     }

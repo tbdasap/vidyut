@@ -99,6 +99,18 @@ impl<'a> TaddhitaPrakriya<'a> {
         taddhita: Taddhita,
         func: impl Fn(&mut Prakriya),
     ) -> bool {
+        self.try_add_and_then(rule, taddhita, func, |_| {})
+    }
+
+    /// Like `try_add_with`, but also runs `then` if the pratyaya is added. `then` runs after the
+    /// step that adds the pratyaya and before its it-samjna rules, so it can add steps of its own.
+    pub fn try_add_and_then(
+        &mut self,
+        rule: impl Into<Rule>,
+        taddhita: Taddhita,
+        func: impl Fn(&mut Prakriya),
+        then: impl FnOnce(&mut Self),
+    ) -> bool {
         // If the prakriya requests a specific context, run only if that context is available.
         if self.p.artha().is_some() && self.rule_artha.is_none() {
             return false;
@@ -127,6 +139,7 @@ impl<'a> TaddhitaPrakriya<'a> {
                 }
                 self.p.set_artha(Artha::Taddhita(a));
             }
+            then(self);
 
             let i_last = self.p.terms().len() - 1;
             it_samjna::run(self.p, i_last).expect("should never fail");

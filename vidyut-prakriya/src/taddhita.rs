@@ -29,6 +29,8 @@ mod samasanta_prakarana;
 mod svarthika_prakarana;
 mod utils;
 
+pub(crate) use svarthika_prakarana::QAC_KR_WORDS;
+
 /// Runs the taddhita-prakarana and adds `taddhita` to `prakriya` if and only if there is a sutra
 /// capable of doing so. Returns whether `taddhita` was added.
 ///

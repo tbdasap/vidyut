@@ -185,6 +185,27 @@ fn sutra_5_4_55() {
 }
 
 #[test]
+fn sutra_5_4_57() {
+    use vidyut_prakriya::args::{Dhatu, GatiKind, Krdanta, Slp1String};
+
+    let kr = Dhatu::mula(Slp1String::from(r"qukf\Y").expect("ok"), Tanadi);
+    let bhu = Dhatu::mula(Slp1String::from("BU").expect("ok"), Bhvadi);
+    let t = Tester::default();
+    let ktva = |dhatu: &Dhatu, word: &str| {
+        let args = Krdanta::builder()
+            .dhatu(dhatu.clone().with_gati(GatiKind::DAc, word))
+            .krt(Krt::ktvA)
+            .build()
+            .expect("ok");
+        t.derive_krdantas(&args)
+    };
+    assert_has_results(ktva(&kr, "pawat"), &["pawapawAkftya"]);
+    assert_has_results(ktva(&bhu, "pawat"), &["pawapawABUya"]);
+    // Only one vowel.
+    assert!(ktva(&kr, "gat").is_empty());
+}
+
+#[test]
 fn sutra_5_4_64() {
     use vidyut_prakriya::args::{Dhatu, GatiKind, Krdanta, Lakara, Prayoga, Slp1String, Tinanta};
     use vidyut_prakriya::args::{Purusha, Vacana};
@@ -212,6 +233,27 @@ fn sutra_5_4_64() {
     let mut prakriyas = t.derive_tinantas(&lat);
     prakriyas.retain(|p| !p.text().ends_with('e'));
     assert_has_results(prakriyas, &["duHKAkaroti"]);
+}
+
+#[test]
+fn sutra_5_4_67() {
+    use vidyut_prakriya::args::{Dhatu, GatiKind, Krdanta, Slp1String};
+
+    let kr = Dhatu::mula(Slp1String::from(r"qukf\Y").expect("ok"), Tanadi);
+    let bhu = Dhatu::mula(Slp1String::from("BU").expect("ok"), Bhvadi);
+    let t = Tester::default();
+    let ktva = |dhatu: &Dhatu, word: &str| {
+        let args = Krdanta::builder()
+            .dhatu(dhatu.clone().with_gati(GatiKind::DAc, word))
+            .krt(Krt::ktvA)
+            .build()
+            .expect("ok");
+        t.derive_krdantas(&args)
+    };
+    assert_has_results(ktva(&kr, "madra"), &["madrAkftya"]);
+    // 5.4.67.1
+    assert_has_results(ktva(&kr, "Badra"), &["BadrAkftya"]);
+    assert!(ktva(&bhu, "Badra").is_empty());
 }
 
 #[test]
