@@ -133,7 +133,7 @@ DHATU       := (:DAtu (UPADESHA GANA) OPTION*)
 
 OPTION      := (sanAdi SANADI+)        ; e.g. (sanAdi Ric san)
              | (upasarga PREFIX+)      ; e.g. (upasarga pra upa)
-             | (gati WORD)             ; :DAtu only: a UryAdi word, e.g. (gati UrI)
+             | (gati WORD)             ; :DAtu only: a UryAdi word or antar, e.g. (gati antar)
              | (gati cvi WORD)         ; :DAtu only: 5.4.50, with kf, BU or as
              | (gati qAc WORD)         ; :DAtu only: 5.4.57 - 5.4.67, with kf, BU or as
              | (antargana ANTARGANA)   ; :DAtu only, e.g. (antargana Kutadi)
@@ -286,12 +286,17 @@ Click an expression in any example table to open it in the Advanced tab of the w
 A `(gati ...)` word is added to the dhātu only if a rule makes it a gati. Otherwise, nothing is
 derived. (`upasarga` accepts any word.) Write one gati in each `(gati ...)`.
 
+A word without a pratyaya is a UryAdi word (1.4.61) or `antar` (1.4.65). `(gati antar)` takes the
+sense of 1.4.65 (aparigraha) as given. `(upasarga antar)` also derives the form without 1.4.65.
+
 `qAc` takes any word. With `kf`, the words that 5.4.58 - 5.4.67 name are labelled with their
 sutra. Every other case is labelled 5.4.57 as a default: its conditions are not checked, and the
 word is not doubled.
 
 | Expression | Forms |
 |---|---|
+| [`(kft (:DAtu (ha\na~ adAdi) (gati antar)) ktvA)`](index.html?tab=advanced&lisp=%28kft%20%28%3ADAtu%20%28ha%5Cna~%20adAdi%29%20%28gati%20antar%29%29%20ktvA%29) | `antarhatya` |
+| [`(tiN (:DAtu (ya\ma~ BvAdi) (sanAdi Ric) (gati antar)) (la~w kartari Prathama eka))`](index.html?tab=advanced&lisp=%28tiN%20%28%3ADAtu%20%28ya%5Cma~%20BvAdi%29%20%28sanAdi%20Ric%29%20%28gati%20antar%29%29%20%28la~w%20kartari%20Prathama%20eka%29%29) | `antaryamayati`, `antaryamayate` |
 | [`(kft (:DAtu (qukf\Y tanAdi) (gati UrI)) ktvA)`](index.html?tab=advanced&lisp=%28kft%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%20%28gati%20UrI%29%29%20ktvA%29) | `UrIkftya` |
 | [`(kft (:DAtu (qukf\Y tanAdi) (gati cvi Sukla)) ktvA)`](index.html?tab=advanced&lisp=%28kft%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%20%28gati%20cvi%20Sukla%29%29%20ktvA%29) | `SuklIkftya` |
 | [`(kft (:DAtu (qukf\Y tanAdi) (gati qAc duHKa)) ktvA)`](index.html?tab=advanced&lisp=%28kft%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%20%28gati%20qAc%20duHKa%29%29%20ktvA%29) | `duHKAkftya` |

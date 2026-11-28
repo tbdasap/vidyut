@@ -248,8 +248,9 @@ pub enum DhatuArtha {
 #[derive(Copy, Clone, Debug, Hash, Eq, Ord, PartialEq, PartialOrd)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 pub enum GatiKind {
-    /// A word of the *ūryādi* gaṇa, as in `UrI`. (1.4.61)
-    Uryadi,
+    /// A word that is a gati as it stands: a word of the *ūryādi* gaṇa, as in `UrI` (1.4.61), or
+    /// `antar` (1.4.65).
+    Pada,
     /// A stem that takes `cvi` (5.4.50), as in `Sukla` -> `SuklI`. The dhatu is `kf`, `BU` or
     /// `as`.
     Cvi,

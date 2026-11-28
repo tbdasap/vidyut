@@ -583,6 +583,21 @@ const App = () => ({
             top: pos.top + pos.height,
             result,
         };
+        this.lispRevealSuggestion();
+    },
+
+    // Scrolls the suggestions pop-up to the active suggestion. The first one also shows the heading
+    // above it.
+    lispRevealSuggestion() {
+        this.$nextTick(() => {
+            const menu = document.getElementById('lisp-suggestions');
+            if (!menu) return;
+            if (this.lispSuggest.active === 0) {
+                menu.scrollTop = 0;
+            } else {
+                menu.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+            }
+        });
     },
 
     lispCloseSuggest() {
@@ -625,9 +640,11 @@ const App = () => ({
         if (event.key === 'ArrowDown' && s.items.length) {
             event.preventDefault();
             s.active = (s.active + 1) % s.items.length;
+            this.lispRevealSuggestion();
         } else if (event.key === 'ArrowUp' && s.items.length) {
             event.preventDefault();
             s.active = (s.active - 1 + s.items.length) % s.items.length;
+            this.lispRevealSuggestion();
         } else if ((event.key === 'Enter' || event.key === 'Tab') && s.items.length) {
             event.preventDefault();
             this.lispAccept(textarea, s.active);

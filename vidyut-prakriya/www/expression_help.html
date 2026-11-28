@@ -171,7 +171,7 @@ let result = lisp.evaluate_str(&quot;(sup (:prAtipadika rAma) puM tftIyA eka)&qu
 
 OPTION      := (sanAdi SANADI+)        ; e.g. (sanAdi Ric san)
              | (upasarga PREFIX+)      ; e.g. (upasarga pra upa)
-             | (gati WORD)             ; :DAtu only: a UryAdi word, e.g. (gati UrI)
+             | (gati WORD)             ; :DAtu only: a UryAdi word or antar, e.g. (gati antar)
              | (gati cvi WORD)         ; :DAtu only: 5.4.50, with kf, BU or as
              | (gati qAc WORD)         ; :DAtu only: 5.4.57 - 5.4.67, with kf, BU or as
              | (antargana ANTARGANA)   ; :DAtu only, e.g. (antargana Kutadi)
@@ -332,6 +332,8 @@ table, under a button with the form's name and an "x". Click the button to go ba
 <h3 id="gati">Gati<a class="headerlink" href="#gati" title="Permanent link">¶</a></h3>
 <p>A <code>(gati ...)</code> word is added to the dhātu only if a rule makes it a gati. Otherwise, nothing is
 derived. (<code>upasarga</code> accepts any word.) Write one gati in each <code>(gati ...)</code>.</p>
+<p>A word without a pratyaya is a UryAdi word (1.4.61) or <code>antar</code> (1.4.65). <code>(gati antar)</code> takes the
+sense of 1.4.65 (aparigraha) as given. <code>(upasarga antar)</code> also derives the form without 1.4.65.</p>
 <p><code>qAc</code> takes any word. With <code>kf</code>, the words that 5.4.58 - 5.4.67 name are labelled with their
 sutra. Every other case is labelled 5.4.57 as a default: its conditions are not checked, and the
 word is not doubled.</p>
@@ -343,6 +345,14 @@ word is not doubled.</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="index.html?tab=advanced&amp;lisp=%28kft%20%28%3ADAtu%20%28ha%5Cna~%20adAdi%29%20%28gati%20antar%29%29%20ktvA%29"><code>(kft (:DAtu (ha\na~ adAdi) (gati antar)) ktvA)</code></a></td>
+<td><code>antarhatya</code></td>
+</tr>
+<tr>
+<td><a href="index.html?tab=advanced&amp;lisp=%28tiN%20%28%3ADAtu%20%28ya%5Cma~%20BvAdi%29%20%28sanAdi%20Ric%29%20%28gati%20antar%29%29%20%28la~w%20kartari%20Prathama%20eka%29%29"><code>(tiN (:DAtu (ya\ma~ BvAdi) (sanAdi Ric) (gati antar)) (la~w kartari Prathama eka))</code></a></td>
+<td><code>antaryamayati</code>, <code>antaryamayate</code></td>
+</tr>
 <tr>
 <td><a href="index.html?tab=advanced&amp;lisp=%28kft%20%28%3ADAtu%20%28qukf%5CY%20tanAdi%29%20%28gati%20UrI%29%29%20ktvA%29"><code>(kft (:DAtu (qukf\Y tanAdi) (gati UrI)) ktvA)</code></a></td>
 <td><code>UrIkftya</code></td>

@@ -270,6 +270,13 @@ fn try_add_num_agama(p: &mut Prakriya, i: usize) {
     }
 }
 
+/// The words that are a gati as they stand (`GatiKind::Pada`), each with the sutra that makes it
+/// one.
+pub(crate) fn gati_padas() -> impl Iterator<Item = (&'static str, &'static str)> {
+    let uryadi = URYADI.items().iter().map(|x| (*x, "1.4.61"));
+    std::iter::once(("antar", "1.4.65")).chain(uryadi)
+}
+
 /// The dhatus that `cvi` and `qAc` go with (*kfBvasti-yoga*).
 const KR_BHU_AS: &[&str] = &["qukf\\Y", "BU", "asa~"];
 
@@ -277,14 +284,13 @@ const KR_BHU_AS: &[&str] = &["qukf\\Y", "BU", "asa~"];
 /// returns `None` if no rule makes the word a gati.
 fn add_gati(p: &mut Prakriya, i: usize, kind: GatiKind, word: &str) -> Option<()> {
     let (taddhita, allowed): (Taddhita, &[&str]) = match kind {
-        GatiKind::Uryadi => {
-            let t = Term::make_upadesha(word);
-            if !t.has_text_in(URYADI) {
-                return None;
-            }
-            p.insert(i, t);
-            // 1.4.61, then 1.4.80.
-            samjna::try_nipata_rules(p, i);
+        GatiKind::Pada => {
+            let (_, rule) = gati_padas().find(|(x, _)| *x == word)?;
+            p.insert(i, Term::make_upadesha(word));
+            // Not through `try_nipata_rules`, where 1.4.65 is optional: asking for the gati asks
+            // for its sense (aparigraha).
+            p.run_at(rule, i, |t| t.add_tags(&[T::Gati, T::Nipata]));
+            p.step("1.4.80");
             return Some(());
         }
         GatiKind::Cvi => (Taddhita::cvi, KR_BHU_AS),

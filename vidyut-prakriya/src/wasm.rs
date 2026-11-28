@@ -258,6 +258,16 @@ pub struct WebCompletions {
     dhatu_arthas: Vec<String>,
     stri_arthas: Vec<String>,
     samasa_arthas: Vec<String>,
+    gati_padas: Vec<WebGatiPada>,
+}
+
+/// A word that `(gati WORD)` takes.
+#[derive(Serialize)]
+pub struct WebGatiPada {
+    /// The word, such as `antar`.
+    word: String,
+    /// The sutra that makes it a gati.
+    sutra: String,
 }
 
 /// The result of evaluating a Lisp expression.
@@ -720,6 +730,11 @@ impl Vidyut {
             dhatu_arthas: c.dhatu_arthas,
             stri_arthas: c.stri_arthas,
             samasa_arthas: c.samasa_arthas,
+            gati_padas: c
+                .gati_padas
+                .into_iter()
+                .map(|(word, sutra)| WebGatiPada { word, sutra })
+                .collect(),
         };
         serde_wasm_bindgen::to_value(&web).expect("wasm")
     }

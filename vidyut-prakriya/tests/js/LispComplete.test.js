@@ -37,6 +37,11 @@ const completions = {
   krtArthas: ["kartA", "BAva"],
   taddhitaArthas: ["tasya-apatyam", "gotram"],
   dhatuArthas: ["viDUnane", "hetuBaye"],
+  gatiPadas: [
+    { word: "antar", sutra: "1.4.65" },
+    { word: "UrI", sutra: "1.4.61" },
+    { word: "urarI", sutra: "1.4.61" },
+  ],
   striArthas: ["vayasi-praTame"],
   samasaArthas: ["saMjYAyAm"],
 };
@@ -255,7 +260,7 @@ describe("grammar slots", () => {
 
   it("offers option heads in the option positions", () => {
     expect(labels(at("(:DAtu (BU BvAdi) ("))).toEqual(["sanAdi", "upasarga", "gati", "antargana", "arTa", "vyatyAsa"]);
-    expect(labels(at("(:DAtu (qukf\\Y tanAdi) (gati "))).toEqual(["cvi", "qAc"]);
+    expect(labels(at("(:DAtu (qukf\\Y tanAdi) (gati "))).toEqual(["cvi", "qAc", "antar", "UrI", "urarI"]);
     expect(labels(at("(:DAtu (BU BvAdi) (sanAdi "))).toEqual(
       ["kAmyac", "kyaN", "kyac", "Ric", "yaN", "san"]);
     expect(labels(at("(:DAtu (BU BvAdi) (antargana "))).toEqual(["GawAdi", "kuwAdi"]);
@@ -515,5 +520,44 @@ describe("formatLisp", () => {
     expect(formatLisp("(a (b)")).toBeNull();
     expect(formatLisp("a b)")).toBeNull();
     expect(formatLisp("")).toBe("");
+  });
+});
+
+describe("gati suggestions", () => {
+  const prefix = "(kft (:DAtu (qukf\\Y tanAdi) (gati ";
+  const gati = (rest, comp = completions) =>
+    suggest(prefix + rest, (prefix + rest).length, { dhatus, completions: comp });
+
+  it("groups pratyayas, then padas, with their sutras", () => {
+    expect(gati("").items.map((x) => [x.group, x.label, x.detail])).toEqual([
+      ["pratyaya", "cvi", "5.4.50 · kf, BU, as"],
+      ["pratyaya", "qAc", "5.4.57-5.4.67 · kf, BU, as"],
+      ["pada", "antar", "1.4.65"],
+      ["pada", "UrI", "1.4.61"],
+      ["pada", "urarI", "1.4.61"],
+    ]);
+  });
+
+  it("filters both groups", () => {
+    expect(gati("ant").items.map((x) => [x.group, x.label])).toEqual([["pada", "antar"]]);
+    expect(gati("cv").items.map((x) => [x.group, x.label])).toEqual([["pratyaya", "cvi"]]);
+  });
+
+  it("does not cut off a long list of padas", () => {
+    const gatiPadas = Array.from({ length: 45 }, (_, n) => ({ word: `pada${n}`, sutra: "1.4.61" }));
+    expect(gati("", { ...completions, gatiPadas }).items.length).toBe(47);
+  });
+
+  it("asks for the word that takes a pratyaya", () => {
+    expect(gati("cvi ").hint).toBe("Type the word that takes cvi, e.g. Sukla.");
+    expect(gati("qAc ").hint).toBe("Type the word that takes qAc, e.g. duHKa.");
+    expect(gati("cvi Suk").hint).toBe("");
+    expect(gati("cvi ").items).toEqual([]);
+  });
+
+  it("suggests nothing after a pada", () => {
+    const r = gati("antar ");
+    expect(r.items).toEqual([]);
+    expect(r.hint).toBe("");
   });
 });

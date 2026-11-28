@@ -50,7 +50,7 @@
 //!        | (:nAmaDAtu PRATIPADIKA [NAMA_SANADI] OPTION*)
 //! OPTION := (sanAdi SANADI+)         ; e.g. (sanAdi Ric san)
 //!         | (upasarga PREFIX+)       ; e.g. (upasarga pra upa)
-//!         | (gati WORD)              ; :DAtu only. A UryAdi word, e.g. (gati UrI)
+//!         | (gati WORD)              ; :DAtu only. A UryAdi word or antar, e.g. (gati antar)
 //!         | (gati cvi WORD)          ; 5.4.50, with kf, BU or as, e.g. (gati cvi Sukla)
 //!         | (gati qAc WORD)          ; 5.4.57 - 5.4.67, with kf, BU or as, e.g. (gati qAc duHKa)
 //!         | (antargana ANTARGANA)     ; :DAtu only, e.g. (antargana Kutadi)
@@ -297,14 +297,14 @@ struct DhatuOptions {
     as_written: bool,
 }
 
-/// Parses the values of a `gati` option: a word of the UryAdi gana (`UrI`), or `cvi` or `qAc`
+/// Parses the values of a `gati` option: a word that is a gati as it stands (`UrI`, `antar`), or `cvi` or `qAc`
 /// and the word that takes it (`cvi Sukla`).
 fn parse_gati(values: &[&str]) -> Result<(String, Option<GatiKind>), String> {
     let usage = "expected `(gati WORD)`, `(gati cvi WORD)` or `(gati qAc WORD)`. Write one gati \
                  in each `(gati ...)`";
     let is_pratyaya = |x: &str| x == "cvi" || x == "qAc";
     match values {
-        [word] if !is_pratyaya(word) => Ok((word.to_string(), Some(GatiKind::Uryadi))),
+        [word] if !is_pratyaya(word) => Ok((word.to_string(), Some(GatiKind::Pada))),
         ["cvi", word] => Ok((word.to_string(), Some(GatiKind::Cvi))),
         ["qAc", word] => Ok((word.to_string(), Some(GatiKind::DAc))),
         _ => Err(usage.to_string()),
@@ -546,6 +546,8 @@ pub struct Completions {
     pub stri_arthas: Vec<String>,
     /// Values of `(arTa ...)` on a samāsa.
     pub samasa_arthas: Vec<String>,
+    /// The words that `(gati WORD)` takes, each with the sūtra that makes it a gati.
+    pub gati_padas: Vec<(String, String)>,
 }
 
 /// Returns the values that the expression grammar accepts in its enum-valued slots.
@@ -602,6 +604,9 @@ pub fn completions() -> Completions {
         samasa_arthas: SAMASA_ARTHA_LABELS
             .iter()
             .map(|(_, l)| l.to_string())
+            .collect(),
+        gati_padas: crate::dhatu_karya::gati_padas()
+            .map(|(word, sutra)| (word.to_string(), sutra.to_string()))
             .collect(),
     }
 }
@@ -6409,6 +6414,58 @@ mod tests {
             let (forms, codes) = derive(dhatu, "suKa");
             assert_eq!(forms, vec!["suKABUya"], "{}", dhatu);
             assert_eq!(codes, vec!["5.4.57"], "{}", dhatu);
+        }
+    }
+
+    #[test]
+    fn antar_as_a_gati_has_one_history_with_1_4_65() {
+        // Each derivation as its text and the 1.4.65 and 1.4.80 steps of its history.
+        let derive = |e: &str| -> Vec<(String, Vec<String>)> {
+            let r = lisp().evaluate_str(e).unwrap();
+            let mut ret = Vec::new();
+            for block in &r.blocks {
+                for section in &block.sections {
+                    if let SectionBody::Derivations(ds) = &section.body {
+                        for d in ds {
+                            let codes = d
+                                .steps
+                                .iter()
+                                .map(|s| s.code.clone())
+                                .filter(|c| c == "1.4.65" || c == "1.4.80")
+                                .collect();
+                            ret.push((d.text.clone(), codes));
+                        }
+                    }
+                }
+            }
+            ret.sort();
+            ret
+        };
+        let both = vec!["1.4.65".to_string(), "1.4.80".to_string()];
+        let one = |text: &str| (text.to_string(), both.clone());
+        assert_eq!(
+            derive(r"(kft (:DAtu (ya\ma~ BvAdi) (sanAdi Ric) (gati antar)) Rini)"),
+            vec![one("antaryAmin")]
+        );
+        assert_eq!(
+            derive(r"(kft (:DAtu (ha\na~ adAdi) (gati antar)) ktvA)"),
+            vec![one("antarhatya")]
+        );
+        assert_eq!(
+            derive(r"(tiN (:DAtu (ya\ma~ BvAdi) (sanAdi Ric) (gati antar)) (la~w kartari praTama eka))"),
+            vec![one("antaryamayate"), one("antaryamayati")]
+        );
+    }
+
+    #[test]
+    fn the_gati_pada_completions_are_antar_and_the_uryadi_words() {
+        let padas = completions().gati_padas;
+        assert_eq!(padas[0], ("antar".to_string(), "1.4.65".to_string()));
+        assert!(padas.contains(&("UrI".to_string(), "1.4.61".to_string())));
+        // Each one derives as a gati.
+        for (word, _) in &padas {
+            let e = format!(r"(kft (:DAtu (qukf\Y tanAdi) (gati {})) ktvA)", word);
+            assert!(!derived_forms(&e).is_empty(), "{}", word);
         }
     }
 }

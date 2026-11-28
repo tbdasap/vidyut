@@ -56,6 +56,13 @@ const YAD_FORMS = [
 const DHATU_OPTIONS = ['sanAdi', 'upasarga', 'gati', 'antargana', 'arTa', 'vyatyAsa'];
 const NAMA_OPTIONS = ['sanAdi', 'upasarga'];
 
+// The pratyayas of `(gati PRATYAYA WORD)`. `detail` is SLP1: the sutras and the dhatus that the
+// pratyaya goes with. `example` is a word that takes it.
+const GATI_PRATYAYAS = [
+    { word: 'cvi', detail: '5.4.50 · kf, BU, as', example: 'Sukla' },
+    { word: 'qAc', detail: '5.4.57-5.4.67 · kf, BU, as', example: 'duHKa' },
+];
+
 // The upasargas (for `(upasarga ...)`).
 export const UPASARGAS = [
     'pra', 'parA', 'apa', 'sam', 'anu', 'ava', 'nis', 'nir', 'dus', 'dur', 'vi', 'A', 'ni',
@@ -135,6 +142,8 @@ function canon(head) {
  * - `{ kind: 'dhatu-expr', heads }`: a DHATU expression. A word typed here searches the dhatupatha.
  * - `{ kind: 'prati-expr', heads }`: a PRATIPADIKA expression. Free text is also allowed.
  * - `{ kind: 'words', words }`: a fixed set of words.
+ * - `{ kind: 'gati' }`: the start of `(gati ...)`: a pratyaya or a pada.
+ * - `{ kind: 'gati-word', pratyaya }`: the word that takes the pratyaya of a gati (free text).
  */
 export function slotAt(ctx, toSlp1 = (s) => s) {
     const stack = ctx.stack;
@@ -276,9 +285,14 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
             return { kind: 'enum', key: 'sanadis' };
         case 'upasarga':
             return { kind: 'enum', key: 'upasargas' };
-        case 'gati':
-            // `(gati WORD)`, or `cvi` or `qAc` and then the word. The word itself is free text.
-            return i === 1 ? { kind: 'words', words: ['cvi', 'qAc'] } : { kind: 'none' };
+        case 'gati': {
+            // `(gati WORD)`, or `cvi` or `qAc` and then the word. That word is free text.
+            if (i === 1) return { kind: 'gati' };
+            const first = frame.items[1];
+            const pratyaya = first && !first.list ? canon(toSlp1(first.text)) : null;
+            const takesWord = i === 2 && GATI_PRATYAYAS.some((x) => x.word === pratyaya);
+            return takesWord ? { kind: 'gati-word', pratyaya } : { kind: 'none' };
+        }
         case 'antargana':
             return { kind: 'enum', key: 'antaganas' };
         case 'lakAra':
@@ -389,7 +403,9 @@ function filterWords(words, query, limit) {
  * a choice replaces. Each item is `{ kind, label, detail, insert, afterClose }`, where `kind` is
  * `head` (a keyword such as `:DAtu`), `word` (a pratyaya or other value) or `dhatu`; `label` and
  * `detail` are SLP1 and are only for display; and `insert` replaces
- * the range and `afterClose` (if set) is added after the `)` that closes the dhatu entry.
+ * the range and `afterClose` (if set) is added after the `)` that closes the dhatu entry. An item
+ * can also have a `group` (an SLP1 heading shown above the first item of the group) with a
+ * `groupNote` in English.
  */
 export function suggest(text, cursor, data) {
     const toSlp1 = data.toSlp1 || ((s) => s);
@@ -476,6 +492,28 @@ export function suggest(text, cursor, data) {
             break;
         case 'words':
             addWords(slot.words);
+            break;
+        case 'gati': {
+            // The pratyayas come first, so that the long list of padas does not hide them. Neither
+            // group is cut off: the menu scrolls.
+            const addGroup = (group, groupNote, entries) => {
+                const byWord = new Map(entries.map((x) => [x.word, x.detail]));
+                for (const w of filterWords([...byWord.keys()], query, byWord.size)) {
+                    items.push({
+                        kind: 'word', label: w, detail: byWord.get(w), insert: w, group, groupNote,
+                    });
+                }
+            };
+            addGroup('pratyaya', 'then type the word', GATI_PRATYAYAS);
+            const padas = (comp.gatiPadas || []).map((x) => ({ word: x.word, detail: x.sutra }));
+            addGroup('pada', '', padas);
+            return { range, items, hint, total: items.length, slot };
+        }
+        case 'gati-word':
+            if (!query) {
+                const { example } = GATI_PRATYAYAS.find((x) => x.word === slot.pratyaya);
+                hint = `Type the word that takes ${slot.pratyaya}, e.g. ${example}.`;
+            }
             break;
         default:
             break;

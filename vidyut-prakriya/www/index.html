@@ -423,13 +423,19 @@
         @mousedown.prevent>
         <p x-show="lispSuggest.hint" class="px-3 py-2 text-slate-500" x-text="lispSuggest.hint"></p>
         <template x-for="(item, i) in lispSuggest.items" :key="i">
-          <div role="option" :aria-selected="i === lispSuggest.active"
-            class="px-3 py-1 cursor-pointer flex items-baseline gap-3"
-            :class="i === lispSuggest.active ? 'bg-sky-100' : 'hover:bg-slate-50'"
-            @click="lispAccept($refs.lispEditor, i)"
-            @mouseenter="lispSuggest.active = i">
-            <span class="font-mono font-bold" x-text="lispShow(item.label)"></span>
-            <span class="text-slate-500 text-sm" x-show="item.detail" x-text="lispShow(item.detail)"></span>
+          <div>
+            <!-- A heading above the first suggestion of a group. It cannot be selected. -->
+            <p role="presentation" class="px-3 py-1 text-sm font-semibold text-slate-600 bg-slate-100"
+              x-show="item.group && item.group !== lispSuggest.items[i - 1]?.group"
+              x-text="item.group ? lispShow(item.group) + (item.groupNote ? ' — ' + item.groupNote : '') : ''"></p>
+            <div role="option" :aria-selected="i === lispSuggest.active"
+              class="px-3 py-1 cursor-pointer flex items-baseline gap-3"
+              :class="i === lispSuggest.active ? 'bg-sky-100' : 'hover:bg-slate-50'"
+              @click="lispAccept($refs.lispEditor, i)"
+              @mouseenter="lispSuggest.active = i">
+              <span class="font-mono font-bold" x-text="lispShow(item.label)"></span>
+              <span class="text-slate-500 text-sm" x-show="item.detail" x-text="lispShow(item.detail).replaceAll('।', '.')"></span>
+            </div>
           </div>
         </template>
         <p class="px-3 py-1 text-xs text-slate-400 border-t">
