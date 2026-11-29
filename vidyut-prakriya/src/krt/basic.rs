@@ -1168,7 +1168,7 @@ fn try_add_krt(kp: &mut KrtPrakriya) -> Option<bool> {
                 kp.try_add_with("3.1.108", K::kyap, |p| {
                     p.set(i_dhatu, |t| t.set_antya("t"));
                 });
-            } else if dhatu.has_u_in(&["i\\R", "zwu\\Y", "SAsu~", "vfY", "df", "juzI~\\"]) {
+            } else if dhatu.has_u_in(&["i\\R", "zwu\\Y", "SAsu~", "vfY", "df\\N", "juzI~\\"]) {
                 if dhatu.has_u("i\\R") {
                     // Optional so we can apply 3.3.99 later.
                     let ok = kp.optional_try_add("3.1.109", K::kyap);

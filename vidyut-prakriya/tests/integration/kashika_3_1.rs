@@ -1136,11 +1136,13 @@ fn sutra_3_1_109() {
     assert_has_krdanta(&[], &d("zwu\\Y", Adadi), Krt::kyap, &["stutya"]);
     assert_has_krdanta(&[], &d("SAsu~", Adadi), Krt::kyap, &["Sizya"]);
     assert_has_krdanta(&[], &d("vfY", Svadi), Krt::kyap, &["vftya"]);
-    assert_has_krdanta(&["AN"], &d("df", Svadi), Krt::kyap, &["Adftya"]);
+    let adr = d("df\\N", Tudadi);
+    assert_has_krdanta(&["AN"], &adr, Krt::kyap, &["Adftya"]);
     assert_has_krdanta(&[], &d("juzI~\\", Tudadi), Krt::kyap, &["juzya"]);
 
     // blocks Ryat
     assert_has_krdanta(&[], &d("zwu\\Y", Adadi), Krt::Ryat, &[]);
+    assert_has_krdanta(&["AN"], &adr, Krt::Ryat, &[]);
 
     // vfY, not vfN
     let vrnite = &d("vfN", Kryadi);
