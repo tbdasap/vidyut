@@ -72,7 +72,7 @@ export const UPASARGAS = [
     'aDi', 'api', 'ati', 'su', 'ud', 'aBi', 'prati', 'pari', 'upa',
 ];
 
-// The most candidates that the pop-up shows.
+// The most candidates that the pop-up shows. The meanings of a taddhita are not cut off.
 export const MAX_ITEMS = 30;
 
 const GANA_BY_CODE = ['BvAdi', 'adAdi', 'juhotyAdi', 'divAdi', 'svAdi', 'tudAdi', 'ruDAdi', 'tanAdi',
@@ -428,15 +428,18 @@ export function suggest(text, cursor, data) {
     const comp = data.completions || {};
     const items = [];
     let hint = '';
+    // The most words that are shown.
+    let maxItems = MAX_ITEMS;
 
     const addHeads = (heads, atHead) => {
         for (const h of filterWords(heads, query, MAX_ITEMS)) {
             items.push({ kind: 'head', label: h, detail: '', insert: (atHead ? '' : '(') + h + ' ' });
         }
     };
-    const addWords = (words, ignoreCase = false) => {
-        for (const w of filterWords(words, query, MAX_ITEMS)) {
-            items.push({ kind: 'word', label: w, detail: '', insert: w });
+    // `details` maps a word to the text shown beside it.
+    const addWords = (words, details = new Map()) => {
+        for (const w of filterWords(words, query, maxItems)) {
+            items.push({ kind: 'word', label: w, detail: details.get(w) || '', insert: w });
         }
     };
     const addDhatus = (wrap) => {
@@ -471,7 +474,16 @@ export function suggest(text, cursor, data) {
             break;
         case 'enum': {
             const words = slot.key === 'upasargas' ? UPASARGAS : comp[slot.key] || [];
-            addWords([...(slot.extra || []), ...words, ...(slot.after || [])]);
+            const all = [...(slot.extra || []), ...words, ...(slot.after || [])];
+            if (slot.key === 'taddhitaArthas') {
+                // There are many, and a meaning is hard to guess, so all of them can be browsed.
+                // Each is shown with the sutra that introduces it.
+                maxItems = all.length;
+                const sutras = comp.taddhitaArthaSutras || [];
+                addWords(all, new Map(sutras.map((x) => [x.word, x.sutra])));
+            } else {
+                addWords(all);
+            }
             if (slot.heads && !query) {
                 addHeads(slot.heads, false);
             }
@@ -537,7 +549,7 @@ export function suggest(text, cursor, data) {
         default:
             break;
     }
-    return { range, items: items.slice(0, MAX_ITEMS), hint, total: items.length, slot };
+    return { range, items: items.slice(0, maxItems), hint, total: items.length, slot };
 }
 
 /**

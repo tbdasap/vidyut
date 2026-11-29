@@ -552,6 +552,9 @@ pub struct Completions {
     /// The words that `(gati qAc WORD)` takes with `kf` by 5.4.58 - 5.4.67 and the vārttika
     /// 5.4.67.1, each with its rule.
     pub qac_kr_words: Vec<(String, String)>,
+    /// Labels of `taddhita_arthas`, each with the rule that introduces the meaning (see
+    /// `TaddhitaArtha::sutra`). A meaning that no single rule introduces is left out.
+    pub taddhita_artha_sutras: Vec<(String, String)>,
 }
 
 /// Returns the values that the expression grammar accepts in its enum-valued slots.
@@ -611,6 +614,12 @@ pub fn completions() -> Completions {
             .collect(),
         gati_padas: crate::dhatu_karya::gati_padas()
             .map(|(word, sutra)| (word.to_string(), sutra.to_string()))
+            .collect(),
+        taddhita_artha_sutras: TaddhitaArtha::iter()
+            .filter_map(|a| {
+                let label = crate::vyakarana_lisp_artha::taddhita_artha_label(a);
+                a.sutra().map(|sutra| (label.to_string(), sutra.to_string()))
+            })
             .collect(),
         qac_kr_words: crate::taddhita::QAC_KR_WORDS
             .iter()
@@ -6520,6 +6529,43 @@ mod tests {
             derive(r"(tiN (:DAtu (ya\ma~ BvAdi) (sanAdi Ric) (gati antar)) (la~w kartari praTama eka))"),
             vec![one("antaryamayate"), one("antaryamayati")]
         );
+    }
+
+    #[test]
+    fn each_taddhita_artha_but_svarthe_has_a_sutra_that_exists() {
+        let codes: std::collections::HashSet<&str> = [
+            include_str!("../data/sutrapatha.tsv"),
+            include_str!("../data/varttikas.tsv"),
+        ]
+        .iter()
+        .flat_map(|data| data.lines().filter_map(|l| l.split('\t').next()))
+        .collect();
+        for artha in TaddhitaArtha::iter() {
+            match artha.sutra() {
+                // A range, such as `4.2.67-4.2.70`, names its first and last rule.
+                Some(sutra) => {
+                    for code in sutra.split('-') {
+                        assert!(codes.contains(code), "{:?} {}", artha, code);
+                    }
+                }
+                None => assert_eq!(artha, TaddhitaArtha::Svarthe),
+            }
+        }
+        let sutras = completions().taddhita_artha_sutras;
+        assert_eq!(sutras.len(), TaddhitaArtha::iter().count() - 1);
+        for (label, sutra) in [
+            ("tena-tulyam", "5.1.115"),
+            ("tasmE-hitam", "5.1.5"),
+            ("tad-vahati", "4.4.76"),
+            ("kutsite", "5.3.74"),
+            ("gacCati", "5.1.74"),
+            ("aBigamanam-arhati", "5.1.74.1"),
+            ("saMBavati-Aharati-pacati", "5.1.52"),
+            ("caturarTika", "4.2.67-4.2.70"),
+        ] {
+            let expected = (label.to_string(), sutra.to_string());
+            assert!(sutras.contains(&expected), "{}", label);
+        }
     }
 
     #[test]

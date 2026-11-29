@@ -755,7 +755,7 @@ pub enum TaddhitaArtha {
     Vyavaharati,
     /// Who dwells here. (4.4.73)
     Vasati,
-    /// What one bears. (4.4.78)
+    /// What one bears. (4.4.76)
     TadVahati,
     /// What one pierces. (4.4.83)
     TadVidhyati,
@@ -779,7 +779,7 @@ pub enum TaddhitaArtha {
     TatraSadhu,
     /// Living there. (4.4.107)
     TatraVasi,
-    /// One for whom this is good. (5.1.7)
+    /// One for whom this is good. (5.1.5)
     TasmaiHitam,
     /// What could be created from this raw material. (5.1.12)
     TadarthamVikrtehPrakrtau,
@@ -795,7 +795,7 @@ pub enum TaddhitaArtha {
     TadAsminVrddhiAyaLabhaSulkaUpada,
     /// What one carries away, or conveys, or brings. (5.1.50)
     TadDharatiVahatiAvahati,
-    /// What is capable of this, or holds this, or cooks this. (5.152)
+    /// What is capable of this, or holds this, or cooks this. (5.1.52)
     SambhavatiAharatiPacati,
     /// The measure of this. (5.1.57)
     TadAsyaParimanam,
@@ -805,9 +805,9 @@ pub enum TaddhitaArtha {
     TadVartayati,
     /// Fallen into this. (5.1.73)
     Apanna,
-    /// Who goes. (5.1.75)
+    /// Who goes. (5.1.74)
     Gacchati,
-    /// Who deserves approach (5.1.74 vArttika)
+    /// Who deserves approach (5.1.74.1)
     AbhigamanamArhati,
     /// What is conveyed by that way. (5.1.77)
     Ahrtam,
@@ -899,9 +899,9 @@ pub enum TaddhitaArtha {
     DigDeshaKala,
     /// Not known. (5.3.73)
     Ajnate,
-    /// Contempt. (5.3.75)
+    /// Contempt. (5.3.74)
     Kutsite,
-    /// TODO
+    /// (5.3.76)
     Anukampayam,
     /// Slenderness. (5.3.91)
     Tanutve,
@@ -911,23 +911,23 @@ pub enum TaddhitaArtha {
     BahunamEka,
     /// Derision. (5.3.95)
     Avakshepane,
-    /// TODO
+    /// (5.3.85)
     Alpe,
-    /// TODO
+    /// (5.3.86)
     Hrasve,
-    /// TODO
+    /// (5.3.96)
     IvePratikrtau,
     /// Those who make a living by arms. (5.3.114)
     AyudhaJiviSangha,
-    /// TODO
+    /// (5.4.4)
     AnatyantaGati,
-    /// TODO
+    /// (5.4.6)
     Acchadana,
-    /// TODO
+    /// In the sense of the base. No single sutra introduces this meaning.
     Svarthe,
-    /// TODO
+    /// (5.4.16)
     Matsye,
-    /// TODO
+    /// (5.4.17)
     KriyaAbhyavrttiGanana,
     /// Expressing manner. (5.4.3)
     PrakaraVacane,
@@ -1102,6 +1102,165 @@ impl TaddhitaArtha {
 }
 
 impl TaddhitaArtha {
+    /// The rule that introduces this meaning, such as `5.1.115`. It is not always the rule that
+    /// adds a given pratyaya, since later rules use the same meaning. A range, such as
+    /// `4.2.67-4.2.70`, is a meaning that several rules introduce together. `None` means that no
+    /// single rule introduces it.
+    pub fn sutra(self) -> Option<&'static str> {
+        use TaddhitaArtha::*;
+        match self {
+            TasyaApatyam => Some("4.1.92"),
+            Gotra => Some("4.1.98"),
+            Jatau => Some("4.1.161"),
+            Janapada => Some("4.1.168"),
+            TenaRaktam => Some("4.2.1"),
+            SamskrtamBhaksha => Some("4.2.16"),
+            SaAsyaDevata => Some("4.2.24"),
+            TasyaSamuha => Some("4.2.37"),
+            TasyaVishayoDeshe => Some("4.2.52"),
+            TadAdhiteTadVeda => Some("4.2.59"),
+            Caturarthika => Some("4.2.67-4.2.70"),
+            Sheshe => Some("4.2.92"),
+            TatraJata => Some("4.3.25"),
+            TatraKrtaLabdhaKritaKushala => Some("4.3.38"),
+            TatraPrayabhava => Some("4.3.39"),
+            TatraSambhute => Some("4.3.41"),
+            TatraBhava => Some("4.3.53"),
+            TataAgata => Some("4.3.74"),
+            AsyaNivasa => Some("4.3.89"),
+            Bhakti => Some("4.3.95"),
+            TenaProktam => Some("4.3.101"),
+            TenaKrte => Some("4.3.116"),
+            TasyaIdam => Some("4.3.120"),
+            TasyaVikara => Some("4.3.134"),
+            TasyaAvayava => Some("4.3.135"),
+            TenaDivyatiJayatiJitam => Some("4.4.2"),
+            TenaSamskrtam => Some("4.4.3"),
+            TenaTarati => Some("4.4.5"),
+            TenaCarati => Some("4.4.8"),
+            TenaJivati => Some("4.4.12"),
+            TenaHarati => Some("4.4.15"),
+            TenaNirvrtte => Some("4.4.19"),
+            TenaSamsrshte => Some("4.4.22"),
+            TenaUpasikte => Some("4.4.26"),
+            Vartate => Some("4.4.27"),
+            PrayacchatiGarhyam => Some("4.4.30"),
+            Unchati => Some("4.4.32"),
+            TadRakshati => Some("4.4.33"),
+            Karoti => Some("4.4.34"),
+            Hanti => Some("4.4.35"),
+            Grhnati => Some("4.4.39"),
+            Carati => Some("4.4.41"),
+            Eti => Some("4.4.42"),
+            Samavaiti => Some("4.4.43"),
+            Pashyati => Some("4.4.46"),
+            TasyaDharmyam => Some("4.4.47"),
+            TadAsyaPanyam => Some("4.4.51"),
+            Praharanam => Some("4.4.57"),
+            Avakraya => Some("4.4.50"),
+            Shilpam => Some("4.4.55"),
+            Mati => Some("4.4.60"),
+            Shilam => Some("4.4.61"),
+            KarmaAdhyayaneVrttam => Some("4.4.63"),
+            HitamBhaksha => Some("4.4.65"),
+            TadAsmaiDiyateNiyuktam => Some("4.4.66"),
+            Niyuktam => Some("4.4.69"),
+            Vyavaharati => Some("4.4.72"),
+            Vasati => Some("4.4.73"),
+            TadVahati => Some("4.4.76"),
+            TadVidhyati => Some("4.4.83"),
+            Labdha => Some("4.4.85"),
+            Gata => Some("4.4.86"),
+            AsminDrshyam => Some("4.4.87"),
+            AsyaAbarhi => Some("4.4.88"),
+            Samyukta => Some("4.4.90"),
+            Anapeta => Some("4.4.92"),
+            Nirmita => Some("4.4.93"),
+            Priya => Some("4.4.95"),
+            TatraSadhu => Some("4.4.98"),
+            TatraVasi => Some("4.4.107"),
+            TasmaiHitam => Some("5.1.5"),
+            TadarthamVikrtehPrakrtau => Some("5.1.12"),
+            TadAsyaTadAsminSyat => Some("5.1.16"),
+            TenaKritam => Some("5.1.37"),
+            TasyaNimittamSamyogotpattau => Some("5.1.38"),
+            TasyaVapa => Some("5.1.45"),
+            TadAsminVrddhiAyaLabhaSulkaUpada => Some("5.1.47"),
+            TadDharatiVahatiAvahati => Some("5.1.50"),
+            SambhavatiAharatiPacati => Some("5.1.52"),
+            TadAsyaParimanam => Some("5.1.57"),
+            TadArhati => Some("5.1.63"),
+            TadVartayati => Some("5.1.72"),
+            Apanna => Some("5.1.73"),
+            Gacchati => Some("5.1.74"),
+            AbhigamanamArhati => Some("5.1.74.1"),
+            Ahrtam => Some("5.1.77"),
+            TenaNirvrttam => Some("5.1.79"),
+            TamAdhisteBhrtoBhutoBhavi => Some("5.1.80"),
+            Vayasi => Some("5.1.81"),
+            TenaTulyam => Some("5.1.115"),
+            TatraIva => Some("5.1.116"),
+            TasyaIva => Some("5.1.116"),
+            TadArham => Some("5.1.117"),
+            TasyaBhava => Some("5.1.119"),
+            TasyaKarman => Some("5.1.124"),
+            GunavacanaBhava => Some("5.1.124"),
+            GunavacanaKarman => Some("5.1.124"),
+            DhanyanamBhavaneKshetre => Some("5.2.1"),
+            Krta => Some("5.2.5"),
+            Darshana => Some("5.2.6"),
+            Vyapnoti => Some("5.2.7"),
+            Prapnoti => Some("5.2.8"),
+            TadAnubhavati => Some("5.2.10"),
+            Gami => Some("5.2.11"),
+            AlamGami => Some("5.2.15"),
+            BhutaPurva => Some("5.2.18"),
+            EkahaGama => Some("5.2.19"),
+            TasyaPakamula => Some("5.2.24"),
+            TasyaMula => Some("5.2.25"),
+            TenaVitta => Some("5.2.26"),
+            TadAsyaSamjatam => Some("5.2.36"),
+            TadAsyaPramanam => Some("5.2.37"),
+            Parimana => Some("5.2.39"),
+            Avasana => Some("5.2.42"),
+            Nimana => Some("5.2.47"),
+            Purana => Some("5.2.48"),
+            TatraKushala => Some("5.2.63"),
+            TatraKama => Some("5.2.65"),
+            TatraAdyuna => Some("5.2.67"),
+            TatraParijata => Some("5.2.68"),
+            Hari => Some("5.2.69"),
+            AciraApahrta => Some("5.2.70"),
+            Karin => Some("5.2.72"),
+            Anvicchati => Some("5.2.75"),
+            Unmanah => Some("5.2.80"),
+            Drashtari => Some("5.2.91"),
+            TadAsyaAstiAsmin => Some("5.2.94"),
+            DigDeshaKala => Some("5.3.27"),
+            Ajnate => Some("5.3.73"),
+            Kutsite => Some("5.3.74"),
+            Anukampayam => Some("5.3.76"),
+            Tanutve => Some("5.3.91"),
+            DvayorEka => Some("5.3.92"),
+            BahunamEka => Some("5.3.93"),
+            Avakshepane => Some("5.3.95"),
+            Alpe => Some("5.3.85"),
+            Hrasve => Some("5.3.86"),
+            IvePratikrtau => Some("5.3.96"),
+            AyudhaJiviSangha => Some("5.3.114"),
+            AnatyantaGati => Some("5.4.4"),
+            Acchadana => Some("5.4.6"),
+            Svarthe => None,
+            Matsye => Some("5.4.16"),
+            KriyaAbhyavrttiGanana => Some("5.4.17"),
+            PrakaraVacane => Some("5.4.3"),
+            TatPrakrtaVacane => Some("5.4.21"),
+            Tadarthye => Some("5.4.24"),
+            Prashamsa => Some("5.3.66"),
+            AbhutaTadbhava => Some("5.4.50"),
+        }
+    }
+
     /// Returns whether `self` is either identical to `other` or falls under `other` as a subtype.
     pub fn is_type_of(&self, parent: Self) -> bool {
         match self {

@@ -258,13 +258,14 @@ pub struct WebCompletions {
     dhatu_arthas: Vec<String>,
     stri_arthas: Vec<String>,
     samasa_arthas: Vec<String>,
-    gati_padas: Vec<WebGatiWord>,
-    qac_kr_words: Vec<WebGatiWord>,
+    gati_padas: Vec<WebWordSutra>,
+    qac_kr_words: Vec<WebWordSutra>,
+    taddhita_artha_sutras: Vec<WebWordSutra>,
 }
 
-/// A word that a `(gati ...)` option takes.
+/// A word that an expression takes, with the sutra that names it.
 #[derive(Serialize)]
-pub struct WebGatiWord {
+pub struct WebWordSutra {
     /// The word, such as `antar`.
     word: String,
     /// The sutra that names it.
@@ -734,12 +735,17 @@ impl Vidyut {
             gati_padas: c
                 .gati_padas
                 .into_iter()
-                .map(|(word, sutra)| WebGatiWord { word, sutra })
+                .map(|(word, sutra)| WebWordSutra { word, sutra })
+                .collect(),
+            taddhita_artha_sutras: c
+                .taddhita_artha_sutras
+                .into_iter()
+                .map(|(word, sutra)| WebWordSutra { word, sutra })
                 .collect(),
             qac_kr_words: c
                 .qac_kr_words
                 .into_iter()
-                .map(|(word, sutra)| WebGatiWord { word, sutra })
+                .map(|(word, sutra)| WebWordSutra { word, sutra })
                 .collect(),
         };
         serde_wasm_bindgen::to_value(&web).expect("wasm")

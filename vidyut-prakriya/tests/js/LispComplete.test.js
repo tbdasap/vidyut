@@ -3,6 +3,7 @@ import {
   contextAt,
   slotAt,
   suggest,
+  MAX_ITEMS,
   applySuggestion,
   searchDhatus,
   ganaAndAntargana,
@@ -525,6 +526,48 @@ describe("formatLisp", () => {
     expect(formatLisp("(a (b)")).toBeNull();
     expect(formatLisp("a b)")).toBeNull();
     expect(formatLisp("")).toBe("");
+  });
+});
+
+describe("taddhita artha suggestions", () => {
+  const taddhitaArthas = [
+    ...Array.from({ length: 40 }, (_, n) => `artha${n}`),
+    "tena-tulyam",
+    "svArTe",
+  ];
+  const comp = {
+    ...completions,
+    taddhitaArthas,
+    taddhitaArthaSutras: [
+      { word: "artha0", sutra: "4.1.92" },
+      { word: "tena-tulyam", sutra: "5.1.115" },
+    ],
+  };
+  const at = (text, c = comp) => suggest(text, text.length, { dhatus, completions: c });
+  const prefix = "(tadDita (:prAtipadika rAjan) vati (arTa ";
+
+  it("shows every meaning", () => {
+    expect(taddhitaArthas.length).toBeGreaterThan(MAX_ITEMS);
+    expect(at(prefix).items.map((x) => x.label)).toEqual(taddhitaArthas);
+    expect(at(prefix + "artha").items.length).toBe(40);
+  });
+
+  it("shows the sutra of each meaning that has one", () => {
+    const details = new Map(at(prefix).items.map((x) => [x.label, x.detail]));
+    expect(details.get("artha0")).toBe("4.1.92");
+    expect(details.get("tena-tulyam")).toBe("5.1.115");
+    expect(details.get("svArTe")).toBe("");
+    expect(at(prefix + "tulya").items.map((x) => [x.label, x.detail])).toEqual([
+      ["tena-tulyam", "5.1.115"],
+    ]);
+  });
+
+  it("still limits the other long lists", () => {
+    const taddhitas = Array.from({ length: 45 }, (_, n) => `tad${n}`);
+    const krtArthas = Array.from({ length: 45 }, (_, n) => `artha${n}`);
+    const other = { ...comp, taddhitas, krtArthas };
+    expect(at("(tadDita (:prAtipadika rAjan) ", other).items.length).toBe(MAX_ITEMS);
+    expect(at("(kft (:DAtu (BU BvAdi)) kta (arTa ", other).items.length).toBe(MAX_ITEMS);
   });
 });
 

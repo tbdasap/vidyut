@@ -204,6 +204,10 @@ aupadeśika form of a dhātu or the spelling of a pratyaya.
   (after `(:nAmaDAtu `, only the pratipādika heads), krt and taddhita pratyayas, linga, vibhakti,
   vacana, the `BAzitapuMska` flag of a `sup`, lakāra and prayoga, sanādis, ganas, upasargas and the `(arTa ...)` values of the krt, taddhita or `strI`
   that was chosen.
+- **Long lists.** A list shows at most 30 values, so type to narrow a longer one. The exception
+  is the `(arTa ...)` of a taddhita, which shows every value. Each is shown with the sūtra that
+  introduces the meaning, which may not be the one that adds your pratyaya. (`svArTe` has none.)
+  Typing matches the value, not the sūtra number.
 - **Free text.** The text of `(:prAtipadika TEXT)`, `(:avyaya TEXT)` and `(upapada TEXT)`, and a
   stem written straight after `:nAmaDAtu`, have no list to pick from.
 
