@@ -817,6 +817,14 @@ pub enum TaddhitaArtha {
     TamAdhisteBhrtoBhutoBhavi,
     /// Age. (5.1.81)
     Vayasi,
+    /// Like that, where the likeness is in an action. (5.1.115)
+    TenaTulyam,
+    /// Like in that place. (5.1.116)
+    TatraIva,
+    /// Like that of him or it. (5.1.116)
+    TasyaIva,
+    /// Befitting that. (5.1.117) See `TadArhati` for 5.1.63.
+    TadArham,
     /// The existence of which. (5.1.119)
     TasyaBhava,
     /// The action of which. (5.1.124)
@@ -1028,6 +1036,10 @@ impl TaddhitaArtha {
             TaddhitaArtha::TenaNirvrttam,
             TaddhitaArtha::TamAdhisteBhrtoBhutoBhavi,
             TaddhitaArtha::Vayasi,
+            TaddhitaArtha::TenaTulyam,
+            TaddhitaArtha::TatraIva,
+            TaddhitaArtha::TasyaIva,
+            TaddhitaArtha::TadArham,
             TaddhitaArtha::TasyaBhava,
             TaddhitaArtha::TasyaKarman,
             TaddhitaArtha::GunavacanaBhava,

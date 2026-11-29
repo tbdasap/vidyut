@@ -582,6 +582,30 @@ fn sutra_5_1_106() {
 }
 
 #[test]
+fn sutra_5_1_115() {
+    assert_has_artha_taddhita("brAhmaRa", TenaTulyam, T::vati, &["brAhmaRavat"]);
+    assert_has_artha_taddhita("kzatriya", TenaTulyam, T::vati, &["kzatriyavat"]);
+    // Without an artha, this rule applies first.
+    assert_has_taddhita("brAhmaRa", T::vati, &["brAhmaRavat"]);
+}
+
+#[test]
+fn sutra_5_1_116() {
+    assert_has_artha_taddhita("maTurA", TatraIva, T::vati, &["maTurAvat"]);
+    assert_has_artha_taddhita("devadatta", TasyaIva, T::vati, &["devadattavat"]);
+}
+
+#[test]
+fn sutra_5_1_117() {
+    assert_has_artha_taddhita("rAjan", TadArham, T::vati, &["rAjavat"]);
+    assert_has_artha_taddhita("fzi", TadArham, T::vati, &["fzivat"]);
+    // `vati` has no other sense.
+    assert_has_artha_taddhita("rAjan", TasyaBhava, T::vati, &[]);
+    // 5.1.63 `tad arhati` is another sense.
+    assert_has_artha_taddhita("rAjan", TadArhati, T::vati, &[]);
+}
+
+#[test]
 fn sutra_5_1_119() {
     assert_has_taddhita("aSva", T::tva, &["aSvatva"]);
     assert_has_taddhita("aSva", T::tal, &["aSvatA"]);

@@ -67,7 +67,27 @@ fn try_add_zyan_5_1_124(tp: &mut TaddhitaPrakriya) {
     }
 }
 
+/// Applies the rules that add `vati` (5.1.115 - 5.1.117). They accept any stem. Without an artha,
+/// only the first rule applies.
+fn try_vati(tp: &mut TaddhitaPrakriya) {
+    // That the likeness is in an action (`kriyA cet`) is not checked.
+    tp.with_context(TenaTulyam, |tp| {
+        tp.try_add("5.1.115", vati);
+    });
+    // 5.1.116 has two senses.
+    for artha in [TatraIva, TasyaIva] {
+        tp.with_context(artha, |tp| {
+            tp.try_add("5.1.116", vati);
+        });
+    }
+    tp.with_context(TadArham, |tp| {
+        tp.try_add("5.1.117", vati);
+    });
+}
+
 pub fn run(tp: &mut TaddhitaPrakriya) {
+    try_vati(tp);
+
     tp.with_context(TasyaBhava, |tp| {
         // The pratyayas after 5.1.121 are blocked for a nan-tatpurusha, except for the words of
         // `NAN_TATPURUSHA_EXCEPTIONS`. 5.1.119 (`tva`, `tal`) comes before it.

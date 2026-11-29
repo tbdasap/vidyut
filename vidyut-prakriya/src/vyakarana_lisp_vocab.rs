@@ -1055,4 +1055,13 @@ pub(crate) const VOCAB: &[&str] = &[
     "gati",
     "cvi",
     "qAc",
+    // the arthas of 5.1.115 - 5.1.117 (appended later)
+    "TenaTulyam",
+    "TatraIva",
+    "TasyaIva",
+    "TadArham",
+    "tena-tulyam",
+    "tatra-iva",
+    "tasya-iva",
+    "tad-arham",
 ];

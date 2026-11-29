@@ -6523,6 +6523,50 @@ mod tests {
     }
 
     #[test]
+    fn vati_is_labelled_by_the_sutra_of_its_artha() {
+        // The forms of `rAjan` + `vati`, and the 5.1 sutras in their histories.
+        let derive = |option: &str| -> (Vec<String>, Vec<String>) {
+            let e = format!("(tadDita (:prAtipadika rAjan) vati {})", option);
+            let r = lisp().evaluate_str(&e).unwrap();
+            let (mut forms, mut codes) = (Vec::new(), Vec::new());
+            for block in &r.blocks {
+                for section in &block.sections {
+                    if let SectionBody::Derivations(ds) = &section.body {
+                        for d in ds {
+                            forms.push(d.text.clone());
+                            codes.extend(
+                                d.steps
+                                    .iter()
+                                    .map(|s| s.code.clone())
+                                    .filter(|c| c.starts_with("5.1.")),
+                            );
+                        }
+                    }
+                }
+            }
+            forms.sort();
+            forms.dedup();
+            codes.sort();
+            codes.dedup();
+            (forms, codes)
+        };
+        for (artha, code) in [
+            ("tena-tulyam", "5.1.115"),
+            ("tatra-iva", "5.1.116"),
+            ("tasya-iva", "5.1.116"),
+            ("tad-arham", "5.1.117"),
+        ] {
+            let (forms, codes) = derive(&format!("(arTa {})", artha));
+            assert_eq!(forms, vec!["rAjavat"], "{}", artha);
+            assert_eq!(codes, vec![code], "{}", artha);
+        }
+        let (forms, codes) = derive("");
+        assert_eq!(forms, vec!["rAjavat"]);
+        assert_eq!(codes, vec!["5.1.115"]);
+        assert!(derive("(arTa tad-arhati)").0.is_empty());
+    }
+
+    #[test]
     fn the_qac_word_completions_each_derive_with_kf() {
         let words = completions().qac_kr_words;
         assert_eq!(words.len(), 26);

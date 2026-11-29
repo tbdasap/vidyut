@@ -435,6 +435,17 @@ linga, vibhakti and vacana, give a full `(:sup ...)` component instead:
 `(arTa ...)` restricts the derivation to rules that apply in that sense. Without it, every
 sense is allowed.
 
+`vati` (5.1.115 - 5.1.117) takes any stem. That the likeness of `tena-tulyam` is in an action is
+not checked. Without `(arTa ...)`, the derivation is labelled 5.1.115. The result is an avyaya.
+`tad-arham` (5.1.117) is not `tad-arhati` (5.1.63). (Tests: `kashika_5_1.rs`.)
+
+| Expression | Forms |
+|---|---|
+| [`(tadDita (:prAtipadika brAhmaRa) vati (arTa tena-tulyam))`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AprAtipadika%20brAhmaRa%29%20vati%20%28arTa%20tena-tulyam%29%29) | `brAhmaRavat` (5.1.115) |
+| [`(tadDita (:prAtipadika maTurA) vati (arTa tatra-iva))`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AprAtipadika%20maTurA%29%20vati%20%28arTa%20tatra-iva%29%29) | `maTurAvat` (5.1.116) |
+| [`(tadDita (:prAtipadika devadatta) vati (arTa tasya-iva))`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AprAtipadika%20devadatta%29%20vati%20%28arTa%20tasya-iva%29%29) | `devadattavat` (5.1.116) |
+| [`(tadDita (:prAtipadika rAjan) vati (arTa tad-arham))`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AprAtipadika%20rAjan%29%20vati%20%28arTa%20tad-arham%29%29) | `rAjavat` (5.1.117) |
+
 ## `sup`: subantas
 
 ```text
