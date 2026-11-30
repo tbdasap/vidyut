@@ -7,9 +7,35 @@ use vidyut_prakriya::args::Linga::*;
 use vidyut_prakriya::args::Taddhita as T;
 use vidyut_prakriya::args::TaddhitaArtha::*;
 use vidyut_prakriya::args::*;
+use vidyut_prakriya::Vyakarana;
 
 fn assert_has_hi(prefixes: &[&str], d: &Dhatu, expected: &[&str]) {
     assert_has_sip(prefixes, &d, Lot, expected);
+}
+
+/// Checks that deriving `prati` with `aR` gives only `expected` and uses the rule `code`.
+fn assert_taddhita_uses_rule(
+    prati: &str,
+    artha: Option<TaddhitaArtha>,
+    code: &str,
+    expected: &str,
+) {
+    let base = Pratipadika::basic(Slp1String::from(prati).expect("ok"));
+    let mut builder = Taddhitanta::builder();
+    builder.pratipadika(base).taddhita(T::aR);
+    if let Some(a) = artha {
+        builder.artha(a);
+    }
+    let prakriyas = Vyakarana::new().derive_taddhitantas(&builder.build().expect("ok"));
+
+    assert!(!prakriyas.is_empty(), "{prati} {artha:?}");
+    for p in &prakriyas {
+        assert_eq!(p.text(), expected, "{prati} {artha:?}");
+        assert!(
+            p.history().iter().any(|s| s.rule().code() == code),
+            "{prati} {artha:?} does not use {code}"
+        );
+    }
 }
 
 #[test]
@@ -2363,6 +2389,23 @@ fn sutra_6_4_164() {
     assert_has_taddhita("sragvin", T::aR, &["srAgviRa"]);
     // aRi?
     assert_has_taddhita("daRqin", T::aY, &["dARqa"]);
+
+    // Without an artha, `in` stays, even if `aR` is added by an apatya rule.
+    for prati in ["meDAvin", "saNkUwin"] {
+        let expected = if prati == "meDAvin" {
+            "mEDAvina"
+        } else {
+            "sANkUwina"
+        };
+        assert_taddhita_uses_rule(prati, None, "6.4.164", expected);
+        assert_taddhita_uses_rule(prati, Some(TasyaVikara), "6.4.164", expected);
+    }
+
+    // anapatye
+    for artha in [TasyaApatyam, Gotra] {
+        assert_taddhita_uses_rule("meDAvin", Some(artha), "6.4.144", "mEDAva");
+        assert_taddhita_uses_rule("saNkUwin", Some(artha), "6.4.144", "sANkUwa");
+    }
 }
 
 #[test]
@@ -2372,6 +2415,18 @@ fn sutra_6_4_165() {
     assert_has_taddhita("keSin", T::aR, &["kESina"]);
     assert_has_taddhita("gaRin", T::aR, &["gARina"]);
     assert_has_taddhita("paRin", T::aR, &["pARina"]);
+
+    // These keep `in` in an apatya sense too.
+    for (prati, expected) in [
+        ("gATin", "gATina"),
+        ("vidaTin", "vEdaTina"),
+        ("keSin", "kESina"),
+        ("gaRin", "gARina"),
+        ("paRin", "pARina"),
+    ] {
+        assert_taddhita_uses_rule(prati, None, "6.4.165", expected);
+        assert_taddhita_uses_rule(prati, Some(TasyaApatyam), "6.4.165", expected);
+    }
 }
 
 #[test]
@@ -2379,6 +2434,9 @@ fn sutra_6_4_166() {
     assert_has_taddhita("SaNKin", T::aR, &["SANKina"]);
     assert_has_taddhita("madrin", T::aR, &["mAdriRa"]);
     assert_has_taddhita("vajrin", T::aR, &["vAjriRa"]);
+
+    // This keeps `in` in an apatya sense too.
+    assert_taddhita_uses_rule("sragvin", Some(TasyaApatyam), "6.4.166", "srAgviRa");
 }
 
 #[test]

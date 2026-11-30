@@ -1,6 +1,6 @@
 use crate::args::{Artha, Taddhita, TaddhitaArtha};
-use crate::core::Term;
 use crate::core::{Decision, Prakriya, Rule};
+use crate::core::{Tag, Term};
 use crate::it_samjna;
 
 /// Wrapper for `Prakriya` with the following features:
@@ -128,8 +128,17 @@ impl<'a> TaddhitaPrakriya<'a> {
 
         self.had_match = true;
         if taddhita == self.taddhita && !self.has_taddhita {
+            // Read this before the rule's own artha is set below.
+            let apatya_requested = matches!(
+                self.p.artha(),
+                Some(Artha::Taddhita(a)) if a.is_type_of(TaddhitaArtha::TasyaApatyam)
+            );
             let added = self.p.run(rule, |p| {
-                p.push(taddhita.into());
+                let mut term = Term::from(taddhita);
+                if apatya_requested {
+                    term.add_tag(Tag::FlagApatyaRequested);
+                }
+                p.push(term);
                 func(p);
             });
             if let Some(a) = self.rule_artha {

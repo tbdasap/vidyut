@@ -1227,15 +1227,20 @@ fn try_bhasya_for_index(p: &mut Prakriya, i: usize) -> Option<()> {
                 p.run_at(Varttika("6.4.144.1"), i, op::ti(""));
             } else if ani && bha.ends_with("in") {
                 let n = bha.len();
-                if bha.has_text_in(&["gATin", "vidaTin", "keSin", "gaRin", "paRin"]) {
+                // These stems may already have vrddhi (vEdaTin), so check their original form.
+                if bha.has_u_in(&["gATin", "vidaTin", "keSin", "gaRin", "paRin"]) {
                     // gATina, vEdATina, ...
                     p.step("6.4.165");
                 } else if n >= 4 && bha.has_at(n - 4, HAL) && bha.has_at(n - 3, HAL) {
                     // SANKina, ...
                     p.step("6.4.166");
-                } else {
+                } else if !next.has_tag(T::FlagApatyaRequested) {
                     // sANkUwina, ...
                     p.step("6.4.164");
+                } else {
+                    // 6.4.164 is anapatye, so mEDAva, ...
+                    p.run_at("6.4.144", i, op::ti(""));
+                    block_lopa = true;
                 }
             } else if ani && bha.ends_with("an") {
                 p.step("6.4.167");

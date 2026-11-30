@@ -349,6 +349,10 @@ pub enum Tag {
 
     /// Indicates use of ru-Adesha.
     Ru,
+
+    /// Set on a taddhita pratyaya if the caller asked for an apatya meaning. A meaning that a rule
+    /// sets on its own does not count. Used by 6.4.164 *inaṇyanapatye*.
+    FlagApatyaRequested,
 }
 
 impl Tag {
