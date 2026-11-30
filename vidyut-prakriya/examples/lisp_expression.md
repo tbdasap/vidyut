@@ -203,7 +203,7 @@ aupadeśika form of a dhātu or the spelling of a pratyaya.
 - **The grammar.** Each position offers only what the grammar accepts there: the heads of a list
   (after `(:nAmaDAtu `, only the pratipādika heads), krt and taddhita pratyayas, linga, vibhakti,
   vacana, the `BAzitapuMska` flag of a `sup`, lakāra and prayoga, sanādis, ganas, upasargas and the `(arTa ...)` values of the krt, taddhita or `strI`
-  that was chosen.
+  that was chosen. The pratyaya of a `tadDita` command may also be `*`.
 - **Long lists.** A list shows at most 30 values, so type to narrow a longer one. The exception
   is the `(arTa ...)` of a taddhita, which shows every value. Each is shown with the sūtra that
   introduces the meaning, which may not be the one that adds your pratyaya. (`svArTe` has none.)
@@ -422,6 +422,7 @@ linga, vibhakti and vacana, give a full `(:sup ...)` component instead:
 
 ```text
 (tadDita PRATIPADIKA TADDHITA [(arTa ..)])
+(tadDita PRATIPADIKA * (arTa ..))
 ```
 
 (Tests: `kashika_1_1.rs`, `kashika_3_4.rs`, `kashika_5_3.rs`, `kashika_6_4.rs`.)
@@ -438,6 +439,22 @@ linga, vibhakti and vacana, give a full `(:sup ...)` component instead:
 
 `(arTa ...)` restricts the derivation to rules that apply in that sense. Without it, every
 sense is allowed.
+
+Write `*` for the pratyaya to try each of them. The output has a section for each pratyaya that
+derives a form with the sense of `(arTa ...)`, which must be given. `*` is allowed only in a
+`(tadDita ...)` command, not in a nested expression such as `(:tadDita ...)` or
+`(:prAtipadika (tadDita ...))`. (`bahuc`, whose rule has no sense, is not among the results, and a
+request for it with an `(arTa ...)` derives nothing.)
+
+The results are what the rules here accept, which may not be what the sūtras allow. Some
+restrictions on the stem are not checked, some general rules are not blocked by their exceptions
+(`go` gives `gAva` besides `gavya` of 4.3.160), a rule for a wider sense may apply, and a rule that
+is not marked with a sense never applies.
+
+| Expression | Forms |
+|---|---|
+| [`(tadDita (:prAtipadika go) * (arTa tasya-vikAraH))`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AprAtipadika%20go%29%20%2A%20%28arTa%20tasya-vikAraH%29%29) | `gAva` (`aY`, `aR`), `gomaya` (`mayaw`), `gavya` (`yat`) |
+| [`(tadDita (:prAtipadika rAjan) * (arTa tasya-BAvaH))`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AprAtipadika%20rAjan%29%20%2A%20%28arTa%20tasya-BAvaH%29%29) | `rAjatA` (`tal`), `rAjatva` (`tva`), `rAjya` (`zyaY`) |
 
 `vati` (5.1.115 - 5.1.117) takes any stem. That the likeness of `tena-tulyam` is in an action is
 not checked. Without `(arTa ...)`, the derivation is labelled 5.1.115. The result is an avyaya.

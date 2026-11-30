@@ -72,6 +72,9 @@ export const UPASARGAS = [
     'aDi', 'api', 'ati', 'su', 'ud', 'aBi', 'prati', 'pari', 'upa',
 ];
 
+// Written in place of a taddhita pratyaya: each pratyaya that has the sense of the `arTa`.
+const ANY_TADDHITA = '*';
+
 // The most candidates that the pop-up shows. The meanings of a taddhita are not cut off.
 export const MAX_ITEMS = 30;
 
@@ -245,7 +248,12 @@ export function slotAt(ctx, toSlp1 = (s) => s) {
         case 'tadDita':
         case ':tadDita':
             if (i === 1) return { kind: 'prati-expr', heads: PRATI_HEADS };
-            if (i === 2) return { kind: 'enum', key: 'taddhitas' };
+            // `*` (every pratyaya of an arTa) is only for the command, not for a nested one.
+            if (i === 2) {
+                return !parent && h === 'tadDita'
+                    ? { kind: 'enum', key: 'taddhitas', extra: [ANY_TADDHITA] }
+                    : { kind: 'enum', key: 'taddhitas' };
+            }
             return { kind: 'heads', heads: TADDHITA_OPTIONS, atHead: false };
         case 'sup':
         case ':sup': {
@@ -481,6 +489,8 @@ export function suggest(text, cursor, data) {
                 maxItems = all.length;
                 const sutras = comp.taddhitaArthaSutras || [];
                 addWords(all, new Map(sutras.map((x) => [x.word, x.sutra])));
+            } else if (slot.extra && slot.extra.includes(ANY_TADDHITA)) {
+                addWords(all, new Map([[ANY_TADDHITA, 'sarvapratyayAH']]));
             } else {
                 addWords(all);
             }

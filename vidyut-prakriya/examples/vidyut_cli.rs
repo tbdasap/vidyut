@@ -340,6 +340,11 @@ const EXAMPLES: &[Example] = &[
         expr: "(tadDita (:tadDita (:prAtipadika upagu) aR) tva)",
     },
     Example {
+        head: "tadDita",
+        description: "Every pratyaya that has a sense",
+        expr: "(tadDita (:prAtipadika go) * (arTa tasya-vikAraH))",
+    },
+    Example {
         head: "sup",
         description: "A single subanta",
         expr: "(sup (:prAtipadika rAma) puM tftIyA eka)",

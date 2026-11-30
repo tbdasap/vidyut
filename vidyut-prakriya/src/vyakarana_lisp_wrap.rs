@@ -28,6 +28,7 @@
 //! (tiN DHATU (LAKARA PRAYOGA [PURUSHA] [VACANA]) TIN_OPTION*)
 //! (kft DHATU KRT KRT_OPTION*)
 //! (tadDita PRATIPADIKA TADDHITA TADDHITA_OPTION*)
+//! (tadDita PRATIPADIKA * (arTa TADDHITA_ARTHA))  ; every pratyaya that the sense allows
 //! (sup PRATIPADIKA LINGA [VIBHAKTI] [VACANA] [BAzitapuMska])
 //! (sup PRATIPADIKA)                          ; PRATIPADIKA is an avyaya
 //! (samAsa SAMASA_TYPE SUP SUP+ SAMASA_OPTION*)
@@ -79,7 +80,9 @@
 //!
 //! `KRT` is an SLP1 label or variant name of a kRt pratyaya. `BaseKrt` is tried before `Unadi`; the
 //! prefix `unAdi:` selects an `Unadi` only (`unAdi:Ru`, since `Ru` alone is the `BaseKrt` `ru`).
-//! `TADDHITA` is the same for taddhita pratyayas. `KRT_ARTHA` and `TADDHITA_ARTHA` are SLP1
+//! `TADDHITA` is the same for taddhita pratyayas. In place of a `TADDHITA`, `*` tries each of them
+//! and shows those that derive a form with the sense of `(arTa ...)`, which must be given. It is
+//! allowed only in a `(tadDita ...)` command, not in a nested one. `KRT_ARTHA` and `TADDHITA_ARTHA` are SLP1
 //! labels in the words of the sutra, with a hyphen between words (`kartA`, `tasya-apatyam`). The
 //! Rust variant names (`Karta`, `TasyaApatyam`) are accepted as aliases, matched exactly.
 //!
@@ -456,6 +459,23 @@ fn parse_taddhita_artha(name: &str, value: &str) -> Result<TaddhitaArtha, String
         Some(artha) => Ok(artha),
         None => parse_artha(name, value),
     }
+}
+
+/// Written in place of a taddhita pratyaya, in a `(tadDita ...)` command only: each pratyaya.
+const ANY_TADDHITA: &str = "*";
+
+/// Returns whether `sexp` is a taddhita expression whose pratyaya is `*`.
+fn has_any_taddhita(sexp: &Sexp) -> bool {
+    matches!(
+        sexp.as_list().ok().and_then(|items| items.get(2)),
+        Some(Sexp::Atom(x)) if x == ANY_TADDHITA
+    )
+}
+
+/// The error for a `*` in an expression that is a part of another one.
+fn nested_any_taddhita_error() -> String {
+    "`*` is allowed only in a `(tadDita ...)` command, not in a nested taddhita expression"
+        .to_string()
 }
 
 /// Parses a `SamasaArtha` from its SLP1 label (`saMjYAyAm`) or its Rust variant name
@@ -1044,7 +1064,8 @@ pub enum SectionBody {
 /// A section of a `Block`, such as the parasmaipada table of a tinanta.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Section {
-    /// A heading, set only if the block has more than one section.
+    /// A heading, set if the block has more than one section, and always for `*` in `tadDita`,
+    /// where it is the pratyaya of the section.
     pub heading: Option<String>,
     /// The content.
     pub body: SectionBody,
@@ -1363,6 +1384,7 @@ impl<'a> LispEvaluator<'a> {
                 .iter()
                 .flat_map(|a| v.derive_krdantas(a))
                 .collect(),
+            "tadDita" if has_any_taddhita(sexp) => return Err(nested_any_taddhita_error()),
             "tadDita" => self
                 .eval_taddhitanta(sexp)?
                 .iter()
@@ -1583,8 +1605,16 @@ impl<'a> LispEvaluator<'a> {
             return Err("expected `(tadDita PRATIPADIKA TADDHITA OPTION*)`".to_string());
         }
 
+        let any = has_any_taddhita(sexp);
+        if any && canonical_head(items[0].as_atom()?) != "tadDita" {
+            return Err(nested_any_taddhita_error());
+        }
         let pratipadikas = self.eval_pratipadika_of_taddhita(&items[1])?;
-        let taddhita = parse_enum!(Taddhita, items[2].as_atom()?)?;
+        let taddhitas: Vec<Taddhita> = if any {
+            Taddhita::iter().collect()
+        } else {
+            vec![parse_enum!(Taddhita, items[2].as_atom()?)?]
+        };
 
         let mut artha = None;
         for (name, values) in collect_options(&items[3..])? {
@@ -1595,14 +1625,20 @@ impl<'a> LispEvaluator<'a> {
             }
         }
 
+        if any && artha.is_none() {
+            return Err("`*` needs an `(arTa ...)`".to_string());
+        }
+
         let mut ret = Vec::new();
         for pratipadika in pratipadikas {
-            let mut builder = Taddhitanta::builder();
-            builder.pratipadika(pratipadika).taddhita(taddhita);
-            if let Some(artha) = artha {
-                builder.artha(artha);
+            for &taddhita in &taddhitas {
+                let mut builder = Taddhitanta::builder();
+                builder.pratipadika(pratipadika.clone()).taddhita(taddhita);
+                if let Some(artha) = artha {
+                    builder.artha(artha);
+                }
+                ret.push(builder.build().map_err(|e| format!("{:?}", e))?);
             }
-            ret.push(builder.build().map_err(|e| format!("{:?}", e))?);
         }
         Ok(ret)
     }
@@ -1872,11 +1908,16 @@ impl<'a> LispEvaluator<'a> {
                     other => samasa_under_with_linga(other),
                 })
                 .collect(),
-            "tadDita" => self
-                .eval_taddhitanta(sexp)?
-                .iter()
-                .filter_map(|t| samasa_under(t.pratipadika()).map(|s| (s, None)))
-                .collect(),
+            "tadDita" => {
+                let mut found: Vec<(Samasa, Option<Linga>)> = self
+                    .eval_taddhitanta(sexp)?
+                    .iter()
+                    .filter_map(|t| samasa_under(t.pratipadika()).map(|s| (s, None)))
+                    .collect();
+                // `*` has the same base for each pratyaya.
+                found.dedup();
+                found
+            }
             "strI" => self
                 .eval_stri(sexp)?
                 .iter()
@@ -2429,6 +2470,46 @@ impl<'a> LispEvaluator<'a> {
         result
     }
 
+    /// Builds the output of `*` in `tadDita`: a section for each pratyaya that derives a form,
+    /// headed by the pratyaya.
+    fn by_taddhita(&self, all_args: &[Taddhitanta]) -> Evaluation {
+        let mut found: Vec<(Taddhita, Vec<Prakriya>)> = Vec::new();
+        for args in all_args {
+            let prakriyas = self.v.derive_taddhitantas(args);
+            if prakriyas.is_empty() {
+                continue;
+            }
+            match found.iter_mut().find(|(t, _)| *t == args.taddhita()) {
+                Some((_, all)) => all.extend(prakriyas),
+                None => found.push((args.taddhita(), prakriyas)),
+            }
+        }
+
+        let mut result = Evaluation::default();
+        let total: usize = found.iter().map(|(_, prakriyas)| prakriyas.len()).sum();
+        if total == 0 {
+            result.warnings.push("no forms were derived.".to_string());
+            return result;
+        }
+        if total >= MANY_RESULTS {
+            result.warnings.push(format!(
+                "{} results were derived (at least {}). Consider narrowing the expression.",
+                total, MANY_RESULTS
+            ));
+        }
+        result.blocks.push(Block {
+            title: None,
+            sections: found
+                .iter()
+                .map(|(taddhita, prakriyas)| Section {
+                    heading: Some(taddhita.as_str().to_string()),
+                    body: SectionBody::Derivations(self.derivations(prakriyas)),
+                })
+                .collect(),
+        });
+        result
+    }
+
     /// Parses `input` and evaluates it.
     pub fn evaluate_str(&self, input: &str) -> Result<Evaluation, String> {
         self.evaluate(&parse(input)?)
@@ -2506,6 +2587,9 @@ impl<'a> LispEvaluator<'a> {
                     .flat_map(|args| v.derive_krdantas(args))
                     .collect(),
             ),
+            "tadDita" if has_any_taddhita(sexp) => {
+                self.by_taddhita(&self.eval_taddhitanta(sexp)?)
+            }
             "tadDita" => self.flat(
                 self.eval_taddhitanta(sexp)?
                     .iter()
@@ -6062,6 +6146,101 @@ mod tests {
             )
             .unwrap();
         assert_eq!(steps[0].vigrahas, vec!["kAzWam avacCettum SIlam asya"]);
+    }
+
+    #[test]
+    fn any_taddhita_gives_a_section_for_each_pratyaya_that_derives() {
+        let sections = |input: &str| {
+            let result = lisp().evaluate_str(input).expect("ok");
+            assert!(result.warnings.is_empty(), "{:?}", result.warnings);
+            assert_eq!(result.blocks.len(), 1);
+            result.blocks[0]
+                .sections
+                .iter()
+                .map(|s| {
+                    let mut texts: Vec<String> = match &s.body {
+                        SectionBody::Derivations(d) => d.iter().map(|d| d.text.clone()).collect(),
+                        SectionBody::Table(_) => panic!("a table"),
+                    };
+                    texts.dedup();
+                    (s.heading.clone().expect("heading"), texts.join(" "))
+                })
+                .collect::<Vec<_>>()
+        };
+        let expected = |pairs: &[(&str, &str)]| {
+            pairs
+                .iter()
+                .map(|(a, b)| (a.to_string(), b.to_string()))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            sections("(tadDita (:prAtipadika BUta) * (arTa tasya-vikAraH))"),
+            expected(&[("aY", "BOta"), ("aR", "BOta")])
+        );
+        let go = sections("(tadDita (:prAtipadika go) * (arTa tasya-vikAraH))");
+        assert_eq!(
+            go,
+            expected(&[("aY", "gAva"), ("aR", "gAva"), ("mayaw", "gomaya"), ("yat", "gavya")])
+        );
+        // Each section has what a request for its pratyaya gives.
+        for (pratyaya, text) in go {
+            let single =
+                format!("(tadDita (:prAtipadika go) {pratyaya} (arTa tasya-vikAraH))");
+            assert_eq!(derived_forms(&single), vec![text], "{}", pratyaya);
+        }
+        // A base that is itself a taddhitanta, and one section.
+        assert_eq!(
+            sections("(tadDita (:tadDita (:prAtipadika upagu) aR) * (arTa tasya-apatyam))"),
+            expected(&[("iY", "Opagavi")])
+        );
+    }
+
+    #[test]
+    fn any_taddhita_over_a_samasa_has_one_vigraha_step() {
+        let input = "(tadDita (:samAsa tatpuruza (:sup (:prAtipadika rAjan) puM zazWI eka) \
+            (:sup (:prAtipadika puruza) puM praTamA eka)) * (arTa tasya-BAvaH))";
+        let steps = lisp()
+            .derive_vigraha_steps(&parse(input).expect("ok"))
+            .expect("ok");
+        assert_eq!(steps.len(), 1);
+        assert_eq!(steps[0].vigrahas, vec!["rAjYaH puruzaH"]);
+    }
+
+    #[test]
+    fn any_taddhita_needs_an_artha_and_is_not_nested() {
+        let error = |input: &str| lisp().evaluate_str(input).expect_err(input);
+        assert_eq!(error("(tadDita (:prAtipadika go) *)"), "`*` needs an `(arTa ...)`");
+        let any = "(:prAtipadika go) * (arTa tasya-vikAraH)";
+        for input in [
+            format!("(tadDita (:tadDita {any}) tva)"),
+            format!("(sup (:tadDita {any}) puM)"),
+            format!("(kft (:DAtu (BU BvAdi)) kta (upapada (:sup (:tadDita {any}) puM praTamA eka)))"),
+            format!("(tadDita (:prAtipadika (tadDita {any})) tva)"),
+        ] {
+            assert_eq!(error(&input), nested_any_taddhita_error(), "{}", input);
+        }
+    }
+
+    #[test]
+    fn bahuc_is_not_added_in_any_artha() {
+        let forms = derived_forms("(tadDita (:prAtipadika pawu) bahuc)");
+        assert_eq!(forms, vec!["bahupawu"]);
+        let result = lisp()
+            .evaluate_str("(tadDita (:prAtipadika pawu) bahuc (arTa tasya-vikAraH))")
+            .expect("ok");
+        assert!(result.blocks.is_empty());
+    }
+
+    #[test]
+    fn any_taddhita_does_not_panic_for_any_artha() {
+        // A panic would stop the WASM instance of the web app.
+        for stem in ["a", "BUta", "go", "rAjan", "pums", "ap", "div", "vidvas", "strI", "sarva"] {
+            for artha in TaddhitaArtha::iter() {
+                let label = crate::vyakarana_lisp_artha::taddhita_artha_label(artha);
+                let input = format!("(tadDita (:prAtipadika {stem}) * (arTa {label}))");
+                assert!(lisp().evaluate_str(&input).is_ok(), "{}", input);
+            }
+        }
     }
 
     #[test]

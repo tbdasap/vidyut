@@ -236,7 +236,7 @@ aupadeśika form of a dhātu or the spelling of a pratyaya.</p>
 <li><strong>The grammar.</strong> Each position offers only what the grammar accepts there: the heads of a list
   (after <code>(:nAmaDAtu</code>, only the pratipādika heads), krt and taddhita pratyayas, linga, vibhakti,
   vacana, the <code>BAzitapuMska</code> flag of a <code>sup</code>, lakāra and prayoga, sanādis, ganas, upasargas and the <code>(arTa ...)</code> values of the krt, taddhita or <code>strI</code>
-  that was chosen.</li>
+  that was chosen. The pratyaya of a <code>tadDita</code> command may also be <code>*</code>.</li>
 <li><strong>Long lists.</strong> A list shows at most 30 values, so type to narrow a longer one. The exception
   is the <code>(arTa ...)</code> of a taddhita, which shows every value. Each is shown with the sūtra that
   introduces the meaning, which may not be the one that adds your pratyaya. (<code>svArTe</code> has none.)
@@ -609,6 +609,7 @@ linga, vibhakti and vacana, give a full <code>(:sup ...)</code> component instea
 </table>
 <h2 id="taddita-taddhitāntas"><code>tadDita</code>: taddhitāntas<a class="headerlink" href="#taddita-taddhitāntas" title="Permanent link">¶</a></h2>
 <pre><code class="language-text">(tadDita PRATIPADIKA TADDHITA [(arTa ..)])
+(tadDita PRATIPADIKA * (arTa ..))
 </code></pre>
 <p>(Tests: <code>kashika_1_1.rs</code>, <code>kashika_3_4.rs</code>, <code>kashika_5_3.rs</code>, <code>kashika_6_4.rs</code>.)</p>
 <table>
@@ -651,6 +652,33 @@ linga, vibhakti and vacana, give a full <code>(:sup ...)</code> component instea
 </table>
 <p><code>(arTa ...)</code> restricts the derivation to rules that apply in that sense. Without it, every
 sense is allowed.</p>
+<p>Write <code>*</code> for the pratyaya to try each of them. The output has a section for each pratyaya that
+derives a form with the sense of <code>(arTa ...)</code>, which must be given. <code>*</code> is allowed only in a
+<code>(tadDita ...)</code> command, not in a nested expression such as <code>(:tadDita ...)</code> or
+<code>(:prAtipadika (tadDita ...))</code>. (<code>bahuc</code>, whose rule has no sense, is not among the results, and a
+request for it with an <code>(arTa ...)</code> derives nothing.)</p>
+<p>The results are what the rules here accept, which may not be what the sūtras allow. Some
+restrictions on the stem are not checked, some general rules are not blocked by their exceptions
+(<code>go</code> gives <code>gAva</code> besides <code>gavya</code> of 4.3.160), a rule for a wider sense may apply, and a rule that
+is not marked with a sense never applies.</p>
+<table>
+<thead>
+<tr>
+<th>Expression</th>
+<th>Forms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="index.html?tab=advanced&amp;lisp=%28tadDita%20%28%3AprAtipadika%20go%29%20%2A%20%28arTa%20tasya-vikAraH%29%29"><code>(tadDita (:prAtipadika go) * (arTa tasya-vikAraH))</code></a></td>
+<td><code>gAva</code> (<code>aY</code>, <code>aR</code>), <code>gomaya</code> (<code>mayaw</code>), <code>gavya</code> (<code>yat</code>)</td>
+</tr>
+<tr>
+<td><a href="index.html?tab=advanced&amp;lisp=%28tadDita%20%28%3AprAtipadika%20rAjan%29%20%2A%20%28arTa%20tasya-BAvaH%29%29"><code>(tadDita (:prAtipadika rAjan) * (arTa tasya-BAvaH))</code></a></td>
+<td><code>rAjatA</code> (<code>tal</code>), <code>rAjatva</code> (<code>tva</code>), <code>rAjya</code> (<code>zyaY</code>)</td>
+</tr>
+</tbody>
+</table>
 <p><code>vati</code> (5.1.115 - 5.1.117) takes any stem. That the likeness of <code>tena-tulyam</code> is in an action is
 not checked. Without <code>(arTa ...)</code>, the derivation is labelled 5.1.115. The result is an avyaya.
 <code>tad-arham</code> (5.1.117) is not <code>tad-arhati</code> (5.1.63). (Tests: <code>kashika_5_1.rs</code>.)</p>

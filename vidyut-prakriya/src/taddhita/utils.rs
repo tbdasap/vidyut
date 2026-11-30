@@ -153,7 +153,13 @@ impl<'a> TaddhitaPrakriya<'a> {
     /// Prepends the given `taddhita` pratyaya.
     ///
     /// This method is used only for bahuc-pratyaya. We keep this method here for readability.
+    ///
+    /// Like `try_add`, it does nothing if the prakriya requests a meaning and the rule is not
+    /// under one.
     pub fn try_prepend(&mut self, rule: impl Into<Rule>, taddhita: Taddhita) -> bool {
+        if self.p.artha().is_some() && self.rule_artha.is_none() {
+            return false;
+        }
         if taddhita == self.taddhita && !self.has_taddhita {
             self.p.run(rule, |p| {
                 p.terms_mut().insert(0, taddhita.into());

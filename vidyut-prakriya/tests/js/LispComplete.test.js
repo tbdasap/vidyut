@@ -227,7 +227,7 @@ describe("grammar slots", () => {
 
   it("offers krts, taddhitas and arthas", () => {
     expect(labels(at("(kft (:DAtu (BU BvAdi)) kt"))).toEqual(["kta", "ktavatu", "ktvA"]);
-    expect(labels(at("(tadDita (:prAtipadika upagu) "))).toEqual(["aR", "izWan", "tva"]);
+    expect(labels(at("(tadDita (:prAtipadika upagu) "))).toEqual(["*", "aR", "izWan", "tva"]);
     expect(labels(at("(kft (:DAtu (BU BvAdi)) kta (arTa "))).toEqual(["kartA", "BAva"]);
     expect(labels(at("(tadDita (:prAtipadika upagu) aR (arTa ta"))).toEqual(["tasya-apatyam"]);
     expect(labels(at("(strI (:prAtipadika kumAra) (arTa "))).toEqual(["vayasi-praTame"]);
@@ -288,7 +288,7 @@ describe("grammar slots", () => {
 
   it("accepts the head aliases", () => {
     expect(labels(at("(krt (:dhatu (BU BvAdi)) kt"))).toEqual(["kta", "ktavatu", "ktvA"]);
-    expect(labels(at("(taddhita (:prAtipadika upagu) "))).toEqual(["aR", "izWan", "tva"]);
+    expect(labels(at("(taddhita (:prAtipadika upagu) "))).toEqual(["*", "aR", "izWan", "tva"]);
     // The nested heads are `:kft` and `:tadDita`, with the older spellings as aliases.
     for (const head of [":kft", ":krt", ":kfdanta", ":krdanta"]) {
       expect(labels(at(`(tadDita (${head} (:dhatu (BU BvAdi)) kt`))).toEqual(["kta", "ktavatu", "ktvA"]);
@@ -568,6 +568,27 @@ describe("taddhita artha suggestions", () => {
     const other = { ...comp, taddhitas, krtArthas };
     expect(at("(tadDita (:prAtipadika rAjan) ", other).items.length).toBe(MAX_ITEMS);
     expect(at("(kft (:DAtu (BU BvAdi)) kta (arTa ", other).items.length).toBe(MAX_ITEMS);
+  });
+});
+
+describe("the * of a taddhita", () => {
+  const comp = { ...completions, taddhitas: ["a", "aR", "vati~"] };
+  const labels = (text) =>
+    suggest(text, text.length, { dhatus, completions: comp }).items.map((x) => x.label);
+
+  it("is offered first for the pratyaya of the command", () => {
+    expect(labels("(tadDita (:prAtipadika BUta) ")).toEqual(["*", "a", "aR", "vati~"]);
+    expect(labels("(taddhita (:prAtipadika BUta) ")[0]).toBe("*");
+  });
+
+  it("is not offered for a nested taddhita", () => {
+    expect(labels("(tadDita (:tadDita (:prAtipadika BUta) ")).not.toContain("*");
+    expect(labels("(sup (:tadDita (:prAtipadika BUta) ")).not.toContain("*");
+    expect(labels("(tadDita (:prAtipadika (tadDita (:prAtipadika BUta) ")).not.toContain("*");
+  });
+
+  it("is followed by the arTa option", () => {
+    expect(labels("(tadDita (:prAtipadika BUta) * ")).toContain("arTa");
   });
 });
 
