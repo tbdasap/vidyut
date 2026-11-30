@@ -6222,6 +6222,23 @@ mod tests {
     }
 
     #[test]
+    fn the_artha_of_4_1_113_is_labelled_by_it_and_works_with_any_taddhita() {
+        let input = "(tadDita (:nyAp narmadA) * (arTa tasya-apatyam-tannAmika))";
+        let result = lisp().evaluate_str(input).expect("ok");
+        let sections = &result.blocks[0].sections;
+        assert_eq!(sections.len(), 1);
+        assert_eq!(sections[0].heading.as_deref(), Some("aR"));
+        let SectionBody::Derivations(derivations) = &sections[0].body else {
+            panic!("a table");
+        };
+        assert_eq!(derivations[0].text, "nArmada");
+        assert!(derivations[0].steps.iter().any(|s| s.code == "4.1.113"));
+
+        let sutra = ("tasya-apatyam-tannAmika".to_string(), "4.1.113".to_string());
+        assert!(completions().taddhita_artha_sutras.contains(&sutra));
+    }
+
+    #[test]
     fn bahuc_is_not_added_in_any_artha() {
         let forms = derived_forms("(tadDita (:prAtipadika pawu) bahuc)");
         assert_eq!(forms, vec!["bahupawu"]);

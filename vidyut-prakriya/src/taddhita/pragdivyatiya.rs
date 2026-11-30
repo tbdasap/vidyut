@@ -4,6 +4,7 @@ Implements the taddhita rules in the "prAg dIvyato 'R" section of pada 4.1.
 (4.1.83 - 4.3.168)
 */
 use crate::args::Agama as A;
+use crate::args::Artha;
 use crate::args::Taddhita;
 use crate::args::Taddhita::*;
 use crate::args::TaddhitaArtha::*;
@@ -12,7 +13,7 @@ use crate::core::Rule::Varttika;
 use crate::core::{PrakriyaTag as PT, Tag as T};
 use crate::ganapatha as gana;
 use crate::it_samjna;
-use crate::sounds::{s, Set};
+use crate::sounds::{is_vrddhi, s, Set, AC};
 use crate::taddhita::utils::TaddhitaPrakriya;
 
 const UU: Set = s(&["u"]);
@@ -35,6 +36,25 @@ fn is_matf_after_samkhya_sam_or_bhadra(tp: &TaddhitaPrakriya) -> bool {
     } else {
         PREFIXES.iter().any(|x| prati.text.strip_suffix("mAtf") == Some(*x))
     }
+}
+
+/// Returns whether 4.1.113 applies: the caller says that the base is the name of a river or of a
+/// woman, and the base is feminine, is not a vRddha (1.1.73) and does not have two vowels (which
+/// 4.1.121 takes instead).
+///
+/// That the base is such a name cannot be checked here.
+fn is_tannamika_nadi_or_manushi(tp: &TaddhitaPrakriya) -> bool {
+    if !matches!(tp.p.artha(), Some(Artha::Taddhita(TasyaApatyamTannamika))) {
+        return false;
+    }
+    let prati = tp.prati();
+    // By 1.1.73, a vRddha is a word whose first vowel is a vRddhi. The base may be several terms.
+    let is_vrddha = prati
+        .text
+        .chars()
+        .find(|&c| AC.contains(c))
+        .is_some_and(is_vrddhi);
+    prati.has_tag_in(&[T::Stri, T::StriNyap]) && !is_vrddha && prati.num_vowels() != 2
 }
 
 /// Tries various exceptional sutras, which take priority over all other prAgdIvyatIya pratyayas.
@@ -389,6 +409,9 @@ pub fn run(tp: &mut TaddhitaPrakriya) {
             // Atreya, ...
             // TODO: an-iY
             tp.try_add("4.1.122", Qak);
+        } else if is_tannamika_nadi_or_manushi(tp) {
+            // yAmuna, nArmada (blocks Qak of 4.1.120)
+            tp.try_add("4.1.113", aR);
         } else if prati.has_tag_in(&[T::Stri, T::StriNyap]) {
             // General case.
             if is_dvi_ac {

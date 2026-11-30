@@ -640,6 +640,12 @@ impl Taddhita {
 pub enum TaddhitaArtha {
     /// Descendant. (4.1.92)
     TasyaApatyam,
+    /// Descendant, where the base is the name of a river or of a woman. (4.1.113)
+    ///
+    /// *tannāmika* describes how the base is used, not what the derived word means. The engine
+    /// cannot tell whether a base is such a name, so the caller states it with this value, and
+    /// 4.1.113 applies only if the caller asks for it.
+    TasyaApatyamTannamika,
     /// Patronymic lineage. (4.1.98)
     Gotra,
     /// A class. (4.1.161)
@@ -948,6 +954,7 @@ impl TaddhitaArtha {
     pub fn iter() -> impl Iterator<Item = TaddhitaArtha> {
         const ITEMS: &[TaddhitaArtha] = &[
             TaddhitaArtha::TasyaApatyam,
+            TaddhitaArtha::TasyaApatyamTannamika,
             TaddhitaArtha::Gotra,
             TaddhitaArtha::Jatau,
             TaddhitaArtha::Janapada,
@@ -1110,6 +1117,7 @@ impl TaddhitaArtha {
         use TaddhitaArtha::*;
         match self {
             TasyaApatyam => Some("4.1.92"),
+            TasyaApatyamTannamika => Some("4.1.113"),
             Gotra => Some("4.1.98"),
             Jatau => Some("4.1.161"),
             Janapada => Some("4.1.168"),
@@ -1265,6 +1273,9 @@ impl TaddhitaArtha {
     pub fn is_type_of(&self, parent: Self) -> bool {
         match self {
             Self::Gotra => matches!(parent, Self::Gotra | Self::TasyaApatyam),
+            Self::TasyaApatyamTannamika => {
+                matches!(parent, Self::TasyaApatyamTannamika | Self::TasyaApatyam)
+            }
             Self::GunavacanaBhava => matches!(parent, Self::GunavacanaBhava | Self::TasyaBhava),
             Self::GunavacanaKarman => {
                 matches!(parent, Self::GunavacanaKarman | Self::TasyaKarman)

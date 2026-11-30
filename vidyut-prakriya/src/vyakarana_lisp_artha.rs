@@ -42,6 +42,7 @@ pub const SAMASA_ARTHA_LABELS: &[(SamasaArtha, &str)] = &[
 /// The label of each `TaddhitaArtha`. Keep in sync with `TaddhitaArtha::iter`.
 pub const TADDHITA_ARTHA_LABELS: &[(TaddhitaArtha, &str)] = &[
     (TasyaApatyam, "tasya-apatyam"),
+    (TasyaApatyamTannamika, "tasya-apatyam-tannAmika"),
     (Gotra, "gotram"),
     (Jatau, "jAtO"),
     (Janapada, "janapadaH"),

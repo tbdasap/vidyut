@@ -704,6 +704,41 @@ fn sutra_4_1_112() {
 }
 
 #[test]
+fn sutra_4_1_113() {
+    use TaddhitaArtha::TasyaApatyamTannamika as Name;
+
+    // Rivers, then women. `aR` blocks the `Qak` of 4.1.120.
+    for (base, expected) in [
+        ("yamunA", "yAmuna"),
+        ("irAvatI", "ErAvata"),
+        ("vitastA", "vEtasta"),
+        ("narmadA", "nArmada"),
+        ("sarasvatI", "sArasvata"),
+        ("SikzitA", "SEkzita"),
+        ("cintitA", "cEntita"),
+    ] {
+        assert_has_artha_taddhita(&nyap(base), Name, T::aR, &[expected]);
+        assert_has_artha_taddhita(&nyap(base), Name, T::Qak, &[]);
+    }
+
+    // a-vfdDAByaH?
+    assert_has_artha_taddhita(&nyap("vAsavadattA"), Name, T::aR, &[]);
+    assert_has_artha_taddhita(&nyap("vAsavadattA"), Name, T::Qak, &["vAsavadatteya"]);
+    // Two vowels (4.1.121)
+    assert_has_artha_taddhita(&nyap("dattA"), Name, T::aR, &[]);
+    assert_has_artha_taddhita(&nyap("dattA"), Name, T::Qak, &["dAtteya"]);
+
+    // tannAmikAByaH? Only the caller can say so, so the rule is not used otherwise.
+    for base in ["narmadA", "vinatA", "SoBanA"] {
+        assert_has_artha_taddhita(&nyap(base), TasyaApatyam, T::aR, &[]);
+    }
+    assert_has_artha_taddhita(&nyap("narmadA"), TasyaApatyam, T::Qak, &["nArmadeya"]);
+    assert_has_artha_taddhita(&nyap("vinatA"), TasyaApatyam, T::Qak, &["vEnateya"]);
+    assert_has_artha_taddhita(&nyap("SoBanA"), TasyaApatyam, T::Qak, &["SOBaneya"]);
+    assert_has_taddhita(&nyap("narmadA"), T::Qak, &["nArmadeya"]);
+}
+
+#[test]
 fn sutra_4_1_115() {
     assert_has_taddhita("dvimAtf", T::aR, &["dvEmAtura"]);
     assert_has_taddhita("zaRmAtf", T::aR, &["zARmAtura"]);
@@ -754,10 +789,10 @@ fn sutra_4_1_120() {
 fn sutra_4_1_121() {
     assert_has_taddhita(&nyap("dattA"), T::Qak, &["dAtteya"]);
     assert_has_taddhita(&nyap("gopI"), T::Qak, &["gOpeya"]);
-    // dvi-acaH?
-    // TODO: is yamunA nyAbanta?
-    assert_has_taddhita("yamunA", T::Qak, &[]);
-    assert_has_taddhita("yamunA", T::aR, &["yAmuna"]);
+    // dvi-acaH? `yamunA` is a river's name with three vowels, so it takes `aR` by 4.1.113.
+    let name = TaddhitaArtha::TasyaApatyamTannamika;
+    assert_has_artha_taddhita(&nyap("yamunA"), name, T::Qak, &[]);
+    assert_has_artha_taddhita(&nyap("yamunA"), name, T::aR, &["yAmuna"]);
 }
 
 #[test]

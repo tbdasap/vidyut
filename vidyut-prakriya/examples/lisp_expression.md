@@ -440,6 +440,18 @@ linga, vibhakti and vacana, give a full `(:sup ...)` component instead:
 `(arTa ...)` restricts the derivation to rules that apply in that sense. Without it, every
 sense is allowed.
 
+`tasya-apatyam-tannAmika` is a kind of `tasya-apatyam` for 4.1.113, where the base is the name of a
+river or of a woman. That cannot be told from the base, so say it with this value: 4.1.113 is never
+used without it. Whether the base really is such a name is not checked. The base must be marked as
+feminine, such as `(:nyAp narmadA)`, must not be a vṛddha and must not have two vowels (4.1.121).
+Another base is derived as for `tasya-apatyam`. (Tests: `kashika_4_1.rs`.)
+
+| Expression | Forms |
+|---|---|
+| [`(tadDita (:nyAp narmadA) aR (arTa tasya-apatyam-tannAmika))`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AnyAp%20narmadA%29%20aR%20%28arTa%20tasya-apatyam-tannAmika%29%29) | `nArmada` (4.1.113) |
+| [`(tadDita (:nyAp narmadA) Qak (arTa tasya-apatyam))`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AnyAp%20narmadA%29%20Qak%20%28arTa%20tasya-apatyam%29%29) | `nArmadeya` (4.1.120) |
+| [`(tadDita (:nyAp dattA) Qak (arTa tasya-apatyam-tannAmika))`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AnyAp%20dattA%29%20Qak%20%28arTa%20tasya-apatyam-tannAmika%29%29) | `dAtteya` (4.1.121) |
+
 Write `*` for the pratyaya to try each of them. The output has a section for each pratyaya that
 derives a form with the sense of `(arTa ...)`, which must be given. `*` is allowed only in a
 `(tadDita ...)` command, not in a nested expression such as `(:tadDita ...)` or
