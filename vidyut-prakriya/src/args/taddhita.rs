@@ -795,6 +795,10 @@ pub enum TaddhitaArtha {
     TenaKritam,
     /// For the sake of this, when the meaning is a relation or appearance. (5.1.38)
     TasyaNimittamSamyogotpattau,
+    /// The lord of this. (5.1.42)
+    TasyaIshvara,
+    /// Known there. (5.1.43)
+    TatraVidita,
     /// Sown with this. (5.1.45)
     TasyaVapa,
     /// In which this is an interest, rent, profit, tax, or bribe. (5.1.47)
@@ -1029,6 +1033,8 @@ impl TaddhitaArtha {
             TaddhitaArtha::TadAsyaTadAsminSyat,
             TaddhitaArtha::TenaKritam,
             TaddhitaArtha::TasyaNimittamSamyogotpattau,
+            TaddhitaArtha::TasyaIshvara,
+            TaddhitaArtha::TatraVidita,
             TaddhitaArtha::TasyaVapa,
             TaddhitaArtha::TadAsminVrddhiAyaLabhaSulkaUpada,
             TaddhitaArtha::TadDharatiVahatiAvahati,
@@ -1192,6 +1198,8 @@ impl TaddhitaArtha {
             TadAsyaTadAsminSyat => Some("5.1.16"),
             TenaKritam => Some("5.1.37"),
             TasyaNimittamSamyogotpattau => Some("5.1.38"),
+            TasyaIshvara => Some("5.1.42"),
+            TatraVidita => Some("5.1.43"),
             TasyaVapa => Some("5.1.45"),
             TadAsminVrddhiAyaLabhaSulkaUpada => Some("5.1.47"),
             TadDharatiVahatiAvahati => Some("5.1.50"),

@@ -117,6 +117,8 @@ pub const TADDHITA_ARTHA_LABELS: &[(TaddhitaArtha, &str)] = &[
     (TadAsyaTadAsminSyat, "tad-asya-tad-asmin-syAt"),
     (TenaKritam, "tena-krItam"),
     (TasyaNimittamSamyogotpattau, "tasya-nimittam-saMyogotpattO"),
+    (TasyaIshvara, "tasya-ISvaraH"),
+    (TatraVidita, "tatra-viditaH"),
     (TasyaVapa, "tasya-vApaH"),
     (
         TadAsminVrddhiAyaLabhaSulkaUpada,

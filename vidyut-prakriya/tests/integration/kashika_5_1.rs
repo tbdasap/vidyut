@@ -300,12 +300,47 @@ fn sutra_5_1_40() {
     assert_has_artha_taddhita("putra", artha, T::yat, &["putrya"]);
 }
 
-#[ignore]
 #[test]
 fn sutra_5_1_41() {
     let artha = TasyaNimittamSamyogotpattau;
     assert_has_artha_taddhita("sarvaBUmi", artha, T::aR, &["sArvaBOma"]);
     assert_has_artha_taddhita("pfTivI", artha, T::aY, &["pArTiva"]);
+}
+
+#[test]
+fn sutra_5_1_42() {
+    let artha = TasyaIshvara;
+    assert_has_artha_taddhita("sarvaBUmi", artha, T::aR, &["sArvaBOma"]);
+    assert_has_artha_taddhita("pfTivI", artha, T::aY, &["pArTiva"]);
+    assert_has_artha_taddhita("sarvaBUmi", artha, T::aY, &[]);
+    assert_has_artha_taddhita("pfTivI", artha, T::aR, &[]);
+    // Only these stems.
+    assert_has_artha_taddhita("loka", artha, T::WaY, &[]);
+    assert_has_artha_taddhita("rAjan", artha, T::aR, &[]);
+}
+
+#[test]
+fn sutra_5_1_43() {
+    let artha = TatraVidita;
+    assert_has_artha_taddhita("sarvaBUmi", artha, T::aR, &["sArvaBOma"]);
+    assert_has_artha_taddhita("pfTivI", artha, T::aY, &["pArTiva"]);
+    assert_has_artha_taddhita("sarvaBUmi", artha, T::aY, &[]);
+    assert_has_artha_taddhita("pfTivI", artha, T::aR, &[]);
+    assert_has_artha_taddhita("rAjan", artha, T::aR, &[]);
+}
+
+#[test]
+fn sutra_5_1_44() {
+    let artha = TatraVidita;
+    assert_has_artha_taddhita("loka", artha, T::WaY, &["lOkika"]);
+    assert_has_artha_taddhita("sarvaloka", artha, T::WaY, &["sArvalOkika"]);
+    assert_has_artha_taddhita("rAjan", artha, T::WaY, &[]);
+    // Without a sense, too.
+    assert_has_taddhita("loka", T::WaY, &["lOkika"]);
+    assert_has_taddhita("sarvaloka", T::WaY, &["sArvalOkika"]);
+
+    let laukika = artha_taddhitanta("loka", artha, T::WaY);
+    assert_has_sup_1s(&laukika, Stri, &["lOkikI"]);
 }
 
 #[test]

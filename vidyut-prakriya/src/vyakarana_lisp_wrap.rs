@@ -6239,6 +6239,37 @@ mod tests {
     }
 
     #[test]
+    fn the_arthas_of_5_1_42_and_5_1_43_with_any_taddhita() {
+        // Each stem has one pratyaya in the sense, and its history has the rules listed.
+        for (artha, stem, pratyaya, text, rules) in [
+            ("tasya-ISvaraH", "sarvaBUmi", "aR", "sArvaBOma", &["5.1.42", "7.3.20"][..]),
+            ("tasya-ISvaraH", "pfTivI", "aY", "pArTiva", &["5.1.42"][..]),
+            ("tatra-viditaH", "sarvaBUmi", "aR", "sArvaBOma", &["5.1.43", "7.3.20"][..]),
+            ("tatra-viditaH", "pfTivI", "aY", "pArTiva", &["5.1.43"][..]),
+            ("tatra-viditaH", "loka", "WaY", "lOkika", &["5.1.44"][..]),
+            ("tatra-viditaH", "sarvaloka", "WaY", "sArvalOkika", &["5.1.44", "7.3.20"][..]),
+        ] {
+            let input = format!("(tadDita (:prAtipadika {stem}) * (arTa {artha}))");
+            let result = lisp().evaluate_str(&input).expect("ok");
+            let sections = &result.blocks[0].sections;
+            assert_eq!(sections.len(), 1, "{}", input);
+            assert_eq!(sections[0].heading.as_deref(), Some(pratyaya), "{}", input);
+            let SectionBody::Derivations(derivations) = &sections[0].body else {
+                panic!("a table");
+            };
+            assert_eq!(derivations[0].text, text, "{}", input);
+            for rule in rules {
+                assert!(
+                    derivations[0].steps.iter().any(|s| s.code == *rule),
+                    "{} {}",
+                    input,
+                    rule
+                );
+            }
+        }
+    }
+
+    #[test]
     fn bahuc_is_not_added_in_any_artha() {
         let forms = derived_forms("(tadDita (:prAtipadika pawu) bahuc)");
         assert_eq!(forms, vec!["bahupawu"]);

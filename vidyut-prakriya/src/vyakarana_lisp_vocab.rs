@@ -1067,4 +1067,9 @@ pub(crate) const VOCAB: &[&str] = &[
     // the artha of 4.1.113 (appended later)
     "TasyaApatyamTannamika",
     "tasya-apatyam-tannAmika",
+    // the arthas of 5.1.42 - 5.1.43 (appended later)
+    "TasyaIshvara",
+    "TatraVidita",
+    "tasya-ISvaraH",
+    "tatra-viditaH",
 ];

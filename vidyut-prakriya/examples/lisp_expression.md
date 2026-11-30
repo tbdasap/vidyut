@@ -452,6 +452,16 @@ Another base is derived as for `tasya-apatyam`. (Tests: `kashika_4_1.rs`.)
 | [`(tadDita (:nyAp narmadA) Qak (arTa tasya-apatyam))`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AnyAp%20narmadA%29%20Qak%20%28arTa%20tasya-apatyam%29%29) | `nArmadeya` (4.1.120) |
 | [`(tadDita (:nyAp dattA) Qak (arTa tasya-apatyam-tannAmika))`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AnyAp%20dattA%29%20Qak%20%28arTa%20tasya-apatyam-tannAmika%29%29) | `dAtteya` (4.1.121) |
 
+`tasya-ISvaraH` (its lord, 5.1.42) and `tatra-viditaH` (known there, 5.1.43) take `sarvaBUmi` with
+`aR` and `pfTivI` with `aY`. `tatra-viditaH` also takes `loka` and `sarvaloka` with `WaY` (5.1.44).
+No other stem has a pratyaya from these rules. (Tests: `kashika_5_1.rs`.)
+
+| Expression | Forms |
+|---|---|
+| [`(tadDita (:prAtipadika sarvaBUmi) aR (arTa tasya-ISvaraH))`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AprAtipadika%20sarvaBUmi%29%20aR%20%28arTa%20tasya-ISvaraH%29%29) | `sArvaBOma` (5.1.42) |
+| [`(tadDita (:prAtipadika pfTivI) aY (arTa tatra-viditaH))`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AprAtipadika%20pfTivI%29%20aY%20%28arTa%20tatra-viditaH%29%29) | `pArTiva` (5.1.43) |
+| [`(tadDita (:prAtipadika sarvaloka) WaY (arTa tatra-viditaH))`](index.html?tab=advanced&lisp=%28tadDita%20%28%3AprAtipadika%20sarvaloka%29%20WaY%20%28arTa%20tatra-viditaH%29%29) | `sArvalOkika` (5.1.44) |
+
 Write `*` for the pratyaya to try each of them. The output has a section for each pratyaya that
 derives a form with the sense of `(arTa ...)`, which must be given. `*` is allowed only in a
 `(tadDita ...)` command, not in a nested expression such as `(:tadDita ...)` or
