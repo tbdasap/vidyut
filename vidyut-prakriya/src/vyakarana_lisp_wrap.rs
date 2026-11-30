@@ -6065,6 +6065,52 @@ mod tests {
     }
 
     #[test]
+    fn a_kal_krdanta_of_3_3_126_says_with_or_without_difficulty() {
+        let vigrahas = |input: &str| {
+            let steps = lisp()
+                .derive_vigraha_steps(&parse(input).expect("ok"))
+                .expect("ok");
+            assert_eq!(steps.len(), 1, "{}", input);
+            steps[0].vigrahas.clone()
+        };
+        let kf = |upapada: &str| format!(r"(kft (:DAtu (qukf\Y tanAdi)) Kal (upapada {upapada}))");
+        for (upapada, expected) in [
+            ("dus", "kfcCraM kartum"),
+            ("dur", "kfcCraM kartum"),
+            ("Izat", "akfcCraM kartum"),
+            ("su", "akfcCraM kartum"),
+        ] {
+            // As an avyaya and as plain text.
+            assert_eq!(vigrahas(&kf(&format!("(:avyaya {upapada})"))), vec![expected]);
+            assert_eq!(vigrahas(&kf(upapada)), vec![expected]);
+        }
+
+        // The upasarga is kept in the tumun, and the word ends in `m` before a vowel.
+        assert_eq!(
+            vigrahas(r"(kft (:DAtu (BU BvAdi) (upasarga anu)) Kal (upapada (:avyaya su)))"),
+            vec!["akfcCram anuBavitum"]
+        );
+        assert_eq!(
+            vigrahas(r"(kft (:DAtu (eDa~\ BvAdi)) Kal (upapada (:avyaya Izat)))"),
+            vec!["akfcCram eDitum"]
+        );
+        // Each form of the tumun has its own vigraha.
+        assert_eq!(
+            vigrahas(r"(kft (:DAtu (tF BvAdi)) Kal (upapada (:avyaya dus)))"),
+            vec!["kfcCraM tarItum", "kfcCraM taritum"]
+        );
+        // Through a `sup`, in a prayoga other than kartari.
+        assert_eq!(
+            vigrahas(
+                r"(sup (:kft (:DAtu (qukf\Y tanAdi)) Kal (upapada (:avyaya dur)) (prayoga karmaRi)) puM praTamA eka)"
+            ),
+            vec!["kfcCraM kartum"]
+        );
+        // Another upapada keeps the vigraha of the tinanta.
+        assert_eq!(vigrahas(&kf("kumBa")), vec!["kumBaH karoti", "kumBaH kurute"]);
+    }
+
+    #[test]
     fn a_rini_krdanta_of_another_rule_keeps_the_vigraha_of_the_tinanta() {
         // kumAraGAtin comes from 3.2.51, which is not about habit.
         let steps = lisp()

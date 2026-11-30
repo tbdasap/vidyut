@@ -13,8 +13,9 @@ use crate::args::{
     Krdanta, Lakara, Linga, Pratipadika, Prayoga, Purusha, Samasa, SamasaType, Slp1String, Subanta,
     Tinanta, Vacana, Vibhakti, VigrahaStep,
 };
-use crate::args::BaseKrt;
+use crate::args::{BaseKrt, Krt};
 use crate::core::{Prakriya, Rule};
+use crate::sounds::AC;
 use crate::Vyakarana;
 
 /// The word that follows each member of a dvandva (`rAmaH ca kfzRaH ca`).
@@ -429,20 +430,52 @@ pub(crate) fn derive_vigraha_steps(
     Some(steps)
 }
 
-/// Returns the step for a krdanta that compounds with its upapada (2.2.19), such as
-/// `kumBakAra: kumBaM karoti`, or `None` if it has no such vigraha yet.
-///
-/// The compound is a nitya samasa, so its vigraha is a paraphrase: the upapada, in the vibhakti
-/// that it was given with, and the tinanta of the dhatu in laT, kartari, prathama, eka. A krdanta
-/// in 3.2.78 (habit) has `<dhatu>+tumun SIlam asya` instead. An
-/// ubhayapadi dhatu has a tinanta in each pada, and so gives one vigraha for each.
-///
-/// Only a krdanta in kartari prayoga that is not an avyaya, with an upapada that is not an avyaya,
-/// has a vigraha.
-pub(crate) fn derive_krdanta_vigraha_step(v: &Vyakarana, krdanta: &Krdanta) -> Option<VigrahaStep> {
+/// Returns the forms of the dhatu of `krdanta`, with its prefixes, in `tumun`.
+fn tumun_forms(v: &Vyakarana, krdanta: &Krdanta) -> Option<Vec<String>> {
+    let tumun = Krdanta::builder()
+        .dhatu(krdanta.dhatu().clone())
+        .krt(BaseKrt::tumun)
+        .build()
+        .ok()?;
+    let mut forms: Vec<String> = v.derive_krdantas(&tumun).iter().map(|p| p.text()).collect();
+    forms.sort();
+    forms.dedup();
+    Some(forms)
+}
+
+/// For a `Kal` krdanta with an upapada of 3.3.126, returns the word that says what its upapada
+/// means: with difficulty (`dus`, `dur`) or without it (`Izat`, `su`). The word has no final
+/// sound, which depends on the next word.
+fn khal_adverb(krdanta: &Krdanta) -> Option<&'static str> {
+    if !matches!(krdanta.krt(), Krt::Base(BaseKrt::Kal)) {
+        return None;
+    }
+    match krdanta.upapada()?.pratipadika() {
+        Pratipadika::Basic(basic) => match basic.text() {
+            "dus" | "dur" => Some("kfcCra"),
+            "Izat" | "su" => Some("akfcCra"),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+/// Writes `adverb` before `next`, ending in `m` before a vowel and `M` before a consonant.
+fn with_final_m(adverb: &str, next: &str) -> String {
+    let m = if next.starts_with(|c| AC.contains(c)) {
+        'm'
+    } else {
+        'M'
+    };
+    format!("{}{} {}", adverb, m, next)
+}
+
+/// Returns the vigrahas of a krdanta that paraphrases its upapada and its dhatu with a verb: the
+/// upapada, then `<dhatu>+tumun SIlam asya` for 3.2.78 or the tinanta of the dhatu otherwise.
+fn upapada_vigrahas(v: &Vyakarana, krdanta: &Krdanta) -> Option<Vec<String>> {
     let upapada = krdanta.upapada()?;
     let kartari = matches!(krdanta.prayoga(), None | Some(Prayoga::Kartari));
-    if !kartari || krdanta.krt().is_avyaya() || upapada.is_avyaya() {
+    if !kartari || upapada.is_avyaya() {
         return None;
     }
 
@@ -457,19 +490,10 @@ pub(crate) fn derive_krdanta_vigraha_step(v: &Vyakarana, krdanta: &Krdanta) -> O
     let tacchilya = !prakriyas.is_empty() && prakriyas.iter().all(is_tacchilya);
 
     let predicates: Vec<String> = if tacchilya {
-        let tumun = Krdanta::builder()
-            .dhatu(krdanta.dhatu().clone())
-            .krt(BaseKrt::tumun)
-            .build()
-            .ok()?;
-        let mut forms: Vec<String> = v
-            .derive_krdantas(&tumun)
+        tumun_forms(v, krdanta)?
             .iter()
-            .map(|p| format!("{} SIlam asya", p.text()))
-            .collect();
-        forms.sort();
-        forms.dedup();
-        forms
+            .map(|form| format!("{} SIlam asya", form))
+            .collect()
     } else {
         let tin = Tinanta::builder()
             .dhatu(krdanta.dhatu().clone())
@@ -491,6 +515,36 @@ pub(crate) fn derive_krdanta_vigraha_step(v: &Vyakarana, krdanta: &Krdanta) -> O
             vigrahas.push(format!("{} {}", upapada, predicate));
         }
     }
+    Some(vigrahas)
+}
+
+/// Returns the step for a krdanta that compounds with its upapada (2.2.19), such as
+/// `kumBakAra: kumBaM karoti`, or `None` if it has no such vigraha yet.
+///
+/// The compound is a nitya samasa, so its vigraha is a paraphrase: the upapada, in the vibhakti
+/// that it was given with, and the tinanta of the dhatu in laT, kartari, prathama, eka. A krdanta
+/// in 3.2.78 (habit) has `<dhatu>+tumun SIlam asya` instead. An
+/// ubhayapadi dhatu has a tinanta in each pada, and so gives one vigraha for each.
+///
+/// A `Kal` krdanta with an upapada of 3.3.126 has `kfcCraM <dhatu>+tumun` (`dus`, `dur`) or
+/// `akfcCraM <dhatu>+tumun` (`Izat`, `su`), in any prayoga, whether or not the upapada is marked
+/// as an avyaya.
+///
+/// Any other krdanta has a vigraha only if it is in kartari prayoga and neither it nor its upapada
+/// is an avyaya.
+pub(crate) fn derive_krdanta_vigraha_step(v: &Vyakarana, krdanta: &Krdanta) -> Option<VigrahaStep> {
+    krdanta.upapada()?;
+    if krdanta.krt().is_avyaya() {
+        return None;
+    }
+
+    let mut vigrahas: Vec<String> = match khal_adverb(krdanta) {
+        Some(adverb) => tumun_forms(v, krdanta)?
+            .iter()
+            .map(|form| with_final_m(adverb, form))
+            .collect(),
+        None => upapada_vigrahas(v, krdanta)?,
+    };
     vigrahas.sort();
     vigrahas.dedup();
 

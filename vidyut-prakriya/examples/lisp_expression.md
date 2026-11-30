@@ -594,6 +594,12 @@ makes with its upapada (2.2.19). It is the upapada, in the vibhakti it was given
 dhatu as a `laT` verb: `(kft (:DAtu (qukf\Y tanAdi)) aR (upapada kumBa))` shows
 `kumBakAra: kumBaH karoti`, and an ubhayapadī dhatu gives one line for each pada. A krdanta in
 karmaṇi or bhāve prayoga, one that is an avyaya, and one with an avyaya upapada show none.
+The exception is a `Kal` krdanta with an upapada of 3.3.126. Its vigraha is `kfcCraM` (for `dus` and
+`dur`) or `akfcCraM` (for `Izat` and `su`) and the dhatu, with its upasargas, in `tumun`:
+`(kft (:DAtu (BU BvAdi) (upasarga anu)) Kal (upapada (:avyaya su)))` shows
+`svanuBava: akfcCram anuBavitum`. The first word ends in `m` before a vowel. This is so in any
+prayoga, and whether or not the upapada is written as an `(:avyaya ...)`. (Write `su` as one: as
+plain text it also gives the wrong forms `suMkara` and `suNkara`.)
 A short form that cannot be declined is written as a full word in the vigraha, and the samāsa
 itself still uses the short form. `su` is written as `SoBana` (an adjective that agrees with the
 next member in linga, vibhakti and vacana) or as the avyaya `suzWu`, `ku` as `kutsita` and `dur`

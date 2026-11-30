@@ -575,7 +575,8 @@ impl Vyakarana {
     ///
     /// The vigraha is the upapada in its vibhakti and the tinanta of the dhatu in laT (`kumBaM
     /// karoti`). An ubhayapadi dhatu gives one vigraha for each pada. A krdanta with no upapada,
-    /// an avyaya upapada or krt, or a prayoga other than kartari has none.
+    /// an avyaya upapada or krt, or a prayoga other than kartari has none. The exception is a
+    /// `Kal` krdanta with an upapada of 3.3.126, such as `sukara`: `akfcCraM kartum`.
     pub fn derive_krdanta_vigraha_step(&self, krdanta: &Krdanta) -> Option<VigrahaStep> {
         crate::vigraha::derive_krdanta_vigraha_step(self, krdanta)
     }
