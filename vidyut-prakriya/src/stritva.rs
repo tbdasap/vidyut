@@ -305,7 +305,7 @@ fn run_stri_pratyaya(p: &mut Prakriya) -> Option<()> {
             // Include "ayac" which replaces "tayap" by 5.2.43.
             || last.is_any_taddhita(&[
                 D::aR, D::aY, D::dvayasac, D::daGnac, D::mAtrac, D::tayap, D::Wak, D::WaY])
-            || last.is(K::kaY) || last.is(K::kvarap)
+            || last.is(K::aR) || last.is(K::kaY) || last.is(K::kvarap)
         {
             sp.try_add("4.1.15", NIp);
         } else if last.is(D::yaY) {

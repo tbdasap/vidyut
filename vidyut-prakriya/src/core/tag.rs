@@ -353,6 +353,14 @@ pub enum Tag {
     /// Set on a taddhita pratyaya if the caller asked for an apatya meaning. A meaning that a rule
     /// sets on its own does not count. Used by 6.4.164 *inaṇyanapatye*.
     FlagApatyaRequested,
+
+    /// Set on a stem that takes the `in` of `inaN` (4.1.126, 4.1.127). 6.4.144 must not delete
+    /// this `in`, or `inaN` would have no effect.
+    FlagInan,
+
+    /// Set on a term that holds both members of a compound that took 7.3.19. 8.4.2 does not
+    /// cross the two members (dOrBAgineya).
+    FlagDvipadaVrddhi,
 }
 
 impl Tag {

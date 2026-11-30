@@ -79,6 +79,18 @@ fn assert_has_devata_aR(first: &str, second: &str, expected: &[&str]) {
 }
 
 #[test]
+fn sutra_7_3_19() {
+    assert_has_taddhita("suhfd", T::aR, &["sOhArda"]);
+    assert_has_taddhita("durhfd", T::aR, &["dOrhArda"]);
+    assert_has_taddhita("suBagA", T::Qak, &["sOBAgineya"]);
+    // 8.4.2 does not cross the two members.
+    assert_has_taddhita("durBagA", T::Qak, &["dOrBAgineya"]);
+    assert_has_taddhita("saktusinDu", T::aR, &["sAktusEnDava"]);
+    // Not a compound.
+    assert_has_taddhita("sinDu", T::aR, &["sEnDava"]);
+}
+
+#[test]
 fn sutra_7_3_20() {
     // Listed words of the anuSatikAdi gaNa.
     assert_has_taddhita("anuSatika", T::aR, &["AnuSAtika"]);

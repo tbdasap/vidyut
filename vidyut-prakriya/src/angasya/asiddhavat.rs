@@ -1262,6 +1262,9 @@ fn try_bhasya_for_index(p: &mut Prakriya, i: usize) -> Option<()> {
                 if next.is(D::wac) || next.has_u("KA") {
                     p.run_at("6.4.145", i, op::ti(""));
                 }
+            } else if bha.has_tag(T::FlagInan) {
+                // Keep the `in` of `inaN` (kAlyARineya).
+                block_lopa = true;
             } else {
                 // This takes priority over 6.4.134 below.
                 p.run_at("6.4.144", i, op::ti(""));

@@ -176,6 +176,7 @@ fn try_taddhita_vrddhi(p: &mut Prakriya, i_anga: usize, i_n: usize) -> Option<()
     // 7.3.20 needs the text of the base before the vrddhi of its first vowel.
     let base_len: usize = p.terms()[..=i_anga].iter().map(|t| t.text.len()).sum();
     let anushatikadi_split = anushatikadi_split(p, i_anga);
+    let hrd_bhaga_split = hrd_bhaga_sindhu_split(p, i_anga);
 
     // 7.3.21 and 6.3.28 act only after the vrddhi of the first member below.
     let is_devata_dvandva = p
@@ -218,6 +219,7 @@ fn try_taddhita_vrddhi(p: &mut Prakriya, i_anga: usize, i_n: usize) -> Option<()
         try_devata_dvandva_vrddhi(p);
     }
 
+    try_hrd_bhaga_sindhu_vrddhi(p, i_anga, base_len, hrd_bhaga_split);
     try_anushatikadi_vrddhi(p, i_anga, base_len, anushatikadi_split);
 
     Some(())
@@ -228,7 +230,11 @@ fn try_taddhita_vrddhi(p: &mut Prakriya, i_anga: usize, i_n: usize) -> Option<()
 fn anushatikadi_split(p: &Prakriya, i_anga: usize) -> Option<usize> {
     let text: String = p.terms()[..=i_anga]
         .iter()
-        .map(|t| t.text.as_str())
+        // `inaN` changes the end of a listed word (parastrin), so use its original form.
+        .map(|t| match &t.u {
+            Some(u) if t.has_tag(T::FlagInan) => u.as_str(),
+            _ => t.text.as_str(),
+        })
         .collect();
     ANUSHATIKADI_SPLITS
         .iter()
@@ -238,6 +244,60 @@ fn anushatikadi_split(p: &Prakriya, i_anga: usize) -> Option<usize> {
                 && text.ends_with(uttara)
         })
         .map(|(purva, _)| purva.len())
+}
+
+/// Returns the length of the first member of the base if the base is a compound that ends in
+/// `hfd`, `Baga` or `sinDu` (7.3.19). A stem might already have a substitute (`suBagin`), so this
+/// checks the original form of its last term.
+fn hrd_bhaga_sindhu_split(p: &Prakriya, i_anga: usize) -> Option<usize> {
+    let terms = &p.terms()[..=i_anga];
+    let i_last = terms.iter().rposition(|t| !t.text.is_empty())?;
+    let last = &terms[i_last];
+    let original = last.u.as_deref().unwrap_or(&last.text);
+    let member = ["hfd", "Baga", "BagA", "sinDu"]
+        .iter()
+        .find(|m| original.ends_with(*m))?;
+
+    let before: String = terms[..i_last].iter().map(|t| t.text.as_str()).collect();
+    let split = before.len() + (original.len() - member.len());
+    let text = before + &last.text;
+    // The first member must be a real word, so it must have a vowel.
+    text.get(..split)?.contains(al::is_ac).then_some(split)
+}
+
+/// Causes vrddhi in the first vowel of the second member of a compound that ends in `hfd`, `Baga`
+/// or `sinDu` (7.3.19). The caller has already caused the vrddhi of the first member. `split` and
+/// `base_len` are as in `try_anushatikadi_vrddhi`.
+fn try_hrd_bhaga_sindhu_vrddhi(
+    p: &mut Prakriya,
+    i_anga: usize,
+    base_len: usize,
+    split: Option<usize>,
+) -> Option<()> {
+    // The vrddhi of the first member can make it longer (`f` becomes `Ar`).
+    let new_len: usize = p.terms()[..=i_anga].iter().map(|t| t.text.len()).sum();
+    let mut start = split? + new_len - base_len;
+    let mut found = None;
+    for (i, t) in p.terms()[..=i_anga].iter().enumerate() {
+        if start < t.text.len() {
+            found = Some((i, start));
+            break;
+        }
+        start -= t.text.len();
+    }
+    let (i_term, i_vowel) = found?;
+
+    let term = p.get(i_term)?;
+    let adi_ac = i_vowel + term.text[i_vowel..].find(al::is_ac)?;
+    let vrddhi = al::to_vrddhi(term.get(adi_ac)?)?;
+    let is_single_term = i_vowel > 0;
+    p.run_at("7.3.19", i_term, |t| {
+        t.set_at(adi_ac, vrddhi);
+        if is_single_term {
+            t.add_tag(T::FlagDvipadaVrddhi);
+        }
+    });
+    Some(())
 }
 
 /// Causes vrddhi in the first vowel of the second member of an *anuśatikādi* word (7.3.20).

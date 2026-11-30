@@ -67,6 +67,13 @@ fn try_natva_for_span(
     let x = ip.p.get(i_x)?;
     let y = ip.p.get(i_y)?;
 
+    // The two members of the compound are different padas, even though they share a term
+    // (dOrBAgineya). This is a HACK for words like "durBaga" from kalyanAdi gana
+    // They are actually samasas but present themselves as single terms.
+    if i_x == i_y && x.has_tag(T::FlagDvipadaVrddhi) {
+        return None;
+    }
+
     /*
     if y.is_samasa() {
         if x.has_text_in(&["puragA", "miSrakA", "siDrakA", "SArikA", "kowarA", "agre"])

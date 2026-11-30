@@ -10,7 +10,7 @@ use crate::args::Taddhita::*;
 use crate::args::TaddhitaArtha::*;
 use crate::core::operators as op;
 use crate::core::Rule::Varttika;
-use crate::core::{PrakriyaTag as PT, Tag as T};
+use crate::core::{Prakriya, PrakriyaTag as PT, Tag as T};
 use crate::ganapatha as gana;
 use crate::it_samjna;
 use crate::sounds::{is_vrddhi, s, Set, AC};
@@ -24,7 +24,8 @@ const UU: Set = s(&["u"]);
 /// single pratipadika, so check its text.
 fn is_matf_after_samkhya_sam_or_bhadra(tp: &TaddhitaPrakriya) -> bool {
     const PREFIXES: &[&str] = &[
-        "dvi", "tri", "catur", "paYca", "zaR", "zaz", "sapta", "azwa", "nava", "daSa", "sam", "Badra",
+        "dvi", "tri", "catur", "paYca", "zaR", "zaz", "sapta", "azwa", "nava", "daSa", "sam",
+        "Badra",
     ];
     let prati = tp.prati();
     if !prati.has_suffix_in(&["mAtf"]) {
@@ -34,7 +35,9 @@ fn is_matf_after_samkhya_sam_or_bhadra(tp: &TaddhitaPrakriya) -> bool {
         let purva = &tp.p.terms()[0];
         purva.has_tag(T::Sankhya) || purva.has_text_in(&["sam", "Badra"])
     } else {
-        PREFIXES.iter().any(|x| prati.text.strip_suffix("mAtf") == Some(*x))
+        PREFIXES
+            .iter()
+            .any(|x| prati.text.strip_suffix("mAtf") == Some(*x))
     }
 }
 
@@ -55,6 +58,24 @@ fn is_tannamika_nadi_or_manushi(tp: &TaddhitaPrakriya) -> bool {
         .find(|&c| AC.contains(c))
         .is_some_and(is_vrddhi);
     prati.has_tag_in(&[T::Stri, T::StriNyap]) && !is_vrddha && prati.num_vowels() != 2
+}
+
+/// Returns the index of the term where the stem ends. A substitution on the stem must change this
+/// term. It differs from `i_prati` for a `nyAp` base, whose last term is an empty placeholder.
+fn i_stem_end(p: &Prakriya, i_prati: usize) -> usize {
+    (0..=i_prati)
+        .rev()
+        .find(|&i| p.get(i).is_some_and(|t| !t.text.is_empty()))
+        .unwrap_or(i_prati)
+}
+
+/// Replaces the end of the stem with `in` (`inaN`, 4.1.126 and 4.1.127).
+fn replace_with_inan(p: &mut Prakriya, i_prati: usize) {
+    let i = i_stem_end(p, i_prati);
+    p.set(i, |t| {
+        t.set_antya("in");
+        t.add_tag(T::FlagInan);
+    });
 }
 
 /// Tries various exceptional sutras, which take priority over all other prAgdIvyatIya pratyayas.
@@ -279,11 +300,13 @@ pub fn run(tp: &mut TaddhitaPrakriya) {
         } else if is_matf_after_samkhya_sam_or_bhadra(tp) {
             // dvEmAtura, zARmAtura, BAdramAtura
             tp.try_add_with("4.1.115", aR, |p| {
-                p.set(i_prati, |t| t.set_antya("ur"));
+                let i = i_stem_end(p, i_prati);
+                p.set(i, |t| t.set_antya("ur"));
             });
         } else if prati.has_text("kanyA") {
             tp.try_add_with("4.1.116", aR, |p| {
-                p.set(i_prati, |t| t.set_text("kanIna"));
+                let i = i_stem_end(p, i_prati);
+                p.set(i, |t| t.set_text("kanIna"));
             });
         } else if prati.has_text_in(&["vikarRa", "SuNga", "Cagala"]) {
             tp.optional_try_add("4.1.117", aR);
@@ -304,7 +327,7 @@ pub fn run(tp: &mut TaddhitaPrakriya) {
         if prati.has_text_in(&["kamaRqalu", "SItabAhu", "jambu"]) {
             // TODO: support non-KV examples
             tp.try_add("4.1.135", QaY);
-        } else if prati.has_text_in(&["rAjan", "Svasura"]) {
+        } else if prati.has_text_in(&["rAjan", "SvaSura"]) {
             // [blocks aR & iY, respectively]
             tp.try_add("4.1.137", yat);
         } else if prati.has_text("kzatra") {
@@ -350,15 +373,22 @@ pub fn run(tp: &mut TaddhitaPrakriya) {
             ]) {
                 let code = "4.1.158";
                 if prati.has_text("carmivarmin") {
-                    tp.optional_try_add_with(code, PiY, |p| p.set(i_prati, |t| t.set_antya("k")));
+                    tp.optional_try_add_with(code, PiY, |p| {
+                        let i = i_stem_end(p, i_prati);
+                        p.set(i, |t| t.set_antya("k"));
+                    });
                 } else {
-                    tp.optional_try_add_with(code, PiY, |p| p.set(i_prati, |t| t.text += "k"));
+                    tp.optional_try_add_with(code, PiY, |p| {
+                        let i = i_stem_end(p, i_prati);
+                        p.set(i, |t| t.text += "k");
+                    });
                 }
             } else {
                 let putra_anta = prati.ends_with("putra");
                 let added = tp.optional_try_add("4.1.157", PiY);
                 if added && putra_anta {
-                    tp.p.optional_run_at("4.1.159", i_prati, |t| t.text += "k");
+                    let i = i_stem_end(tp.p, i_prati);
+                    tp.p.optional_run_at("4.1.159", i, |t| t.text += "k");
                 }
             }
         }
@@ -382,11 +412,20 @@ pub fn run(tp: &mut TaddhitaPrakriya) {
         } else if prati.has_text("BrU") {
             if tp.try_add_with("4.1.125", Qak, |p| p.insert_after(i_prati, A::vuk)) {
                 it_samjna::run(tp.p, i_prati + 1).expect("ok");
+                // `vuk` is part of the stem, so that the vrddhi of the stem sees `Qak`.
+                let augment = tp.p.terms_mut().remove(i_prati + 1);
+                let i = i_stem_end(tp.p, i_prati);
+                tp.p.set(i, |t| t.text += &augment.text);
             }
         } else if prati.has_text_in(gana::KALYANYADI) {
-            tp.try_add_with("4.1.126", Qak, |p| p.set(i_prati, |t| t.set_antya("in")));
+            tp.try_add_with("4.1.126", Qak, |p| replace_with_inan(p, i_prati));
         } else if prati.has_text("kulawA") {
-            tp.optional_try_add_with("4.1.127", Qak, |p| p.set(i_prati, |t| t.set_antya("in")));
+            if tp.taddhita == Qak
+                && !tp.optional_try_add_with("4.1.127", Qak, |p| replace_with_inan(p, i_prati))
+            {
+                // Without `inaN`, `Qak` still applies.
+                tp.try_add("4.1.120", Qak);
+            }
         } else if prati.has_text("cawakA") {
             // cAwakEra
             tp.try_add("4.1.128", Erak);
@@ -395,10 +434,16 @@ pub fn run(tp: &mut TaddhitaPrakriya) {
             tp.try_add(Varttika("4.1.128.1"), Erak);
         } else if prati.has_text("pitfzvasf") {
             tp.try_add("4.1.132", CaR);
-            tp.try_add_with("4.1.133", Qak, |p| p.set(i_prati, |t| t.set_antya("")));
+            tp.try_add_with("4.1.133", Qak, |p| {
+                let i = i_stem_end(p, i_prati);
+                p.set(i, |t| t.set_antya(""));
+            });
         } else if prati.has_text("mAtfzvasf") {
             tp.try_add("4.1.134", CaR);
-            tp.try_add_with("4.1.134", Qak, |p| p.set(i_prati, |t| t.set_antya("")));
+            tp.try_add_with("4.1.134", Qak, |p| {
+                let i = i_stem_end(p, i_prati);
+                p.set(i, |t| t.set_antya(""));
+            });
         } else if prati.has_text_in(&[
             "gfzwi", "hfzwi", "bali", "hali", "viSri", "kudri", "ajavasti", "mitrayu",
         ]) {
@@ -432,11 +477,13 @@ pub fn run(tp: &mut TaddhitaPrakriya) {
             tp.try_add("4.1.96", iY);
         } else if prati.has_text("suDAtf") {
             tp.try_add_with("4.1.97", iY, |p| {
-                p.set(i_prati, |t| t.set_antya("aka"));
+                let i = i_stem_end(p, i_prati);
+                p.set(i, |t| t.set_antya("aka"));
             });
         } else if prati.has_text_in(&["vyAsa", "varuqa", "nizAda", "caRqAla", "bimba"]) {
             tp.try_add_with(Varttika("4.1.97.1"), iY, |p| {
-                p.set(i_prati, |t| t.set_antya("aka"));
+                let i = i_stem_end(p, i_prati);
+                p.set(i, |t| t.set_antya("aka"));
             });
         } else if prati.has_antya('a') {
             tp.try_add("4.1.95", iY);
@@ -450,7 +497,8 @@ pub fn run(tp: &mut TaddhitaPrakriya) {
         let prati = tp.prati();
         if prati.has_text("manu") && matches!(tp.taddhita, aY | P::yat) {
             tp.try_add_with("4.1.161", tp.taddhita, |p| {
-                p.set(i_prati, |t| t.text += "z");
+                let i = i_stem_end(p, i_prati);
+                p.set(i, |t| t.text += "z");
             });
         }
     });

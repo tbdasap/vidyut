@@ -7,6 +7,7 @@ use vidyut_prakriya::args::Taddhita as T;
 use vidyut_prakriya::args::TaddhitaArtha::*;
 use vidyut_prakriya::args::Unadi;
 use vidyut_prakriya::args::*;
+use vidyut_prakriya::Vyakarana;
 
 fn assert_has_pum(prati: &str, expected: &[&str]) {
     assert_has_sup_1s(prati, Pum, expected);
@@ -320,27 +321,26 @@ fn sutra_4_1_10() {
     assert_has_sup_1p("catur", Stri, &["catasraH"]);
 }
 
-#[ignore]
 #[test]
 fn sutra_4_1_11() {
+    // The `qAp` forms are by 4.1.13.
     assert_has_sup_1s("dAman", Stri, &["dAmA"]);
-    assert_has_sup_1d("dAman", Stri, &["dAmAnO"]);
-    assert_has_sup_1p("dAman", Stri, &["dAmAnaH"]);
+    assert_has_sup_1d("dAman", Stri, &["dAmAnO", "dAme"]);
+    assert_has_sup_1p("dAman", Stri, &["dAmAnaH", "dAmAH"]);
 
     assert_has_sup_1s("pAman", Stri, &["pAmA"]);
-    assert_has_sup_1d("pAman", Stri, &["pAmAnO"]);
-    assert_has_sup_1p("pAman", Stri, &["pAmAnaH"]);
+    assert_has_sup_1d("pAman", Stri, &["pAmAnO", "pAme"]);
+    assert_has_sup_1p("pAman", Stri, &["pAmAnaH", "pAmAH"]);
 
     assert_has_sup_1s("sIman", Stri, &["sImA"]);
-    assert_has_sup_1d("sIman", Stri, &["sImAnO"]);
-    assert_has_sup_1p("sIman", Stri, &["sImAnaH"]);
+    assert_has_sup_1d("sIman", Stri, &["sImAnO", "sIme"]);
+    assert_has_sup_1p("sIman", Stri, &["sImAnaH", "sImAH"]);
 
     assert_has_sup_1s("atimahiman", Stri, &["atimahimA"]);
-    assert_has_sup_1d("atimahiman", Stri, &["atimahimAnO"]);
-    assert_has_sup_1p("atimahiman", Stri, &["atimahimAnaH"]);
+    assert_has_sup_1d("atimahiman", Stri, &["atimahimAnO", "atimahime"]);
+    assert_has_sup_1p("atimahiman", Stri, &["atimahimAnaH", "atimahimAH"]);
 }
 
-#[ignore]
 #[test]
 fn sutra_4_1_13() {
     // `qAp` is optional, and 6.4.143 (not 6.4.134) applies before it.
@@ -364,7 +364,6 @@ fn sutra_4_1_14() {
     assert_has_stri(&madracara, &["madracarI"]);
 }
 
-#[ignore]
 #[test]
 fn sutra_4_1_15() {
     let kurucara = create_upapada_krdanta("kurucara", "kuru", &[], &d("cara~", Bhvadi), Krt::wa);
@@ -753,6 +752,9 @@ fn sutra_4_1_115() {
 #[test]
 fn sutra_4_1_116() {
     assert_has_taddhita("kanyA", T::aR, &["kAnIna"]);
+
+    // The substitute replaces the stem of a `nyAp` base too.
+    assert_has_taddhita(&nyap("kanyA"), T::aR, &["kAnIna"]);
 }
 
 #[test]
@@ -824,25 +826,60 @@ fn sutra_4_1_124() {
     assert_has_artha_taddhita("kuzItaka", TasyaApatyam, T::iY, &["kOzItaki"]);
 }
 
-#[ignore]
 #[test]
 fn sutra_4_1_125() {
     assert_has_artha_taddhita("BrU", TasyaApatyam, T::Qak, &["BrOveya"]);
 }
 
-#[ignore]
 #[test]
 fn sutra_4_1_126() {
-    assert_has_artha_taddhita("kalyARI", TasyaApatyam, T::Qak, &["kalyARineya"]);
+    assert_has_artha_taddhita("kalyARI", TasyaApatyam, T::Qak, &["kAlyARineya"]);
     assert_has_artha_taddhita("suBagA", TasyaApatyam, T::Qak, &["sOBAgineya"]);
-    assert_has_artha_taddhita("durBagA", TasyaApatyam, T::Qak, &["dOrBAgineya"]);
+    // The samasa should show, Otherwise Ratva will happen in 8.4
+    let dur_bagaaa = &bahuvrihi("dur", "BagA", true);
+    assert_has_artha_taddhita(dur_bagaaa, TasyaApatyam, T::Qak, &["dOrBAgineya"]);
+    // Check that the FlagDvipadaVrddhi also works just in case.
+    assert_has_artha_taddhita(&nyap("durBagA"), TasyaApatyam, T::Qak, &["dOrBAgineya"]);
+
+    // A `nyAp` base takes `inaN` too.
+    assert_has_taddhita(&nyap("kalyARI"), T::Qak, &["kAlyARineya"]);
+    // 7.3.20 still applies to the second member after `inaN`.
+    assert_has_artha_taddhita("parastrI", TasyaApatyam, T::Qak, &["pArastrEReya"]);
 }
 
-#[ignore]
 #[test]
 fn sutra_4_1_127() {
     assert_has_taddhita(&nyap("kulawA"), T::Qak, &["kOlawineya", "kOlaweya"]);
     // TODO: Qrak
+
+    // Each form has its own rule, for both kinds of base.
+    let bases: [Pratipadika; 2] = [
+        nyap("kulawA"),
+        Pratipadika::basic(Slp1String::from("kulawA").expect("ok")),
+    ];
+    for base in bases {
+        let mut builder = Taddhitanta::builder();
+        builder
+            .pratipadika(base)
+            .taddhita(T::Qak)
+            .artha(TasyaApatyam);
+        let prakriyas = Vyakarana::new().derive_taddhitantas(&builder.build().expect("ok"));
+        let mut actual: Vec<_> = prakriyas
+            .iter()
+            .map(|p| {
+                let has = |code| p.history().iter().any(|s| s.rule().code() == code);
+                (p.text(), has("4.1.127"), has("4.1.120"))
+            })
+            .collect();
+        actual.sort();
+        assert_eq!(
+            actual,
+            [
+                ("kOlaweya".to_string(), false, true),
+                ("kOlawineya".to_string(), true, false),
+            ]
+        );
+    }
 }
 
 #[test]
@@ -888,7 +925,6 @@ fn sutra_4_1_136() {
     assert_has_artha_taddhita("hfzwi", TasyaApatyam, T::QaY, &["hArzweya"]);
 }
 
-#[ignore]
 #[test]
 fn sutra_4_1_137() {
     assert_has_artha_taddhita("rAjan", TasyaApatyam, T::yat, &["rAjanya"]);
