@@ -2421,7 +2421,7 @@ pub(crate) const NADADI: GanapathaEntry = GanapathaEntry::basic(
         "inDa",
         "astra",
         "kAmuka",
-        "vrahmadatta",
+        "brahmadatta",
         "udumbara",
         "SoRa",
         "aloha",
