@@ -464,6 +464,14 @@ pub fn run(p: &mut Prakriya) -> Option<()> {
                 p.run_at("6.3.74", i_uttara, |t| t.text.insert(0, 'n'));
             });
         }
+    } else if purva.has_text("saha") && p.has_tag(PT::Bahuvrihi) {
+        // TODO: 6.3.78 may also apply to other samasas.
+        if p.has_artha(Artha::Samasa(SamasaArtha::Samjnayam)) {
+            p.run_at("6.3.78", i_purva, |t| t.set_text("sa"));
+        } else {
+            // saputra, sahaputra
+            p.optional_run_at("6.3.82", i_purva, |t| t.set_text("sa"));
+        }
     } else if purva.has_text("samAna") {
         if uttara.has_text_in(&[
             "jyotis", "janapada", "rAtri", "nABi", "nAman", "gotra", "rUpa", "sTAna", "varRa",

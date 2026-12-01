@@ -606,6 +606,16 @@ fn bahuvrihi_vigraha_keeps_a_member_that_2_2_24_2_deletes() {
 }
 
 #[test]
+fn saha_bahuvrihi_vigraha_is_in_the_prathama() {
+    use Vibhakti::*;
+    // 2.2.28
+    let padas = vec![avyaya("saha"), pum("putra", Trtiya)];
+    let s = samasa(padas, SamasaType::Bahuvrihi);
+    assert_vigraha(&s, &["saha putreRa yaH saH"]);
+    assert_vigraha(&s.with_stri(true), &["saha putreRa yA sA"]);
+}
+
+#[test]
 fn bahuvrihi_vigraha_keeps_the_iva_that_2_2_24_3_deletes() {
     // `puzkara iva akzan` derives `puzkarAkza`, but the vigraha has `iva`.
     //

@@ -1,5 +1,7 @@
 use crate::args::Linga;
+use crate::args::Pratipadika;
 use crate::args::Subanta;
+use crate::args::Vibhakti;
 use crate::core::errors::Error;
 
 #[cfg(feature = "serde")]
@@ -134,9 +136,26 @@ impl Samasa {
         self
     }
 
+    /// Whether this is a *bahuvrīhi* of `saha` and a pada in the third vibhakti (2.2.28 *tena
+    /// saheti tulyayoge*), as in `saha putreRa` (saputra). The meaning condition *tulyayoga* is
+    /// not checked.
+    pub(crate) fn is_saha_bahuvrihi(&self) -> bool {
+        let is_saha =
+            |p: &Subanta| matches!(p.pratipadika(), Pratipadika::Basic(b) if b.text() == "saha");
+        match &self.padas[..] {
+            [purva, uttara] => {
+                self.samasa_type == SamasaType::Bahuvrihi
+                    && is_saha(purva)
+                    && uttara.vibhakti() == Vibhakti::Trtiya
+            }
+            _ => false,
+        }
+    }
+
     /// The form of `yad` that the *vigraha-vākya* of a *bahuvrīhi* uses, as a `Subanta` of `yad`
     /// whose linga, vibhakti and vacana are those of the form. If not set, the vigraha uses the
-    /// genitive (`yasya saH`, `yasyAH sA`).
+    /// genitive (`yasya saH`, `yasyAH sA`), or the nominative for a 2.2.28 samasa (`yaH saH`,
+    /// `yA sA`).
     ///
     /// This does not change the derivation, only the vigraha.
     pub fn vigraha_pada(&self) -> Option<&Subanta> {

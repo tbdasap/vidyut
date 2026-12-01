@@ -517,6 +517,25 @@ fn sutra_6_3_74() {
 }
 
 #[test]
+fn sutra_6_3_78() {
+    // In a name, `sa` is not optional. (5.4.155 blocks kap.)
+    let samasa = bahuvrihi("saha", "putra", true).with_artha(SamasaArtha::Samjnayam);
+    assert_has_samasas(&samasa, &["saputra"]);
+}
+
+#[test]
+fn sutra_6_3_82() {
+    assert_has_bahuvrihi(
+        "saha",
+        "putra",
+        &["saputra", "sahaputra", "saputraka", "sahaputraka"],
+    );
+    // Only in a bahuvrihi: `saha` stays in an upapada samasa.
+    let yudh = d("yu\\Da~\\", Divadi);
+    assert_has_upapada_krdanta("saha", &[], &yudh, Krt::kvanip, &["sahayuDvan"]);
+}
+
+#[test]
 fn sutra_6_3_85() {
     // The extra "ka" forms (e.g. "sajyotizka") are derived by the optional 5.4.154 but are not
     // actually seen in literature.

@@ -593,7 +593,12 @@ fn decide_samasa_type(p: &mut Prakriya, args: &Samasa) -> Option<bool> {
                 p.terms_mut().drain(start..end);
             });
         }
-        sp.mark_bahuvrihi("2.2.24");
+        // 2.2.28 tena saheti tulyayoge: saha putreRa (saputra, sahaputra).
+        sp.mark_bahuvrihi(if args.is_saha_bahuvrihi() {
+            "2.2.28"
+        } else {
+            "2.2.24"
+        });
     } else if args.is_dvandva() {
         // "samAhAra" is not provided explictly, so reuse the same rule.
         sp.mark_dvandva("2.2.29", args);

@@ -324,11 +324,13 @@ fn derive_vigrahas_for(v: &Vyakarana, samasa: &Samasa, padas: &[Subanta]) -> Opt
                 return Some(vec![render(&pada_slots(v, &padas))]);
             }
 
-            // A feminine bahuvrihi is "yasyAH sA".
-            let tail = if samasa.stri() {
-                "yasyAH sA"
-            } else {
-                "yasya saH"
+            // A feminine bahuvrihi is "yasyAH sA". A 2.2.28 bahuvrihi is in the nominative:
+            // saha putreRa yaH saH.
+            let tail = match (samasa.is_saha_bahuvrihi(), samasa.stri()) {
+                (true, true) => "yA sA",
+                (true, false) => "yaH saH",
+                (false, true) => "yasyAH sA",
+                (false, false) => "yasya saH",
             };
             let mut slots = pada_slots(v, padas);
             slots.push(fixed(tail));
