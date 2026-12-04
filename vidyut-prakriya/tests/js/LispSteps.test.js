@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstStepWith, isAlwaysShownStep, stepRows, withArthaHighlight } from "../../www/static/lisp-steps.js";
+import { firstStepWith, isAlwaysShownStep, samjnaHtml, stepRows, toggleSamjnas, withArthaHighlight } from "../../www/static/lisp-steps.js";
 
 // A step with the given terms. `extra` can set `fragmentStart` or `finishedBase`.
 const step = (code, terms, extra = {}) => ({
@@ -126,5 +126,37 @@ describe("withArthaHighlight", () => {
   it("keeps the classes of other steps", () => {
     expect(withArthaHighlight(step("1.3.9", ["a"], { taddhitaArtha: null }), ["hidden"])).toEqual(["hidden"]);
     expect(withArthaHighlight(step("1.3.9", ["a"]), [])).toEqual([]);
+  });
+});
+
+describe("samjnaHtml", () => {
+  it("is empty for a term with nothing to list", () => {
+    expect(samjnaHtml({ text: "a" }, label)).toBe("");
+  });
+
+  it("counts the current names and keeps the list hidden", () => {
+    const html = samjnaHtml(
+      { samjnas: ["pratyaya", "tiN"], addedSamjnas: ["tiN"], removedSamjnas: ["Ba"] },
+      name => name.toUpperCase(),
+    );
+    expect(html).toContain('aria-expanded="false">2</button>');
+    expect(html).toContain('class="samjna-list text-sm" hidden>');
+    expect(html).toContain('<span class="text-gray-500">PRATYAYA</span>');
+    expect(html).toContain('<span class="text-red-700">TIN</span>');
+    expect(html).toContain('<span class="text-red-700 line-through">BA</span>');
+  });
+
+  it("opens and closes the list", () => {
+    const attributes = {};
+    const button = {
+      nextElementSibling: { hidden: true },
+      setAttribute: (name, value) => { attributes[name] = value; },
+    };
+    toggleSamjnas(button);
+    expect(button.nextElementSibling.hidden).toBe(false);
+    expect(attributes["aria-expanded"]).toBe("true");
+    toggleSamjnas(button);
+    expect(button.nextElementSibling.hidden).toBe(true);
+    expect(attributes["aria-expanded"]).toBe("false");
   });
 });

@@ -69,3 +69,35 @@ export function stepRows(history, dhatus, isHidden, labelOf) {
         return { step, breakBefore, breakLabel, dhatus: here };
     });
 }
+
+/**
+ * Returns the HTML that goes after a term of a step: a small superscript button with the number of
+ * samjnas and it-markers of the term, and the hidden list that the button opens (see
+ * `toggleSamjnas`). A name that the step added is red, like a changed term, and a name that the
+ * step removed is red and struck through. Returns `''` for a term with nothing to list.
+ *
+ * `labelOf` converts an SLP1 name to the script of the page.
+ */
+export function samjnaHtml(term, labelOf) {
+    const current = term.samjnas || [];
+    const added = new Set(term.addedSamjnas || []);
+    const removed = term.removedSamjnas || [];
+    if (current.length === 0 && removed.length === 0) {
+        return '';
+    }
+
+    const span = (className, name) => `<span class="${className}">${labelOf(name)}</span>`;
+    const items = current
+        .map(name => span(added.has(name) ? 'text-red-700' : 'text-gray-500', name))
+        .concat(removed.map(name => span('text-red-700 line-through', name)));
+    return '<button type="button" class="samjna-toggle align-super text-xs text-blue-600 hover:underline px-1"'
+        + ` title="Samjnas" aria-expanded="false">${current.length}</button>`
+        + `<span class="samjna-list text-sm" hidden>[${items.join(' · ')}]</span>`;
+}
+
+/** Opens or closes the list of samjnas that follows `button`. */
+export function toggleSamjnas(button) {
+    const list = button.nextElementSibling;
+    list.hidden = !list.hidden;
+    button.setAttribute('aria-expanded', String(!list.hidden));
+}

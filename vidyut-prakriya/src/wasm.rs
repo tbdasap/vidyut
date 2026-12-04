@@ -18,7 +18,7 @@ Useful links:
 use crate::args::*;
 use crate::core::Error;
 use crate::core::Rule;
-use crate::core::{Prakriya, Step, StepTerm};
+use crate::core::{history_samjnas, Prakriya, Step, StepTerm, TermSamjnas};
 use serde::{Deserialize, Serialize};
 extern crate console_error_panic_hook;
 
@@ -60,13 +60,25 @@ pub struct WebStepTerm {
     text: String,
     /// Whether or not this term was changed from the previous step.
     wasChanged: bool,
+    /// The samjnas and it-markers of the term, in SLP1. Left out if empty.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    samjnas: Vec<&'static str>,
+    /// The names in `samjnas` that this step added.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    addedSamjnas: Vec<&'static str>,
+    /// The names that the term lost in this step.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    removedSamjnas: Vec<&'static str>,
 }
 
-impl From<&StepTerm> for WebStepTerm {
-    fn from(x: &StepTerm) -> Self {
+impl WebStepTerm {
+    fn new(x: &StepTerm, s: TermSamjnas) -> Self {
         Self {
             text: x.text().to_string(),
             wasChanged: x.was_changed(),
+            samjnas: s.samjnas,
+            addedSamjnas: s.added,
+            removedSamjnas: s.removed,
         }
     }
 }
@@ -126,12 +138,18 @@ impl Rule {
 fn to_web_history(history: &[Step]) -> Vec<WebStep> {
     history
         .iter()
-        .map(|step| WebStep {
+        .zip(history_samjnas(history))
+        .map(|(step, samjnas)| WebStep {
             rule: WebRule {
                 source: step.rule().source().to_string(),
                 code: step.rule().code().to_string(),
             },
-            result: step.result().iter().map(|t| t.into()).collect(),
+            result: step
+                .result()
+                .iter()
+                .zip(samjnas)
+                .map(|(t, s)| WebStepTerm::new(t, s))
+                .collect(),
             anyChanged: step.result().iter().any(|t| t.was_changed()),
             isChoice: false,
             fragmentStart: false,
@@ -324,9 +342,13 @@ fn to_web_derivation(d: &lisp::Derivation) -> WebDerivation {
                     .terms
                     .iter()
                     .zip(&step.changed)
-                    .map(|(text, changed)| WebStepTerm {
+                    .zip(&step.samjnas)
+                    .map(|((text, changed), s)| WebStepTerm {
                         text: text.clone(),
                         wasChanged: *changed,
+                        samjnas: s.samjnas.clone(),
+                        addedSamjnas: s.added.clone(),
+                        removedSamjnas: s.removed.clone(),
                     })
                     .collect(),
                 anyChanged: step.any_changed,

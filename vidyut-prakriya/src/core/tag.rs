@@ -364,6 +364,172 @@ pub enum Tag {
 }
 
 impl Tag {
+    /// The SLP1 name of this tag if it is a traditional samjna or an it-marker, and `None` if it
+    /// only helps the engine. A display shows only the named tags.
+    ///
+    /// The match lists every tag, so that a new tag must be placed here.
+    pub(crate) fn samjna_label(self) -> Option<&'static str> {
+        use Tag::*;
+        Some(match self {
+            Upasarga => "upasarga",
+            Gati => "gati",
+            Anga => "aNga",
+            Dhatu => "DAtu",
+            Ghu => "Gu",
+            Avyaya => "avyaya",
+            Pratyaya => "pratyaya",
+            Samasa => "samAsa",
+            Upasarjana => "upasarjana",
+            Pratipadika => "prAtipadika",
+            Vibhakti => "viBakti",
+            Sarvanama => "sarvanAma",
+            Sarvanamasthana => "sarvanAmasTAna",
+            Nipata => "nipAta",
+            Nistha => "nizWA",
+            Krtya => "kftya",
+            Tin => "tiN",
+            Sup => "sup",
+            Krt => "kft",
+            Nyap => "NyAp",
+            Taddhita => "tadDita",
+            adit => "adit",
+            Adit => "Adit",
+            idit => "idit",
+            Idit => "Idit",
+            udit => "udit",
+            Udit => "Udit",
+            fdit => "fdit",
+            xdit => "xdit",
+            edit => "edit",
+            odit => "odit",
+            kit => "kit",
+            Kit => "Kit",
+            Git => "Git",
+            Nit => "Nit",
+            cit => "cit",
+            Cit => "Cit",
+            jit => "jit",
+            Jit => "Jit",
+            Yit => "Yit",
+            wit => "wit",
+            qit => "qit",
+            Qit => "Qit",
+            Rit => "Rit",
+            tit => "tit",
+            nit => "nit",
+            pit => "pit",
+            Pit => "Pit",
+            mit => "mit",
+            rit => "rit",
+            lit => "lit",
+            Sit => "Sit",
+            zit => "zit",
+            sit => "sit",
+            irit => "irit",
+            YIt => "YIt",
+            wvit => "wvit",
+            qvit => "qvit",
+            Luk => "luk",
+            Slu => "Slu",
+            Lup => "lup",
+            Anudatta => "anudAtta",
+            Svarita => "svarita",
+            anudattet => "anudAttet",
+            svaritet => "svaritet",
+            Parasmaipada => "parasmEpada",
+            Atmanepada => "Atmanepada",
+            Prathama => "praTama",
+            Madhyama => "maDyama",
+            Uttama => "uttama",
+            Ekavacana => "ekavacana",
+            Dvivacana => "dvivacana",
+            Bahuvacana => "bahuvacana",
+            V1 => "praTamA",
+            V2 => "dvitIyA",
+            V3 => "tftIyA",
+            V4 => "caturTI",
+            V5 => "paYcamI",
+            V6 => "zazWI",
+            V7 => "saptamI",
+            Sambodhana => "samboDana",
+            Amantrita => "Amantrita",
+            Sambuddhi => "sambudDi",
+            Nadi => "nadI",
+            Ghi => "Gi",
+            Abhyasa => "aByAsa",
+            Abhyasta => "aByasta",
+            Ardhadhatuka => "ArDaDAtuka",
+            Sarvadhatuka => "sArvaDAtuka",
+            Sankhya => "saNKyA",
+            Sat => "sat",
+            zaw => "zaw",
+            Vrddha => "vfdDa",
+            Pada => "pada",
+            Bha => "Ba",
+            Gha => "Ga",
+            Pragrhya => "pragfhya",
+            MulaDhatu
+            | ArthaVidhunana
+            | ArthaSnehavipatana
+            | ArthaHetubhaya
+            | ArthaGati
+            | Siddha
+            | SanadiSettled
+            | Aluk
+            | Pum
+            | Stri
+            | Napumsaka
+            | PadaPum
+            | PadaStri
+            | PadaNapumsaka
+            | Adesha
+            | FlagGunaApavada
+            | FlagGuna
+            | FlagVrddhi
+            | FlagTrjvat
+            | FlagPratipadikaTiLopa
+            | FlagPratipadikaDeferredTiLopa
+            | FlagSamjnaPurvaka
+            | FlagpOzkarasAde
+            | FlagNoRutva
+            | FlagDevataPurva
+            | FlagDevataUttara
+            | FlagAnushatikadiUttara
+            | FlagDvandvaSarvadi
+            | FlagTrtiyaSamasaSarvadi
+            | FlagNaAdeshadi
+            | FlagSaAdeshadi
+            | FlagNum
+            | FlagNoArdhadhatuka
+            | FlagAtLopa
+            | FlagAkLopa
+            | FlagAntyaAcSandhi
+            | FlagInDerivedPada
+            | FlagEcYavayav
+            | FlagNoNic
+            | FlagNaLopa
+            | FlagShanta
+            | FlagSamprasarana
+            | FlagNoSamprasarana
+            | FlagForceSamprasarana
+            | FlagForceDvittva
+            | FlagIttva
+            | FlagNoDirgha
+            | FlagNoHrasva
+            | FlagNoIttva
+            | FlagUth
+            | Snam
+            | Cinvat
+            | StriNyap
+            | Dvitva
+            | Complete
+            | Ru
+            | FlagApatyaRequested
+            | FlagInan
+            | FlagDvipadaVrddhi => return None,
+        })
+    }
+
     /// Converts a sound representing an it to its corresponding `Tag`.
     pub fn parse_it(it: char) -> Result<Tag> {
         let res = match it {

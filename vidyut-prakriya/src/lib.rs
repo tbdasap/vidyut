@@ -5,7 +5,7 @@
 #![cfg_attr(test, allow(clippy::unwrap_used))]
 #![deny(unsafe_code)]
 
-pub use crate::core::{Decision, Error, Prakriya, Rule, RuleChoice, Step};
+pub use crate::core::{Decision, Error, Prakriya, Rule, RuleChoice, Step, TermSamjnas};
 pub use crate::dhatupatha::Dhatupatha;
 pub use crate::vyakarana::{Vyakarana, VyakaranaBuilder};
 

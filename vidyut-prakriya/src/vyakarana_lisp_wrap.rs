@@ -127,6 +127,7 @@
 //! including svaras (e.g. `jYA\`, not `jYA`). Mind your shell's quoting rules for `\`.
 use crate::args::GatiKind;
 use crate::args::*;
+use crate::core::{history_samjnas, TermSamjnas};
 use crate::core::{Decision, Rule};
 use crate::vyakarana_lisp_artha::*;
 use crate::{Dhatupatha, Prakriya, Vyakarana};
@@ -1007,6 +1008,8 @@ pub struct Step {
     pub terms: Vec<String>,
     /// For each term in `terms`, whether it was changed from the previous step.
     pub changed: Vec<bool>,
+    /// For each term in `terms`, its samjnas and the changes to them.
+    pub samjnas: Vec<TermSamjnas>,
     /// Whether any term of the step was changed from the previous step, including a term that the
     /// step elided (such as by lopa). `terms` leaves out an elided term, and so does `changed`.
     pub any_changed: bool,
@@ -2244,16 +2247,19 @@ impl<'a> LispEvaluator<'a> {
         let all_steps: Vec<Step> = p
             .history()
             .iter()
+            .zip(history_samjnas(p.history()))
             .enumerate()
-            .map(|(i, step)| {
+            .map(|(i, (step, samjnas))| {
                 let code = step.rule().code().to_string();
                 let any_changed = step.result().iter().any(|t| t.was_changed());
-                let terms: Vec<_> = step
+                let (terms, samjnas): (Vec<_>, Vec<_>) = step
                     .result()
                     .iter()
-                    .filter(|t| !t.text().is_empty())
-                    .collect();
+                    .zip(samjnas)
+                    .filter(|(t, _)| !t.text().is_empty())
+                    .unzip();
                 Step {
+                    samjnas,
                     is_debug: code.trim().is_empty(),
                     source: rule_source(&step.rule()).to_string(),
                     terms: terms.iter().map(|t| t.text().to_string()).collect(),

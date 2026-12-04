@@ -174,6 +174,91 @@ impl StepTerm {
     }
 }
 
+/// The samjnas and it-markers of one term of a step, as SLP1 names.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct TermSamjnas {
+    /// The names that the term has.
+    pub samjnas: Vec<&'static str>,
+    /// The names in `samjnas` that this step added.
+    pub added: Vec<&'static str>,
+    /// The names that the term lost in this step.
+    pub removed: Vec<&'static str>,
+}
+
+fn samjna_labels(tags: EnumSet<Tag>) -> Vec<&'static str> {
+    tags.iter().filter_map(|t| t.samjna_label()).collect()
+}
+
+/// Returns, for each term of `cur`, the index of the term of `prev` that it comes from, or `None`
+/// for a new term.
+///
+/// Steps do not record where their terms come from, so this is a best guess: it pairs the terms in
+/// order, so that the pairs are as alike as possible.
+fn match_terms(prev: &[StepTerm], cur: &[StepTerm]) -> Vec<Option<usize>> {
+    // How alike two terms are. Any two terms may pair, since a substitution can change both the
+    // text and the tags.
+    let likeness = |a: &StepTerm, b: &StepTerm| -> usize {
+        let common = (a.tags & b.tags).len();
+        let all = (a.tags | b.tags).len().max(1);
+        let same_text = if a.text == b.text { 100 } else { 0 };
+        1 + same_text + 100 * common / all
+    };
+
+    let (n, m) = (prev.len(), cur.len());
+    // best[i][j] is the best total for `prev[i..]` and `cur[j..]`.
+    let mut best = vec![vec![0; m + 1]; n + 1];
+    for i in (0..n).rev() {
+        for j in (0..m).rev() {
+            let pair = likeness(&prev[i], &cur[j]) + best[i + 1][j + 1];
+            best[i][j] = pair.max(best[i + 1][j]).max(best[i][j + 1]);
+        }
+    }
+
+    let mut ret = vec![None; m];
+    let (mut i, mut j) = (0, 0);
+    while i < n && j < m {
+        if best[i][j] == likeness(&prev[i], &cur[j]) + best[i + 1][j + 1] {
+            ret[j] = Some(i);
+            i += 1;
+            j += 1;
+        } else if best[i][j] == best[i + 1][j] {
+            i += 1;
+        } else {
+            j += 1;
+        }
+    }
+    ret
+}
+
+/// Returns the samjnas of each term of each step of `history`, with the changes from the previous
+/// step. Debug steps have none.
+pub(crate) fn history_samjnas(history: &[Step]) -> Vec<Vec<TermSamjnas>> {
+    let mut prev: &[StepTerm] = &[];
+    history
+        .iter()
+        .map(|step| {
+            if step.rule == Rule::Ashtadhyayi("    ") {
+                return vec![TermSamjnas::default(); step.result.len()];
+            }
+            let ret = step
+                .result
+                .iter()
+                .zip(match_terms(prev, &step.result))
+                .map(|(term, i_prev)| {
+                    let old = i_prev.map_or(EnumSet::new(), |i| prev[i].tags);
+                    TermSamjnas {
+                        samjnas: samjna_labels(term.tags),
+                        added: samjna_labels(term.tags - old),
+                        removed: samjna_labels(old - term.tags),
+                    }
+                })
+                .collect();
+            prev = &step.result;
+            ret
+        })
+        .collect()
+}
+
 /// Records whether an optional rule was accepted or declined.
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct RuleChoice {
@@ -1384,5 +1469,53 @@ impl Prakriya {
             let text_size = t.text.capacity();
             println!("- Term: base = {t_base}B, u = {u_size}B, text = {text_size}B");
         }
+    }
+}
+
+#[cfg(test)]
+mod samjna_tests {
+    use super::*;
+
+    fn term(text: &str, tags: &[Tag]) -> StepTerm {
+        StepTerm {
+            text: text.to_string(),
+            tags: tags.iter().copied().collect(),
+            was_changed: false,
+        }
+    }
+
+    fn step(rule: &'static str, result: Vec<StepTerm>) -> Step {
+        Step {
+            rule: Rule::Ashtadhyayi(rule),
+            result,
+            taddhita_artha: None,
+        }
+    }
+
+    #[test]
+    fn match_terms_follows_a_term_past_an_insertion() {
+        let prev = [term("BU", &[Tag::Dhatu]), term("ti", &[Tag::Tin])];
+        let cur = [
+            term("BU", &[Tag::Dhatu]),
+            term("a", &[Tag::Pratyaya]),
+            term("ti", &[Tag::Tin]),
+        ];
+        assert_eq!(match_terms(&prev, &cur), vec![Some(0), None, Some(1)]);
+    }
+
+    #[test]
+    fn history_samjnas_lists_added_and_removed_names() {
+        let history = [
+            step("1", vec![term("a", &[Tag::Anga, Tag::FlagGuna])]),
+            // A debug step is not compared.
+            step("    ", vec![term("debug", &[])]),
+            step("2", vec![term("A", &[Tag::Pada])]),
+        ];
+        let ret = history_samjnas(&history);
+        assert_eq!(ret[0][0].added, vec!["aNga"]);
+        assert_eq!(ret[1], vec![TermSamjnas::default()]);
+        assert_eq!(ret[2][0].samjnas, vec!["pada"]);
+        assert_eq!(ret[2][0].added, vec!["pada"]);
+        assert_eq!(ret[2][0].removed, vec!["aNga"]);
     }
 }

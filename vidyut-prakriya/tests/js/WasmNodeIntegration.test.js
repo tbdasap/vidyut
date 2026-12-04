@@ -298,4 +298,14 @@ describe("Lisp expressions", () => {
     expect(vidyut.decodeLisp("").value).toBeNull();
     expect(vidyut.encodeLisp("(a").value).toBeNull();
   });
+
+  it("gives the samjnas of each term and the changes to them", () => {
+    const r = vidyut.evaluateLisp("(sup (:prAtipadika rAma) puM praTamA eka)");
+    const history = r.blocks[0].sections[0].derivations[0].history;
+    const terms = history.flatMap(step => step.result);
+    expect(terms.some(t => t.samjnas?.includes("prAtipadika"))).toBe(true);
+    expect(terms.some(t => t.addedSamjnas?.includes("sup"))).toBe(true);
+    // Internal flags are not listed.
+    expect(terms.flatMap(t => t.samjnas || []).some(n => n.startsWith("Flag"))).toBe(false);
+  });
 });

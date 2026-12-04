@@ -18,7 +18,7 @@
  *   hacky way if that fixes the problem.
  */
 
-import { isAlwaysShownStep, stepRows, withArthaHighlight } from './lisp-steps.js';
+import { isAlwaysShownStep, samjnaHtml, stepRows, toggleSamjnas, withArthaHighlight } from './lisp-steps.js';
 import { VidyutWidget } from './vidyut-widget.js';
 import { parseShabdas, filterShabdas } from './shabdapatha.js';
 import { suggest, applySuggestion, caretPosition, parenSegments, newlineWithIndent, closeParenIndent, formatLisp } from "./lisp-complete.js";
@@ -352,6 +352,14 @@ const App = () => ({
     script: 'devanagari',
 
     async init() {
+        // The steps are inserted as HTML, so one handler serves all of their samjna buttons.
+        document.addEventListener('click', e => {
+            const button = e.target.closest('.samjna-toggle');
+            if (button) {
+                toggleSamjnas(button);
+            }
+        });
+
         // Initialize WASM environment.
         await initWasm();
 
@@ -1283,7 +1291,7 @@ const App = () => ({
                     text = `<span class="text-blue-800">${x.text} ${x.supporting_info}</span>`
                 }
             }
-            res += text;
+            res += text + samjnaHtml(term, name => this.devaNoSvara(name));
         })
         return res;
     },
