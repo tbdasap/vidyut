@@ -1671,9 +1671,17 @@ pub fn try_cani_rules(p: &mut Prakriya) {
 pub fn run_before_dvitva(p: &mut Prakriya, is_lun: bool, skip_at_agama: bool) -> Option<()> {
     // Mark relevant terms as `anga`.
     let mut added = false;
-    for t in p.terms_mut() {
+    // An anga comes before a pratyaya (1.4.13), so the last pratyaya (tip in Bavati) is not one,
+    // and neither is a NyAp pratyaya in that position. If another pratyaya is added later, a later
+    // run of this function marks these terms.
+    let i_last_pratyaya = p.terms().iter().rposition(|t| t.is_pratyaya());
+    for (i, t) in p.terms_mut().iter_mut().enumerate() {
+        let is_last_pratyaya = Some(i) == i_last_pratyaya;
         // `is_pratyaya` is for Snu (sunoti), etc.
-        if !t.is_anga() && t.is_dhatu() || t.is_pratipadika_or_nyapu() || t.is_pratyaya() {
+        if !t.is_anga() && t.is_dhatu()
+            || (t.is_pratipadika_or_nyapu() && !(is_last_pratyaya && t.is_nyap_pratyaya()))
+            || (t.is_pratyaya() && !is_last_pratyaya)
+        {
             t.add_tag(T::Anga);
             added = true;
         }

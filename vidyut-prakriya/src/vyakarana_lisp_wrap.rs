@@ -4446,6 +4446,57 @@ mod tests {
         );
     }
 
+    /// The samjnas that each term of `input` has at the end of its first derivation.
+    fn final_samjnas(input: &str) -> Vec<(String, Vec<&'static str>)> {
+        let sexp = parse(input).expect("parses");
+        let blocks = lisp().evaluate(&sexp).expect("ok").blocks;
+        let SectionBody::Derivations(derivations) = &blocks[0].sections[0].body else {
+            panic!("expected derivations");
+        };
+        let mut samjnas = std::collections::BTreeMap::new();
+        let mut order = Vec::new();
+        // A term that is elided is not in later steps, so keep what each position last had.
+        for step in derivations[0].steps.iter().filter(|s| !s.is_debug) {
+            order = step.terms.clone();
+            for (text, s) in step.terms.iter().zip(&step.samjnas) {
+                samjnas.insert(text.clone(), s.samjnas.clone());
+            }
+        }
+        order
+            .into_iter()
+            .map(|t| {
+                let s = samjnas[&t].clone();
+                (t, s)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_last_pratyaya_is_not_an_anga() {
+        // 1.4.13
+        let terms = final_samjnas("(tiN (:DAtu (BU BvAdi)) (la~w kartari praTama eka))");
+        let is_anga: Vec<_> = terms.iter().map(|(_, s)| s.contains(&"aNga")).collect();
+        assert_eq!(is_anga, vec![true, true, false], "{terms:?}");
+    }
+
+    #[test]
+    fn a_last_nyap_pratyaya_is_not_an_anga() {
+        // Check the 1.4.13 step itself, since 6.1.101 later joins the two terms.
+        let sexp = parse("(strI (:prAtipadika aja))").expect("parses");
+        let blocks = lisp().evaluate(&sexp).expect("ok").blocks;
+        let SectionBody::Derivations(derivations) = &blocks[0].sections[0].body else {
+            panic!("expected derivations");
+        };
+        let step = derivations[0].steps.iter().find(|s| s.code == "1.4.13");
+        let step = step.expect("uses 1.4.13");
+        let is_anga: Vec<_> = step
+            .samjnas
+            .iter()
+            .map(|s| s.samjnas.contains(&"aNga"))
+            .collect();
+        assert_eq!(is_anga, vec![true, false], "{:?}", step.terms);
+    }
+
     #[test]
     fn samasa_types_use_slp1_names_only() {
         let rama = "(:sup (:prAtipadika rAma) puM praTamA eka)";
