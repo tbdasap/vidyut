@@ -1340,6 +1340,17 @@ fn sutra_6_4_85() {
     let pratibhu = create_upapada_krdanta("pratiBU", "prati", &[], &d("BU", Bhvadi), Krt::kvip);
     assert_has_sup_1d(&pratibhu, Stri, &["pratiBuvO"]);
     assert_has_sup_1p(&pratibhu, Stri, &["pratiBuvaH"]);
+
+    // su + DyE + kvip: 6.4.77 gives iy, since 6.4.82 is blocked.
+    let sudhi = create_upapada_krdanta("suDI", "su", &[], &d("DyE\\", Bhvadi), Krt::kvip);
+    assert_has_sup_1d(&sudhi, Pum, &["suDiyO"]);
+    assert_has_sup_1p(&sudhi, Pum, &["suDiyaH"]);
+    assert_has_sup_2s(&sudhi, Pum, &["suDiyam"]);
+    assert_has_sup_4s(&sudhi, Pum, &["suDiye"]);
+    assert_has_sup_6p(&sudhi, Pum, &["suDiyAm"]);
+    assert_has_sup_1d(&sudhi, Stri, &["suDiyO"]);
+    assert_has_sup_1p(&sudhi, Stri, &["suDiyaH"]);
+    assert_has_sup_2s(&sudhi, Stri, &["suDiyam"]);
 }
 
 #[test]

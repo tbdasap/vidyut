@@ -786,7 +786,10 @@ fn run_for_final_i_or_u(p: &mut Prakriya, i_anga: usize) -> Option<()> {
         if is_anekac {
             // `Dhatu` is understood here even if not stated in the rule.
             // ("dhātoḥ iti vartate" -- Kashika)
-            if anga.has_text("suDI") {
+            // `suDI` is one term, or `su` and `DI` as in an upapada samasa (su + DyE + kvip).
+            let is_sudhi = anga.has_text("suDI")
+                || (anga.has_text("DI") && p.has_prev_non_empty(i_anga, |t| t.has_text("su")));
+            if is_sudhi {
                 p.step("6.4.85");
             } else {
                 p.run_at("6.4.82", i_anga, op::antya("y"));
