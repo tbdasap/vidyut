@@ -1672,15 +1672,18 @@ pub fn run_before_dvitva(p: &mut Prakriya, is_lun: bool, skip_at_agama: bool) ->
     // Mark relevant terms as `anga`.
     let mut added = false;
     // An anga comes before a pratyaya (1.4.13), so the last pratyaya (tip in Bavati) is not one,
-    // and neither is a NyAp pratyaya in that position. If another pratyaya is added later, a later
-    // run of this function marks these terms.
+    // even if it is also a pratipadika or NyAp (such as kvip or wAp). If another pratyaya is added
+    // later, a later run of this function marks these terms.
+    //
+    // A sup is never marked: no pratyaya is prescribed after it alone, even if one comes later in
+    // the word (such as the kvip after the dhatu of an upapada samasa).
     let i_last_pratyaya = p.terms().iter().rposition(|t| t.is_pratyaya());
     for (i, t) in p.terms_mut().iter_mut().enumerate() {
         let is_last_pratyaya = Some(i) == i_last_pratyaya;
         // `is_pratyaya` is for Snu (sunoti), etc.
         if !t.is_anga() && t.is_dhatu()
-            || (t.is_pratipadika_or_nyapu() && !(is_last_pratyaya && t.is_nyap_pratyaya()))
-            || (t.is_pratyaya() && !is_last_pratyaya)
+            || (t.is_pratipadika_or_nyapu() && !is_last_pratyaya)
+            || (t.is_pratyaya() && !is_last_pratyaya && !t.is_sup())
         {
             t.add_tag(T::Anga);
             added = true;

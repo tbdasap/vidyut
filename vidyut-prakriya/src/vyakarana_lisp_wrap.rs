@@ -4500,6 +4500,43 @@ mod tests {
     }
 
     #[test]
+    fn a_last_krt_is_not_an_anga() {
+        let sexp = parse(r"(kft (:DAtu (DyE\\ BvAdi) (upasarga pra)) kvi~p)").expect("parses");
+        let blocks = lisp().evaluate(&sexp).expect("ok").blocks;
+        let SectionBody::Derivations(derivations) = &blocks[0].sections[0].body else {
+            panic!("expected derivations");
+        };
+        let step = |code: &str| {
+            let found = derivations[0].steps.iter().find(|s| s.code == code);
+            found.expect("uses the rule")
+        };
+        let anga = step("1.4.13");
+        assert_eq!(anga.terms, vec!["pra", "DI", "v"]);
+        assert!(!anga.samjnas[2].samjnas.contains(&"aNga"), "{anga:?}");
+    }
+
+    #[test]
+    fn a_sup_is_not_an_anga() {
+        // The elided sup of `su` in su + DyE + kvip has a pratyaya after it.
+        let sexp = parse(r"(sup (:kft (:DAtu (DyE\\ BvAdi)) kvip (upapada su)) strI praTamA eka)")
+            .expect("parses");
+        let blocks = lisp().evaluate(&sexp).expect("ok").blocks;
+        let SectionBody::Derivations(derivations) = &blocks[0].sections[0].body else {
+            panic!("expected derivations");
+        };
+        let elided_sups: Vec<_> = derivations[0]
+            .steps
+            .iter()
+            .flat_map(|s| &s.elided)
+            .filter(|e| e.samjnas.samjnas.contains(&"sup"))
+            .collect();
+        assert!(!elided_sups.is_empty());
+        for e in elided_sups {
+            assert!(!e.samjnas.samjnas.contains(&"aNga"), "{e:?}");
+        }
+    }
+
+    #[test]
     fn a_last_nyap_pratyaya_is_not_an_anga() {
         // Check the 1.4.13 step itself, since 6.1.101 later joins the two terms.
         let sexp = parse("(strI (:prAtipadika aja))").expect("parses");
