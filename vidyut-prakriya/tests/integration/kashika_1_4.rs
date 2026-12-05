@@ -42,6 +42,20 @@ fn sutra_1_4_3() {
     assert_has_sup_1s("grAmaRI", Pum, &["grAmaRIH"]);
     assert_has_sup_1s("senAnI", Pum, &["senAnIH"]);
     assert_has_sup_1s("KalapU", Pum, &["KalapUH"]);
+
+    // su + DyE + kvip is optionally nadI in the feminine.
+    let sudhi = create_upapada_krdanta("suDI", "su", &[], &d("DyE\\", Bhvadi), Krt::kvip);
+    assert_has_sup_1s(&sudhi, Stri, &["suDIH"]);
+    assert_has_sup_ss(&sudhi, Stri, &["suDi", "suDIH"]);
+    assert_has_sup_4s(&sudhi, Stri, &["suDiyE", "suDiye"]);
+    assert_has_sup_5s(&sudhi, Stri, &["suDiyAH", "suDiyaH"]);
+    assert_has_sup_6s(&sudhi, Stri, &["suDiyAH", "suDiyaH"]);
+    assert_has_sup_6p(&sudhi, Stri, &["suDInAm", "suDiyAm"]);
+    assert_has_sup_7s(&sudhi, Stri, &["suDiyAm", "suDiyi"]);
+    // The masculine has no nadI.
+    assert_has_sup_ss(&sudhi, Pum, &["suDIH"]);
+    assert_has_sup_4s(&sudhi, Pum, &["suDiye"]);
+    assert_has_sup_7s(&sudhi, Pum, &["suDiyi"]);
 }
 
 #[test]

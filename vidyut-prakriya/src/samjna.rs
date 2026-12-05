@@ -232,7 +232,16 @@ fn try_run_for_pratipadika_at_index(p: &mut Prakriya, i: usize) -> Option<()> {
                 // Base case
                 if p.has_tag(PT::Stri) {
                     // Nitya Strilinga vachinah
-                    p.add_tag_at("1.4.3", i_sup - 1, T::Nadi);
+                    //
+                    // `su + DI` (su + DyE + kvip) takes nadI only optionally, so that it has both
+                    // `suDiyE` and `suDiye`.
+                    let is_su_dhi = p.has(i, |t| t.is_dhatu() && t.has_text("DI"))
+                        && p.has_prev_non_empty(i, |t| t.has_text("su"));
+                    if is_su_dhi {
+                        p.optional_add_tag_at("1.4.3", i_sup - 1, T::Nadi);
+                    } else {
+                        p.add_tag_at("1.4.3", i_sup - 1, T::Nadi);
+                    }
                 } else if p.has_tag(PT::Bahuvrihi) {
                     // Prathamalinga grahanam .. for eg. bahushreyasI
                     p.run_at(Varttika("1.4.3.1"), i_sup - 1, add_tag(T::Nadi));
