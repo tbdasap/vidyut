@@ -4498,6 +4498,31 @@ mod tests {
     }
 
     #[test]
+    fn ru_is_udit_and_loses_its_u_by_1_3_9() {
+        let sexp = parse("(sup (:prAtipadika payas) napuMsaka praTamA eka)").expect("parses");
+        let blocks = lisp().evaluate(&sexp).expect("ok").blocks;
+        let SectionBody::Derivations(derivations) = &blocks[0].sections[0].body else {
+            panic!("expected derivations");
+        };
+        let steps: Vec<_> = derivations[0]
+            .steps
+            .iter()
+            .filter(|s| !s.is_debug)
+            .collect();
+        let i = steps.iter().position(|s| s.code == "8.2.66").expect("ru");
+        let (mark, lopa) = (steps[i + 1], steps[i + 2]);
+        assert_eq!((mark.code.as_str(), lopa.code.as_str()), ("1.3.2", "1.3.9"));
+        assert_eq!(mark.terms, steps[i].terms);
+        assert_eq!(mark.terms[0], "payaru~");
+        assert!(
+            mark.samjnas[0].added.contains(&"udit"),
+            "{:?}",
+            mark.samjnas
+        );
+        assert_eq!(lopa.terms[0], "payar");
+    }
+
+    #[test]
     fn samasa_types_use_slp1_names_only() {
         let rama = "(:sup (:prAtipadika rAma) puM praTamA eka)";
         for name in [

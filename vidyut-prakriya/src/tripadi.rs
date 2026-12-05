@@ -18,7 +18,23 @@ mod pada_8_4;
 
 use crate::args::BaseKrt as K;
 use crate::args::Upasarga as U;
-use crate::core::Prakriya;
+use crate::core::{Prakriya, Rule, Tag as T};
+
+/// Replaces the final sound of the term at `i` with `ru~` by `rule`, then removes its it.
+///
+/// `T::Ru` is how later rules recognize this `r`. (`udit` is a tag on the whole term.)
+pub(crate) fn do_ru_adesha(rule: impl Into<Rule>, p: &mut Prakriya, i: usize) {
+    p.run_at(rule, i, |t| {
+        t.set_antya("ru~");
+        t.add_tag(T::Ru);
+    });
+    // The nasal `u` of `ru~` is an it.
+    p.run_at("1.3.2", i, |t| t.add_tag(T::udit));
+    p.run_at("1.3.9", i, |t| {
+        t.set_antya("");
+        t.set_antya("");
+    });
+}
 
 /// Runs rules that should apply before dvitva.
 pub fn run_before_dvitva(p: &mut Prakriya) {

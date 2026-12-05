@@ -17,6 +17,7 @@ use crate::core::Term;
 use crate::it_samjna;
 use crate::sounds as al;
 use crate::sounds::{s, Set, AC, HAL, IK, JHAL};
+use crate::tripadi::do_ru_adesha;
 
 const IN1: Set = s(&["iR"]);
 const IN2: Set = s(&["iR2"]);
@@ -44,18 +45,6 @@ fn is_inku_for_shatva(t: &Term) -> bool {
 /// term at `i_term`. The `iR`/`ku` nimitta of the shatva rules must be in the same pada as the `s`.
 fn crosses_pada(p: &Prakriya, i_nimitta: usize, i_term: usize) -> bool {
     p.pada_ends().iter().any(|&i_end| i_end >= i_nimitta && i_end < i_term)
-}
-
-fn do_ru_adesha(rule: impl Into<Rule>, p: &mut Prakriya, i: usize) {
-    p.run_at(rule, i, |t| {
-        t.set_antya("ru~");
-        t.add_tag(T::Ru);
-    });
-    // Delete nasal vowel of "ru~".
-    p.run_at("1.3.2", i, |t| {
-        t.set_antya("");
-        t.set_antya("");
-    });
 }
 
 fn try_na_adesha(p: &mut Prakriya) -> Option<()> {

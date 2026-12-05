@@ -18,6 +18,7 @@ use crate::dhatu_gana;
 use crate::ganapatha;
 use crate::sounds as al;
 use crate::sounds::{map, s, Map, Set, AC, HAL, IK, JHAL};
+use crate::tripadi::do_ru_adesha;
 
 const YAN: Set = s(&["yaR"]);
 const CU: Set = s(&["cu~"]);
@@ -30,18 +31,6 @@ const HASH: Set = s(&["haS"]);
 static BASH_TO_BHAZ: OnceLock<Map> = OnceLock::new();
 static JHAL_TO_JASH: OnceLock<Map> = OnceLock::new();
 static CU_TO_KU: OnceLock<Map> = OnceLock::new();
-
-fn do_ru_adesha(rule: impl Into<Rule>, p: &mut Prakriya, i: usize) {
-    p.run_at(rule, i, |t| {
-        t.set_antya("ru~");
-        t.add_tag(T::Ru);
-    });
-    // Delete nasal vowel of "ru~".
-    p.run_at("1.3.2", i, |t| {
-        t.set_antya("");
-        t.set_antya("");
-    });
-}
 
 /// Runs rules for lopa of the final `n` of a prAtipadika.
 /// Example: rAjan + Bis -> rAjaBis.
