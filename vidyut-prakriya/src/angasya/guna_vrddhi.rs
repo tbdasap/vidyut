@@ -183,16 +183,20 @@ fn try_taddhita_vrddhi(p: &mut Prakriya, i_anga: usize, i_n: usize) -> Option<()
         .find_first_where(|t| t.has_tag(T::FlagDevataUttara))
         .is_some();
 
+    // 7.3.1 - 7.3.5 replace the vrddhi of the stem's first vowel, so they apply only if their word
+    // has that vowel: `sva` in `pratisva` does not.
+    let is_adi = p.find_first_where(|t| t.has_ac()) == Some(i_anga);
+
     let anga = p.get(i_anga)?;
-    if anga.is_any_phit(&["devikA", "SiMSapA", "dityavAh", "dIrGasatra", "Sreyas"]) {
+    if is_adi && anga.is_any_phit(&["devikA", "SiMSapA", "dityavAh", "dIrGasatra", "Sreyas"]) {
         // dAvikA, ...
         let adi_ac = anga.text.find(al::is_ac)?;
         p.run_at("7.3.1", i_anga, |t| t.set_at(adi_ac, "A"));
-    } else if anga.starts_with("vy") {
+    } else if is_adi && anga.starts_with("vy") {
         // HACK: should properly be only with vi-upasarga.
         // TODO: also apply for sv-, .etc.
         p.run_at("7.3.3", i_anga, |t| t.text.replace_range(..2, "vEy"));
-    } else if anga.is_any_phit(DVARA_ADI) {
+    } else if is_adi && anga.is_any_phit(DVARA_ADI) {
         // dvAra -> dOvArika, ...
         p.run_at("7.3.4", i_anga, |t| {
             let i_yan = t.text.rfind(['y', 'v']).expect("ok");
@@ -202,7 +206,7 @@ fn try_taddhita_vrddhi(p: &mut Prakriya, i_anga: usize, i_n: usize) -> Option<()
                 t.text.insert(i_yan, 'O');
             }
         });
-    } else if anga.has_text("nyagroDa") {
+    } else if is_adi && anga.has_text("nyagroDa") {
         p.run_at("7.3.5", i_anga, |t| t.text.replace_range(..2, "nEy"));
     } else {
         let i_ac = p.find_first_where(|t| t.has_ac())?;

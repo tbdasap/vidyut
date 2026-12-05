@@ -54,6 +54,21 @@ fn sutra_7_3_4() {
 }
 
 #[test]
+fn sutra_7_3_4_not_in_a_later_member() {
+    // `sva` is not at the start of `pratisva`, so the first vowel of `prati` takes vrddhi.
+    let sva = Pratipadika::basic(Slp1String::from("sva").expect("ok"));
+    let pratisva = Samasa::builder()
+        .padas(vec![
+            Subanta::avyaya(Pratipadika::avyaya(Slp1String::from("prati").expect("ok"))),
+            Subanta::new(sva, Pum, Vibhakti::Dvitiya, Vacana::Eka),
+        ])
+        .samasa_type(SamasaType::Avyayibhava)
+        .build()
+        .unwrap();
+    assert_has_taddhita(&pratisva, T::Wak, &["prAtisvika"]);
+}
+
+#[test]
 fn sutra_7_3_5() {
     assert_has_artha_taddhita("nyagroDa", TasyaVikara, T::aR, &["nEyagroDa"]);
     // TODO: others
