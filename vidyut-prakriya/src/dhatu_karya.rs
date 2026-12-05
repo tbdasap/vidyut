@@ -343,6 +343,8 @@ pub fn try_add_prefixes(
         su.add_tags(&[T::Pada, T::V1, T::Ekavacana, T::Luk]);
         su.set_text("");
         p.insert(i_offset + 1, su);
+        // The prefix is an avyaya, so its su is removed by luk.
+        p.step("2.4.82");
 
         // Don't run it-samjna-prakarana for other upasargas (e.g. sam, ud)
         // TODO: why run only for AN?

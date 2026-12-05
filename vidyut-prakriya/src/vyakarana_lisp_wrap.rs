@@ -4600,6 +4600,34 @@ mod tests {
     }
 
     #[test]
+    fn the_su_of_each_prefix_is_removed_by_2_4_82() {
+        for (expr, count) in [
+            (r"(kft (:DAtu (quDA\Y juhotyAdi) (upasarga pra)) lyuw)", 1),
+            (
+                r"(tiN (:DAtu (BU BvAdi) (upasarga pra)) (la~w kartari Prathama eka))",
+                1,
+            ),
+            (r"(kft (:DAtu (BU BvAdi) (upasarga sam pra)) lyuw)", 2),
+        ] {
+            let sexp = parse(expr).expect("parses");
+            let blocks = lisp().evaluate(&sexp).expect("ok").blocks;
+            let SectionBody::Derivations(derivations) = &blocks[0].sections[0].body else {
+                panic!("expected derivations");
+            };
+            let steps: Vec<_> = derivations[0]
+                .steps
+                .iter()
+                .filter(|s| s.code == "2.4.82")
+                .collect();
+            assert_eq!(steps.len(), count, "{expr}");
+            for step in steps {
+                let added_sup = step.elided.iter().any(|e| e.samjnas.added.contains(&"sup"));
+                assert!(added_sup, "{expr}: {:?}", step.elided);
+            }
+        }
+    }
+
+    #[test]
     fn ru_is_udit_and_loses_its_u_by_1_3_9() {
         let sexp = parse("(sup (:prAtipadika payas) napuMsaka praTamA eka)").expect("parses");
         let blocks = lisp().evaluate(&sexp).expect("ok").blocks;
