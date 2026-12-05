@@ -30,15 +30,24 @@ fn sutra_7_3_2() {
     assert_has_taddhita("pralaya", T::aR, &["prAleya"]);
 }
 
-#[ignore]
 #[test]
 fn sutra_7_3_3() {
     assert_has_artha_taddhita("vyasana", TatraBhava, T::aR, &["vEyasana"]);
     assert_has_artha_taddhita("vyAkaraRa", TadAdhiteTadVeda, T::aR, &["vEyAkaraRa"]);
     let svashva = create_bahuvrihi("svaSva", "su", "aSva");
-    assert_has_taddhita(&svashva, T::aR, &["sOvaSva"]);
+    // The bahuvrihi also takes the optional kap (5.4.154).
+    assert_has_taddhita(&svashva, T::aR, &["sOvaSva", "sOvaSvaka"]);
 
     // TODO: others
+}
+
+#[test]
+fn sutra_7_3_3_across_an_upasarga() {
+    let lyut = krdanta(&["vi", "AN"], &d("qukf\\Y", Tanadi), Krt::lyuw);
+    assert_has_taddhita(&lyut, T::aR, &["vEyAkaraRa"]);
+
+    let ghan = krdanta(&["ni"], &d("i\\R", Adadi), Krt::GaY);
+    assert_has_taddhita(&ghan, T::Wak, &["nEyAyika"]);
 }
 
 #[test]

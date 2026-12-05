@@ -148,6 +148,25 @@ fn is_non_ik_upadha(anga: &Term) -> bool {
     anga.has_upadha('a') && anga.has_antya(HAL)
 }
 
+/// Returns the index of the first term with a vowel if 7.3.3 applies to it: it is a pada whose only
+/// vowel is a final `ik` that becomes `y` or `v` before the next term (`su` in `su + aSva`).
+fn find_padanta_yv(p: &Prakriya) -> Option<usize> {
+    let i = p.find_first_where(|t| t.has_ac())?;
+    let t = p.get(i)?;
+    // The pada is followed by its empty sup.
+    let is_pada = p.has(i + 1, |x| x.is_empty() && x.is_pada());
+    let is_i = t.text.ends_with(['i', 'I']);
+    let is_u = t.text.ends_with(['u', 'U']);
+    if !is_pada || !(is_i || is_u) || t.text.chars().filter(|c| al::is_ac(*c)).count() != 1 {
+        return None;
+    }
+
+    // Before a similar vowel, there is no `y` or `v`.
+    let next = p.get(p.next_not_empty(i)?)?.adi()?;
+    let is_similar = if is_i { "iI" } else { "uU" }.contains(next);
+    (al::is_ac(next) && !is_similar).then_some(i)
+}
+
 /// Tries rules that cause vrddhi when a taddhita-pratyaya follows.
 fn try_taddhita_vrddhi(p: &mut Prakriya, i_anga: usize, i_n: usize) -> Option<()> {
     const DVARA_ADI: &[&str] = &[
@@ -187,8 +206,22 @@ fn try_taddhita_vrddhi(p: &mut Prakriya, i_anga: usize, i_n: usize) -> Option<()
     // has that vowel: `sva` in `pratisva` does not.
     let is_adi = p.find_first_where(|t| t.has_ac()) == Some(i_anga);
 
+    let i_padanta_yv = find_padanta_yv(p);
+
     let anga = p.get(i_anga)?;
-    if is_adi && anga.is_any_phit(&["devikA", "SiMSapA", "dityavAh", "dIrGasatra", "Sreyas"]) {
+    if let Some(i) = i_padanta_yv {
+        // vEyAkaraRa, sOvaSva
+        p.run_at("7.3.3", i, |t| {
+            let aic = if t.text.ends_with(['i', 'I']) {
+                "Ey"
+            } else {
+                "Ov"
+            };
+            t.text.pop();
+            t.text.push_str(aic);
+        });
+    } else if is_adi && anga.is_any_phit(&["devikA", "SiMSapA", "dityavAh", "dIrGasatra", "Sreyas"])
+    {
         // dAvikA, ...
         let adi_ac = anga.text.find(al::is_ac)?;
         p.run_at("7.3.1", i_anga, |t| t.set_at(adi_ac, "A"));
