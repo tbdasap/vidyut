@@ -555,6 +555,16 @@ fn remove_base_sup(p: &mut Prakriya) {
             while p.terms().last().is_some_and(|t| t.is_sup()) {
                 p.terms_mut().pop();
             }
+            // The samjnas that the sup gave to the stem go with it. A new pratyaya assigns them
+            // again.
+            if let Some(i) = p.find_last_where(|t| !t.is_empty()) {
+                p.set(i, |t| {
+                    use crate::core::Tag as T;
+                    t.remove_tag(T::Pada);
+                    t.remove_tag(T::Bha);
+                    t.remove_tag(T::Sarvanamasthana);
+                });
+            }
         });
     }
 }

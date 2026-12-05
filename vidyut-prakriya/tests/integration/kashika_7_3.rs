@@ -109,6 +109,22 @@ fn sutra_7_3_4_not_in_a_later_member() {
 }
 
 #[test]
+fn avyayibhava_base_does_not_stay_bha() {
+    // `sva` is bha before the `am` of the avyayibhava. If it stayed so before `tva`, 6.4.148
+    // would delete its `a`.
+    let sva = Pratipadika::basic(Slp1String::from("sva").expect("ok"));
+    let pratisva = Samasa::builder()
+        .padas(vec![
+            Subanta::avyaya(Pratipadika::avyaya(Slp1String::from("prati").expect("ok"))),
+            Subanta::new(sva, Pum, Vibhakti::Dvitiya, Vacana::Eka),
+        ])
+        .samasa_type(SamasaType::Avyayibhava)
+        .build()
+        .unwrap();
+    assert_has_artha_taddhita(&pratisva, TasyaBhava, T::tva, &["pratisvatva"]);
+}
+
+#[test]
 fn sutra_7_3_5() {
     assert_has_artha_taddhita("nyagroDa", TasyaVikara, T::aR, &["nEyagroDa"]);
     // TODO: others
