@@ -183,6 +183,8 @@ pub struct TermSamjnas {
     pub added: Vec<&'static str>,
     /// The names that the term lost in this step.
     pub removed: Vec<&'static str>,
+    /// If this step elided the term, the text that it had before.
+    pub elided_text: Option<String>,
 }
 
 fn samjna_labels(tags: EnumSet<Tag>) -> Vec<&'static str> {
@@ -246,7 +248,12 @@ pub(crate) fn history_samjnas(history: &[Step]) -> Vec<Vec<TermSamjnas>> {
                 .zip(match_terms(prev, &step.result))
                 .map(|(term, i_prev)| {
                     let old = i_prev.map_or(EnumSet::new(), |i| prev[i].tags);
+                    let elided_text = i_prev
+                        .map(|i| &prev[i].text)
+                        .filter(|text| term.text.is_empty() && !text.is_empty())
+                        .cloned();
                     TermSamjnas {
+                        elided_text,
                         samjnas: samjna_labels(term.tags),
                         added: samjna_labels(term.tags - old),
                         removed: samjna_labels(old - term.tags),
@@ -1501,6 +1508,19 @@ mod samjna_tests {
             term("ti", &[Tag::Tin]),
         ];
         assert_eq!(match_terms(&prev, &cur), vec![Some(0), None, Some(1)]);
+    }
+
+    #[test]
+    fn history_samjnas_reports_an_elision_once() {
+        let history = [
+            step("1", vec![term("DI", &[Tag::Dhatu]), term("v", &[Tag::Krt])]),
+            step("2", vec![term("DI", &[Tag::Dhatu]), term("", &[Tag::Krt])]),
+            step("3", vec![term("DI", &[Tag::Dhatu]), term("", &[Tag::Krt])]),
+        ];
+        let ret = history_samjnas(&history);
+        assert_eq!(ret[0][1].elided_text, None);
+        assert_eq!(ret[1][1].elided_text.as_deref(), Some("v"));
+        assert_eq!(ret[2][1].elided_text, None);
     }
 
     #[test]

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstStepWith, isAlwaysShownStep, samjnaHtml, stepRows, termsToShow, toggleSamjnas, withArthaHighlight } from "../../www/static/lisp-steps.js";
+import { elidedHtml, firstStepWith, isAlwaysShownStep, samjnaHtml, stepRows, termsToShow, toggleSamjnas, withArthaHighlight } from "../../www/static/lisp-steps.js";
 
 // A step with the given terms. `extra` can set `fragmentStart` or `finishedBase`.
 const step = (code, terms, extra = {}) => ({
@@ -154,6 +154,18 @@ describe("termsToShow", () => {
     };
     expect(texts(step)).toEqual(["", "su", "", "s", ""]);
     expect(termsToShow(step).flatMap(t => t.addedSamjnas || [])).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("elidedHtml", () => {
+  it("strikes through the text of a term that the step elided", () => {
+    expect(elidedHtml({ elidedText: "v" }, t => t.toUpperCase()))
+      .toBe('<span class="text-red-700 line-through" title="Elided term">V</span>');
+    expect(termsToShow({ result: [{ text: "", elidedText: "v" }] })).toHaveLength(1);
+  });
+
+  it("is a mark otherwise", () => {
+    expect(elidedHtml({}, label)).toContain("∅");
   });
 });
 

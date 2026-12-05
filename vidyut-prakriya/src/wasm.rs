@@ -69,6 +69,9 @@ pub struct WebStepTerm {
     /// The names that the term lost in this step.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     removedSamjnas: Vec<&'static str>,
+    /// If this step elided the term, the text that it had before.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    elidedText: Option<String>,
 }
 
 /// An elided term of a step, with its place among the terms of `result`.
@@ -80,6 +83,9 @@ pub struct WebElidedTerm {
     samjnas: Vec<&'static str>,
     addedSamjnas: Vec<&'static str>,
     removedSamjnas: Vec<&'static str>,
+    /// If this step elided the term, the text that it had before.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    elidedText: Option<String>,
 }
 
 impl WebStepTerm {
@@ -90,6 +96,7 @@ impl WebStepTerm {
             samjnas: s.samjnas,
             addedSamjnas: s.added,
             removedSamjnas: s.removed,
+            elidedText: s.elided_text,
         }
     }
 }
@@ -364,6 +371,7 @@ fn to_web_derivation(d: &lisp::Derivation) -> WebDerivation {
                         samjnas: s.samjnas.clone(),
                         addedSamjnas: s.added.clone(),
                         removedSamjnas: s.removed.clone(),
+                        elidedText: s.elided_text.clone(),
                     })
                     .collect(),
                 elided: step
@@ -374,6 +382,7 @@ fn to_web_derivation(d: &lisp::Derivation) -> WebDerivation {
                         samjnas: e.samjnas.samjnas.clone(),
                         addedSamjnas: e.samjnas.added.clone(),
                         removedSamjnas: e.samjnas.removed.clone(),
+                        elidedText: e.samjnas.elided_text.clone(),
                     })
                     .collect(),
                 anyChanged: step.any_changed,

@@ -1019,7 +1019,7 @@ pub struct Step {
     pub changed: Vec<bool>,
     /// For each term in `terms`, its samjnas and the changes to them.
     pub samjnas: Vec<TermSamjnas>,
-    /// The elided terms that gained a samjna in this step. `terms` leaves them out.
+    /// The elided terms that this step elided or gave a samjna. `terms` leaves them out.
     pub elided: Vec<ElidedTerm>,
     /// Whether any term of the step was changed from the previous step, including a term that the
     /// step elided (such as by lopa). `terms` leaves out an elided term, and so does `changed`.
@@ -2270,7 +2270,7 @@ impl<'a> LispEvaluator<'a> {
                     if !t.text().is_empty() {
                         terms.push(t);
                         kept.push(s);
-                    } else if !s.added.is_empty() {
+                    } else if !s.added.is_empty() || s.elided_text.is_some() {
                         elided.push(ElidedTerm {
                             position: terms.len(),
                             samjnas: s,
@@ -4513,6 +4513,26 @@ mod tests {
         let anga = step("1.4.13");
         assert_eq!(anga.terms, vec!["pra", "DI", "v"]);
         assert!(!anga.samjnas[2].samjnas.contains(&"aNga"), "{anga:?}");
+    }
+
+    #[test]
+    fn an_elision_is_reported_with_the_text_it_removed() {
+        let sexp = parse(r"(kft (:DAtu (DyE\\ BvAdi) (upasarga pra)) kvi~p)").expect("parses");
+        let blocks = lisp().evaluate(&sexp).expect("ok").blocks;
+        let SectionBody::Derivations(derivations) = &blocks[0].sections[0].body else {
+            panic!("expected derivations");
+        };
+        let step = |code: &str| {
+            let found = derivations[0].steps.iter().find(|s| s.code == code);
+            found.expect("uses the rule")
+        };
+        let lopa = step("6.1.67");
+        let elided: Vec<_> = lopa
+            .elided
+            .iter()
+            .filter_map(|e| Some((e.position, e.samjnas.elided_text.as_deref()?)))
+            .collect();
+        assert_eq!(elided, vec![(2, "v")]);
     }
 
     #[test]

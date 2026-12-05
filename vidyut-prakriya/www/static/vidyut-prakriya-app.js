@@ -18,7 +18,7 @@
  *   hacky way if that fixes the problem.
  */
 
-import { ELIDED_MARK, isAlwaysShownStep, samjnaHtml, stepRows, termsToShow, toggleSamjnas, withArthaHighlight } from './lisp-steps.js';
+import { elidedHtml, isAlwaysShownStep, samjnaHtml, stepRows, termsToShow, toggleSamjnas, withArthaHighlight } from './lisp-steps.js';
 import { VidyutWidget } from './vidyut-widget.js';
 import { parseShabdas, filterShabdas } from './shabdapatha.js';
 import { suggest, applySuggestion, caretPosition, parenSegments, newlineWithIndent, closeParenIndent, formatLisp } from "./lisp-complete.js";
@@ -1271,13 +1271,14 @@ const App = () => ({
 
     renderStepResult(step) {
         let res = "";
-        // Traditional prakriyas leave out elided terms, so show one only if it gains a samjna.
+        // Traditional prakriyas leave out elided terms, so show one only when it is elided or gains
+        // a samjna.
         termsToShow(step).forEach(term => {
             if (res.length !== 0) {
                 res += ' <span class="text-sm text-gray-400">+</span> ';
             }
             if (term.text.length === 0) {
-                res += ELIDED_MARK + samjnaHtml(term, name => this.devaNoSvara(name));
+                res += elidedHtml(term, t => this.devaNoSvara(t)) + samjnaHtml(term, name => this.devaNoSvara(name));
                 return;
             }
             let text = this.devaNoSvara(term.text);
