@@ -525,3 +525,26 @@ fn sutra_4_2_138() {
 fn sutra_4_2_143() {
     assert_has_artha_taddhita("parvata", TatraJata, T::Ca, &["parvatIya"]);
 }
+
+#[test]
+fn sutra_4_2_104_only_for_the_words_of_the_varttika() {
+    let check = |text: &str, expected: &[&str]| {
+        let avyaya = vidyut_prakriya::args::Pratipadika::avyaya(
+            vidyut_prakriya::args::Slp1String::from(text).expect("ok"),
+        );
+        assert_has_taddhita(avyaya, T::tyap, expected);
+    };
+    check("amA", &["amAtya"]);
+    check("iha", &["ihatya"]);
+    check("kva", &["kvatya"]);
+    check("tatas", &["tatastya"]);
+    check("tatra", &["tatratya"]);
+    check("ni", &["nitya"]);
+    check("nis", &["nizwya"]);
+    check("Avis", &["Avizwya"]);
+
+    check("pratisva", &[]);
+    check("uccEs", &[]);
+    check("prAtar", &[]);
+    check("adya", &[]);
+}

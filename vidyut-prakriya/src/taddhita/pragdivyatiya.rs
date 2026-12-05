@@ -10,7 +10,7 @@ use crate::args::Taddhita::*;
 use crate::args::TaddhitaArtha::*;
 use crate::core::operators as op;
 use crate::core::Rule::Varttika;
-use crate::core::{Prakriya, PrakriyaTag as PT, Tag as T};
+use crate::core::{Prakriya, PrakriyaTag as PT, Tag as T, Term};
 use crate::ganapatha as gana;
 use crate::it_samjna;
 use crate::sounds::{is_vrddhi, s, Set, AC};
@@ -141,17 +141,19 @@ fn try_shaishika_rules(tp: &mut TaddhitaPrakriya, rule: &'static str) {
         tp.optional_try_add(code, aR);
     }
 
+    // A base of one word may be recognized by its spelling.
+    let is_one_word = tp.p.terms().len() == 1;
     let prati = tp.prati();
     if prati.has_text_in(&["div", "prAc", "apAc", "udac", "pratyac"]) {
         tp.try_add("4.2.101", yat);
     } else if prati.has_text("kanTA") {
         tp.try_add("4.2.102", Wak);
         tp.try_add("4.2.103", vuk);
-    } else if prati.is_avyaya() {
-        // amAtyaH, ihatyaH, ...
-        tp.optional_try_add("4.2.104", tyap);
     } else if prati.has_text_in(&["Ezamas", "hyas", "Svas"]) {
         tp.optional_try_add("4.2.105", tyap);
+    } else if prati.is_avyaya() && is_avyaya_for_tyap(prati, is_one_word) {
+        // amAtyaH, ihatyaH, ...
+        tp.optional_try_add("4.2.104", tyap);
     } else if prati.has_suffix_in(&["tIra", "rUpya"]) {
         let sub = if prati.ends_with("tIra") { aY } else { Ya };
         tp.try_add("4.2.106", sub);
@@ -243,6 +245,16 @@ fn try_shaishika_rules(tp: &mut TaddhitaPrakriya, rule: &'static str) {
             }
         });
     }
+}
+
+/// Returns whether 4.2.104 allows `tyap` after the avyaya `prati`. A varttika limits the rule to
+/// `amA`, `iha`, `kva` and words in `tasi`, `tasil` or `tral` (*amehakvatasitrebhya eva*). Other
+/// varttikas add `ni` (nitya), `nis` (nizwya) and `Avis` (Avizwya); we don't check their senses.
+fn is_avyaya_for_tyap(prati: &Term, is_one_word: bool) -> bool {
+    prati.has_text_in(&["amA", "iha", "kva", "ni", "nis", "Avis"])
+        || prati.is_any_taddhita(&[tasi, tasil, tral])
+        // An avyaya given as text: `tatas`, `tatra`.
+        || (is_one_word && (prati.ends_with("tas") || prati.ends_with("tra")))
 }
 
 /// Tries to apply various taddhita pratyayas under the "prAg dIvyato 'R" adhikara.
