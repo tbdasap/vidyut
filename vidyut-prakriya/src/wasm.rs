@@ -71,6 +71,17 @@ pub struct WebStepTerm {
     removedSamjnas: Vec<&'static str>,
 }
 
+/// An elided term of a step, with its place among the terms of `result`.
+#[allow(non_snake_case)]
+#[derive(Serialize)]
+pub struct WebElidedTerm {
+    /// The number of terms in `result` that come before this one.
+    position: usize,
+    samjnas: Vec<&'static str>,
+    addedSamjnas: Vec<&'static str>,
+    removedSamjnas: Vec<&'static str>,
+}
+
 impl WebStepTerm {
     fn new(x: &StepTerm, s: TermSamjnas) -> Self {
         Self {
@@ -91,8 +102,11 @@ pub struct WebStep {
     rule: WebRule,
     /// The result of applying the given rule.
     result: Vec<WebStepTerm>,
-    /// Whether any term of the result was changed, including one that the rule elided (an elided
-    /// term is not in `result`).
+    /// The elided terms that gained a samjna and are not in `result`. Only the Lisp evaluator uses
+    /// this, since other histories keep their empty terms in `result`. Left out if empty.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    elided: Vec<WebElidedTerm>,
+    /// Whether any term of the result was changed, including one that the rule elided.
     anyChanged: bool,
     /// Whether this step applied an optional rule that the derivation accepted.
     isChoice: bool,
@@ -150,6 +164,7 @@ fn to_web_history(history: &[Step]) -> Vec<WebStep> {
                 .zip(samjnas)
                 .map(|(t, s)| WebStepTerm::new(t, s))
                 .collect(),
+            elided: Vec::new(),
             anyChanged: step.result().iter().any(|t| t.was_changed()),
             isChoice: false,
             fragmentStart: false,
@@ -349,6 +364,16 @@ fn to_web_derivation(d: &lisp::Derivation) -> WebDerivation {
                         samjnas: s.samjnas.clone(),
                         addedSamjnas: s.added.clone(),
                         removedSamjnas: s.removed.clone(),
+                    })
+                    .collect(),
+                elided: step
+                    .elided
+                    .iter()
+                    .map(|e| WebElidedTerm {
+                        position: e.position,
+                        samjnas: e.samjnas.samjnas.clone(),
+                        addedSamjnas: e.samjnas.added.clone(),
+                        removedSamjnas: e.samjnas.removed.clone(),
                     })
                     .collect(),
                 anyChanged: step.any_changed,

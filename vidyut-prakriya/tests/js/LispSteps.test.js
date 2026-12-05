@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstStepWith, isAlwaysShownStep, samjnaHtml, stepRows, toggleSamjnas, withArthaHighlight } from "../../www/static/lisp-steps.js";
+import { firstStepWith, isAlwaysShownStep, samjnaHtml, stepRows, termsToShow, toggleSamjnas, withArthaHighlight } from "../../www/static/lisp-steps.js";
 
 // A step with the given terms. `extra` can set `fragmentStart` or `finishedBase`.
 const step = (code, terms, extra = {}) => ({
@@ -126,6 +126,34 @@ describe("withArthaHighlight", () => {
   it("keeps the classes of other steps", () => {
     expect(withArthaHighlight(step("1.3.9", ["a"], { taddhitaArtha: null }), ["hidden"])).toEqual(["hidden"]);
     expect(withArthaHighlight(step("1.3.9", ["a"]), [])).toEqual([]);
+  });
+});
+
+describe("termsToShow", () => {
+  const texts = step => termsToShow(step).map(t => t.text);
+
+  it("shows an elided term of the result only if it gains a samjna", () => {
+    const result = [
+      { text: "su" },
+      { text: "", samjnas: ["pratyaya"] },
+      { text: "", samjnas: ["nadI"], addedSamjnas: ["nadI"] },
+      { text: "s" },
+    ];
+    expect(texts({ result })).toEqual(["su", "", "s"]);
+    expect(termsToShow({ result })[1].addedSamjnas).toEqual(["nadI"]);
+  });
+
+  it("puts the terms of `elided` at their places", () => {
+    const step = {
+      result: [{ text: "su" }, { text: "s" }],
+      elided: [
+        { position: 2, samjnas: ["c"], addedSamjnas: ["c"] },
+        { position: 0, samjnas: ["a"], addedSamjnas: ["a"] },
+        { position: 1, samjnas: ["b"], addedSamjnas: ["b"] },
+      ],
+    };
+    expect(texts(step)).toEqual(["", "su", "", "s", ""]);
+    expect(termsToShow(step).flatMap(t => t.addedSamjnas || [])).toEqual(["a", "b", "c"]);
   });
 });
 

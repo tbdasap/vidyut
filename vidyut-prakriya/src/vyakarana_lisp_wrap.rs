@@ -996,6 +996,15 @@ fn rule_source(rule: &Rule) -> &'static str {
     }
 }
 
+/// An elided (empty) term of a step.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ElidedTerm {
+    /// The number of terms in the step's `terms` that come before this one.
+    pub position: usize,
+    /// Its samjnas and the changes to them.
+    pub samjnas: TermSamjnas,
+}
+
 /// One step of a derivation.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Step {
@@ -1010,6 +1019,8 @@ pub struct Step {
     pub changed: Vec<bool>,
     /// For each term in `terms`, its samjnas and the changes to them.
     pub samjnas: Vec<TermSamjnas>,
+    /// The elided terms that gained a samjna in this step. `terms` leaves them out.
+    pub elided: Vec<ElidedTerm>,
     /// Whether any term of the step was changed from the previous step, including a term that the
     /// step elided (such as by lopa). `terms` leaves out an elided term, and so does `changed`.
     pub any_changed: bool,
@@ -2252,14 +2263,23 @@ impl<'a> LispEvaluator<'a> {
             .map(|(i, (step, samjnas))| {
                 let code = step.rule().code().to_string();
                 let any_changed = step.result().iter().any(|t| t.was_changed());
-                let (terms, samjnas): (Vec<_>, Vec<_>) = step
-                    .result()
-                    .iter()
-                    .zip(samjnas)
-                    .filter(|(t, _)| !t.text().is_empty())
-                    .unzip();
+                let mut terms = Vec::new();
+                let mut kept = Vec::new();
+                let mut elided = Vec::new();
+                for (t, s) in step.result().iter().zip(samjnas) {
+                    if !t.text().is_empty() {
+                        terms.push(t);
+                        kept.push(s);
+                    } else if !s.added.is_empty() {
+                        elided.push(ElidedTerm {
+                            position: terms.len(),
+                            samjnas: s,
+                        });
+                    }
+                }
                 Step {
-                    samjnas,
+                    samjnas: kept,
+                    elided,
                     is_debug: code.trim().is_empty(),
                     source: rule_source(&step.rule()).to_string(),
                     terms: terms.iter().map(|t| t.text().to_string()).collect(),
@@ -4495,6 +4515,31 @@ mod tests {
             .map(|s| s.samjnas.contains(&"aNga"))
             .collect();
         assert_eq!(is_anga, vec![true, false], "{:?}", step.terms);
+    }
+
+    #[test]
+    fn an_elided_term_that_gains_a_samjna_is_reported() {
+        // 1.4.3 puts nadI on the elided kvip of su + DI.
+        let sexp = parse(r"(sup (:kft (:DAtu (DyE\ BvAdi)) kvip (upapada su)) strI praTamA eka)")
+            .expect("parses");
+        let blocks = lisp().evaluate(&sexp).expect("ok").blocks;
+        let SectionBody::Derivations(derivations) = &blocks[0].sections[0].body else {
+            panic!("expected derivations");
+        };
+        let step = derivations
+            .iter()
+            .flat_map(|d| &d.steps)
+            .find(|s| s.code == "1.4.3")
+            .expect("uses 1.4.3");
+        assert_eq!(step.terms, vec!["su", "DI", "s"]);
+        let nadi: Vec<_> = step
+            .elided
+            .iter()
+            .filter(|e| e.samjnas.added.contains(&"nadI"))
+            .map(|e| (e.position, e.samjnas.added.clone()))
+            .collect();
+        assert_eq!(nadi, vec![(2, vec!["nadI"])], "{:?}", step.elided);
+        assert_eq!(step.elided.len(), 1, "{:?}", step.elided);
     }
 
     #[test]

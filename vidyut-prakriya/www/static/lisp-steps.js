@@ -95,6 +95,25 @@ export function samjnaHtml(term, labelOf) {
         + `<span class="samjna-list text-sm" hidden>[${items.join(' · ')}]</span>`;
 }
 
+/**
+ * Returns the terms of `step` to show, in order. A term with text is shown. An elided term has the
+ * text `''` and is shown only if the step added a samjna to it. Such a term is either in
+ * `step.result` or, in the Advanced tab, in `step.elided` with its place among the terms of
+ * `step.result`.
+ */
+export function termsToShow(step) {
+    const elided = step.elided || [];
+    const at = i => elided.filter(e => e.position === i).map(e => ({ ...e, text: '', wasChanged: true }));
+    const terms = step.result.flatMap((term, i) => {
+        const shown = term.text !== '' || (term.addedSamjnas || []).length > 0;
+        return [...at(i), ...(shown ? [term] : [])];
+    });
+    return terms.concat(at(step.result.length));
+}
+
+/** The HTML of the mark that stands for an elided term. */
+export const ELIDED_MARK = '<span class="text-gray-400" title="Elided term">∅</span>';
+
 /** Opens or closes the list of samjnas that follows `button`. */
 export function toggleSamjnas(button) {
     const list = button.nextElementSibling;
