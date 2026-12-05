@@ -9,7 +9,7 @@ use crate::args::Vikarana as V;
 use crate::core::operators as op;
 use crate::core::Rule::Varttika;
 use crate::core::{Code, Prakriya, Rule, Tag as T, Term, TermView};
-use crate::ganapatha::ANUSHATIKADI_SPLITS;
+use crate::ganapatha::{ANUSHATIKADI_SPLITS, SVAGATADI};
 use crate::sounds as al;
 use crate::sounds::{Set, AC, HAL, IK};
 
@@ -167,6 +167,22 @@ fn find_padanta_yv(p: &Prakriya) -> Option<usize> {
     (al::is_ac(next) && !is_similar).then_some(i)
 }
 
+/// Returns whether the stem before the taddhita at `i_n` is in *svAgatAdi* (7.3.7). `i_yv` is the
+/// term whose final `ik` would become `y` or `v`, if any.
+fn is_svagatadi(p: &Prakriya, i_yv: Option<usize>, i_n: usize) -> Option<bool> {
+    let i = p.find_first_where(|t| t.has_ac())?;
+    let mut stem = p.get(i)?.text.clone();
+    // The gana has its words with sandhi: `su + Agata` is `svAgata`.
+    if i_yv.is_some() {
+        let ik = stem.pop()?;
+        stem.push(if matches!(ik, 'i' | 'I') { 'y' } else { 'v' });
+    }
+    for t in &p.terms()[i + 1..i_n] {
+        stem.push_str(&t.text);
+    }
+    Some(SVAGATADI.items().contains(&stem.as_str()))
+}
+
 /// Tries rules that cause vrddhi when a taddhita-pratyaya follows.
 fn try_taddhita_vrddhi(p: &mut Prakriya, i_anga: usize, i_n: usize) -> Option<()> {
     const DVARA_ADI: &[&str] = &[
@@ -207,9 +223,21 @@ fn try_taddhita_vrddhi(p: &mut Prakriya, i_anga: usize, i_n: usize) -> Option<()
     let is_adi = p.find_first_where(|t| t.has_ac()) == Some(i_anga);
 
     let i_padanta_yv = find_padanta_yv(p);
+    let is_svagatadi = is_svagatadi(p, i_padanta_yv, i_n)?;
 
     let anga = p.get(i_anga)?;
-    if let Some(i) = i_padanta_yv {
+    if is_svagatadi {
+        // svAgatika, vyAvahArika: no aic, so the vowel after the `y` or `v` takes the usual vrddhi.
+        p.step("7.3.7");
+        let i_ac = match i_padanta_yv {
+            Some(i) => p.next_not_empty(i)?,
+            None => p.find_first_where(|t| t.has_ac())?,
+        };
+        let adi = p.get(i_ac)?;
+        let adi_ac = adi.text.find(al::is_ac)?;
+        let vrddhi = al::to_vrddhi(adi.get(adi_ac)?)?;
+        p.run_at(rule, i_ac, |t| t.set_at(adi_ac, vrddhi));
+    } else if let Some(i) = i_padanta_yv {
         // vEyAkaraRa, sOvaSva
         p.run_at("7.3.3", i, |t| {
             let aic = if t.text.ends_with(['i', 'I']) {

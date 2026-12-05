@@ -42,6 +42,19 @@ fn sutra_7_3_3() {
 }
 
 #[test]
+fn sutra_7_3_7() {
+    // A stem that is one term.
+    assert_has_taddhita("svAgata", T::Wak, &["svAgatika"]);
+    assert_has_taddhita("vyavahAra", T::Wak, &["vyAvahArika"]);
+
+    let agata = krdanta(&["su", "AN"], &d("ga\\mx~", Bhvadi), Krt::kta);
+    assert_has_taddhita(&agata, T::Wak, &["svAgatika"]);
+
+    let vyavahara = krdanta(&["vi", "ava"], &d("hf\\Y", Bhvadi), Krt::GaY);
+    assert_has_taddhita(&vyavahara, T::Wak, &["vyAvahArika"]);
+}
+
+#[test]
 fn sutra_7_3_3_across_an_upasarga() {
     let lyut = krdanta(&["vi", "AN"], &d("qukf\\Y", Tanadi), Krt::lyuw);
     assert_has_taddhita(&lyut, T::aR, &["vEyAkaraRa"]);
