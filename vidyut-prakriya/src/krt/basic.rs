@@ -491,6 +491,12 @@ fn try_add_various_pratyayas(kp: &mut KrtPrakriya) {
         }
     });
 
+    // Rac has only the sense of karmavyatihara. Check the request, since a match would block
+    // other rules.
+    if kp.krt == BaseKrt::Rac {
+        kp.try_add("3.3.43", BaseKrt::Rac);
+    }
+
     let i_dhatu = kp.i_dhatu;
     let dhatu = kp.dhatu_end();
     let is_han = dhatu.is_u(Au::hana);

@@ -263,6 +263,8 @@ pub enum BaseKrt {
     se,
     /// -se
     sen,
+    /// -a (3.3.43). Listed last so that no other variant is renumbered.
+    Rac,
 }
 
 sanskrit_enum!(BaseKrt, {
@@ -388,6 +390,7 @@ sanskrit_enum!(BaseKrt, {
     zvun => "zvu~n",
     se => "se",
     sen => "sen",
+    Rac => "Rac",
 });
 
 impl BaseKrt {
@@ -431,7 +434,7 @@ impl BaseKrt {
         use BaseKrt::*;
         match self {
             kta | tavyat | tavya | anIyar | yat | Satf | SAnac | kvasu | Rvul | tfc => ALL,
-            ktin | Rvuc | ani | yuc | aN | a | Sa => STRI,
+            ktin | Rvuc | ani | yuc | aN | a | Sa | Rac => STRI,
             _ => &[],
         }
     }

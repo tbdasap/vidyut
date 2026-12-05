@@ -1,5 +1,6 @@
 use crate::args::Agama as A;
 use crate::args::Aupadeshika as Au;
+use crate::args::BaseKrt as K;
 use crate::args::Gana;
 use crate::args::Lakara::*;
 use crate::args::Sanadi as S;
@@ -226,9 +227,19 @@ fn try_taddhita_vrddhi(p: &mut Prakriya, i_anga: usize, i_n: usize) -> Option<()
     let is_svagatadi = is_svagatadi(p, i_padanta_yv, i_n)?;
 
     let anga = p.get(i_anga)?;
-    if is_svagatadi {
-        // svAgatika, vyAvahArika: no aic, so the vowel after the `y` or `v` takes the usual vrddhi.
-        p.step("7.3.7");
+    // 7.3.6 applies to a stem of reciprocal action, which we recognize by its Rac.
+    let is_karmavyatihara = p.terms()[..i_n].iter().any(|t| t.is(K::Rac));
+    let no_aic = if is_karmavyatihara {
+        Some("7.3.6")
+    } else if is_svagatadi {
+        Some("7.3.7")
+    } else {
+        None
+    };
+
+    if let Some(code) = no_aic {
+        // vyAvakroSI, svAgatika: no aic, so the vowel after the `y` or `v` takes the usual vrddhi.
+        p.step(code);
         let i_ac = match i_padanta_yv {
             Some(i) => p.next_not_empty(i)?,
             None => p.find_first_where(|t| t.has_ac())?,

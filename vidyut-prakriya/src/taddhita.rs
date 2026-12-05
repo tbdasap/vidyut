@@ -52,6 +52,9 @@ pub fn run(prakriya: &mut Prakriya, taddhita: Taddhita) -> bool {
     // Tradition divides the the taddhita rules into 12 distinct sections. Accordingly, we split
     // our rules into 12 distinct modules, one for each section.
 
+    // 5.4.14
+    svarthika_prakarana::run_for_rac(tp);
+
     // 4.1.83 - 4.3.168 (end of 4.3)
     pragdivyatiya::run(tp);
     // 4.4.1 - 4.4.74

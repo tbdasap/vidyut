@@ -1,3 +1,4 @@
+use crate::args::BaseKrt;
 use crate::core::PrakriyaTag as PT;
 use crate::args::Taddhita::*;
 use crate::args::TaddhitaArtha::*;
@@ -7,6 +8,15 @@ use crate::core::Tag as T;
 use crate::ganapatha as gana;
 use crate::sounds::AC;
 use crate::taddhita::utils::TaddhitaPrakriya;
+
+/// Runs 5.4.14, which a Rac base always takes. It must run before the rules that would add `aY` to
+/// such a base because of its sounds (4.1.168).
+pub fn run_for_rac(tp: &mut TaddhitaPrakriya) {
+    if tp.prati().is(BaseKrt::Rac) {
+        // vyAvakroSI
+        tp.try_add("5.4.14", aY);
+    }
+}
 
 pub fn run(tp: &mut TaddhitaPrakriya) {
     let i_prati = tp.i_prati;

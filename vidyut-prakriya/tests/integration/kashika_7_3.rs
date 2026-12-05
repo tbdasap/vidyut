@@ -42,6 +42,24 @@ fn sutra_7_3_3() {
 }
 
 #[test]
+fn sutra_7_3_6() {
+    let check = |dhatu: &Dhatu, expected: &str| {
+        let rac = krdanta(&["vi", "ava"], dhatu, Krt::Rac);
+        let stem = Pratipadika::from(taddhitanta(rac, T::aY));
+        let args = Subanta::new(stem, Stri, Vibhakti::Prathama, Vacana::Eka);
+        let forms: Vec<_> = vidyut_prakriya::Vyakarana::new()
+            .derive_subantas(&args)
+            .iter()
+            .map(|p| p.text())
+            .collect();
+        assert_eq!(forms, vec![expected]);
+    };
+    check(&d("kru\\Sa~", Bhvadi), "vyAvakroSI");
+    check(&d("liKa~", Tudadi), "vyAvaleKI");
+    check(&d("hase~", Bhvadi), "vyAvahAsI");
+}
+
+#[test]
 fn sutra_7_3_7() {
     // A stem that is one term.
     assert_has_taddhita("svAgata", T::Wak, &["svAgatika"]);

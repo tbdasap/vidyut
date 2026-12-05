@@ -1072,4 +1072,6 @@ pub(crate) const VOCAB: &[&str] = &[
     "TatraVidita",
     "tasya-ISvaraH",
     "tatra-viditaH",
+    // the krt of 3.3.43 (appended later)
+    "Rac",
 ];
