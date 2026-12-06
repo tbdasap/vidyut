@@ -64,7 +64,8 @@ def label(snapshot, branch):
     """Returns the x-axis label of a row, such as `Jan 2023`."""
     m = re.match(r"(\d{4})-(\d\d)", snapshot)
     if not m:
-        return branch
+        # The branch that is being worked on. The CSV has its name, but the chart says WIP.
+        return "WIP"
     if "head" in snapshot:
         return "main head"
     return f"{MONTHS[int(m.group(2)) - 1]} {m.group(1)}"
@@ -140,7 +141,7 @@ def make_chart(rows):
     desc = (
         f"Sutras covered rose from {first['covered']} ({first['percent']}%) in {first['label']} to "
         f"{rows[-2]['covered']} ({rows[-2]['percent']}%) on the main branch. Tests passed rose from "
-        f"{first['passed']} to {rows[-2]['passed']}. The working branch has {last['covered']} sutras "
+        f"{first['passed']} to {rows[-2]['passed']}. The work in progress (WIP, an unmerged branch) has {last['covered']} sutras "
         f"({last['percent']}%) and {last['passed']} tests."
     )
     parts = [
