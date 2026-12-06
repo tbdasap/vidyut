@@ -325,6 +325,29 @@ fn avyayibhava_vigraha_depends_on_the_avyaya() {
 }
 
 #[test]
+fn avyayibhava_vigraha_of_an_avyaya_with_no_listed_sense_follows_the_noun() {
+    use Vibhakti::*;
+    // The noun keeps the vibhakti that it was given with.
+    let s = |vibhakti| {
+        samasa(
+            vec![
+                avyaya("UrDva"),
+                Subanta::new(
+                    SafePratipadika::from("deha").0,
+                    Linga::Napumsaka,
+                    vibhakti,
+                    Vacana::Eka,
+                ),
+            ],
+            SamasaType::Avyayibhava,
+        )
+    };
+    // The pancami of `deha` has two forms, and both are written.
+    assert_vigraha(&s(Panchami), &["( dehAd / dehAt ) UrDva"]);
+    assert_vigraha(&s(Prathama), &["deham UrDva"]);
+}
+
+#[test]
 fn avyayibhava_vigraha_of_yatha_and_the_pancami_avyayas() {
     use Vibhakti::*;
     let avyayibhava =
@@ -417,8 +440,8 @@ fn vigraha_steps_follow_depth_first_order() {
 fn vigraha_steps_skip_a_nested_samasa_that_has_no_vigraha() {
     use Vibhakti::*;
     let nested = samasa(
-        vec![avyaya("iti"), pum("hari", Prathama)],
-        SamasaType::Avyayibhava,
+        vec![pum("mahat", Prathama), pum("rAja", Prathama)],
+        SamasaType::Ekadeshin,
     );
     let s = samasa(
         vec![
@@ -452,16 +475,9 @@ fn types_without_a_vigraha_return_none() {
         v.derive_vigrahas(&samasa(padas.clone(), SamasaType::Ekadeshin)),
         None
     );
-    // An avyayibhava whose first pada is not an avyaya, or whose avyaya is not in the table.
+    // An avyayibhava whose first pada is not an avyaya.
     assert_eq!(
         v.derive_vigrahas(&samasa(padas, SamasaType::Avyayibhava)),
-        None
-    );
-    assert_eq!(
-        v.derive_vigrahas(&samasa(
-            vec![avyaya("iti"), pum("hari", Prathama)],
-            SamasaType::Avyayibhava
-        )),
         None
     );
 }

@@ -6,8 +6,9 @@
 //! written separately, with no sandhi between them.
 //!
 //! Supported so far: tatpurusha (including *naY* and the other gati/avyaya first members),
-//! kevala, karmadharaya, bahuvrihi, dvandva, the dvigu and the samahara dvigu, and the avyayibhava whose avyaya
-//! is in `AVYAYIBHAVA_VIGRAHAS`. Every other type has no vigraha yet.
+//! kevala, karmadharaya, bahuvrihi, dvandva, the dvigu and the samahara dvigu, and the avyayibhava. An avyaya
+//! in `AVYAYIBHAVA_VIGRAHAS` has the wording of its sense. Any other avyaya follows the noun, which
+//! keeps its own vibhakti (`dehAt UrDva`). Every other type has no vigraha yet.
 
 use crate::args::{
     Krdanta, Lakara, Linga, Pratipadika, Prayoga, Purusha, Samasa, SamasaType, Slp1String, Subanta,
@@ -205,7 +206,11 @@ const AVYAYIBHAVA_VIGRAHAS: &[(&str, Vibhakti, Option<Vacana>, &str)] = &[
 ];
 
 /// Returns the vigraha-vakyas of an avyayibhava of an avyaya and a noun, or `None` if it has a
-/// different shape or its avyaya is not in `AVYAYIBHAVA_VIGRAHAS`.
+/// different shape.
+///
+/// An avyaya in `AVYAYIBHAVA_VIGRAHAS` is written as that table says. Any other avyaya has no
+/// list of senses, so it is written after the noun as it is given, and the noun keeps the vibhakti
+/// and vacana that it was given with (`dehAt UrDva`).
 fn avyayibhava_vigrahas(v: &Vyakarana, padas: &[Subanta]) -> Option<Vec<String>> {
     let [purva, uttara] = padas else {
         return None;
@@ -242,10 +247,9 @@ fn avyayibhava_vigrahas(v: &Vyakarana, padas: &[Subanta]) -> Option<Vec<String>>
         ret.push(render(&slots));
     }
     if ret.is_empty() {
-        None
-    } else {
-        Some(ret)
+        ret.push(render(&[pada_forms(v, uttara), pada_forms(v, purva)]));
     }
+    Some(ret)
 }
 
 /// Returns the word that says that a samahara dvandva is a group of `n` members.
