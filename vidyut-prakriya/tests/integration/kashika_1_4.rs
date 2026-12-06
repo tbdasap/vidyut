@@ -340,7 +340,6 @@ fn sutra_1_4_68() {
     assert_has_krdanta(&["astam"], &gam, Krt::kta, &["astaNgata"]);
 }
 
-#[ignore]
 #[test]
 fn sutra_1_4_69() {
     let gam = d("ga\\mx~", Bhvadi);
@@ -354,7 +353,6 @@ fn sutra_1_4_69() {
     assert_has_tip(&["acCa"], &vad, Lat, &["acCavadati"]);
 }
 
-#[ignore]
 #[test]
 fn sutra_1_4_70() {
     let kr = d("qukf\\Y", Tanadi);

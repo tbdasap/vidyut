@@ -2736,7 +2736,6 @@ fn unadi_4_67() {
     assert_has_krdanta(&[], &d("Sa\\dx~", Bhvadi), trip, &["Sattri"]);
 }
 
-#[ignore]
 #[test]
 fn unadi_4_68() {
     let ad = d("a\\da~", Adadi);

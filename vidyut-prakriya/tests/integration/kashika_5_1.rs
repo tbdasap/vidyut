@@ -204,7 +204,6 @@ fn sutra_5_1_19() {
     assert_has_artha_taddhita("zazwi", TenaKritam, T::WaY, &["zAzwika"]);
 }
 
-#[ignore]
 #[test]
 fn sutra_5_1_20() {
     assert_has_artha_taddhita("nizka", TenaKritam, T::Wak, &["nEzkika"]);

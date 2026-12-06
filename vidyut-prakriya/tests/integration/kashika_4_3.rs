@@ -300,7 +300,6 @@ fn sutra_4_3_63() {
     assert_blocked("cavarga", TatraBhava, T::aR);
 }
 
-#[ignore]
 #[test]
 fn sutra_4_3_65() {
     assert_has_artha_taddhita("karRa", TatraBhava, T::kan, &["karRaka"]);

@@ -244,7 +244,6 @@ fn sk_355() {
 #[test]
 fn skip_sk_356() {}
 
-#[ignore]
 #[test]
 fn sk_357() {
     let vrtrahan =

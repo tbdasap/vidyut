@@ -75,7 +75,6 @@ fn sutra_5_2_8() {
     assert_has_artha_taddhita("Aprapada", Prapnoti, T::Ka, &["AprapadIna"]);
 }
 
-#[ignore]
 #[test]
 fn sutra_5_2_9() {
     assert_has_taddhita("anupada", T::Ka, &["anupadIna"]);

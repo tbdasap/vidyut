@@ -21,7 +21,6 @@ fn sutra_5_4_3_v1() {
     assert_has_taddhita("bfhat", T::kan, &["bfhatka"]);
 }
 
-#[ignore]
 #[test]
 fn sutra_5_4_6() {
     assert_has_artha_taddhita("bfhatI", Acchadana, T::kan, &["bfhatika"]);

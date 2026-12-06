@@ -286,7 +286,6 @@ fn sutra_2_1_42() {
     // TODO: others
 }
 
-#[ignore]
 #[test]
 fn sutra_2_1_47() {
     let bhukta = create_kta("Bukta", &[], &d("Bu\\ja~", Rudhadi));

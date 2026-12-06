@@ -609,7 +609,6 @@ fn sk_280() {
     assert_has_sup_1s(&khalapu, Pum, &["KalapUH"]);
 }
 
-#[ignore]
 #[test]
 fn sk_281() {
     let khalapu = upapada_krdanta("Kala", &[], &d("pUY", Kryadi), Krt::kvip);

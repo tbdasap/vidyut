@@ -1472,7 +1472,6 @@ fn sutra_6_4_94() {
     assert_has_upapada_krdanta("pur", &[], &daari, Krt::Kac, &["purandara"]);
 }
 
-#[ignore]
 #[test]
 fn sutra_6_4_96() {
     let chad = d("Cada~", Curadi);
@@ -1484,7 +1483,6 @@ fn sutra_6_4_96() {
     assert_has_krdanta(&["sam", "upa"], &chad, Krt::Ga, &["samupacCAda"]);
 }
 
-#[ignore]
 #[test]
 fn sutra_6_4_96_v1() {
     let chad = d("Cada~", Curadi);
@@ -2176,7 +2174,6 @@ fn sutra_6_4_140() {
     assert_has_sup_2p("mAlA", Stri, &["mAlAH"]);
 }
 
-#[ignore]
 #[test]
 fn sutra_6_4_142() {
     assert_has_taddhita("viMSati", T::qvun, &["viMSaka"]);

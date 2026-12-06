@@ -862,7 +862,6 @@ fn sutra_8_2_68() {
     // TODO: others
 }
 
-#[ignore]
 #[test]
 fn sutra_8_2_69() {
     let ahan = sup_1s("ahan", "ahan", Napumsaka);
