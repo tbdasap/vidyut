@@ -192,6 +192,23 @@ fn sutra_4_2_43_v1() {
 }
 
 #[test]
+fn sutra_4_2_44() {
+    assert_has_artha_taddhita("kapota", TasyaSamuha, T::aY, &["kApota"]);
+    assert_has_artha_taddhita("mayUra", TasyaSamuha, T::aY, &["mAyUra"]);
+    assert_has_artha_taddhita("tittiri", TasyaSamuha, T::aY, &["tEttira"]);
+    // aY replaces the other pratyayas of this sense.
+    assert_has_artha_taddhita("kapota", TasyaSamuha, T::aR, &[]);
+    assert_has_artha_taddhita("kapota", TasyaSamuha, T::Wak, &[]);
+}
+
+#[test]
+fn sutra_4_2_47() {
+    assert_has_artha_taddhita("hastin", TasyaSamuha, T::Wak, &["hAstika"]);
+    assert_has_artha_taddhita("Denu", TasyaSamuha, T::Wak, &["DEnuka"]);
+    assert_has_artha_taddhita("apUpa", TasyaSamuha, T::Wak, &["ApUpika"]);
+}
+
+#[test]
 fn sutra_4_2_45() {
     assert_has_artha_taddhita("KaRqikA", TasyaSamuha, T::aY, &["KARqika"]);
     assert_has_artha_taddhita("vaqavA", TasyaSamuha, T::aY, &["vAqava"]);

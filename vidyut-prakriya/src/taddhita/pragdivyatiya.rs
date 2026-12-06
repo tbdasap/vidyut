@@ -673,13 +673,16 @@ pub fn run(tp: &mut TaddhitaPrakriya) {
             tp.try_add("4.2.43", tal);
         } else if prati.has_text("gaja") {
             tp.try_add(Varttika("4.2.43.1"), tal);
+        } else if prati.has_text_in(&["kapota", "mayUra", "tittiri"]) {
+            // We don't know the accent of a stem, so list the words that are anudAttAdi.
+            tp.try_add("4.2.44", aY);
         } else if prati.has_text_in(gana::KHANDIKADI) {
             tp.try_add("4.2.45", aY);
         } else if true
         /* || prati.has_text_in(&["hastin", "Denu"]) */
         {
             // TODO: a-citta and remove `true`
-            tp.optional_try_add("4.2.45", Wak);
+            tp.optional_try_add("4.2.47", Wak);
         }
 
         let prati = tp.prati();
