@@ -227,6 +227,33 @@ fn sutra_4_3_58() {
 }
 
 #[test]
+fn varttika_4_3_60_3() {
+    // lokottarapadAcca
+    let check = |samasa: vidyut_prakriya::args::Samasa, expected: &str| {
+        assert_has_artha_taddhita(&samasa, TatraBhava, T::WaY, &[expected]);
+    };
+    check(karmadharaya("para", "loka"), "pAralOkika");
+    check(bahuvrihi("para", "loka", true), "pAralOkika");
+
+    use vidyut_prakriya::args::{
+        Linga, Pratipadika, SamasaType, Slp1String, Subanta, Vacana, Vibhakti,
+    };
+    let iha = Subanta::avyaya(Pratipadika::avyaya(Slp1String::from("iha").expect("ok")));
+    let loka = Pratipadika::basic(Slp1String::from("loka").expect("ok"));
+    let ihaloka = samasa(
+        SamasaType::Karmadharaya,
+        vec![
+            iha,
+            Subanta::new(loka, Linga::Pum, Vibhakti::Prathama, Vacana::Eka),
+        ],
+    );
+    check(ihaloka, "EhalOkika");
+
+    // The last member is not `loka`.
+    assert_has_artha_taddhita(&karmadharaya("loka", "para"), TatraBhava, T::WaY, &[]);
+}
+
+#[test]
 fn sutra_4_3_61() {
     assert_has_artha_taddhita("parigrAma", TatraBhava, T::WaY, &["pArigrAmika"]);
     assert_has_artha_taddhita("anugrAma", TatraBhava, T::WaY, &["AnugrAmika"]);

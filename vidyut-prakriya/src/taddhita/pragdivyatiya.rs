@@ -257,6 +257,14 @@ fn is_avyaya_for_tyap(prati: &Term, is_one_word: bool) -> bool {
         || (is_one_word && (prati.ends_with("tas") || prati.ends_with("tra")))
 }
 
+/// Returns whether `p` is a samasa whose uttarapada is `loka`.
+fn has_loka_uttarapada(p: &Prakriya) -> bool {
+    match p.find_last_where(|t| !t.is_empty()) {
+        Some(i) => i > 0 && p.has(i, |t| t.has_text("loka")),
+        None => false,
+    }
+}
+
 /// Tries to apply various taddhita pratyayas under the "prAg dIvyato 'R" adhikara.
 pub fn run(tp: &mut TaddhitaPrakriya) {
     use Taddhita as P;
@@ -850,6 +858,9 @@ pub fn run(tp: &mut TaddhitaPrakriya) {
         } else if tp.p.is_avyayibhava() && tp.p.has(0, |t| t.has_text("aDi")) {
             // aDyAtmAdeH: an avyayibhava with `aDi` (AdhyAtmika).
             tp.try_add(Varttika("4.3.60.2"), WaY);
+        } else if has_loka_uttarapada(tp.p) {
+            // lokottarapadAcca: a samasa whose last member is `loka` (aihalOkika, pAralOkika).
+            tp.try_add(Varttika("4.3.60.3"), WaY);
         } else if prati.has_text_in(gana::DIGADI) {
             tp.try_add("4.3.54", yat);
         } else if prati.has_text_in(&["dfti", "kukzi", "kalaSi", "vasti", "asti", "ahi"]) {
