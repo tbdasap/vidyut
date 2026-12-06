@@ -4627,6 +4627,40 @@ mod tests {
         }
     }
 
+    /// Returns, for each term of `step`, whether it has the `aNga` samjna.
+    fn anga_marks(step: &Step) -> Vec<bool> {
+        step.samjnas
+            .iter()
+            .map(|s| s.samjnas.contains(&"aNga"))
+            .collect()
+    }
+
+    const SAMATMAN_CATURTHI: &str = "(sup (:samAsa bahuvrIhi \
+        (:sup (:prAtipadika sama) puM praTamA eka) \
+        (:sup (:prAtipadika Atman) puM praTamA eka) (arTa saMjYAyAm)) puM caturTI eka)";
+
+    #[test]
+    fn a_pratipadika_with_no_pratyaya_after_it_is_not_anga() {
+        let word = first_derivation(SAMATMAN_CATURTHI);
+
+        // The base: no pratyaya follows `Atman`, so only `sama` (before the sup that was elided
+        // after it) is marked.
+        let marks: Vec<_> = word.bases[0]
+            .steps
+            .iter()
+            .filter(|s| s.code == "1.4.13")
+            .collect();
+        assert_eq!(marks.len(), 1);
+        assert_eq!(marks[0].terms, ["sama", "Atman"]);
+        assert_eq!(anga_marks(marks[0]), [true, false]);
+
+        // Once `Ne` is added, `Atman` is the end of the anga.
+        let marks: Vec<_> = word.steps.iter().filter(|s| s.code == "1.4.13").collect();
+        assert_eq!(marks.len(), 1);
+        assert_eq!(marks[0].terms, ["sama", "Atman", "e"]);
+        assert_eq!(anga_marks(marks[0]), [true, true, false]);
+    }
+
     #[test]
     fn ru_is_udit_and_loses_its_u_by_1_3_9() {
         let sexp = parse("(sup (:prAtipadika payas) napuMsaka praTamA eka)").expect("parses");
