@@ -3044,6 +3044,20 @@ mod tests {
     }
 
     #[test]
+    fn the_yuk_of_pa_is_doubled_and_reduced_before_7_4_4() {
+        // yuk is the last part of `pA`, so 6.1.11 doubles `pAy`. 7.4.60 reduces the abhyasa to
+        // `pA`, and then 7.4.4 makes it `pI` (apIpyat).
+        let d =
+            first_derivation("(tiN (:DAtu (pA\\ BvAdi) (sanAdi Ric)) (lu~N kartari praTama eka))");
+        let step = |code: &str| d.steps.iter().find(|s| s.code == code).expect("step");
+        assert_eq!(step("6.1.11").terms[..2], ["pAy", "pA"]);
+        let at = |code: &str| d.steps.iter().position(|s| s.code == code).expect("step");
+        assert!(at("7.4.60") < at("7.4.4"));
+        assert_eq!(step("7.4.60").terms[..2], ["pA", "pA"]);
+        assert_eq!(step("7.4.4").terms[..2], ["pI", "p"]);
+    }
+
+    #[test]
     fn a_step_shows_kvip_before_its_it_letters_are_gone() {
         let d = first_derivation("(kft (:DAtu (BU BvAdi) (upasarga pra)) kvi~p)");
         let step = |code: &str| d.steps.iter().find(|s| s.code == code).expect("step");

@@ -1612,6 +1612,9 @@ pub fn try_cani_rules(p: &mut Prakriya) {
         let dhatu = p.get(i)?;
         if i > 0 && dhatu.has_u("pA\\") && dhatu.has_gana(Bhvadi) {
             // apIpyat
+            //
+            // The abhyasa of `pA` includes its yuk (`pAy`), and 7.4.60 reduces it first.
+            abhyasasya::run_haladi_shesha(p, i - 1);
             p.run("7.4.4", |p| {
                 p.set(i - 1, |t| {
                     t.set_antya("I");

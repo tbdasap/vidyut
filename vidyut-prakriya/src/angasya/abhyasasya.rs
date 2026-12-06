@@ -52,6 +52,19 @@ fn try_haladi(text: &str) -> TermString {
     ret
 }
 
+/// Simplifies the abhyasa at index `i` per 7.4.60, if it needs it.
+///
+/// Rules that apply to the abhyasa before 7.4.60 in the normal order (such as 7.4.4) use this to
+/// work on the reduced abhyasa (`pA` and not `pAy`).
+pub(crate) fn run_haladi_shesha(p: &mut Prakriya, i: usize) {
+    if let Some(abhyasa) = p.get(i) {
+        let res = try_haladi(&abhyasa.text);
+        if res != abhyasa.text {
+            p.run_at("7.4.60", i, |t| t.set_text(&res));
+        }
+    }
+}
+
 /// Simplifies the abhyasa per 7.4.61.
 fn try_shar_purva(text: &str) -> TermString {
     let mut ret = TermString::from("");
