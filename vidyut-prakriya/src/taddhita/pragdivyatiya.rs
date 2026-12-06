@@ -265,6 +265,14 @@ fn has_loka_uttarapada(p: &Prakriya) -> bool {
     }
 }
 
+/// Returns whether `p` is a samasa of `UrDva` and `deha`.
+fn is_urdhva_deha(p: &Prakriya) -> bool {
+    match p.find_last_where(|t| !t.is_empty()) {
+        Some(i) => i > 0 && p.has(0, |t| t.has_text("UrDva")) && p.has(i, |t| t.has_text("deha")),
+        None => false,
+    }
+}
+
 /// Tries to apply various taddhita pratyayas under the "prAg dIvyato 'R" adhikara.
 pub fn run(tp: &mut TaddhitaPrakriya) {
     use Taddhita as P;
@@ -861,6 +869,9 @@ pub fn run(tp: &mut TaddhitaPrakriya) {
         } else if has_loka_uttarapada(tp.p) {
             // lokottarapadAcca: a samasa whose last member is `loka` (aihalOkika, pAralOkika).
             tp.try_add(Varttika("4.3.60.3"), WaY);
+        } else if is_urdhva_deha(tp.p) {
+            // UrDvadehAcca: the samasa `UrDva` + `deha` (OrDvadehika).
+            tp.try_add(Varttika("4.3.60.4"), WaY);
         } else if prati.has_text_in(gana::DIGADI) {
             tp.try_add("4.3.54", yat);
         } else if prati.has_text_in(&["dfti", "kukzi", "kalaSi", "vasti", "asti", "ahi"]) {

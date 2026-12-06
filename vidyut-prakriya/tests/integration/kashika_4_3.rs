@@ -254,6 +254,29 @@ fn varttika_4_3_60_3() {
 }
 
 #[test]
+fn varttika_4_3_60_4() {
+    // UrDvadehAcca
+    use vidyut_prakriya::args::{
+        Linga, Pratipadika, SamasaType, Slp1String, Subanta, Vacana, Vibhakti,
+    };
+    let avyaya =
+        |text: &str| Subanta::avyaya(Pratipadika::avyaya(Slp1String::from(text).expect("ok")));
+    let noun = |text: &str| {
+        let basic = Pratipadika::basic(Slp1String::from(text).expect("ok"));
+        Subanta::new(basic, Linga::Napumsaka, Vibhakti::Panchami, Vacana::Eka)
+    };
+    let check = |first: &str, last: &str, expected: &[&str]| {
+        let s = samasa(SamasaType::Avyayibhava, vec![avyaya(first), noun(last)]);
+        assert_has_artha_taddhita(&s, TatraBhava, T::WaY, expected);
+    };
+    check("UrDva", "deha", &["OrDvadehika"]);
+    // The first member is not `UrDva`.
+    check("iha", "deha", &[]);
+    // The last member is not `deha`.
+    check("UrDva", "gfha", &[]);
+}
+
+#[test]
 fn sutra_4_3_61() {
     assert_has_artha_taddhita("parigrAma", TatraBhava, T::WaY, &["pArigrAmika"]);
     assert_has_artha_taddhita("anugrAma", TatraBhava, T::WaY, &["AnugrAmika"]);
