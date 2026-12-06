@@ -508,10 +508,37 @@ fn parse_artha<'a, T: serde::Deserialize<'a>>(name: &str, value: &'a str) -> Res
 /// The prefix that selects an `Unadi` in a krt slot (`unAdi:Ru`).
 const UNADI_PREFIX: &str = "unAdi:";
 
+/// The engine's label for kvip, which has no `i` (its `v` is what remains of it).
+const KVIP_ENGINE_LABEL: &str = "kvp";
+
+/// What the Lisp grammar shows for kvip: the traditional name.
+const KVIP_LISP_LABEL: &str = "kvip";
+
+/// Returns the label that the Lisp grammar shows for a krt `label` of the engine.
+///
+/// The engine labels kvip `kvp`, but the grammar writes it `kvip`. `kvi~p` and `kvp` are also
+/// accepted when a krt is read, so earlier expressions still work. The label of an `Unadi` may
+/// have the `unAdi:` prefix.
+fn lisp_krt_label(label: &str) -> String {
+    match label.strip_prefix(UNADI_PREFIX) {
+        Some(rest) => format!("{}{}", UNADI_PREFIX, lisp_krt_label(rest)),
+        None if label == KVIP_ENGINE_LABEL => KVIP_LISP_LABEL.to_string(),
+        None => label.to_string(),
+    }
+}
+
+/// Returns the text of a term as the Lisp grammar shows it. See `lisp_krt_label`.
+fn lisp_term_text(text: &str) -> String {
+    lisp_krt_label(text)
+}
+
 /// Parses a krt-pratyaya from its SLP1 label or variant name.
 ///
-/// `BaseKrt` is tried first, then `Unadi`. A few labels are in both, and `BaseKrt` wins.
+/// `BaseKrt` is tried first, then `Unadi`. A few labels are in both, and `BaseKrt` wins. The old
+/// spelling `kvi~p` of kvip is accepted.
 pub fn parse_krt(s: &str) -> Result<Krt, String> {
+    let s = if s == "kvi~p" { "kvip" } else { s };
+    let s = &s.replace("unAdi:kvi~p", "unAdi:kvip");
     // `unAdi:Ru` selects the Unadi even when a BaseKrt matches the label.
     if let Some(label) = s.strip_prefix(UNADI_PREFIX) {
         return parse_enum!(Unadi, label)
@@ -583,8 +610,8 @@ pub fn completions() -> Completions {
     fn labels<T>(it: impl Iterator<Item = T>, f: impl Fn(&T) -> String) -> Vec<String> {
         it.map(|x| f(&x)).collect()
     }
-    let mut krts = labels(BaseKrt::iter(), |x| x.as_str().to_string());
-    krts.extend(labels(Unadi::iter(), |x| x.as_str().to_string()));
+    let mut krts = labels(BaseKrt::iter(), |x| lisp_krt_label(x.as_str()));
+    krts.extend(labels(Unadi::iter(), |x| lisp_krt_label(x.as_str())));
     krts.dedup();
     let mut seen = std::collections::HashSet::new();
     krts.retain(|k| seen.insert(k.clone()));
@@ -592,7 +619,7 @@ pub fn completions() -> Completions {
     for unadi in Unadi::iter() {
         let label = unadi.as_str();
         if parse_krt(label).ok() != Some(Krt::from(unadi)) {
-            krts.push(format!("{}{}", UNADI_PREFIX, label));
+            krts.push(lisp_krt_label(&format!("{}{}", UNADI_PREFIX, label)));
         }
     }
 
@@ -2282,7 +2309,7 @@ impl<'a> LispEvaluator<'a> {
                     elided,
                     is_debug: code.trim().is_empty(),
                     source: rule_source(&step.rule()).to_string(),
-                    terms: terms.iter().map(|t| t.text().to_string()).collect(),
+                    terms: terms.iter().map(|t| lisp_term_text(t.text())).collect(),
                     changed: terms.iter().map(|t| t.was_changed()).collect(),
                     any_changed,
                     is_choice: p
@@ -2988,6 +3015,33 @@ mod tests {
     }
 
     #[test]
+    fn kvip_is_written_kvip_though_the_engine_labels_it_kvp() {
+        // The engine's label has no `i`, but the grammar writes the traditional name. The old
+        // spellings still parse.
+        let expected = parse_krt("kvip").expect("ok");
+        assert_eq!(parse_krt("kvp"), Ok(expected));
+        assert_eq!(parse_krt("kvi~p"), Ok(expected));
+        let unadi = parse_krt("unAdi:kvip").expect("ok");
+        assert_ne!(unadi, expected);
+        assert_eq!(parse_krt("unAdi:kvi~p"), Ok(unadi));
+
+        let krts = completions().krts;
+        assert!(krts.iter().any(|k| k == "kvip"));
+        assert!(krts.iter().any(|k| k == "unAdi:kvip"));
+        assert!(!krts
+            .iter()
+            .any(|k| k.contains("kvp") || k.contains("kvi~p")));
+    }
+
+    #[test]
+    fn a_step_shows_kvip_before_its_it_letters_are_gone() {
+        let d = first_derivation("(kft (:DAtu (BU BvAdi) (upasarga pra)) kvi~p)");
+        let step = |code: &str| d.steps.iter().find(|s| s.code == code).expect("step");
+        assert_eq!(step("1.3.3").terms.last().map(String::as_str), Some("kvip"));
+        assert_eq!(step("1.3.9").terms.last().map(String::as_str), Some("v"));
+    }
+
+    #[test]
     fn krdanta_accepts_unadi_labels() {
         assert!(parse_krt("kvip").is_ok());
         assert!(parse_krt("nosuch").is_err());
@@ -3156,7 +3210,7 @@ mod tests {
     fn upasarga_of_a_krdanta_does_not_make_the_stem_nadi() {
         // `ni` ends in `i`, but it is only the upasarga of `nizad`, so 1.4.6 does not apply.
         let s = subantas(
-            "(sup (:kfdanta (:DAtu (za\\dx~ tudAdi) (upasarga ni)) kvi~p) strI caturTI eka)",
+            "(sup (:kfdanta (:DAtu (za\\dx~ tudAdi) (upasarga ni)) kvip) strI caturTI eka)",
         )
         .expect("ok");
         assert_eq!(sup_forms(&s), vec!["nizade".to_string()]);
@@ -3167,7 +3221,7 @@ mod tests {
         // `agni` and `Denu` end in `i` and `u`, but they are only the upapada of the stem.
         for upapada in ["agni", "Denu"] {
             let input = format!(
-                "(sup (:kfdanta (:DAtu (za\\dx~ tudAdi)) kvi~p (upapada {upapada})) strI caturTI eka)"
+                "(sup (:kfdanta (:DAtu (za\\dx~ tudAdi)) kvip (upapada {upapada})) strI caturTI eka)"
             );
             let s = subantas(&input).expect("ok");
             assert_eq!(sup_forms(&s), vec![format!("{upapada}zade")], "{upapada}");
@@ -3736,7 +3790,7 @@ mod tests {
     fn an_upapada_krdanta_is_still_an_ekac_uttarapada_for_8_4_12() {
         // The `mAn` of `harimAn` has the Natva of 8.4.12 (the `ni` rule above does not apply).
         assert_eq!(
-            derived_forms("(strI (:kft (:DAtu (ma\\na~\\ divAdi)) kvi~p (upapada hari)))"),
+            derived_forms("(strI (:kft (:DAtu (ma\\na~\\ divAdi)) kvip (upapada hari)))"),
             vec!["harimARI"]
         );
     }
@@ -4090,11 +4144,10 @@ mod tests {
             out.dedup();
             out
         };
-        let direct = forms(
-            "(sup (:kfdanta (:DAtu (sransu~\\ BvAdi)) kvi~p (upapada uKA)) strI praTamA eka)",
-        );
+        let direct =
+            forms("(sup (:kfdanta (:DAtu (sransu~\\ BvAdi)) kvip (upapada uKA)) strI praTamA eka)");
         let chained = forms(
-            "(sup (:strI (:kfdanta (:DAtu (sransu~\\ BvAdi)) kvi~p (upapada uKA))) strI praTamA eka)",
+            "(sup (:strI (:kfdanta (:DAtu (sransu~\\ BvAdi)) kvip (upapada uKA))) strI praTamA eka)",
         );
         // 8.4.56 is optional at the end of an utterance.
         assert_eq!(direct, vec!["uKAsrad", "uKAsrat"]);
@@ -4501,7 +4554,7 @@ mod tests {
 
     #[test]
     fn a_last_krt_is_not_an_anga() {
-        let sexp = parse(r"(kft (:DAtu (DyE\\ BvAdi) (upasarga pra)) kvi~p)").expect("parses");
+        let sexp = parse(r"(kft (:DAtu (DyE\\ BvAdi) (upasarga pra)) kvip)").expect("parses");
         let blocks = lisp().evaluate(&sexp).expect("ok").blocks;
         let SectionBody::Derivations(derivations) = &blocks[0].sections[0].body else {
             panic!("expected derivations");
@@ -4517,7 +4570,7 @@ mod tests {
 
     #[test]
     fn an_elision_is_reported_with_the_text_it_removed() {
-        let sexp = parse(r"(kft (:DAtu (DyE\\ BvAdi) (upasarga pra)) kvi~p)").expect("parses");
+        let sexp = parse(r"(kft (:DAtu (DyE\\ BvAdi) (upasarga pra)) kvip)").expect("parses");
         let blocks = lisp().evaluate(&sexp).expect("ok").blocks;
         let SectionBody::Derivations(derivations) = &blocks[0].sections[0].body else {
             panic!("expected derivations");
@@ -5130,7 +5183,7 @@ mod tests {
     #[test]
     fn a_step_that_elides_a_term_counts_as_changed() {
         let r = lisp()
-            .evaluate_str("(kft (:DAtu (BU BvAdi) (upasarga pra)) kvi~p)")
+            .evaluate_str("(kft (:DAtu (BU BvAdi) (upasarga pra)) kvip)")
             .unwrap();
         let SectionBody::Derivations(ds) = &r.blocks[0].sections[0].body else {
             panic!("expected derivations");
@@ -5155,7 +5208,7 @@ mod tests {
     fn an_accepted_optional_rule_is_marked_as_a_choice() {
         // `ancu~` + kvip: 6.4.30 blocks the n-lopa and changes nothing.
         let r = lisp()
-            .evaluate_str("(kft (:DAtu (ancu~ BvAdi)) kvi~p (upapada go))")
+            .evaluate_str("(kft (:DAtu (ancu~ BvAdi)) kvip (upapada go))")
             .unwrap();
         let SectionBody::Derivations(ds) = &r.blocks[0].sections[0].body else {
             panic!("expected derivations");
@@ -6391,7 +6444,7 @@ mod tests {
         // The dhatu of the upapada (Cid + kta) is not the last dhatu of the prakriya. The `ta` of
         // its kta still becomes `na`: avacCinna + BU -> avacCinnaBU.
         let forms = derived_forms(
-            r"(kft (:DAtu (BU BvAdi)) kvi~p
+            r"(kft (:DAtu (BU BvAdi)) kvip
                 (upapada (:sup (:kft (:DAtu (Ci\di~^r ruDAdi) (upasarga ava)) kta)
                                napuMsaka praTamA eka)))",
         );

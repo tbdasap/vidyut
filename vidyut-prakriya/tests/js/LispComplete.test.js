@@ -403,7 +403,7 @@ describe("colouring of heads", () => {
   });
 
   it("tells commands, bases and options apart", () => {
-    expect(coloured("(kft (:DAtu (BU BvAdi) (upasarga pra)) kvi~p (arTa Karta))")).toEqual([
+    expect(coloured("(kft (:DAtu (BU BvAdi) (upasarga pra)) kvip (arTa Karta))")).toEqual([
       ["kft", "command"],
       [":DAtu", "base"],
       ["upasarga", "option"],

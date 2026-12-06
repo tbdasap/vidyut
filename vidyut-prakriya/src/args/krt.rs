@@ -324,7 +324,7 @@ sanskrit_enum!(BaseKrt, {
     kvarap => "kvarap",
     kvasu => "kvasu~",
     kvin => "kvi~n",
-    kvip => "kvi~p",
+    kvip => "kvp",
     ksnu => "ksnu",
     Kac => "Kac",
     KaS => "KaS",

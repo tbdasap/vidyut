@@ -1074,4 +1074,7 @@ pub(crate) const VOCAB: &[&str] = &[
     "tatra-viditaH",
     // the krt of 3.3.43 (appended later)
     "Rac",
+    // kvip, as the grammar now writes it (appended later; `kvi~p` above is kept for old strings)
+    "kvip",
+    "unAdi:kvip",
 ];

@@ -837,7 +837,7 @@ sanskrit_enum!(Unadi, {
     kvan => "kvan",
     kvanip => "kvani~p",
     kvin => "kvin",
-    kvip => "kvi~p",
+    kvip => "kvp",
     kvun => "kvu~n",
     ksaran => "ksaran",
     ksi => "ksi",

@@ -622,7 +622,7 @@ pub fn run_before_guna(p: &mut Prakriya, i: usize) -> Option<()> {
         } else if n.is_knit() && (n.last().is(V::aN) || n.has_adi(HAL)) {
             // "āṅaḥ śāsu icchāyām iti asya na bhavati" -- kashika
             p.run_at("6.4.34", i, op::upadha("i"));
-        } else if n.has_u("kvi~p") {
+        } else if n.has_u("kvp") {
             // "kvau ca śāsa ittvaṃ bhavatīti vaktavyam"
             p.run_at(Varttika("6.4.34.1"), i, op::upadha("i"));
         }
