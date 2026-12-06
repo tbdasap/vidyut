@@ -6,7 +6,7 @@ use crate::args::Vikarana as V;
 use crate::core::operators as op;
 use crate::core::Prakriya;
 use crate::core::PrakriyaTag as PT;
-use crate::core::Rule::{Kashika, Varttika};
+use crate::core::Rule::{Ashtadhyayi, Kashika, Varttika};
 use crate::core::Tag as T;
 use crate::core::Term;
 use crate::sounds::{Set, AC, HAL, YAN};
@@ -202,7 +202,7 @@ fn try_dvitva(rule: Rule, p: &mut Prakriya, i_dhatu: usize) -> Option<()> {
         abhyasa.set_text(dhatu.sthanivat());
 
         // For now, hard-code an exception for sPAr so we can derive *apusPurat*.
-        if abhyasa.has_text("sPAr") && rule == Kashika("6.1.11") {
+        if abhyasa.has_text("sPAr") && rule == Ashtadhyayi("6.1.11") {
             abhyasa.set_text("sPur");
         }
 
@@ -333,18 +333,18 @@ fn run_at_index(p: &mut Prakriya, i: usize) -> Option<()> {
         if dhatu.has_u("de\\N") {
             p.run_at("7.4.9", i, op::text("digi"));
         } else {
-            try_dvitva(Kashika("6.1.8"), p, i);
+            try_dvitva(Ashtadhyayi("6.1.8"), p, i);
         }
     } else if p
         .find_next_where(i, |t| (t.is_san() || t.is_yan()) && !t.is_unadi())
         .is_some()
     {
-        try_dvitva(Kashika("6.1.9"), p, i);
+        try_dvitva(Ashtadhyayi("6.1.9"), p, i);
     } else if n.has_tag(T::Slu) {
-        try_dvitva(Kashika("6.1.10"), p, i);
+        try_dvitva(Ashtadhyayi("6.1.10"), p, i);
     } else if p.find_next_where(i, |t| t.is(V::caN)).is_some() {
         // `last()` to avoid `it`.
-        try_dvitva(Kashika("6.1.11"), p, i);
+        try_dvitva(Ashtadhyayi("6.1.11"), p, i);
     }
 
     Some(())
