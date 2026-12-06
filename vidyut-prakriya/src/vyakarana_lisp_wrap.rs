@@ -3034,6 +3034,16 @@ mod tests {
     }
 
     #[test]
+    fn the_vuk_of_bhu_is_doubled_with_the_dhatu() {
+        // vuk is the last part of the dhatu (1.1.46), so 6.1.8 doubles `BUv` and 7.4.60 then
+        // reduces the abhyasa to `BU`.
+        let d = first_derivation("(tiN (:DAtu (BU BvAdi)) (li~w kartari praTama eka))");
+        let step = |code: &str| d.steps.iter().find(|s| s.code == code).expect("step");
+        assert_eq!(step("6.1.8").terms, ["BUv", "BU", "v", "a"]);
+        assert_eq!(step("7.4.60").terms, ["BU", "BU", "v", "a"]);
+    }
+
+    #[test]
     fn a_step_shows_kvip_before_its_it_letters_are_gone() {
         let d = first_derivation("(kft (:DAtu (BU BvAdi) (upasarga pra)) kvi~p)");
         let step = |code: &str| d.steps.iter().find(|s| s.code == code).expect("step");

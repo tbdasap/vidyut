@@ -199,7 +199,15 @@ fn try_dvitva(rule: Rule, p: &mut Prakriya, i_dhatu: usize) -> Option<()> {
     } else if dhatu.is_ekac() || HAL.contains(dhatu.adi()?) {
         // Case 2: halAdi dhatu
         let mut abhyasa = Term::make_abhyasa("");
-        abhyasa.set_text(dhatu.sthanivat());
+        let mut abhyasa_text = dhatu.sthanivat().to_string();
+        // The vuk-Agama of `BU` (6.4.88) is the last part of the dhatu (1.1.46), so the part that
+        // is doubled is `BUv`. 7.4.60 later reduces the abhyasa to `BU`.
+        //
+        // Other kit-Agamas are not handled here. `puk` of `pA`, for example, needs more care.
+        if let Some(vuk) = p.get(i_dhatu + 1).filter(|t| t.is(A::vuk)) {
+            abhyasa_text.push_str(&vuk.text);
+        }
+        abhyasa.set_text(&abhyasa_text);
 
         // For now, hard-code an exception for sPAr so we can derive *apusPurat*.
         if abhyasa.has_text("sPAr") && rule == Ashtadhyayi("6.1.11") {
