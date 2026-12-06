@@ -1069,6 +1069,9 @@ impl Prakriya {
             self.tags.insert(PrakriyaTag::Napumsaka);
         }
         for mut t in base.terms {
+            // The base is finished, so the work of its anga is done. A pratyaya that is added to
+            // the base marks it as an anga again (1.4.13).
+            t.remove_tag(Tag::Anga);
             t.seal();
             self.terms.push(t);
             self.has_siddha = true;

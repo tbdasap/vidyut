@@ -4662,6 +4662,33 @@ mod tests {
     }
 
     #[test]
+    fn the_anga_of_a_finished_base_is_marked_again_by_the_next_pratyaya() {
+        // The base is a finished word, so it does not bring its marks. `Ne` marks it again.
+        let word = first_derivation(SAMATMAN_CATURTHI);
+        let add_sup = &word.steps[0];
+        assert_eq!(add_sup.code, "4.1.2");
+        assert_eq!(add_sup.terms, ["sama", "Atman", "Ne"]);
+        assert_eq!(anga_marks(add_sup), [false, false, false]);
+        let marks = word
+            .steps
+            .iter()
+            .find(|s| s.code == "1.4.13")
+            .expect("1.4.13");
+        assert_eq!(anga_marks(marks), [true, true, false]);
+
+        // A dhatu in a krdanta base, too.
+        let word = first_derivation("(sup (:kfdanta (:DAtu (BU BvAdi)) tavya) puM praTamA eka)");
+        let first = word.steps.iter().find(|s| s.code == "4.1.2").expect("sup");
+        assert!(anga_marks(first).iter().all(|m| !m), "{:?}", first.terms);
+        let marks = word
+            .steps
+            .iter()
+            .find(|s| s.code == "1.4.13")
+            .expect("1.4.13");
+        assert!(anga_marks(marks)[0], "{:?}", marks.terms);
+    }
+
+    #[test]
     fn ru_is_udit_and_loses_its_u_by_1_3_9() {
         let sexp = parse("(sup (:prAtipadika payas) napuMsaka praTamA eka)").expect("parses");
         let blocks = lisp().evaluate(&sexp).expect("ok").blocks;
